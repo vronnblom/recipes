@@ -1,0 +1,108 @@
+# Configuration of tools/docs_check.py. Every key is described in
+# docs/components/docs-checker.md, which the checker holds to this file.
+
+# Files the content scans (process citations, ids, docs pointers) skip.
+# The checker's own tests build broken fixtures on purpose.
+[scan]
+exclude = ["tests/*"]
+
+# Templates hold placeholders, not real links or ids.
+templates = ["docs/adr/template.md", "docs/backlog/template.md", "docs/components/_template.md",
+             "docs/reference/_template.md", "plans/templates/*"]
+
+# Frozen records are never edited, so a broken link there is a warning, not an error.
+frozen = ["docs/audits/*"]
+
+[hygiene]
+# GitHub templates have no H1 by design.
+no_h1_ok = [".github/*", ".github/*/*"]
+
+[map]
+root = "docs"
+index_names = ["README.md", "backlog.md"]
+
+[adr]
+dir = "docs/adr"
+max_title = 80
+
+[backlog]
+dir = "docs/backlog"
+index = "backlog.md"
+statuses = ["Open", "Decided", "Done", "Withdrawn"]
+open_statuses = ["Open", "Decided"]
+
+[status]
+file = "docs/roadmap/status.md"
+values = '^(Not started|Planned|In progress \(WS \d+/\d+\)|In review|Done|Blocked)$'
+max_notes = 200
+section = "Tasks"
+
+[plans]
+dir = "plans"
+workstage_values = '^(Not started|In progress|In review|Done|Blocked)$'
+
+[vocabulary]
+glossary = "docs/glossary.md"
+exempt = ["docs/glossary.md", "docs/conventions/doc-style.md"]
+
+[agent_files]
+files = ["AGENTS.md", "CLAUDE.md"]
+banned_headings = ["status", "progress", "history", "changelog", "recent changes"]
+
+[agent_files.max_lines]
+"AGENTS.md" = 120
+"CLAUDE.md" = 60
+".claude/rules/*.md" = 60
+".claude/skills/*/SKILL.md" = 80
+
+[process]
+# Files that may cite a specific plan or audit file.
+may_cite = ["plans/*", "docs/adr/*", "docs/audits/*", "docs/backlog/*", "docs/roadmap/*"]
+# Process paths anyone may cite: the folders' own READMEs and templates.
+allowed_targets = ["plans/README.md", "plans/templates", "plans/templates/*", "docs/audits/README.md"]
+# A path containing one of these describes a pattern, not a record: plans/NNN-slug/.
+placeholders = ["NNN", "slug"]
+
+[layout]
+page = "docs/architecture.md"
+section = "Repo layout"
+
+[freshness]
+review_every = 365
+
+# Stable ids defined in exactly one place and cited elsewhere.
+[[ids]]
+name = "principle"
+cite = '\bP-(\d+)\b'
+define_file = "docs/reference/principles.md"
+define = '^## P-(\d+)\. '
+
+[[ids]]
+name = "Definition of Done item"
+cite = '\bDOD-(\d+)\b'
+define_file = "CONTRIBUTING.md"
+define = '^- \*\*DOD-(\d+)\b'
+
+# Everything of a kind must be named on the page that owns it.
+[[coverage]]
+name = "tool"
+glob = "tools/*.py"
+page = "docs/architecture.md"
+
+[[coverage]]
+name = "hook"
+glob = ".claude/hooks/*.py"
+item = "basename"
+page = ".claude/README.md"
+
+[[coverage]]
+name = "skill"
+glob = ".claude/skills/*/SKILL.md"
+pattern = '^name:\s*(\S+)'
+page = ".claude/README.md"
+
+[[coverage]]
+name = "checker setting"
+glob = "tools/docs_check.toml"
+pattern = '^\[+([\w.]+)\]+'
+page = "docs/components/docs-checker.md"

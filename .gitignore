@@ -1,0 +1,11 @@
+# Build output and caches
+__pycache__/
+*.pyc
+/target/
+/build/
+/dist/
+
+# Local, per-machine files. Committed docs never link here (docs_check fails on it).
+/.claude/settings.local.json
+/local/
+*.local.md

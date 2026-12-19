@@ -1,0 +1,39 @@
+# recipes
+
+A collection of recipes, and the tools that turn it into a website: readable in Swedish, Finnish and English, with a shopping list for the recipes you pick.
+
+The site is not built yet. [status.md](docs/roadmap/status.md) shows how far the work has come. The ADRs below say what the site will be. They are Proposed until the owner accepts them.
+
+## What is proposed
+
+| Question | Proposal |
+|---|---|
+| Where the site lives | A public GitHub Pages site, built from this public repository ([ADR 0005](docs/adr/0005-publish-from-a-public-repository-to-a-public.md)) |
+| What builds it | A Python script that needs only the standard library ([ADR 0006](docs/adr/0006-build-the-site-with-a-standard-library-python.md)) |
+| How a recipe is stored | One file per recipe with every language in it, and ingredients named by catalogue id ([ADR 0007](docs/adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)) |
+| How the shopping list works | In the browser, with no server ([ADR 0008](docs/adr/0008-the-shopping-list-lives-in-the-browser-with.md)) |
+| How a recipe gets in | Through the `add-recipe` skill and a pull request ([ADR 0009](docs/adr/0009-recipes-are-added-by-the-add-recipe-skill.md)) |
+| What may be committed | Never the source material; a recipe from the web is rewritten and linked ([ADR 0010](docs/adr/0010-source-material-is-never-committed-web-recipes-are.md)) |
+
+## Find your way
+
+- [docs/README.md](docs/README.md) is the map of the documentation.
+- [docs/architecture.md](docs/architecture.md) says how the parts fit together, and what is not built yet.
+- [CONTRIBUTING.md](CONTRIBUTING.md) holds the workflow and the Definition of Done.
+- [AGENTS.md](AGENTS.md) holds the rules for coding agents.
+
+## Checks
+
+```bash
+python3 tools/docs_check.py --strict
+```
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+Both need only Python 3.11 or later and git.
+
+## Licence
+
+All rights reserved; see [LICENSE](LICENSE). The repository is public so that the site can be published. That grants no right to reuse it.

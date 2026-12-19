@@ -1,0 +1,15 @@
+# Changelog
+
+What each release changed, written for the people who use it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+Rules (from [ADR 0002](docs/adr/0002-documentation-system.md)):
+- An entry is at most three lines. It links the ADR, issue or pull request for detail, and leaves out implementation notes.
+- Sections are Added, Changed, Deprecated, Removed, Fixed and Security.
+- Move Unreleased into a dated version when you release. An Unreleased section that only grows is a design log, and design logs belong in `log.md` and the ADRs.
+
+## [Unreleased]
+
+### Added
+
+- The repository, started from the documentation template: the docs tree, ADRs 0001–0004, the agent files, the docs checker with its tests, and the Claude Code tooling ([ADR 0002](docs/adr/0002-documentation-system.md)).
+- The decisions for the recipe site, as ADRs 0005–0010. They are listed in the [ADR index](docs/adr/README.md#index).

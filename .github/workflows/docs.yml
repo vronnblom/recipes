@@ -1,0 +1,34 @@
+# Docs checks on every push and pull request: the same commands as AGENTS.md
+# "Checks" and the Claude Code Stop hook (docs/components/docs-checker.md).
+name: docs
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: No tracked file is ignored
+        # A committed file that .gitignore matches is one a fresh clone of
+        # someone else's work may silently lack; docs never link to one (P-5).
+        run: |
+          tracked_ignored="$(git ls-files --cached --ignored --exclude-standard)"
+          if [ -n "$tracked_ignored" ]; then
+            echo "Tracked files matched by .gitignore:" >&2
+            echo "$tracked_ignored" >&2
+            exit 1
+          fi
+      - name: Docs check
+        run: python3 tools/docs_check.py --strict
+      - name: Tests of the tools and hooks
+        run: python3 -m unittest discover -s tests -v

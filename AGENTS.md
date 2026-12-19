@@ -1,0 +1,64 @@
+# Agent instructions
+
+This repository holds its owner's recipes and builds the website they are read on: in Swedish, Finnish and English, with a shopping list for the recipes a reader picks. The repository and the site are public, so it must never hold source material or anything else that is not the owner's to publish ([ADR 0010](docs/adr/0010-source-material-is-never-committed-web-recipes-are.md)).
+
+This file holds the rules every coding agent follows. Claude Code reads it through [CLAUDE.md](CLAUDE.md); other agents read it directly. Facts live in [docs/](docs/README.md). This file points at them and never copies them: read the page you touch.
+
+## Map
+
+| Path | What |
+|---|---|
+| `docs/` | The documentation. [docs/README.md](docs/README.md) is the map, and every file there is listed in it. |
+| `docs/adr/` | Decision records: why things are as they are. |
+| `docs/reference/` | Contract pages. Code cites their ids (`P-1`), never their section numbers. |
+| `docs/backlog/` | Open work, one file per item. |
+| `docs/roadmap/status.md` | The status of planned tasks. It is the only place status lives. |
+| `plans/` | Plans, logs and reviews of planned tasks ([plans/README.md](plans/README.md)). |
+| `tools/` | `docs_check.py` (the docs checker) and `scaffold.py` (creates numbered records). |
+| `tests/` | Tests of the tools and the hooks. |
+| `.claude/`, `.github/` | Agent tooling, CI and the PR template. |
+
+The full layout is in [docs/architecture.md](docs/architecture.md#repo-layout).
+
+## Checks
+
+- `python3 tools/docs_check.py --strict`: every docs rule below that a machine can check. The output is `file:line: message`.
+- `python3 -m unittest discover -s tests`: the tools' and hooks' tests.
+
+CI runs the same commands ([.github/workflows/docs.yml](.github/workflows/docs.yml)). A change is ready when they pass and the [Definition of Done](CONTRIBUTING.md#definition-of-done) holds.
+
+## Invariants
+
+Each invariant is a principle in [docs/reference/principles.md](docs/reference/principles.md). Changing one needs an ADR that supersedes the one it names.
+
+- **Docs change in the same commit as the code.** If the code has to deviate from the docs, fix the docs. If the deviation changes a decision, write an ADR (P-2, [ADR 0002](docs/adr/0002-documentation-system.md)).
+- **One home per fact.** Before you write a fact, find its home in [Which page owns what](CONTRIBUTING.md#which-page-owns-what). Anywhere else, link to it (P-1).
+- **Accepted ADRs are not rewritten.** A changed decision gets a new ADR that supersedes the old one. Only an old ADR's Status line changes (P-3, [ADR 0001](docs/adr/0001-record-architecture-decisions.md)).
+- **Agent files hold rules and pointers, not status or history.** This file stays within 120 lines and `CLAUDE.md` within 60 (P-4, [ADR 0003](docs/adr/0003-agent-instructions.md)).
+- **Durable files never cite process records.**
+  - Code, comments and docs cite ADRs, contract ids and docs pages.
+  - They never cite a file in `plans/` or in the audits folder.
+  - No committed file links to an ignored path (P-5).
+- **Cite stable ids, not section numbers.** That means ADR numbers, `P-n`, `DOD-n` and backlog item numbers. The checker fails on an id that does not exist (P-5).
+
+## Change together
+
+- **New top-level file or folder:** add a row to [Repo layout](docs/architecture.md#repo-layout).
+- **New tool in `tools/`:** name it in [docs/architecture.md](docs/architecture.md) and give it a docs page if it has settings.
+- **New checker setting:** describe it in [docs/components/docs-checker.md](docs/components/docs-checker.md).
+- **New hook or skill:** add it to the tables in [.claude/README.md](.claude/README.md).
+- **New status value:** update [status.md](docs/roadmap/status.md#status-values), `tools/docs_check.toml`, the session-start hook and the skills that set the value.
+- **New decision:** add an ADR with `python3 tools/scaffold.py adr "Title"`, and supersede the old ADR if there is one.
+
+## Docs and ADRs
+
+- The writing rules are in [doc-style](docs/conventions/doc-style.md), and the words to use are in the [glossary](docs/glossary.md).
+- Write an ADR when you choose between real alternatives and later changes must respect the choice. The list of cases is in [the ADR README](docs/adr/README.md#when-to-write-one).
+- Status moves in [status.md](docs/roadmap/status.md). History goes in the task's `log.md`, the ADRs and the [CHANGELOG](CHANGELOG.md). It never goes in this file.
+- In your final message, say which docs pages and ADRs you changed, or why none were needed.
+
+## Style
+
+- Commits follow the [commit message rule](docs/conventions/commit-messages.md).
+- Comments explain why (what broke, the trade-off), not what the next line does.
+- Never commit secrets, real personal data, source material or build output ([SECURITY.md](SECURITY.md)).
