@@ -1,0 +1,27 @@
+---
+name: check
+description: Run every check this repository has and explain any failure. Use before committing or pushing, when asked to "run the checks/tests/CI locally", or after the Stop hook blocked and you want the full output.
+---
+
+# Run the checks
+
+Read first: Checks in [AGENTS.md](../../../AGENTS.md#checks). It is the list of commands; this skill does not keep its own copy.
+
+## Procedure
+
+1. **Run each command** listed under Checks in AGENTS.md, from the repository root:
+   - `python3 tools/docs_check.py --strict`;
+   - `python3 -m unittest discover -s tests`;
+   - the project's own commands.
+2. **For each failure**, quote the failing lines. Say what rule they enforce: the docs-checker page lists every check ([docs-checker](../../../docs/components/docs-checker.md#checks)).
+3. **Fix the cause.** Never weaken a check to make it pass:
+   - no wider `scan.exclude`;
+   - no higher budget;
+   - no skipped test.
+
+   If a check is wrong, say so and propose the change to its rule.
+4. **Re-run** until everything passes. If something cannot pass here, say what is missing (a tool, network, hardware).
+
+## Done when
+
+- [ ] Every command has passed, or each one that still fails is reported with its output and the reason.

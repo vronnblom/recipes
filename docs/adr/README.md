@@ -1,0 +1,48 @@
+# Architecture decision records
+
+An ADR records one decision: what forced it, what we chose, and what follows. ADRs are the home of every why. Other pages state the rule and link the ADR.
+
+## When to write one
+
+Write an ADR when you choose between real alternatives and later changes must respect the choice. For example:
+- a new component, dependency or external tool;
+- a format, interface or contract that others rely on;
+- a new secret, user, port or trust boundary;
+- a change to an invariant in [AGENTS.md](../../AGENTS.md#invariants) or a principle, or an exception to one;
+- reversing or narrowing an earlier ADR.
+
+A bug fix, a refactor or a new field does not need one. A decision about one backlog item stays in that item.
+
+## How to write one
+
+1. Run `python3 tools/scaffold.py adr "The decision, in a few words"`. It copies [template.md](template.md) with the next number and the status Proposed, and adds a row to the index below. The `/adr` skill does the same.
+2. Write the Context, Decision and Consequences. Name the alternatives and why they fall short. In Consequences, say what a later change could accidentally break.
+3. Commit the ADR with the change it records. An ADR stays Proposed until its Deciders accept it. Only they change it to Accepted.
+
+## Rules
+
+- **Numbers** run from 0001 without gaps and are never reused. A rejected ADR becomes Withdrawn and keeps its number.
+- **Status** is one of:
+  - `Proposed`;
+  - `Accepted`;
+  - `Withdrawn`;
+  - `Superseded by [NNNN](NNNN-title.md)`.
+
+  The index row shows the same text.
+- **Never rewritten.** Once an ADR is Accepted, only two kinds of edit are allowed:
+  - changing its Status line;
+  - fixing a typo or a broken link.
+- **A changed decision gets a new ADR.** The new ADR lists the old one under Supersedes. Once the new one is Accepted, the old one's Status becomes `Superseded by [NNNN](…)`. To change part of a decision, the new ADR supersedes the old one and restates the parts that still hold. There is no "amended by": a reader should never have to replay a chain.
+- **A clarification** that changes nothing decided is a dated `## Addendum YYYY-MM-DD` section at the end. If you aren't sure whether a change counts as a clarification, it doesn't: write a new ADR.
+- **The title** says what was decided in at most 80 characters, not the topic in general.
+
+`tools/docs_check.py` checks all of these except the content.
+
+## Index
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-record-architecture-decisions.md) | Record decisions as short, immutable, numbered ADRs | Accepted |
+| [0002](0002-documentation-system.md) | One home per fact, checked by a stdlib docs checker | Accepted |
+| [0003](0003-agent-instructions.md) | Agent rules in AGENTS.md, imported by a short CLAUDE.md | Accepted |
+| [0004](0004-work-tiers.md) | Three tiers of process, with status in one table | Accepted |
