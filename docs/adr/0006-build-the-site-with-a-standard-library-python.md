@@ -1,6 +1,6 @@
 # 0006. Build the site with a standard-library Python script
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 - **Deciders:** the repository's owner
 - **Supersedes:** none

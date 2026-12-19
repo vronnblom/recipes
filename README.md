@@ -2,11 +2,11 @@
 
 A collection of recipes, and the tools that turn it into a website: readable in Swedish, Finnish and English, with a shopping list for the recipes you pick.
 
-The site is not built yet. [status.md](docs/roadmap/status.md) shows how far the work has come. The ADRs below say what the site will be. They are Proposed until the owner accepts them.
+The site is not built yet. [status.md](docs/roadmap/status.md) shows how far the work has come. The ADRs below say what the site will be.
 
-## What is proposed
+## What is decided
 
-| Question | Proposal |
+| Question | Decision |
 |---|---|
 | Where the site lives | A public GitHub Pages site, built from this public repository ([ADR 0005](docs/adr/0005-publish-from-a-public-repository-to-a-public.md)) |
 | What builds it | A Python script that needs only the standard library ([ADR 0006](docs/adr/0006-build-the-site-with-a-standard-library-python.md)) |

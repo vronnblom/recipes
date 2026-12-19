@@ -1,6 +1,6 @@
 # 0005. Publish from a public repository to a public GitHub Pages site
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 - **Deciders:** the repository's owner
 - **Supersedes:** none

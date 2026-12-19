@@ -1,6 +1,6 @@
 # 0010. Source material is never committed; web recipes are rewritten and linked
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 - **Deciders:** the repository's owner
 - **Supersedes:** none

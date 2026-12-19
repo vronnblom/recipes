@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-19; review_every: 180 -->
 # Architecture
 
-How the parts of the repository fit together. So far the parts are the documentation system and its checks. The recipe site is proposed in ADRs 0005 to 0010 and not built. [Not built yet](#not-built-yet) lists its parts.
+How the parts of the repository fit together. So far the parts are the documentation system and its checks. The recipe site is decided in ADRs 0005 to 0010 and not built. [Not built yet](#not-built-yet) lists its parts.
 
 ## Components
 

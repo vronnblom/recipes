@@ -25,7 +25,7 @@ Build the website the recipes are read on. It is published with GitHub Pages in 
 
 ## Decisions
 
-Recorded as ADRs. On 2026-12-19 the owner chose among options for 0005, 0006, 0008 and 0009; 0007 and 0010 follow from those choices. All six stay Proposed until the owner accepts them.
+Recorded as ADRs. On 2026-12-19 the owner chose among options for 0005, 0006, 0008 and 0009; 0007 and 0010 follow from those choices. The owner accepted all six on 2026-12-19.
 
 | Question | Decision | ADR |
 |---|---|---|

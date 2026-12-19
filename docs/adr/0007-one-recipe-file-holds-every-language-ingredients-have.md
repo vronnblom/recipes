@@ -1,6 +1,6 @@
 # 0007. One recipe file holds every language; ingredients have catalogue ids
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 - **Deciders:** the repository's owner
 - **Supersedes:** none

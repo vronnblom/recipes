@@ -1,6 +1,6 @@
 # 0008. The shopping list lives in the browser, with no server
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 - **Deciders:** the repository's owner
 - **Supersedes:** none

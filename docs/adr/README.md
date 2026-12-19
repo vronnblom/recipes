@@ -46,9 +46,9 @@ A bug fix, a refactor or a new field does not need one. A decision about one bac
 | [0002](0002-documentation-system.md) | One home per fact, checked by a stdlib docs checker | Accepted |
 | [0003](0003-agent-instructions.md) | Agent rules in AGENTS.md, imported by a short CLAUDE.md | Accepted |
 | [0004](0004-work-tiers.md) | Three tiers of process, with status in one table | Accepted |
-| [0005](0005-publish-from-a-public-repository-to-a-public.md) | Publish from a public repository to a public GitHub Pages site | Proposed |
-| [0006](0006-build-the-site-with-a-standard-library-python.md) | Build the site with a standard-library Python script | Proposed |
-| [0007](0007-one-recipe-file-holds-every-language-ingredients-have.md) | One recipe file holds every language; ingredients have catalogue ids | Proposed |
-| [0008](0008-the-shopping-list-lives-in-the-browser-with.md) | The shopping list lives in the browser, with no server | Proposed |
-| [0009](0009-recipes-are-added-by-the-add-recipe-skill.md) | Recipes are added by the add-recipe skill and reviewed in a pull request | Proposed |
-| [0010](0010-source-material-is-never-committed-web-recipes-are.md) | Source material is never committed; web recipes are rewritten and linked | Proposed |
+| [0005](0005-publish-from-a-public-repository-to-a-public.md) | Publish from a public repository to a public GitHub Pages site | Accepted |
+| [0006](0006-build-the-site-with-a-standard-library-python.md) | Build the site with a standard-library Python script | Accepted |
+| [0007](0007-one-recipe-file-holds-every-language-ingredients-have.md) | One recipe file holds every language; ingredients have catalogue ids | Accepted |
+| [0008](0008-the-shopping-list-lives-in-the-browser-with.md) | The shopping list lives in the browser, with no server | Accepted |
+| [0009](0009-recipes-are-added-by-the-add-recipe-skill.md) | Recipes are added by the add-recipe skill and reviewed in a pull request | Accepted |
+| [0010](0010-source-material-is-never-committed-web-recipes-are.md) | Source material is never committed; web recipes are rewritten and linked | Accepted |

@@ -1,6 +1,6 @@
 # 0009. Recipes are added by the add-recipe skill and reviewed in a pull request
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 - **Deciders:** the repository's owner
 - **Supersedes:** none
