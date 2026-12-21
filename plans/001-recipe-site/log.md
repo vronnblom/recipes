@@ -92,3 +92,54 @@ An addition to the WS 2 entry above, which was written before the merge.
   - Both of the owner's settings are now in place, so WS 3 has no step to wait for.
   - The `deploy` job warns that `actions/deploy-pages@v4` targets Node.js 20, which the runners are retiring. It still ran. Raise the action's version when a newer one is out.
 - **Follow-ups:** none.
+
+## WS 3: Shopping list (2026-12-21)
+
+- **PR:** [#7](https://github.com/vronnblom/recipes/pull/7)
+- **Landed:**
+  - `site/static/shopping-list.js`, the module that adds up, and `tests/js/shopping-list.test.js`. The 26 Node tests were written first and failed on the missing module. They cover every case the plan names, and the stored list, the link and the text.
+  - `site/static/shopping-list-page.js`, the part a reader sees: the button on each index card and recipe page, the servings control, the count in the header and the list's page.
+  - The build writes `<language>/shopping-list.html` from three new templates, with 25 new site texts in the four languages. `python3 tools/build_site.py` prints `build_site: OK (21 page(s), 3 recipe(s), 4 language(s)) in _site/`.
+  - The Stop hook and the `docs` workflow run `node --test tests/js/*.test.js`. The workflow gets Node 22 from `actions/setup-node`.
+  - The docs: the component page `shopping-list.md` with the stored list and the link, the readers' guide `use-the-shopping-list.md`, and the build script's page, the architecture page, the preview guide, troubleshooting, `AGENTS.md`, the README and the CHANGELOG.
+  - **D-5 holds on the branch.** The Node tests show it on a small data file. `test_the_repository_adds_up` shows it on the site's own: the pea soup for six and the salmon soup for eight give 4 onions on one line, and no salt until `s=salt` adds it. 74 Python tests pass on 3.11 and 3.13.
+  - **D-6, checked by hand** in Chromium, on the built site served under `/recipes/`:
+    - The pea soup was picked on the English index, and the salmon soup on its own page at 8 servings. On the list, salt was added, the onion ticked, the potatoes removed and the pea soup set to 5. After a reload the list was the same: the recipes, each amount, the tick and what was left off.
+    - **Copy link** gave `…/en/shopping-list.html#list=1&r=artsoppa.5,lohikeitto.8&s=salt&x=potato&t=onion`. A browser profile with no list opened it and showed the same list. It kept it after a reload, and the address had lost its fragment.
+  - **Also checked by hand:**
+    - a link opened over another list asks before it replaces it, the language switcher carries the link until the reader chooses, and the list is the same in Russian, with dl shown as ml;
+    - `#list=2&…` and a link cut short are refused, and the reader's own list stays;
+    - a tick, a removal and a change of servings work from the keyboard, and the focus stays on the item;
+    - a pick in one tab shows in another, and the Back button shows the list as it now is;
+    - without scripts, or with storage refused, no button shows and the list's page says why;
+    - a refused copy shows the text to copy by hand, and a missing data file shows a message;
+    - at 390 pixels wide no page scrolls sideways, in the light and the dark colours, in English and in Russian;
+    - no request failed and the console stayed empty.
+- **Deviations:**
+  - **"By hand" was a script.** The session drove Chromium with Playwright, which the session's machine has, and read the screenshots. The script is not in the repository, and no browser test was added to CI, as the plan says. The preview guide has the same steps for a person.
+  - **The text carries no version.** The plan gives one to "local storage, the shared link and copy as text". Nothing reads the text back, and ADR 0008 asks for a version on the stored list and the link only.
+  - **Rules the plan did not list:**
+    - a count is rounded up to whole pieces;
+    - an ingredient measured in two dimensions is one line with both amounts;
+    - a sum written in two units is shown in the larger;
+    - an item the reader removes joins the staples under "Left off the list", where it can be put back;
+    - the list drops a tick, a removal or an added staple once no picked recipe uses the ingredient.
+  - **A link never replaces a list unasked.** ADR 0008 says a link gives a copy. With a list already in the browser, the page asks which one to keep.
+  - **A button that clears the list,** with a question first. The plan names ticking and removing only.
+  - **The page's words are in the page, not in the data file.** The build writes each text into `list.html`, and the repeated parts as `<template>` elements. So the data file's shape did not change, and the build still escapes every word.
+  - **The servings control on a recipe page changes the list only,** not the amounts on the page. That is backlog item 005.
+  - **Without Node the Stop hook warns and does not block.** Nothing in the tree can fix a missing Node, and CI runs the tests.
+  - **`shopping-list-page.js` has no automated test,** like the start page's script. ADR 0008 asks for tests of the adding-up module only.
+  - **Files beyond the plan's list:** `tools/build_site.py`, `site/texts.toml`, `tests/test_build_site.py` and `tests/test_hooks.py`; the docs pages above; `SECURITY.md`, `CONTRIBUTING.md`, `CLAUDE.md`, `.claude/README.md`, the `check` skill and the PR template, which name the checks.
+  - **No ADR.** Each choice above stays inside ADR 0008.
+- **Notes for the next workstage:**
+  - **CI ran the Node tests on this pull request.** The `docs` workflow's [run 50814358460](https://github.com/vronnblom/recipes/actions/runs/50814358460) passed, with "Tests of the shopping list's script" among its steps. It was the first run with `actions/setup-node`.
+  - **WS 4:** an ingredient the skill adds to the catalogue is on the list at once, through the data file. Whether it is a `staple` decides if a reader is asked to buy it, so the skill has to set that with care.
+  - **WS 5, the service worker:** the list's page fetches `<language>/shopping-list.json` each time it opens. Offline it needs that file, the page and the two scripts from the cache. Until then the page says that the list could not be loaded. The architecture page lists offline use under "Also not built": remove that line with the worker.
+  - **WS 5, the search:** follow the same split. A module that never touches the page gets Node tests in `tests/js/`, and a second file does the page. The search has to fold Cyrillic case.
+  - **A new script is a line in `page.html`,** and `test_every_page_of_a_language_leads_to_the_shopping_list` names the scripts a page loads, in order. Change the two together.
+  - **WS 5, print:** hide `.pick`, `.list-link` and the language switcher. The stylesheet's `[hidden]` rule must keep its `!important`.
+  - **`node --test` takes files, not a folder,** on Node 22. The Stop hook lists the files itself, because it runs no shell.
+  - **The list's formats are at version 1.** `VERSION` is in `shopping-list.js`, and the component page says what raising it asks for.
+  - **No recipe has a photo yet,** so a card with a photo and a button was not looked at.
+- **Follow-ups:** backlog item 005, scaling the amounts on a recipe page with the servings.
