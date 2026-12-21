@@ -52,7 +52,8 @@ Proposed in this plan, and not asked one by one. Approving the plan settles them
 | 2 | Build script, pages and the Pages workflow | Done | [#5](https://github.com/vronnblom/recipes/pull/5) |
 | 3 | Shopping list | Done | [#7](https://github.com/vronnblom/recipes/pull/7) |
 | 4 | The add-recipe skill | In review | [#8](https://github.com/vronnblom/recipes/pull/8) |
-| 5 | Finding recipes, offline use and print | In review | [#9](https://github.com/vronnblom/recipes/pull/9) |
+| 5 | Finding recipes, offline use and print | Done | [#9](https://github.com/vronnblom/recipes/pull/9) |
+| 6 | Show D-7 and settle what the review left with the owner | Not started | — |
 
 ### WS 1: Recipe format, ingredient catalogue and recipe checker
 
@@ -161,3 +162,26 @@ Changes to the plan after it was approved, dated, each with its reason.
 - **Change:** WS 2's "Before it starts" reads: the owner sets Pages to deploy from GitHub Actions. The repository may stay private. Where the Decisions table says "Public repository", read it with the addendum to ADR 0005.
 - **Reason:** the owner asked for it on 2026-12-21, during WS 1. The owner's GitHub plan publishes Pages from a private repository. The site and its address do not change, so D-4 stands.
 - **What does not change:** source material is never committed (ADR 0010). The owner confirmed that on the same day.
+
+### 2026-12-21: The task review adds WS 6
+
+- **Change:** a sixth workstage, below. WS 5's row is Done. WS 4's row stays In review until WS 6 links the three pull requests.
+- **Reason:** the review of 2026-12-21 did not pass ([review.md](review.md)). D-7 is not shown (R-1), and four choices rest on an ADR that does not state them (R-7). What else the review found is fixed on its branch, or is backlog items 008 to 012.
+
+#### WS 6: Show D-7 and settle what the review left with the owner
+
+- **Goal:** the `add-recipe` skill has added a recipe from each kind of input, and every choice the task made is one the owner has accepted.
+- **Before it starts:** the owner runs `/add-recipe` three times, each in a session of its own: with a photo of a recipe, with typed text and with a link. Each session opens its own pull request.
+- **Scope:**
+  - a log entry that links the three pull requests, and says of each that its diff holds no source material and that the checks passed on it;
+  - what the three runs showed wrong or missing in the skill, its guide or troubleshooting, corrected where it is small. The rest becomes backlog items;
+  - with the owner, each point of R-7: photos kept when they are first seen, how the service worker renews its copy, the form of a search in an address, the Node tests of the search, and US butter in the skill. Each ends as an addendum to its ADR, a new ADR, or a line in the log that says the owner wants none;
+  - WS 4's row set to Done.
+
+  **Out of scope:** backlog items 008 to 012, and any change to the recipe format.
+- **Files:** `plans/001-recipe-site/log.md`, `docs/adr/`, and where the runs ask for it `.claude/skills/add-recipe/SKILL.md`, `docs/guides/add-a-recipe.md` and `docs/operations/troubleshooting.md`.
+- **Tests first:** none of its own, as in WS 4. A change to a tool comes with its test.
+- **Checked by hand:** the owner opens the published site on the phone they cook with: a recipe, the shopping list, and both again without a connection. The review ran Chromium only. What they see goes in the log.
+- **Docs:** the ADRs or addenda above, and the pages the corrections touch.
+- **Done when:** D-7.
+
