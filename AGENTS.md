@@ -9,15 +9,16 @@ This file holds the rules every coding agent follows. Claude Code reads it throu
 | Path | What |
 |---|---|
 | `recipes/`, `catalogue/`, `site.toml` | The recipe files, the catalogue (ingredients, store sections, units and tags) and the site settings. Their format is [recipe-format](docs/reference/recipe-format.md). |
+| `site/` | The site's own texts, the page templates and the static files ([build-script](docs/components/build-script.md)). |
 | `docs/` | The documentation. [docs/README.md](docs/README.md) is the map, and every file there is listed in it. |
 | `docs/adr/` | Decision records: why things are as they are. |
 | `docs/reference/` | Contract pages. Code cites their ids (`P-1`, `RF-3`), never their section numbers. |
 | `docs/backlog/` | Open work, one file per item. |
 | `docs/roadmap/status.md` | The status of planned tasks. It is the only place status lives. |
 | `plans/` | Plans, logs and reviews of planned tasks ([plans/README.md](plans/README.md)). |
-| `tools/` | `docs_check.py` (the docs checker), `recipe_check.py` (the recipe checker) and `scaffold.py` (creates numbered records). |
+| `tools/` | `docs_check.py` (the docs checker), `recipe_check.py` (the recipe checker), `build_site.py` (builds the site into `_site/`) and `scaffold.py` (creates numbered records). |
 | `tests/` | Tests of the tools and the hooks. |
-| `.claude/`, `.github/` | Agent tooling, CI and the PR template. |
+| `.claude/`, `.github/` | Agent tooling, CI, the Pages workflow and the PR template. |
 
 The full layout is in [docs/architecture.md](docs/architecture.md#repo-layout).
 
@@ -25,7 +26,7 @@ The full layout is in [docs/architecture.md](docs/architecture.md#repo-layout).
 
 - `python3 tools/docs_check.py --strict`: every docs rule below that a machine can check. The output is `file:line: message`.
 - `python3 tools/recipe_check.py`: the settings, the catalogue and every recipe file against the [recipe format](docs/reference/recipe-format.md). Each message ends with the rule's id.
-- `python3 -m unittest discover -s tests`: the tools' and hooks' tests.
+- `python3 -m unittest discover -s tests`: the tools' and hooks' tests. They build the site from the repository's recipes, so a broken build fails here.
 
 CI runs the same commands ([.github/workflows/docs.yml](.github/workflows/docs.yml)). A change is ready when they pass and the [Definition of Done](CONTRIBUTING.md#definition-of-done) holds.
 
@@ -50,8 +51,12 @@ Each invariant is a principle in [docs/reference/principles.md](docs/reference/p
 - **New docs checker setting:** describe it in [docs/components/docs-checker.md](docs/components/docs-checker.md).
 - **New hook or skill:** add it to the tables in [.claude/README.md](.claude/README.md).
 - **New status value:** update [status.md](docs/roadmap/status.md#status-values), `tools/docs_check.toml`, the session-start hook and the skills that set the value.
-- **The recipe format:** [recipe-format](docs/reference/recipe-format.md), `tools/recipe_check.py` and its tests, and every recipe file ([ADR 0007](docs/adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)).
+- **The recipe format:** [recipe-format](docs/reference/recipe-format.md), `tools/recipe_check.py` and its tests, `tools/build_site.py`, and every recipe file ([ADR 0007](docs/adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)).
+- **New site text:** add it to `site/texts.toml` in every site language, to `TEXT_KEYS` in `tools/build_site.py`, and to the table in [build-script](docs/components/build-script.md#the-sites-own-texts).
+- **A template or the stylesheet:** build the site and look at it in a browser ([Preview the site](docs/guides/preview-the-site.md)). No check can tell whether a page looks right.
+- **The output folder:** `OUT` in `tools/build_site.py`, `.gitignore` and the Pages workflow ([ADR 0006](docs/adr/0006-build-the-site-with-a-standard-library-python.md)).
 - **New unit:** add it to `catalogue/units.toml` and to the [Units](docs/reference/recipe-format.md#units) table.
+- **New site language:** add it to `site.toml`, then to every text the recipe check and the build name.
 - **New decision:** add an ADR with `python3 tools/scaffold.py adr "Title"`, and supersede the old ADR if there is one.
 
 ## Docs and ADRs

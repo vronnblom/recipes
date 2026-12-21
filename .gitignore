@@ -9,3 +9,8 @@ __pycache__/
 /.claude/settings.local.json
 /local/
 *.local.md
+
+# The built site. tools/build_site.py writes it, and the Pages workflow uploads it (ADR 0006).
+/_site/
+# What a build leaves beside it when it is killed halfway.
+/_site.*/

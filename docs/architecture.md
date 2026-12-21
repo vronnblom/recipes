@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-21; review_every: 180 -->
 # Architecture
 
-How the parts of the repository fit together. So far the parts are the documentation system with its checks, and the recipes with theirs. The site that shows the recipes is decided in ADRs 0005 to 0010 and not built. [Not built yet](#not-built-yet) lists its parts.
+How the parts of the repository fit together. The parts are the documentation system with its checks, the recipes with theirs, and the build script that turns the recipes into the published site. The shopping list and the `add-recipe` skill are decided and not built: [Not built yet](#not-built-yet) lists them.
 
 ## Components
 
@@ -12,6 +12,8 @@ How the parts of the repository fit together. So far the parts are the documenta
 | The scaffolder | Creates numbered records from their templates and registers them. | [docs-checker](components/docs-checker.md#the-scaffolder) |
 | Recipe files and the catalogue | Hold each recipe once, in every site language, with ingredients named by catalogue id. | [recipe-format](reference/recipe-format.md) |
 | The recipe checker | Refuses a setting, a catalogue entry or a recipe file that breaks the recipe format. | [recipe-checker](components/recipe-checker.md) |
+| The build script | Writes the site from the recipe files: a start page, and an index and a page per recipe in each site language. | [build-script](components/build-script.md) |
+| The Pages workflow | Runs the build script on every push to `main` and publishes the result with GitHub Pages. | [build-script](components/build-script.md#files) |
 | Agent files | Give every coding agent the rules and pointers it needs each session. | [ADR 0003](adr/0003-agent-instructions.md) |
 | Claude Code tooling | Runs the checkers at the right moments and guards against risky commands. | [.claude/README.md](../.claude/README.md) |
 | CI | Runs the same checks on every push and pull request. | [.github/workflows/docs.yml](../.github/workflows/docs.yml) |
@@ -21,6 +23,7 @@ The tools in `tools/`:
 - `tools/docs_check.py` checks the docs. Its settings are in `tools/docs_check.toml`.
 - `tools/scaffold.py` creates ADRs, backlog items and planned tasks.
 - `tools/recipe_check.py` checks the site settings, the catalogue and the recipe files.
+- `tools/build_site.py` builds the site into `_site/`. It reads the recipes through the recipe checker, and its own texts and templates from `site/`.
 
 ## Data flow
 
@@ -41,6 +44,19 @@ review ───────► a person (or the review skill) reads the page ag
 
 The docs checker cannot tell whether the words are still true, and the recipe checker cannot tell whether a translation is right. The last step stays human.
 
+The tests build the site from the repository's own recipes, so a change that breaks the build fails the Stop hook and CI.
+
+A merged change reaches a reader like this:
+
+```text
+main ──► Pages workflow: build_site.py ──► _site/ ──► GitHub Pages ──► reader's browser
+              │
+              ├─ recipe check fails, or a site text lacks a language: nothing is built
+              └─ a link would break under the site's path: nothing is built
+```
+
+A build that fails deploys nothing, and the published site stays as it was.
+
 ## Repo layout
 
 Every tracked top-level entry has a row here. `docs_check.py` fails on an entry that is missing and on a row for an entry that does not exist.
@@ -50,8 +66,8 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 | `.claude/` | Claude Code hooks, rules, skills and agents ([.claude/README.md](../.claude/README.md)) |
 | `.editorconfig` | Editor settings: UTF-8, LF, final newline |
 | `.gitattributes` | LF line endings for every text file |
-| `.github/` | The CI workflow, the PR template and the issue templates |
-| `.gitignore` | Build output and local files. Committed docs never link into ignored paths. |
+| `.github/` | The CI workflow, the Pages workflow, the PR template and the issue templates |
+| `.gitignore` | Build output, such as `_site/`, and local files. Committed docs never link into ignored paths. |
 | `AGENTS.md` | Rules and pointers for every coding agent |
 | `CHANGELOG.md` | What each release changed, for its users |
 | `CLAUDE.md` | Imports `AGENTS.md` and adds what is specific to Claude Code |
@@ -63,28 +79,24 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 | `docs/` | The documentation ([map](README.md)) |
 | `plans/` | Plans, logs and reviews of planned tasks ([plans/README.md](../plans/README.md)) |
 | `recipes/` | One folder per recipe: its recipe file and its photos ([recipe-format](reference/recipe-format.md#the-recipe-file)) |
+| `site/` | What the build script makes pages from, beside the recipes: the site's own texts, the page templates and the static files ([build-script](components/build-script.md#files)) |
 | `site.toml` | The site settings: the site languages and the photo limit |
 | `tests/` | Tests of the tools and the hooks |
-| `tools/` | The docs checker, its settings, the scaffolder and the recipe checker |
+| `tools/` | The docs checker, its settings, the scaffolder, the recipe checker and the build script |
 
 ## Not built yet
 
-The site that shows the recipes. Each part is described in the ADR beside it, and gets its row under Components when it exists.
+Two parts of the site. Each is described in the ADR beside it, and gets its row under Components when it exists.
 
 | Part | What it will do | ADR |
 |---|---|---|
-| The build script, `tools/build_site.py` | Writes the pages for each language and the shopping list's data file | [ADR 0006](adr/0006-build-the-site-with-a-standard-library-python.md) |
-| The Pages workflow | Builds the site from `main` and deploys it to GitHub Pages | [ADR 0005](adr/0005-publish-from-a-public-repository-to-a-public.md) |
-| The shopping list | Adds up the ingredients of the recipes a reader picks, in the browser | [ADR 0008](adr/0008-the-shopping-list-lives-in-the-browser-with.md) |
+| The shopping list | Adds up the ingredients of the recipes a reader picks, in the browser. The build script already writes its [data file](components/build-script.md#the-data-file). | [ADR 0008](adr/0008-the-shopping-list-lives-in-the-browser-with.md) |
 | The `add-recipe` skill | Turns a photo, a note or a link into a recipe file and a pull request | [ADR 0009](adr/0009-recipes-are-added-by-the-add-recipe-skill.md) |
 
-The planned flow, once they exist:
+How a recipe will get in, once the skill exists:
 
 ```text
-photo, note or link ──► add-recipe skill ──► recipe file + catalogue entries ──► pull request
-                                                                                      │ review, merge
-                                                                                      ▼
-reader's browser ◄── GitHub Pages ◄── Pages workflow: recipe check, then build ◄──── main
+photo, note or link ──► add-recipe skill ──► recipe file + catalogue entries ──► pull request ──► review, merge ──► main
 ```
 
 Also not built:

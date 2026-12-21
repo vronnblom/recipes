@@ -1,0 +1,126 @@
+# The site's own texts: every word on a page that comes from neither a recipe
+# file nor the catalogue. Each has one entry per site language (ADR 0007).
+# docs/components/build-script.md lists the keys, and tools/build_site.py
+# stops on a text that lacks a language.
+
+# Each language's name in that language, for the language switcher.
+[language_name]
+sv = "Svenska"
+fi = "Suomi"
+en = "English"
+ru = "Русский"
+
+[site_title]
+sv = "Recept"
+fi = "Reseptit"
+en = "Recipes"
+ru = "Рецепты"
+
+# What a screen reader calls the language switcher.
+[language_switcher]
+sv = "Språk"
+fi = "Kieli"
+en = "Language"
+ru = "Язык"
+
+[skip_to_content]
+sv = "Hoppa till innehållet"
+fi = "Siirry sisältöön"
+en = "Skip to the content"
+ru = "Перейти к содержанию"
+
+[no_recipes]
+sv = "Här finns inga recept ännu."
+fi = "Täällä ei ole vielä reseptejä."
+en = "There are no recipes here yet."
+ru = "Здесь пока нет рецептов."
+
+# A fact is shown label first, like an ingredient line, so that no word
+# changes its form with the number.
+[servings]
+sv = "Portioner"
+fi = "Annoksia"
+en = "Servings"
+ru = "Порций"
+
+[active_time]
+sv = "Arbetstid"
+fi = "Työaika"
+en = "Active time"
+ru = "Активное время"
+
+[total_time]
+sv = "Total tid"
+fi = "Kokonaisaika"
+en = "Total time"
+ru = "Общее время"
+
+# Abbreviations, which read the same after any number.
+[hours_short]
+sv = "h"
+fi = "h"
+en = "h"
+ru = "ч"
+
+[minutes_short]
+sv = "min"
+fi = "min"
+en = "min"
+ru = "мин"
+
+# How the language writes a number: "2,5" or "2.5" (RF-21).
+[decimal_mark]
+sv = ","
+fi = ","
+en = "."
+ru = ","
+
+[ingredients]
+sv = "Ingredienser"
+fi = "Ainekset"
+en = "Ingredients"
+ru = "Ингредиенты"
+
+[method]
+sv = "Gör så här"
+fi = "Valmistus"
+en = "Method"
+ru = "Приготовление"
+
+[notes]
+sv = "Tips"
+fi = "Vinkit"
+en = "Notes"
+ru = "Советы"
+
+# Where a recipe came from (ADR 0010). The label stands before one of the
+# texts below it. {name}, {title} and {author} are filled in from the recipe.
+[source]
+sv = "Källa"
+fi = "Lähde"
+en = "Source"
+ru = "Источник"
+
+[source_own]
+sv = "Eget recept"
+fi = "Oma resepti"
+en = "Our own recipe"
+ru = "Собственный рецепт"
+
+[source_person]
+sv = "Recept från {name}"
+fi = "Reseptin antoi {name}"
+en = "Recipe from {name}"
+ru = "Автор рецепта: {name}"
+
+[source_person_unnamed]
+sv = "Ett recept vi har fått"
+fi = "Saatu resepti"
+en = "A recipe we were given"
+ru = "Рецептом с нами поделились"
+
+[source_book]
+sv = "{title} av {author}"
+fi = "{author}: {title}"
+en = "{title} by {author}"
+ru = "{author}, «{title}»"

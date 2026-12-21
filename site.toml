@@ -1,8 +1,10 @@
 # The settings of the recipe site. Each key is described in
 # docs/reference/recipe-format.md, and tools/recipe_check.py checks the file.
 
-# The site languages, by code. Every text in the catalogue and in a recipe
-# file has an entry for each one (ADR 0007).
+# The site languages, by code. Every text in the catalogue, in a recipe file
+# and in site/texts.toml has an entry for each one (ADR 0007).
+# The order matters: the site offers them in this order, and the first is
+# the one a reader gets whose browser asks for none of them.
 languages = ["sv", "fi", "en", "ru"]
 
 [photos]

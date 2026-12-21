@@ -1,0 +1,150 @@
+<!-- last_reviewed: 2026-12-21; review_every: 180 -->
+# Build script
+
+`tools/build_site.py` turns the recipe files into the website: a start page, and for each site language an index and a page per recipe ([ADR 0006](../adr/0006-build-the-site-with-a-standard-library-python.md)). The Pages workflow runs it on every push to `main` and publishes what it writes ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)). It needs only Python 3.11 or later. It writes to the output folder, and to a temporary folder beside it that it removes. A build that fails leaves the output folder as it was, so half a site is never published.
+
+## How it works
+
+```text
+recipe_check.load ───► the collection, or its problems: stop
+        │
+site/texts.toml ─────► the site's own texts, checked for every site language: stop on a gap
+site/templates/ ─────► the page templates
+        │
+        ▼
+a new folder beside the output folder:
+    index.html                       the start page
+    <language>/index.html            the index of a language
+    <language>/<slug>/index.html     a recipe in a language
+    <language>/shopping-list.json    the shopping list's data file
+    photos/<slug>/<photo>            each photo a recipe lists, copied as it is
+    static/                          site/static/, copied as it is
+        │
+        ▼
+every link in every page is checked: stop on a broken one, and delete the new folder
+        │
+        ▼
+the new folder takes the place of the output folder
+```
+
+Run it from the repository root:
+
+```bash
+python3 tools/build_site.py
+```
+
+[Preview the site](../guides/preview-the-site.md) says how to look at the result in a browser.
+
+What a page shows:
+
+- **The same recipe has the same address in every language** but for the language's folder: `sv/artsoppa/` and `fi/artsoppa/` ([ADR 0007](../adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). The language switcher on a recipe leads to that recipe in each language. On an index it leads to the other indexes.
+- **An index** lists the recipes by title in its language, each with its main photo, its description, its total time and its tags.
+- **A recipe page** shows its main photo under the heading, and any other photo after the notes.
+- **An ingredient line** shows the name, then the amount, then the note, in the unit and with the decimal mark of the language. The rules are RF-18 to RF-21 in the [recipe format](../reference/recipe-format.md#how-an-ingredient-is-shown).
+- **A time** is shown in hours and minutes: 840 minutes is `14 h`.
+- **The source** stands at the end of every recipe page ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)). A web recipe links to its address, and the link's words are the source's `title`, or the host's name without one.
+
+## Links
+
+Every address inside the site is relative to the page it is on: `../../static/site.css`, never `/static/site.css`. So the site works at whatever path it is served under, and there is no base-path setting to keep in step with the site's address (ADR 0005).
+
+The build checks every `href` and `src` of the pages it wrote, and fails on:
+
+- an address that starts with `/`;
+- an address that leaves the built tree, or leads to no file in it;
+- anything but a link (`<a>`) that points at another host, because a page loads nothing from one.
+
+## The start page
+
+`index.html` at the site's address belongs to no language. Its script, `static/language.js`, sends the reader on to:
+
+1. the language they chose last, if there is one;
+2. else the first language their browser asks for that is a site language;
+3. else the first site language in `site.toml`.
+
+A click on a language's link is a choice, on the start page or in the language switcher. It is kept in the browser's local storage, under `recipes.language`, and nowhere else. Opening a page in another language is not a choice. Without scripts the start page lists the languages as links.
+
+## Output
+
+- Each problem is one line. A problem in a recipe is the [recipe checker](recipe-checker.md#output)'s own line. A problem in a site text or a template starts with `<path>:<line>:`, and a broken link with the page it is on.
+- The last line is `build_site: OK (<n> page(s), <m> recipe(s), <k> language(s)) in <folder>`, or `build_site: <n> error(s), nothing built`.
+- The exit code is 0 when the site was built and 1 when it was not. It is 2 when the script itself failed, with the message on standard error.
+
+## Settings
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `--root DIR` | the repository the script is in | The folder that holds `site.toml`, `catalogue/`, `recipes/` and `site/`. The tests use it. |
+| `--out DIR` | `_site/` in the root | The output folder. The build empties it first, and refuses a folder that holds files it did not write. |
+
+The site languages and their order come from `site.toml`, which the [recipe format](../reference/recipe-format.md#settings) describes.
+
+## The site's own texts
+
+`site/texts.toml` holds every word on a page that comes from neither a recipe file nor the catalogue. Each key is a table with one entry per site language, like a text in a recipe file. The build stops on a key the script does not know (`TEXT_KEYS`), on a known key that is missing, and on an entry that is missing, empty or in a language the site lacks.
+
+| Key | Where it is shown |
+|---|---|
+| `language_name` | The language's own name, in the language switcher and on the start page. The entry for `fi` is "Suomi", in every language. |
+| `site_title` | The header, the browser's tab and the heading of the index |
+| `language_switcher` | What a screen reader calls the language switcher |
+| `skip_to_content` | The link a keyboard reaches first, which jumps over the header |
+| `no_recipes` | An index with no recipe on it |
+| `servings`, `active_time`, `total_time` | The labels of a recipe's facts. The number follows the label, so no word changes its form with it. |
+| `hours_short`, `minutes_short` | The abbreviations after a time |
+| `decimal_mark` | How the language writes a number: `,` or `.` (RF-21) |
+| `ingredients`, `method`, `notes` | The headings on a recipe page |
+| `source` | The label before a recipe's source |
+| `source_own` | The source of a recipe of your own |
+| `source_person` | The source of a recipe a person gave you. The build puts the name where `{name}` stands, and stops on an entry without it. |
+| `source_person_unnamed` | The same, when the recipe names no one |
+| `source_book` | The source of a recipe from a book, with `{title}` and `{author}` in the same way |
+
+The docs checker fails on a key in `site/texts.toml` that this page does not name.
+
+## The data file
+
+`<language>/shopping-list.json` holds what the shopping list adds up from, in that language ([ADR 0008](../adr/0008-the-shopping-list-lives-in-the-browser-with.md)). It changes together with the script that reads it.
+
+| Key | Holds |
+|---|---|
+| `language` | The language's code |
+| `decimal_mark` | The language's decimal mark |
+| `sections` | A list of the store sections in the order of the shop, each with its `id` and its `name` |
+| `units` | Each unit by id: its `dimension`, its `factor`, its `label`, and `show_as` where the language shows it as another unit |
+| `ingredients` | Each ingredient by id: its `name`, its `section` and whether it is a `staple` |
+| `recipes` | Each recipe by slug: its `title`, its `servings` and its `ingredients`, each with its `id` and, where it has them, its `quantity` and `unit` as the recipe file has them |
+
+## Files
+
+| Path | What |
+|---|---|
+| `tools/build_site.py` | The build script |
+| `site/texts.toml` | The site's own texts |
+| `site/templates/page.html` | The shell of every page in a language: the head, the header and the language switcher |
+| `site/templates/start.html` | The start page |
+| `site/templates/index.html`, `site/templates/card.html` | The index, and one recipe on it |
+| `site/templates/recipe.html` | A recipe page |
+| `site/static/site.css` | The stylesheet |
+| `site/static/language.js` | The start page's script, which also remembers a chosen language |
+| `_site/` | The output folder. Git ignores it. |
+| `.github/workflows/pages.yml` | The Pages workflow: it builds, uploads `_site/` and deploys |
+| `tests/test_build_site.py` | The build exercised on a small collection with two site languages, and on the repository's own recipes |
+
+A template is filled by Python's `string.Template`: `$name` is a place the script fills. The script escapes every text it puts there, and builds the repeated parts (an ingredient line, a step, a tag) itself.
+
+## Pitfalls
+
+- **A link that starts with `/` works on a preview and breaks on the published site,** which is served under `/recipes/`. The build fails on one, and `test_every_link_resolves_under_the_base_path` resolves every link under that path.
+- **A page beside the recipes needs a dot in its name.** A slug is any lower-case word, so a page at `<language>/list/` would take the address of a recipe called `list`. A slug can't hold a dot, so `<language>/shopping-list.json` is safe.
+- **A new site text needs three places:** `site/texts.toml`, `TEXT_KEYS` in the script, and the table above. The build names the first two when they disagree, and the docs checker the third.
+- **A `$` in a template starts a placeholder.** Write `$$` for a dollar sign. A placeholder the script does not fill stops the build.
+- **The output folder is emptied before each build.** The script leaves a `.build_site` file in a folder it wrote, and refuses to empty a folder without one. Never point `--out` at a folder you keep things in.
+- **A build that is killed leaves its temporary folder,** `_site.<letters>/`, beside the output folder. Git ignores it. Delete it.
+- **The link check reads only `href` and `src`.** It can't see what a script fetches, or what the stylesheet loads with `url()` or `@import`. Whether a page loads nothing from another host (ADR 0005) stays with review for those.
+- **The site's path, `/recipes/`, is written in four places:** the README, the [preview guide](../guides/preview-the-site.md#4-check-it-under-the-sites-path), `ADDRESS` in the tests and ADR 0005. No setting holds it, because no page needs it. Change them together when the address changes.
+- **The output folder, `.gitignore` and the Pages workflow name the same folder** (ADR 0006). `test_the_output_folder_is_ignored_and_is_what_pages_uploads` holds them together.
+- **The index sorts by letter code, not by a language's alphabet.** That puts å, ä and ö after z, as Swedish and Finnish do, but ä before å, and Russian ё after я.
+- **The tests use two site languages, not the site's four.** A build that names a language in the code passes on the repository and fails there.
+- **No test runs the start page's script.** It was checked by hand in a browser. Check it again when you change it: [Preview the site](../guides/preview-the-site.md#3-check-the-start-page).
+- **The build can't tell whether a page looks right.** Look at it in a browser before you merge a change to a template or the stylesheet.

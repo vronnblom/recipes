@@ -16,6 +16,7 @@ Report a vulnerability privately, with **Report a vulnerability** on the reposit
 
 ## What the tools do
 
-- The docs checker, the recipe checker and the hooks read files, and the docs checker and the hooks run `git`. They make no network calls and send nothing anywhere.
+- The docs checker, the recipe checker and the hooks read files, and the docs checker and the hooks run `git`. The build script reads the same files, and writes only its output folder and a temporary folder beside it. None of them makes a network call or sends anything anywhere.
+- The published pages set no cookies and load nothing from another host ([ADR 0005](docs/adr/0005-publish-from-a-public-repository-to-a-public.md)). The build fails on a page whose `href` or `src` loads from another host. What a script or the stylesheet loads stays with review ([build-script](docs/components/build-script.md#pitfalls)). The language a reader chooses is kept in that reader's browser.
 - The recipe checker fails on a file in a recipe's folder that is neither the recipe file nor one of its photos. It can't tell what a photo shows.
 - The Claude Code guard hook refuses force pushes, pushes to `main`, `--no-verify` and `git add -f`. It is a guardrail, not a security boundary: a determined command can get round it.

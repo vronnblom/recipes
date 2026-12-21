@@ -2,7 +2,9 @@
 
 A collection of recipes, and the tools that turn it into a website: readable in Swedish, Finnish, English and Russian, with a shopping list for the recipes you pick.
 
-The site is not built yet. The recipes are in [recipes/](recipes), in the [recipe format](docs/reference/recipe-format.md). [status.md](docs/roadmap/status.md) shows how far the work has come. The ADRs below say what the site will be.
+The site is at <https://vronnblom.github.io/recipes/>. Every push to `main` builds and publishes it. The recipes are in [recipes/](recipes), in the [recipe format](docs/reference/recipe-format.md).
+
+The shopping list and the `add-recipe` skill are not built yet. [status.md](docs/roadmap/status.md) shows how far the work has come, and the ADRs below say what the site will be.
 
 ## What is decided
 
@@ -19,6 +21,7 @@ The site is not built yet. The recipes are in [recipes/](recipes), in the [recip
 
 - [docs/README.md](docs/README.md) is the map of the documentation.
 - [docs/architecture.md](docs/architecture.md) says how the parts fit together, and what is not built yet.
+- [Preview the site](docs/guides/preview-the-site.md) says how to build the site and look at it on your own machine.
 - [CONTRIBUTING.md](CONTRIBUTING.md) holds the workflow and the Definition of Done.
 - [AGENTS.md](AGENTS.md) holds the rules for coding agents.
 

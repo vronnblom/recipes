@@ -7,6 +7,7 @@ The words this repository uses, and the words it avoids. Use a term exactly as i
 | ADR | An architecture decision record: one decision, its context and its consequences, in `docs/adr/`. It is never rewritten, only superseded. | decision doc, design doc |
 | agent file | `AGENTS.md`, `CLAUDE.md`, or a nested `CLAUDE.md` in a subfolder. It holds the rules and pointers an agent needs every session. | prompt file |
 | backlog item | One piece of open work, in its own file in `docs/backlog/items/`, with a number that never changes. | ticket |
+| build script | `tools/build_site.py`, which turns the recipe files into the pages of the site ([build-script](components/build-script.md)). | — |
 | catalogue | The four files in `catalogue/`: the ingredient catalogue, the store sections, the tags and the units. Its fields are in the [recipe format](reference/recipe-format.md#the-catalogue). | — |
 | contract page | A page in `docs/reference/` that other code or people rely on. It has a Status line, and RFC 2119 keywords mark what is required. | — |
 | Definition of Done | The checklist a change must meet, items `DOD-1`… in [CONTRIBUTING.md](../CONTRIBUTING.md#definition-of-done). | — |
@@ -16,9 +17,11 @@ The words this repository uses, and the words it avoids. Use a term exactly as i
 | process record | A plan, log, review or audit. It records how work went, not what is true now. | — |
 | recipe file | The one TOML file that holds a recipe in every site language ([ADR 0007](adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). Its fields are in the [recipe format](reference/recipe-format.md). | — |
 | shopping list | The items to buy for the recipes a reader picked, added up in the browser ([ADR 0008](adr/0008-the-shopping-list-lives-in-the-browser-with.md)). | grocery list |
-| site language | A language the whole site is published in. Every text in a recipe file has an entry for each one. | — |
+| site language | A language the whole site is published in. Every text in a recipe file, in the catalogue and in `site/texts.toml` has an entry for each one. | — |
 | slug | The name of a recipe's folder, in lower-case ASCII. It is the recipe's address in every language. | — |
+| site text | A text of the site itself, such as a heading or a label, in `site/texts.toml`. It comes from neither a recipe file nor the catalogue. | — |
 | source material | The photo, scan, screenshot, note or page a recipe was made from. It is never committed ([ADR 0010](adr/0010-source-material-is-never-committed-web-recipes-are.md)). | — |
+| start page | The page at the site's own address. It belongs to no language, and sends the reader on to one. | — |
 | staple | An ingredient most kitchens already have, such as salt or water. It is left off the shopping list until the reader adds it. | — |
 | status table | The task table in [status.md](roadmap/status.md). It is the only place a task's status is written. | — |
 | store section | The part of a shop an ingredient is found in. The shopping list is grouped by it. | aisle |

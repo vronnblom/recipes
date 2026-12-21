@@ -1,6 +1,6 @@
 # Recipe checker
 
-`tools/recipe_check.py` holds the site settings, the catalogue and every recipe file to the [recipe format](../reference/recipe-format.md). A recipe that fails is not published: CI and the Stop hook run the check ([ADR 0006](../adr/0006-build-the-site-with-a-standard-library-python.md)). It reads files and never edits one. It needs only Python 3.11 or later.
+`tools/recipe_check.py` holds the site settings, the catalogue and every recipe file to the [recipe format](../reference/recipe-format.md). A recipe that fails is not published: the [build script](build-script.md) stops on it, and CI and the Stop hook run the same check ([ADR 0006](../adr/0006-build-the-site-with-a-standard-library-python.md)). It reads files and never edits one. It needs only Python 3.11 or later.
 
 ## How it works
 
@@ -24,7 +24,7 @@ Run it from the repository root:
 python3 tools/recipe_check.py
 ```
 
-`load(root)` returns what the files hold together with the problems, for a tool that builds from the same files.
+`load(root)` returns what the files hold together with the problems. The build script builds from it, and stops when there is a problem.
 
 ## Output
 
