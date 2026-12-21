@@ -34,7 +34,7 @@ Choose **×** beside an item you already have at home. It moves to **Left off th
 
 In the shop, tap an item to tick it off. It stays on the list, crossed out, so you can untick it.
 
-Opening the list needs a connection. Open it before you go into a shop with no signal, and keep the page open: ticking works without one.
+The list works in a shop with no signal, once the site has been opened on that device with a connection: [Use the site](use-the-site.md#5-cook-without-a-connection).
 
 The list is kept in your browser, on that device. It is still there when you close the page and come back, and you can read the whole site in another language without losing it. It is not there in another browser or on another device: see the next step. Clearing the browser's data for the site removes it.
 

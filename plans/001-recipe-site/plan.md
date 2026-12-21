@@ -52,7 +52,7 @@ Proposed in this plan, and not asked one by one. Approving the plan settles them
 | 2 | Build script, pages and the Pages workflow | Done | [#5](https://github.com/vronnblom/recipes/pull/5) |
 | 3 | Shopping list | Done | [#7](https://github.com/vronnblom/recipes/pull/7) |
 | 4 | The add-recipe skill | In review | [#8](https://github.com/vronnblom/recipes/pull/8) |
-| 5 | Finding recipes, offline use and print | Not started | — |
+| 5 | Finding recipes, offline use and print | In review | [#9](https://github.com/vronnblom/recipes/pull/9) |
 
 ### WS 1: Recipe format, ingredient catalogue and recipe checker
 

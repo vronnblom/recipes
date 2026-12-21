@@ -23,10 +23,12 @@ RECIPE = "recipes/pannkakor/recipe.toml"
 PHOTO = "recipes/pannkakor/pannkakor.jpg"
 INGREDIENTS = "catalogue/ingredients.toml"
 UNITS = "catalogue/units.toml"
+ADDRESS_FORM = "address must be one https:// address that ends in /, with no query, fragment or space"
 
 FILES = {
     "site.toml": """\
 languages = ["sv", "en"]
+address = "https://example.test/recipes/"
 
 [photos]
 max_kb = 1
@@ -252,8 +254,15 @@ CASES = [
     ("no languages", lambda c: c.replace("site.toml", 'languages = ["sv", "en"]', "languages = []"), "site.toml:1: languages must list at least one language code (RF-1)"),
     ("language that is not a code", lambda c: c.replace("site.toml", '"en"', '"English"'), "languages: 'English' is not a code of two or three lower-case letters (RF-1)"),
     ("language listed twice", lambda c: c.replace("site.toml", '"en"', '"sv"'), "languages: 'sv' is listed twice (RF-1)"),
-    ("photo limit", lambda c: c.replace("site.toml", "max_kb = 1", "max_kb = -1"), "site.toml:4: photos.max_kb must be a whole number above zero (RF-16)"),
-    ("unknown setting", lambda c: c.append("site.toml", "\n[theme]\ncolour = 1\n"), "site.toml:6: unknown key 'theme' (RF-17)"),
+    ("photo limit", lambda c: c.replace("site.toml", "max_kb = 1", "max_kb = -1"), "site.toml:5: photos.max_kb must be a whole number above zero (RF-16)"),
+    ("unknown setting", lambda c: c.append("site.toml", "\n[theme]\ncolour = 1\n"), "site.toml:7: unknown key 'theme' (RF-17)"),
+    ("address that is not https", lambda c: c.replace("site.toml", "https://example.test", "http://example.test"), f"site.toml:2: {ADDRESS_FORM} (RF-22)"),
+    ("address without a host", lambda c: c.replace("site.toml", "https://example.test/recipes/", "/recipes/"), f"site.toml:2: {ADDRESS_FORM} (RF-22)"),
+    ("address that does not end in a slash", lambda c: c.replace("site.toml", "/recipes/", "/recipes"), f"site.toml:2: {ADDRESS_FORM} (RF-22)"),
+    ("address with a query", lambda c: c.replace("site.toml", "/recipes/", "/recipes/?a=1"), f"site.toml:2: {ADDRESS_FORM} (RF-22)"),
+    ("address with a fragment", lambda c: c.replace("site.toml", "/recipes/", "/recipes/#top/"), f"site.toml:2: {ADDRESS_FORM} (RF-22)"),
+    ("address with a space", lambda c: c.replace("site.toml", "/recipes/", "/my recipes/"), f"site.toml:2: {ADDRESS_FORM} (RF-22)"),
+    ("address that is not a text", lambda c: c.replace("site.toml", '"https://example.test/recipes/"', "true"), f"site.toml:2: {ADDRESS_FORM} (RF-22)"),
     ("settings file that is missing", lambda c: c.delete("site.toml"), "site.toml:1: the file is missing"),
 ]
 
@@ -284,6 +293,17 @@ class RecipeCheckTest(unittest.TestCase):
                     self.assertIn(expected, out)
                 finally:
                     c.close()
+
+    def test_settings_without_an_address_pass(self):
+        # The address is for what needs a full address, and a collection may lack it (RF-22).
+        c = Collection()
+        try:
+            c.replace("site.toml", 'address = "https://example.test/recipes/"\n', "")
+            self.assertEqual(c.check()[0], 0)
+            collection, problems = recipe_check.load(c.root)
+            self.assertEqual((collection.address, problems), (None, []))
+        finally:
+            c.close()
 
     def test_a_recipe_without_the_optional_fields_passes(self):
         c = Collection()
@@ -346,6 +366,7 @@ class RecipeCheckTest(unittest.TestCase):
             collection, problems = recipe_check.load(c.root)
             self.assertEqual(problems, [])
             self.assertEqual(collection.languages, ["sv", "en"])
+            self.assertEqual(collection.address, "https://example.test/recipes/")
             self.assertEqual(list(collection.sections), ["dairy", "pantry"])
             self.assertEqual(collection.units["dl"]["factor"], 100)
             self.assertTrue(collection.ingredients["salt"]["staple"])

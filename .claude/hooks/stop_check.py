@@ -10,7 +10,7 @@ in a row, whether or not the tree changed in between, then lets the stop
 through with a warning, so it can never loop (ADR 0003). The count starts
 again when the checks pass or a new turn begins (`stop_hook_active` false).
 
-The shopping list's tests need Node (ADR 0008). Where Node is not installed
+The tests of the site's scripts need Node (ADR 0008). Where Node is not installed
 the hook says that they did not run, and does not block for it: nothing in the
 tree can fix that, and CI runs them.
 
@@ -32,7 +32,7 @@ from hooklib import emit, project_root, read_input
 MAX_BLOCKS = 3
 TAIL_LINES = 60
 JS_TESTS = "tests/js/*.test.js"
-NO_NODE = "node is not installed, so the shopping list's tests in tests/js/ did not run. CI runs them."
+NO_NODE = "node is not installed, so the tests of the site's scripts in tests/js/ did not run. CI runs them."
 
 
 def tree_key(root: Path) -> str:

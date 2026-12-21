@@ -7,6 +7,11 @@
 # the one a reader gets whose browser asks for none of them.
 languages = ["sv", "fi", "en", "ru"]
 
+# The address the site is published at (ADR 0005). Every link inside the site
+# is relative, so only what needs a full address is built from this: the links
+# between a page's languages and what a search engine reads.
+address = "https://vronnblom.github.io/recipes/"
+
 [photos]
 # The largest photo a recipe may carry, in kilobytes. The build copies a
 # photo as it is (ADR 0006), so it is resized before it is committed.

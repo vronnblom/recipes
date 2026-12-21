@@ -1,6 +1,7 @@
 # The checks on every push and pull request: the same commands as AGENTS.md
 # "Checks" and the Claude Code Stop hook (docs/components/docs-checker.md,
-# docs/components/recipe-checker.md, docs/components/shopping-list.md).
+# docs/components/recipe-checker.md, docs/components/shopping-list.md,
+# docs/components/search.md).
 name: docs
 
 on:
@@ -19,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      # Node is here for the shopping list's tests only. Nothing is installed
+      # Node is here for the tests of the site's scripts only. Nothing is installed
       # with it, and the build never needs it (ADR 0006, ADR 0008).
       - uses: actions/setup-node@v4
         with:
@@ -40,5 +41,5 @@ jobs:
         run: python3 tools/recipe_check.py
       - name: Tests of the tools and hooks
         run: python3 -m unittest discover -s tests -v
-      - name: Tests of the shopping list's script
+      - name: Tests of the site's scripts
         run: node --test tests/js/*.test.js

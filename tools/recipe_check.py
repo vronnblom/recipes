@@ -20,6 +20,7 @@ import sys
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
 SETTINGS = "site.toml"
 CATALOGUE = "catalogue"
@@ -56,6 +57,7 @@ class Problem:
 class Collection:
     """What the files hold, as parsed. Only a collection without problems is fit to build from."""
     languages: list[str] = field(default_factory=list)
+    address: str | None = None  # where the site is published, when the settings say
     max_photo_kb: int | None = None
     sections: dict[str, dict] = field(default_factory=dict)
     tags: dict[str, dict] = field(default_factory=dict)
@@ -102,6 +104,19 @@ def is_number(value: object, whole: bool = False) -> bool:
     if isinstance(value, bool) or not isinstance(value, int if whole else (int, float)):
         return False
     return math.isfinite(value) and value > 0
+
+
+def is_address(value: object) -> bool:
+    """The address a site is published at (RF-22): a page's own address is this and a relative path."""
+    if not isinstance(value, str) or any(c.isspace() for c in value):
+        return False
+    try:
+        url = urlsplit(value)
+        host = url.hostname
+    except ValueError:  # such as an IPv6 address cut short
+        return False
+    return url.scheme == "https" and bool(host) and url.path.endswith("/") and not url.query and not url.fragment \
+        and "?" not in value and "#" not in value
 
 
 def known(value: object, table: dict | tuple) -> bool:
@@ -161,7 +176,7 @@ class Checker:
         f = self.read(SETTINGS)
         if f is None:
             return False
-        self.unknown_keys(f, None, "", f.data, ("languages", "photos"))
+        self.unknown_keys(f, None, "", f.data, ("languages", "address", "photos"))
         line = f.key_line("languages")
         languages = f.data.get("languages")
         ok = isinstance(languages, list) and bool(languages)
@@ -174,6 +189,12 @@ class Checker:
             elif code in languages[:i]:
                 self.error(f.rel, line, f"languages: '{code}' is listed twice (RF-1)")
                 ok = False
+        if "address" in f.data:
+            if is_address(f.data["address"]):
+                self.c.address = f.data["address"]
+            else:
+                self.error(f.rel, f.key_line("address"),
+                           "address must be one https:// address that ends in /, with no query, fragment or space (RF-22)")
         photos = f.data.get("photos")
         photos = photos if isinstance(photos, dict) else {}
         self.unknown_keys(f, None, "photos: ", photos, ("max_kb",))

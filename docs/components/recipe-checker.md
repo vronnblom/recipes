@@ -5,7 +5,7 @@
 ## How it works
 
 ```text
-site.toml ──► the site languages and the photo limit
+site.toml ──► the site languages, the site's address and the photo limit
                  │   wrong languages: stop here, because no text can be judged without them
                  ▼
 catalogue/ ──► sections, tags, units, ingredients: ids, names, sections, dimensions
@@ -41,7 +41,7 @@ There are no warnings: a recipe passes or it doesn't.
 |---|---|---|
 | `--root DIR` | the repository the script is in | The folder that holds `site.toml`, `catalogue/` and `recipes/`. The tests use it. |
 
-The checker reads the site languages and the photo limit from `site.toml`. The [recipe format](../reference/recipe-format.md#settings) describes those keys.
+The checker reads the site languages, the site's address and the photo limit from `site.toml`. The [recipe format](../reference/recipe-format.md#settings) describes those keys.
 
 ## Files
 

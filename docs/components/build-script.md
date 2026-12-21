@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-21; review_every: 180 -->
 # Build script
 
-`tools/build_site.py` turns the recipe files into the website: a start page, and for each site language an index, a page per recipe and the [shopping list](shopping-list.md)'s page ([ADR 0006](../adr/0006-build-the-site-with-a-standard-library-python.md)). The Pages workflow runs it on every push to `main` and publishes what it writes ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)). It needs only Python 3.11 or later. It writes to the output folder, and to a temporary folder beside it that it removes. A build that fails leaves the output folder as it was, so half a site is never published.
+`tools/build_site.py` turns the recipe files into the website: a start page, and for each site language an index, a page per recipe and the [shopping list](shopping-list.md)'s page ([ADR 0006](../adr/0006-build-the-site-with-a-standard-library-python.md)). It also writes what the [search](search.md) finds a recipe by, and the service worker that keeps the site [in a reader's browser](offline.md). The Pages workflow runs it on every push to `main` and publishes what it writes ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)). It needs only Python 3.11 or later. It writes to the output folder, and to a temporary folder beside it that it removes. A build that fails leaves the output folder as it was, so half a site is never published.
 
 ## How it works
 
@@ -20,6 +20,7 @@ a new folder beside the output folder:
     <language>/shopping-list.json    the shopping list's data file
     photos/<slug>/<photo>            each photo a recipe lists, copied as it is
     static/                          site/static/, copied as it is
+    sw.js                            the service worker, which names every file above
         │
         ▼
 every link in every page is checked: stop on a broken one, and delete the new folder
@@ -39,23 +40,27 @@ python3 tools/build_site.py
 What a page shows:
 
 - **The same recipe has the same address in every language** but for the language's folder: `sv/artsoppa/` and `fi/artsoppa/` ([ADR 0007](../adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). The language switcher on a recipe leads to that recipe in each language. On an index it leads to the other indexes, and on the shopping list's page to that page.
-- **Every page of a language** has a link to the shopping list in its header, and loads the list's two scripts.
-- **An index** lists the recipes by title in its language, each with its main photo, its description, its total time, its tags and the button that picks it for the shopping list.
-- **A recipe page** shows its main photo under the heading, and any other photo after the notes. Under its facts it has the same button, with a control for the servings.
+- **Every page of a language** has a link to the shopping list in its header. It loads the script that remembers a chosen language, the list's two scripts, and the script that registers the [service worker](offline.md).
+- **An index** lists the recipes by title in its language, each with its main photo, its description, its total time, its tags and the button that picks it for the shopping list. Above them it has the [search](search.md): a box, and a button for each tag that a recipe carries. Each recipe's card holds what the search finds it by.
+- **A recipe page** shows its main photo under the heading, and any other photo after the notes. Under its facts it has the same button, with a control for the servings. Each of its tags is a link to the index, filtered by that tag.
 - **The shopping list's page** holds the list's texts and no list. The list's script draws the list in the reader's browser: [shopping list](shopping-list.md#how-it-works).
 - **An ingredient line** shows the name, then the amount, then the note, in the unit and with the decimal mark of the language. The rules are RF-18 to RF-21 in the [recipe format](../reference/recipe-format.md#how-an-ingredient-is-shown).
 - **A time** is shown in hours and minutes: 840 minutes is `14 h`.
+- **On paper** a recipe page and the shopping list's page leave out the header and the buttons. A recipe keeps its main photo and no other, shows the ingredients beside the method, and writes out a web source's address. The rules are the `@media print` part of the stylesheet.
 - **The source** stands at the end of every recipe page ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)). A web recipe links to its address, and the link's words are the source's `title`, or the host's name without one.
 
 ## Links
 
-Every address inside the site is relative to the page it is on: `../../static/site.css`, never `/static/site.css`. So the site works at whatever path it is served under, and there is no base-path setting to keep in step with the site's address (ADR 0005).
+Every address inside the site is relative to the page it is on: `../../static/site.css`, never `/static/site.css`. So the site works at whatever path it is served under, and no link depends on a setting (ADR 0005).
+
+The exception is in a page's head, which names pages and photos for a search engine and for a shared link. Those want a full address, and the build writes them from `address` in `site.toml` (RF-22): [What a search engine reads](#what-a-search-engine-reads). Of these the link check reads the `<link rel="canonical">` and the `<link rel="alternate">`.
 
 The build checks every `href` and `src` of the pages it wrote, and fails on:
 
 - an address that starts with `/`;
 - an address that leaves the built tree, or leads to no file in it;
-- anything but a link (`<a>`) that points at another host, because a page loads nothing from one.
+- anything but a link (`<a>`) that points at another host, because a page loads nothing from one;
+- a `canonical` or `alternate` address that is not under `address`, or that names no page of the built tree.
 
 ## The start page
 
@@ -66,6 +71,22 @@ The build checks every `href` and `src` of the pages it wrote, and fails on:
 3. else the first site language in `site.toml`.
 
 A click on a language's link is a choice, on the start page or in the language switcher. It is kept in the browser's local storage, under `recipes.language`, and nowhere else. Opening a page in another language is not a choice. Without scripts the start page lists the languages as links.
+
+## What a search engine reads
+
+The head of a page holds what a program reads and a reader does not see. Its full addresses are built from `address` in `site.toml` (RF-22). When the settings have none, the two kinds of `<link>` and every `og:` tag are left out.
+
+| In the head | On | Holds |
+|---|---|---|
+| `<link rel="canonical">` | The start page, an index, a recipe page | The page's own address |
+| `<link rel="alternate" hreflang="…">` | The same pages | The page's address in each site language. `x-default` is the page for a reader whose language the site lacks: the start page for the start page and an index, and the recipe in the first site language for a recipe. |
+| `<meta property="og:…">` | An index, a recipe page | What a link shows when it is sent in a message: the title, the description, the site's name, the address and, on a recipe, the main photo |
+| `<script type="application/ld+json">` | A recipe page | The recipe as schema.org's `Recipe`. It is written without `address` too, and then lacks its `url` and `image`. |
+| `<meta name="robots" content="noindex">` | The shopping list's page | Nothing to find: a reader's list is in their own browser |
+
+The recipe data holds the title, the description, the servings, the total time, the tags' names, the steps, and each ingredient as a line of text in the order a page shows it (RF-18, RF-20, RF-21). It names the source as the page does ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)): a web recipe's address or a book as `isBasedOn`, and a person who is named as `author`.
+
+A browser does not run the recipe data. The build writes `<`, `>` and `&` in it as JSON escapes, so no text of a recipe can end the script.
 
 ## Output
 
@@ -80,7 +101,7 @@ A click on a language's link is a choice, on the start page or in the language s
 | `--root DIR` | the repository the script is in | The folder that holds `site.toml`, `catalogue/`, `recipes/` and `site/`. The tests use it. |
 | `--out DIR` | `_site/` in the root | The output folder. The build empties it first, and refuses a folder that holds files it did not write. |
 
-The site languages and their order come from `site.toml`, which the [recipe format](../reference/recipe-format.md#settings) describes.
+The site languages, their order and the site's `address` come from `site.toml`, which the [recipe format](../reference/recipe-format.md#settings) describes.
 
 ## The site's own texts
 
@@ -117,6 +138,11 @@ The site languages and their order come from `site.toml`, which the [recipe form
 | `list_link_found`, `list_link_use`, `list_link_keep` | What a reader with a list of their own sees on opening a shared link, and the two choices |
 | `list_link_unreadable` | A shared link that can't be read |
 | `list_load_failed` | The data file could not be fetched |
+| `search_label` | What a screen reader calls the search box on an index, and what the box shows while it is empty |
+| `search_tags` | What a screen reader calls the buttons that filter by tag |
+| `search_shown` | The label before the number of recipes that a search shows. The number follows the label, as in a recipe's facts. |
+| `search_reset` | The button that ends a search and shows every recipe |
+| `search_none` | A search that no recipe matches |
 
 The docs checker fails on a key in `site/texts.toml` that this page does not name.
 
@@ -142,16 +168,20 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 | `site/templates/page.html` | The shell of every page in a language: the head, the header and the language switcher |
 | `site/templates/start.html` | The start page |
 | `site/templates/index.html`, `site/templates/card.html` | The index, and one recipe on it |
+| `site/templates/search.html` | The search on an index ([search](search.md#files)) |
+| `site/templates/sw.js` | The service worker. The build fills in its version and its lists of files, and writes it as `sw.js` at the top of the site ([offline use](offline.md#files)). |
 | `site/templates/recipe.html` | A recipe page |
 | `site/templates/list.html`, `site/templates/pick.html`, `site/templates/stepper.html` | The shopping list's page, the button that picks a recipe, and the control for the servings ([shopping list](shopping-list.md#files)) |
 | `site/static/site.css` | The stylesheet |
 | `site/static/language.js` | The start page's script, which also remembers a chosen language |
 | `site/static/shopping-list.js`, `site/static/shopping-list-page.js` | The shopping list's scripts. The build copies them and never runs them. |
+| `site/static/search.js`, `site/static/search-page.js` | The search's scripts, which only an index loads |
+| `site/static/offline.js` | The script that registers the service worker |
 | `_site/` | The output folder. Git ignores it. |
 | `.github/workflows/pages.yml` | The Pages workflow: it builds, uploads `_site/` and deploys |
 | `tests/test_build_site.py` | The build exercised on a small collection with two site languages, and on the repository's own recipes |
 
-A template is filled by Python's `string.Template`: `$name` is a place the script fills. The script escapes every text it puts there, and builds the repeated parts (an ingredient line, a step, a tag) itself.
+A template is filled by Python's `string.Template`: `$name` is a place the script fills. The script escapes every text it puts there, and builds the repeated parts (an ingredient line, a step, a tag) itself. The service worker's template is filled the same way, with JSON.
 
 ## Pitfalls
 
@@ -161,11 +191,16 @@ A template is filled by Python's `string.Template`: `$name` is a place the scrip
 - **A `$` in a template starts a placeholder.** Write `$$` for a dollar sign. A placeholder the script does not fill stops the build.
 - **The output folder is emptied before each build.** The script leaves a `.build_site` file in a folder it wrote, and refuses to empty a folder without one. Never point `--out` at a folder you keep things in.
 - **A build that is killed leaves its temporary folder,** `_site.<letters>/`, beside the output folder. Git ignores it. Delete it.
-- **The link check reads only `href` and `src`.** It can't see what a script fetches, or what the stylesheet loads with `url()` or `@import`. Whether a page loads nothing from another host (ADR 0005) stays with review for those. The shopping list's script fetches the data file and links to a recipe: [shopping list](shopping-list.md#pitfalls).
-- **The site's path, `/recipes/`, is written in four places:** the README, the [preview guide](../guides/preview-the-site.md#4-check-it-under-the-sites-path), `ADDRESS` in the tests and ADR 0005. No setting holds it, because no page needs it. Change them together when the address changes.
+- **The link check reads only `href` and `src`.** It can't see what a script fetches, or what the stylesheet loads with `url()` or `@import`. Whether a page loads nothing from another host (ADR 0005) stays with review for those. The shopping list's script fetches the data file and links to a recipe: [shopping list](shopping-list.md#pitfalls). The address of the service worker is in a `data-worker` attribute, which `test_every_page_of_a_language_registers_the_service_worker` resolves instead.
+- **The site's address is written in other places beside `site.toml`:** the README, the [preview guide](../guides/preview-the-site.md#4-check-it-under-the-sites-path) and, as an example, the recipe format. The tests have another host and the same path, `/recipes/`, as this page has. Change them together when the address changes, with a new ADR that supersedes ADR 0005, which names the address. No link inside the site depends on `address`, so a wrong one breaks no page: it misleads a search engine.
+- **The link check does not read an `og:` tag or the recipe data.** Their addresses are in `content` and in a script. `test_a_recipe_page_describes_the_recipe_to_a_search_engine` holds them to the site's address.
+- **A printer leaves out a background,** so on paper nothing may be told by one. A step's number is white on the accent colour on a screen, and gets a ring in the `@media print` part of the stylesheet. Check a change to the stylesheet in the browser's print preview: [Preview the site](../guides/preview-the-site.md#7-check-offline-use-and-print).
+- **A page's head and its switcher name the other languages twice,** once with a full address and once with a relative one. `test_each_page_links_its_other_languages` and `test_the_language_switcher_stays_on_the_same_recipe` hold each.
+- **A file the build writes after the service worker is not kept for offline use.** `Site.worker` lists what is in the output folder when it runs, so it runs last. `test_the_service_workers_file_list_matches_the_built_tree` compares the list with the tree.
+- **A `$` in the service worker's template starts a placeholder too.** Write `$$`, in a comment as well.
 - **The output folder, `.gitignore` and the Pages workflow name the same folder** (ADR 0006). `test_the_output_folder_is_ignored_and_is_what_pages_uploads` holds them together.
 - **The index sorts by letter code, not by a language's alphabet.** That puts å, ä and ö after z, as Swedish and Finnish do, but ä before å, and Russian ё after я.
 - **The tests use two site languages, not the site's four.** A build that names a language in the code passes on the repository and fails there.
-- **No test runs the start page's script.** It was checked by hand in a browser. Check it again when you change it: [Preview the site](../guides/preview-the-site.md#3-check-the-start-page).
+- **No test runs the start page's script.** It was checked by hand in a browser. Check it again when you change it: [Preview the site](../guides/preview-the-site.md#3-check-the-start-page). The same holds for `search-page.js`, `offline.js` and the service worker, each with its own steps in that guide.
 - **A template can hide a part with `hidden`,** for a script to show. The stylesheet's rule for `[hidden]` keeps it hidden whatever its class says.
 - **The build can't tell whether a page looks right.** Look at it in a browser before you merge a change to a template or the stylesheet.

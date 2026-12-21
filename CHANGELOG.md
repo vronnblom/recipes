@@ -21,3 +21,6 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 - A guide to [previewing the site](docs/guides/preview-the-site.md) on your own machine.
 - The shopping list: pick recipes, set their servings, and get one list grouped by store section, to tick off, share by link or copy as text. It is kept in your browser ([guide](docs/guides/use-the-shopping-list.md), [ADR 0008](docs/adr/0008-the-shopping-list-lives-in-the-browser-with.md)).
 - The `add-recipe` skill: send a photo, typed text or a link in a Claude Code session, and get the recipe in every language as a pull request to review ([guide](docs/guides/add-a-recipe.md), [ADR 0009](docs/adr/0009-recipes-are-added-by-the-add-recipe-skill.md)).
+- A search and a filter by tag on each language's first page: find a recipe by a word of its title or of an ingredient ([guide](docs/guides/use-the-site.md#2-find-a-recipe)).
+- The site works without a connection after the first visit, with the shopping list, and a recipe prints without the site around it ([guide](docs/guides/use-the-site.md#5-cook-without-a-connection)).
+- Each page names its other languages to a search engine, and a recipe page describes its recipe to one. A link to a recipe shows its title and photo where it is sent ([build-script](docs/components/build-script.md#what-a-search-engine-reads)).

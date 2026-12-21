@@ -173,7 +173,7 @@ class StopCheckTest(unittest.TestCase):
             if name.endswith(".py"):
                 self.f.delete(f"tests/{name}")
         self.f.write("tests/test_ok.py", "import unittest\n\nclass T(unittest.TestCase):\n    def test_ok(self):\n        pass\n")
-        # The same for the shopping list's tests, which need Node. The cases that are about them put one back.
+        # The same for the tests of the site's scripts, which need Node. The cases that are about them put one back.
         shutil.rmtree(self.f.path("tests/js"))
 
     def tearDown(self):

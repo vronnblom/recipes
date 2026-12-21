@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-21; review_every: 180 -->
 # Architecture
 
-How the parts of the repository fit together. The parts are the documentation system with its checks, the recipes with theirs, the `add-recipe` skill that writes a recipe, the build script that turns the recipes into the published site, and the shopping list that runs in a reader's browser. [Not built yet](#not-built-yet) lists what is decided and has no code.
+How the parts of the repository fit together. The parts are the documentation system with its checks, the recipes with theirs, the `add-recipe` skill that writes a recipe, the build script that turns the recipes into the published site, and what runs in a reader's browser: the shopping list, the search and the service worker. [Not built yet](#not-built-yet) lists what is decided and has no code.
 
 ## Components
 
@@ -15,6 +15,8 @@ How the parts of the repository fit together. The parts are the documentation sy
 | The `add-recipe` skill | Turns a photo, typed text or a link into a recipe file, its catalogue entries and a pull request. It is a procedure a Claude Code session follows, not a tool. | [add-a-recipe](guides/add-a-recipe.md) |
 | The build script | Writes the site from the recipe files: a start page, and an index, a page per recipe and the shopping list's page in each site language. | [build-script](components/build-script.md) |
 | The shopping list | Adds up the ingredients of the recipes a reader picks, in the browser, from the data file the build script writes. | [shopping-list](components/shopping-list.md) |
+| The search | Finds a recipe on an index by a word of its title or of an ingredient, and by tag, in the browser. | [search](components/search.md) |
+| The service worker | Keeps a copy of the site in a reader's browser, so that it works without a connection after the first visit. | [offline](components/offline.md) |
 | The Pages workflow | Runs the build script on every push to `main` and publishes the result with GitHub Pages. | [build-script](components/build-script.md#files) |
 | Agent files | Give every coding agent the rules and pointers it needs each session. | [ADR 0003](adr/0003-agent-instructions.md) |
 | Claude Code tooling | Runs the checkers at the right moments and guards against risky commands. | [.claude/README.md](../.claude/README.md) |
@@ -27,7 +29,7 @@ The tools in `tools/`:
 - `tools/recipe_check.py` checks the site settings, the catalogue and the recipe files.
 - `tools/build_site.py` builds the site into `_site/`. It reads the recipes through the recipe checker, and its own texts and templates from `site/`.
 
-The shopping list is not a tool: its two scripts are in `site/static/`, and the build copies them into the site.
+The shopping list and the search are not tools: their scripts are in `site/static/`, and the build copies them into the site. The service worker is a template in `site/templates/`, which the build fills with the list of the site's files.
 
 ## Data flow
 
@@ -48,7 +50,7 @@ review ───────► a person (or the review skill) reads the page ag
 
 The docs checker cannot tell whether the words are still true, and the recipe checker cannot tell whether a translation is right. The last step stays human.
 
-The tests build the site from the repository's own recipes, so a change that breaks the build fails the Stop hook and CI. The Node tests are the shopping list's: they need Node and install nothing ([ADR 0008](adr/0008-the-shopping-list-lives-in-the-browser-with.md)). The build needs only Python.
+The tests build the site from the repository's own recipes, so a change that breaks the build fails the Stop hook and CI. The Node tests are those of the shopping list's and the search's scripts: they need Node and install nothing ([ADR 0008](adr/0008-the-shopping-list-lives-in-the-browser-with.md)). The build needs only Python.
 
 A recipe gets in through the `add-recipe` skill and a review ([ADR 0009](adr/0009-recipes-are-added-by-the-add-recipe-skill.md)). The source material stops at the session ([ADR 0010](adr/0010-source-material-is-never-committed-web-recipes-are.md)):
 
@@ -77,6 +79,16 @@ reader's browser: picks ──► local storage ──► the list's page: data 
                                   └── another browser opens the link ◄── a shared link ◄─┘
 ```
 
+Neither does what a reader searches for: the search compares it with the index in the browser, and keeps it in the address's fragment.
+
+After the first visit a page comes from the browser's own copy of the site:
+
+```text
+first visit ──► the service worker fetches every page, data file and static file ──► the copy
+later visits ─► a page from the copy, with or without a connection
+                     └─ the site changed: the worker fetches it again, and the page reloads once
+```
+
 ## Repo layout
 
 Every tracked top-level entry has a row here. `docs_check.py` fails on an entry that is missing and on a row for an entry that does not exist.
@@ -99,17 +111,14 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 | `docs/` | The documentation ([map](README.md)) |
 | `plans/` | Plans, logs and reviews of planned tasks ([plans/README.md](../plans/README.md)) |
 | `recipes/` | One folder per recipe: its recipe file and its photos ([recipe-format](reference/recipe-format.md#the-recipe-file)) |
-| `site/` | What the build script makes pages from, beside the recipes: the site's own texts, the page templates and the static files, among them the shopping list's scripts ([build-script](components/build-script.md#files)) |
-| `site.toml` | The site settings: the site languages and the photo limit |
-| `tests/` | Tests of the tools and the hooks, and in `tests/js/` the Node tests of the shopping list's script |
+| `site/` | What the build script makes pages from, beside the recipes: the site's own texts, the page templates with the service worker's, and the static files, among them the shopping list's and the search's scripts ([build-script](components/build-script.md#files)) |
+| `site.toml` | The site settings: the site languages, the site's address and the photo limit |
+| `tests/` | Tests of the tools and the hooks, and in `tests/js/` the Node tests of the shopping list's and the search's scripts |
 | `tools/` | The docs checker, its settings, the scaffolder, the recipe checker and the build script |
 
 ## Not built yet
 
 Each part gets its row under Components when it exists.
 
-- Using the site without a connection. [ADR 0008](adr/0008-the-shopping-list-lives-in-the-browser-with.md) decides that the site and the shopping list work offline after the first visit. Today each page needs a connection.
-- Finding a recipe on an index. A tag is shown on a recipe and filters nothing yet, and there is no search.
-- A stylesheet for printing a recipe.
 - A generator for indexes. The ADR and backlog indexes are written by hand, through `scaffold.py`, and the checker holds them to the files.
 - A check that a page's words match the code. That stays with review.
