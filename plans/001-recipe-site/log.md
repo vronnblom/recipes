@@ -24,7 +24,7 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
   - **The checker's output is not a contract.** It is described on the component page. Nothing reads it but people: the hook and CI use the exit code.
 - **Notes for the next workstage:**
   - **CI did not run on this pull request.** The `docs` workflow is disabled in the repository's settings (`disabled_manually` in the GitHub API on 2026-12-21), and no run exists after 08:49 UTC that day. The session left the setting alone. D-2 and D-4 need the owner to enable it under Actions.
-  - **Before WS 2 starts,** the owner makes the repository public and turns Pages on. On 2026-12-21 the GitHub API still showed it private, with Pages off.
+  - **Before WS 2 starts,** the owner sets Pages to deploy from GitHub Actions. On 2026-12-21 the GitHub API showed Pages off. The repository may stay private: the owner asked for that the same day, and it is an addendum to ADR 0005 and an amendment to the plan.
   - **Read the files through `recipe_check.load(root)`.** It returns the collection (the languages, the sections in shop order, the tags, units and ingredients, and the recipes by slug) and the sorted problems. Stop the build when there is a problem. Don't parse the TOML a second way.
   - **`site.toml` refuses a key the contract does not name.** The base path and the first language shown need a row in the contract's Settings table and a key in `Checker.settings`, in the same commit as the code that reads them.
   - **RF-18 to RF-20 are WS 2's to test.** The recipe checker can't check them. Cover: the name comes first; a Russian page shows 2.5 dl as 250 ml, by the two factors; an ingredient with no quantity shows its name and its note.

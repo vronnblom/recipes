@@ -36,3 +36,12 @@ Nothing in a recipe collection is secret, as long as what is committed is the ow
   - A link that starts with `/`, which works on a local preview and breaks under `/recipes/`.
   - Making the repository private on a free plan, which takes the site down.
   - Adding analytics or a font loaded from another host.
+
+## Addendum 2026-12-21
+
+The owner asked for this amendment on 2026-12-21. The owner's GitHub plan publishes Pages from a private repository.
+
+- **The repository may be private** for as long as the owner's plan publishes Pages from a private repository. The site is public either way, at the same address.
+- **Everything committed is still treated as public.** The rules in [SECURITY.md](../../SECURITY.md#what-must-never-be-committed) and [ADR 0010](0010-source-material-is-never-committed-web-recipes-are.md) hold whether the repository is private or not. So the repository can be made public at any time without cleaning its history.
+- **Hosting is not free while the repository is private.** It needs the paid plan, as the Context says.
+- **If the plan ends while the repository is private,** the site goes down. Making the repository public brings it back.
