@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Stop hook: run the full checks before Claude stops, when anything changed.
 
-Runs `tools/docs_check.py --strict` and, when `tests/` exists, `python3 -m
-unittest discover -s tests`: the commands CI runs. It skips both when the tree
+Runs `tools/docs_check.py --strict`, `tools/recipe_check.py` and, when
+`tests/` exists, `python3 -m unittest discover -s tests`: the commands CI runs. It skips them when the tree
 (tracked and untracked, not ignored) is the one that last passed. On failure
 it blocks the stop with the failing output. It blocks at most MAX_BLOCKS stops
 in a row, whether or not the tree changed in between, then lets the stop
@@ -40,7 +40,8 @@ def tree_key(root: Path) -> str:
 
 
 def run_checks(root: Path) -> tuple[bool, str]:
-    commands = [[sys.executable, "tools/docs_check.py", "--strict"]]
+    commands = [[sys.executable, "tools/docs_check.py", "--strict"],
+                [sys.executable, "tools/recipe_check.py"]]
     if (root / "tests").is_dir():
         commands.append([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"])
     output = []

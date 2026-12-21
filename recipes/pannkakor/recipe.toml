@@ -1,0 +1,96 @@
+original_language = "sv"
+servings = 4
+active_minutes = 30
+total_minutes = 60
+tags = ["dessert", "vegetarian"]
+
+[source]
+kind = "own"
+
+[title]
+sv = "Pannkakor"
+fi = "Letut"
+en = "Thin pancakes"
+ru = "Тонкие блинчики"
+
+[description]
+sv = "Tunna pannkakor som steks i smör och äts med sylt."
+fi = "Ohuita lettuja, jotka paistetaan voissa ja syödään hillon kanssa."
+en = "Thin pancakes, fried in butter and eaten with jam."
+ru = "Тонкие блинчики, которые жарят на сливочном масле и едят с вареньем."
+
+[[ingredients]]
+id = "wheat-flour"
+quantity = 2.5
+unit = "dl"
+
+[[ingredients]]
+id = "salt"
+quantity = 0.5
+unit = "tsp"
+
+[[ingredients]]
+id = "milk"
+quantity = 6
+unit = "dl"
+
+[[ingredients]]
+id = "egg"
+quantity = 3
+unit = "pcs"
+
+[[ingredients]]
+id = "butter"
+quantity = 2
+unit = "tbsp"
+
+[ingredients.note]
+sv = "till stekning"
+fi = "paistamiseen"
+en = "for frying"
+ru = "для жарки"
+
+[[ingredients]]
+id = "jam"
+
+[ingredients.note]
+sv = "till servering"
+fi = "tarjoiluun"
+en = "to serve"
+ru = "для подачи"
+
+[[steps]]
+sv = "Blanda mjöl och salt i en bunke. Vispa ner hälften av mjölken och vispa tills smeten är slät."
+fi = "Sekoita jauhot ja suola kulhossa. Vatkaa joukkoon puolet maidosta ja vatkaa, kunnes taikina on tasaista."
+en = "Mix the flour and the salt in a bowl. Whisk in half of the milk and keep whisking until the batter is smooth."
+ru = "Смешайте в миске муку и соль. Влейте половину молока и взбивайте венчиком, пока тесто не станет однородным."
+
+[[steps]]
+sv = "Vispa ner resten av mjölken och äggen. Låt smeten svälla i ungefär 30 minuter."
+fi = "Vatkaa joukkoon loput maidosta ja kananmunat. Anna taikinan turvota noin 30 minuuttia."
+en = "Whisk in the rest of the milk and the eggs. Let the batter rest for about 30 minutes."
+ru = "Добавьте остальное молоко и яйца и перемешайте венчиком. Дайте тесту постоять около 30 минут."
+
+[[steps]]
+sv = "Hetta upp en stekpanna på medelvärme och smält lite av smöret i den. Häll i ett tunt lager smet och luta pannan så att smeten täcker botten."
+fi = "Kuumenna paistinpannu keskilämmöllä ja sulata siinä hieman voita. Kaada pannulle ohut kerros taikinaa ja kallista pannua niin, että taikina peittää pohjan."
+en = "Heat a frying pan over medium heat and melt a little of the butter in it. Pour in a thin layer of batter and tilt the pan so that the batter covers the bottom."
+ru = "Разогрейте сковороду на среднем огне и растопите в ней немного масла. Налейте тонкий слой теста и наклоните сковороду так, чтобы тесто покрыло дно."
+
+[[steps]]
+sv = "Stek pannkakan tills undersidan är gyllenbrun, vänd den och stek andra sidan. Stek resten av smeten på samma sätt, med lite smör till varje pannkaka."
+fi = "Paista lettua, kunnes alapuoli on kullanruskea, käännä se ja paista toinen puoli. Paista loppu taikina samalla tavalla ja lisää jokaiselle letulle hieman voita."
+en = "Fry the pancake until the underside is golden brown, turn it and fry the other side. Fry the rest of the batter in the same way, with a little butter for each pancake."
+ru = "Жарьте блинчик, пока нижняя сторона не станет золотистой, переверните и обжарьте с другой стороны. Так же пожарьте остальное тесто, добавляя немного масла для каждого блинчика."
+
+[[steps]]
+sv = "Servera pannkakorna varma med sylt."
+fi = "Tarjoa letut lämpiminä hillon kanssa."
+en = "Serve the pancakes warm with jam."
+ru = "Подавайте блинчики тёплыми с вареньем."
+
+[[notes]]
+sv = "På torsdagar äts pannkakor ofta som efterrätt efter ärtsoppa."
+fi = "Ruotsissa lettuja syödään torstaisin usein jälkiruokana hernekeiton jälkeen."
+en = "In Sweden, pancakes are often the dessert after pea soup on Thursdays."
+ru = "В Швеции по четвергам блинчики часто подают на десерт после горохового супа."

@@ -1,0 +1,102 @@
+# The ingredient catalogue: every ingredient a recipe may name (ADR 0007).
+# docs/reference/recipe-format.md describes the fields.
+#
+# An id is never renamed or reused: recipes and saved shopping lists name it.
+# A name is written as it stands at the head of a line, with no amount in
+# front of it, so it needs no second form.
+
+# Fruit and vegetables
+
+[onion]
+section = "produce"
+name = { sv = "gul lök", fi = "sipuli", en = "onion", ru = "репчатый лук" }
+
+[potato]
+section = "produce"
+name = { sv = "potatis", fi = "perunat", en = "potatoes", ru = "картофель" }
+
+[carrot]
+section = "produce"
+name = { sv = "morot", fi = "porkkana", en = "carrot", ru = "морковь" }
+
+[fresh-dill]
+section = "produce"
+name = { sv = "färsk dill", fi = "tuore tilli", en = "fresh dill", ru = "свежий укроп" }
+
+# Meat and fish
+
+[salt-pork]
+section = "meat"
+name = { sv = "rimmat sidfläsk", fi = "suolattu siankylki", en = "salted pork belly", ru = "солёная свиная грудинка" }
+
+[salmon-fillet]
+section = "fish"
+name = { sv = "laxfilé", fi = "lohifilee", en = "salmon fillet", ru = "филе лосося" }
+
+# Dairy and eggs
+
+[milk]
+section = "dairy"
+name = { sv = "mjölk", fi = "maito", en = "milk", ru = "молоко" }
+
+[butter]
+section = "dairy"
+name = { sv = "smör", fi = "voi", en = "butter", ru = "сливочное масло" }
+
+[whipping-cream]
+section = "dairy"
+name = { sv = "vispgrädde", fi = "kuohukerma", en = "whipping cream", ru = "жирные сливки" }
+
+[egg]
+section = "dairy"
+name = { sv = "ägg", fi = "kananmunat", en = "eggs", ru = "яйца" }
+
+# Dry goods
+
+[dried-yellow-peas]
+section = "pantry"
+name = { sv = "torkade gula ärtor", fi = "kuivatut keltaiset herneet", en = "dried yellow peas", ru = "сушёный жёлтый горох" }
+
+[wheat-flour]
+section = "pantry"
+name = { sv = "vetemjöl", fi = "vehnäjauhot", en = "wheat flour", ru = "пшеничная мука" }
+
+# Spices
+
+[salt]
+section = "spices"
+staple = true
+name = { sv = "salt", fi = "suola", en = "salt", ru = "соль" }
+
+[dried-thyme]
+section = "spices"
+name = { sv = "torkad timjan", fi = "kuivattu timjami", en = "dried thyme", ru = "сушёный тимьян" }
+
+[dried-marjoram]
+section = "spices"
+name = { sv = "torkad mejram", fi = "kuivattu meirami", en = "dried marjoram", ru = "сушёный майоран" }
+
+[whole-allspice]
+section = "spices"
+name = { sv = "hel kryddpeppar", fi = "kokonainen maustepippuri", en = "whole allspice", ru = "душистый перец горошком" }
+
+[bay-leaf]
+section = "spices"
+name = { sv = "lagerblad", fi = "laakerinlehti", en = "bay leaf", ru = "лавровый лист" }
+
+# Tins, jars and sauces
+
+[mustard]
+section = "condiments"
+name = { sv = "senap", fi = "sinappi", en = "mustard", ru = "горчица" }
+
+[jam]
+section = "condiments"
+name = { sv = "sylt", fi = "hillo", en = "jam", ru = "варенье" }
+
+# Other
+
+[water]
+section = "other"
+staple = true
+name = { sv = "vatten", fi = "vesi", en = "water", ru = "вода" }

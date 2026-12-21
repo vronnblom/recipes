@@ -13,6 +13,7 @@
 | Backlog item | `backlog item 001` | its file name in `docs/backlog/items/` | `001` up, no gaps |
 | Principle | `P-2` | a `## P-2. Title` heading in [principles.md](../reference/principles.md) | `1` up |
 | Definition of Done item | `DOD-3` | a `- **DOD-3 …**` item in [CONTRIBUTING.md](../../CONTRIBUTING.md#definition-of-done) | `1` up |
+| Recipe format rule | `RF-3` | a `- **RF-3.** …` item in [recipe-format.md](../reference/recipe-format.md) | `1` up |
 | Task | `task 004` | its row in [status.md](../roadmap/status.md) and its `plans/004-slug/` folder | `001` up |
 
 A withdrawn record keeps its number, so the number is never handed out again. Add a new kind of id as `[[ids]]` entries in `tools/docs_check.toml` ([docs-checker](../components/docs-checker.md#settings)).

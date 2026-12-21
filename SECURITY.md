@@ -16,5 +16,6 @@ Report a vulnerability privately, with **Report a vulnerability** on the reposit
 
 ## What the tools do
 
-- The docs checker and the hooks read files and run `git`. They make no network calls and send nothing anywhere.
+- The docs checker, the recipe checker and the hooks read files, and the docs checker and the hooks run `git`. They make no network calls and send nothing anywhere.
+- The recipe checker fails on a file in a recipe's folder that is neither the recipe file nor one of its photos. It can't tell what a photo shows.
 - The Claude Code guard hook refuses force pushes, pushes to `main`, `--no-verify` and `git add -f`. It is a guardrail, not a security boundary: a determined command can get round it.

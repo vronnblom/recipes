@@ -1,0 +1,51 @@
+# The units a recipe may use. The list is closed (ADR 0007), and
+# docs/reference/recipe-format.md names every unit here: the docs checker
+# fails on one it does not name.
+#
+# factor is the size of the unit in its dimension's base: millilitres for
+# volume, grams for mass, pieces for count. Quantities are added within one
+# dimension and never converted between two.
+#
+# A label is an abbreviation, so it stays the same whatever the number.
+
+[ml]
+dimension = "volume"
+factor = 1
+label = { sv = "ml", fi = "ml", en = "ml", ru = "мл" }
+
+[tsp]
+dimension = "volume"
+factor = 5
+label = { sv = "tsk", fi = "tl", en = "tsp", ru = "ч. л." }
+
+[tbsp]
+dimension = "volume"
+factor = 15
+label = { sv = "msk", fi = "rkl", en = "tbsp", ru = "ст. л." }
+
+[dl]
+dimension = "volume"
+factor = 100
+label = { sv = "dl", fi = "dl", en = "dl", ru = "дл" }
+# A Russian recipe rarely uses the decilitre.
+show_as = { ru = "ml" }
+
+[l]
+dimension = "volume"
+factor = 1000
+label = { sv = "l", fi = "l", en = "l", ru = "л" }
+
+[g]
+dimension = "mass"
+factor = 1
+label = { sv = "g", fi = "g", en = "g", ru = "г" }
+
+[kg]
+dimension = "mass"
+factor = 1000
+label = { sv = "kg", fi = "kg", en = "kg", ru = "кг" }
+
+[pcs]
+dimension = "count"
+factor = 1
+label = { sv = "st", fi = "kpl", en = "pcs", ru = "шт." }

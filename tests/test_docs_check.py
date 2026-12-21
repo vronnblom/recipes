@@ -63,11 +63,13 @@ CASES = [
     ("process citation in code", lambda f: f.append("tools/scaffold.py", "\n# as decided in plans/007-cache/plan.md\n"), "cites the process record plans/007-cache/plan.md"),
     ("unknown principle", lambda f: f.append("docs/glossary.md", "\nThis follows P-99.\n"), "cites principle P-99, which is not defined"),
     ("unknown DoD item", lambda f: f.append("docs/glossary.md", "\nSee DOD-42.\n"), "cites Definition of Done item DOD-42"),
+    ("unknown recipe format rule", lambda f: f.append("docs/glossary.md", "\nSee RF-99.\n"), "cites recipe format rule RF-99, which is not defined"),
     ("unknown ADR", lambda f: f.append("docs/glossary.md", "\nSee ADR 0099.\n"), "cites ADR 0099, which is not defined"),
     ("unknown backlog item", lambda f: f.append("docs/glossary.md", "\nSee backlog item 077.\n"), "cites backlog item 077"),
     ("unlisted top-level entry", lambda f: f.write("scripts/run.sh", "echo hi\n"), "no row for the top-level entry `scripts`"),
     ("undocumented tool", lambda f: f.write("tools/extra.py", "print('x')\n"), "tool: `tools/extra.py` is not named in docs/architecture.md"),
     ("undocumented skill", lambda f: f.write(".claude/skills/new/SKILL.md", "---\nname: brand-new\ndescription: x\n---\n\n# New\n"), "skill: `brand-new` is not named"),
+    ("undocumented unit", lambda f: f.append("catalogue/units.toml", "\n[cup]\ndimension = \"volume\"\n"), "unit: `cup` is not named in docs/reference/recipe-format.md"),
     ("impossible review date", lambda f: f.set_last_reviewed("docs/architecture.md", "2026-02-30"), "docs/architecture.md:1: last_reviewed 2026-02-30 is not a real date"),
     ("undocumented setting", lambda f: f.append("tools/docs_check.toml", "\n[mystery]\nx = 1\n"), "checker setting: `mystery` is not named"),
 ]

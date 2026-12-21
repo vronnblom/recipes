@@ -15,7 +15,7 @@ Input: `$ARGUMENTS`, the item's number. Read first: [the backlog README](../../.
 3. **Test first.** Write the test that fails on the current code and will pass when the item is done. Run it, and see it fail.
 4. **Fix**, keeping to what the item asks. Update the docs at each fact's home in the same change.
 5. **A decision** that binds more than this item becomes an ADR (`/adr`), and the item names it.
-6. **Check:** run `python3 tools/docs_check.py --strict` and the tests.
+6. **Check:** run the commands under Checks in [AGENTS.md](../../../AGENTS.md#checks).
 7. **Close the item:**
    - set Status to Done and Closed to today's date;
    - append `**Done on YYYY-MM-DD:** what changed. Test: <test name>.`;
@@ -28,4 +28,4 @@ Input: `$ARGUMENTS`, the item's number. Read first: [the backlog README](../../.
 
 - [ ] A test that failed before passes now, and it is named in the item.
 - [ ] The item and its index row both say Done, with the date.
-- [ ] `docs_check.py --strict` and the tests pass.
+- [ ] Every command under Checks in AGENTS.md passes.

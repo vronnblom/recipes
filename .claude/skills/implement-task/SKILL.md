@@ -15,7 +15,7 @@ Input: `$ARGUMENTS`, the task's number. Read first: the task's `plan.md`, its `l
 3. **Implement it** within its scope. Update the docs at each fact's home in the same change. Don't edit `plan.md` beyond the workstage's row.
    - **If the plan turns out wrong**, add a dated entry under Amendments with the reason.
    - **If a decision changes**, write an ADR.
-4. **Check:** run `python3 tools/docs_check.py --strict`, the tests and the project's own checks.
+4. **Check:** run the commands under Checks in [AGENTS.md](../../../AGENTS.md#checks).
 5. **Append the log entry** to `log.md` from [the template](../../../plans/templates/log.md): PR, Landed, Deviations, Notes for the next workstage, Follow-ups. Never edit an earlier entry.
 6. **Update the records:**
    - set the workstage row to In review, with its PR;

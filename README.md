@@ -2,7 +2,7 @@
 
 A collection of recipes, and the tools that turn it into a website: readable in Swedish, Finnish, English and Russian, with a shopping list for the recipes you pick.
 
-The site is not built yet. [status.md](docs/roadmap/status.md) shows how far the work has come. The ADRs below say what the site will be.
+The site is not built yet. The recipes are in [recipes/](recipes), in the [recipe format](docs/reference/recipe-format.md). [status.md](docs/roadmap/status.md) shows how far the work has come. The ADRs below say what the site will be.
 
 ## What is decided
 
@@ -29,10 +29,14 @@ python3 tools/docs_check.py --strict
 ```
 
 ```bash
+python3 tools/recipe_check.py
+```
+
+```bash
 python3 -m unittest discover -s tests
 ```
 
-Both need only Python 3.11 or later and git.
+All three need only Python 3.11 or later and git.
 
 ## Licence
 

@@ -1,0 +1,23 @@
+# The tags a recipe may carry. The list is closed, so a tag filters the same
+# recipes in every language. docs/reference/recipe-format.md describes the fields.
+
+[soup]
+name = { sv = "Soppa", fi = "Keitto", en = "Soup", ru = "Суп" }
+
+[main]
+name = { sv = "Huvudrätt", fi = "Pääruoka", en = "Main course", ru = "Основное блюдо" }
+
+[dessert]
+name = { sv = "Efterrätt", fi = "Jälkiruoka", en = "Dessert", ru = "Десерт" }
+
+[baking]
+name = { sv = "Bakning", fi = "Leivonta", en = "Baking", ru = "Выпечка" }
+
+[fish]
+name = { sv = "Fisk", fi = "Kala", en = "Fish", ru = "Рыба" }
+
+[meat]
+name = { sv = "Kött", fi = "Liha", en = "Meat", ru = "Мясо" }
+
+[vegetarian]
+name = { sv = "Vegetariskt", fi = "Kasvisruoka", en = "Vegetarian", ru = "Вегетарианское" }

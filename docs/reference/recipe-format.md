@@ -1,0 +1,225 @@
+# Recipe format
+
+**Status: Stable.**
+
+The files that hold the recipes: the site settings, the catalogue and one recipe file per recipe. Everything that reads or writes a recipe relies on this contract. [ADR 0007](../adr/0007-one-recipe-file-holds-every-language-ingredients-have.md) decided the shape, and this page is the home of the exact fields. The [recipe checker](../components/recipe-checker.md) fails on a file that breaks a requirement, and its message ends with the requirement's id. A requirement it can't check says so.
+
+## Terms
+
+The other words are in the [glossary](../glossary.md).
+
+- **Text:** something a reader sees, written once for each site language. In a file it is a table with one key per language code.
+- **Fact:** a value with no language, such as a quantity. It is written once.
+- **Dimension:** what a unit measures: `volume`, `mass` or `count`.
+- **Original language:** the site language a recipe was first written in. The other languages are translations of it.
+
+## Files
+
+```text
+site.toml                     the settings
+catalogue/sections.toml       the store sections, in the order of a shop
+catalogue/tags.toml           the tags
+catalogue/units.toml          the units
+catalogue/ingredients.toml    the ingredient catalogue
+recipes/<slug>/recipe.toml    one recipe file
+recipes/<slug>/<photo>        the photos that recipe lists
+```
+
+- **RF-17.** Each of these files except a photo MUST be valid TOML in UTF-8. It MUST NOT hold a key in a place where this page does not name one. The settings file and the four catalogue files MUST exist.
+
+## Settings
+
+`site.toml` holds the settings that the recipes depend on.
+
+| Key | Holds |
+|---|---|
+| `languages` | The site languages, as a list of language codes |
+| `photos.max_kb` | The largest photo a recipe may list, in kilobytes |
+
+- **RF-1.** `languages` MUST list at least one code. A code MUST be two or three lower-case letters, and MUST NOT appear twice.
+
+## Ids and texts
+
+- **RF-2.** A catalogue id MUST be lower-case ASCII: letters and digits, in words joined by single hyphens, such as `wheat-flour`. An id MUST NOT be renamed or reused, because recipes and saved shopping lists name it. The checker checks the form. It can't see a rename.
+- **RF-3.** A text MUST have an entry for every site language, and for no other language. An entry MUST NOT be empty.
+
+## The catalogue
+
+Each catalogue file holds one table per entry, under the entry's id.
+
+| File | An entry has | It may have |
+|---|---|---|
+| `sections.toml` | `name`, a text | — |
+| `tags.toml` | `name`, a text | — |
+| `units.toml` | `dimension`, `factor`, and `label`, a text | `show_as` |
+| `ingredients.toml` | `name`, a text, and `section` | `staple` |
+
+- **RF-4.** A store section and a tag MUST each have a `name`. The order of `sections.toml` is the order the shopping list shows the sections in.
+- **RF-5.** An ingredient MUST have a `name`, and a `section` that `sections.toml` defines. `staple` MUST be `true` or `false`. Without it the ingredient is not a staple.
+- **RF-6.** A unit MUST have a `dimension`, a `factor` and a `label`. The `dimension` MUST be `volume`, `mass` or `count`. The `factor` MUST be a number above zero: the size of the unit in millilitres for volume, in grams for mass, and in pieces for count.
+- **RF-7.** A unit MAY have `show_as`: a table from a language code to the id of the unit that language shows it as. The code MUST be a site language. The unit MUST be in `units.toml` and MUST have the same dimension.
+
+An ingredient's name is written as it stands at the head of a line, with no amount in front of it (RF-18). Russian and Finnish change a noun's form after an amount, and with the name first the catalogue needs one name per language.
+
+### Units
+
+The units a recipe may use. The docs checker fails on a unit in `catalogue/units.toml` that this page does not name. The factors and the labels are in that file.
+
+| Unit | Dimension | What it is |
+|---|---|---|
+| `ml` | volume | millilitre |
+| `tsp` | volume | teaspoon |
+| `tbsp` | volume | tablespoon |
+| `dl` | volume | decilitre |
+| `l` | volume | litre |
+| `g` | mass | gram |
+| `kg` | mass | kilogram |
+| `pcs` | count | pieces |
+
+## The recipe file
+
+| Key | Needed | Holds |
+|---|---|---|
+| `original_language` | yes | The code of the site language the recipe was first written in |
+| `servings` | yes | How many servings the quantities make |
+| `active_minutes` | no | The minutes of work |
+| `total_minutes` | no | The minutes from start to table, with soaking, resting and oven time |
+| `tags` | no | A list of tag ids |
+| `photos` | no | A list of file names. The first is the recipe's main photo. |
+| `source` | yes | Where the recipe came from, as a table |
+| `title` | yes | A text |
+| `description` | no | A text: one or two sentences about the dish |
+| `ingredients` | yes | A list of tables, in the order they are used |
+| `steps` | yes | A list of texts, in order |
+| `notes` | no | A list of texts: tips, variations, how to store it |
+
+- **RF-8.** The slug is the name of the recipe's folder. It MUST be lower-case ASCII, in the form of RF-2. It SHOULD be the title in the original language, such as `artsoppa` for "Ärtsoppa". It MUST NOT change once the recipe is published, because it is the recipe's address in every language. The checker checks only the form.
+- **RF-9.** `recipes/` MUST hold only recipe folders. A recipe's folder MUST hold its `recipe.toml` and the photos that file lists, and nothing else. Anything else would be source material, which is never committed ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)).
+- **RF-10.** `original_language` MUST be a site language. `servings`, `active_minutes` and `total_minutes` MUST be whole numbers above zero. `active_minutes` MUST NOT be more than `total_minutes`.
+- **RF-11.** Each tag MUST be an id in `tags.toml`, and MUST NOT appear twice.
+- **RF-12.** `source` MUST have a `kind` from the table below, with the fields that kind needs and no others. A field MUST NOT be empty. `url` MUST be one web address that starts with `http://` or `https://`, with no space in it.
+
+  | `kind` | For | Needs | May have |
+  |---|---|---|---|
+  | `own` | A recipe of your own | — | — |
+  | `person` | A recipe a person gave you | — | `name`, a name they agreed to |
+  | `book` | A recipe from a book | `title`, `author` | — |
+  | `web` | A recipe from a website | `url` | `title`, the name of the site or the page |
+
+- **RF-13.** A recipe MUST have a `title` and at least one step. The `title`, the `description`, each step and each note MUST be a text.
+- **RF-14.** A recipe MUST have at least one ingredient. Each MUST have an `id` that `ingredients.toml` defines. It MUST NOT name the ingredient in any other way.
+- **RF-15.** An ingredient MAY have a `quantity` and a `unit`, and MUST have both or neither. The `quantity` MUST be a number above zero. The `unit` MUST be an id in `units.toml`. An ingredient without them is one you add to taste, or serve with the dish.
+- **RF-16.** A photo MUST be a file in the recipe's folder. Its name MUST be lower-case ASCII in the form of RF-2, ending in `.jpg`, `.jpeg`, `.png` or `.webp`. It MUST NOT appear twice, and MUST NOT be larger than `photos.max_kb`, which MUST be a whole number above zero.
+
+An ingredient MAY also have a `note`: a text shown after the amount, such as "finely chopped" or "to serve".
+
+## How an ingredient is shown
+
+The recipe checker can't check these. They bind whatever shows an ingredient to a reader, and its tests.
+
+- **RF-18.** An ingredient line MUST show the name first, then the quantity and the unit's label, then the note.
+- **RF-19.** A unit's label MUST be an abbreviation that reads the same after any number, such as `dl`. A label that changes with the number would need a second form.
+- **RF-20.** Where the unit has `show_as` for the language of the page, the line MUST show the quantity converted into that unit by the two factors. A quantity MUST NOT be converted between two dimensions.
+
+## Versioning
+
+The format carries no version number. Every file that uses it is in this repository and changes in the same commit as the checker.
+
+- **A breaking change** needs an ADR, and changes every recipe file with it:
+  - removing or renaming a key, or changing what it means;
+  - making an optional key needed;
+  - removing a unit, or changing a unit's factor.
+- **Not a breaking change:**
+  - a new optional key;
+  - a new ingredient, store section or tag;
+  - a new unit, with its row in the table above.
+- **A new site language** is one code in `languages` and one more entry in every text. The checker lists every text that lacks it.
+
+## Examples
+
+A complete recipe file, for the site languages in `site.toml`. A test checks it against the repository's catalogue.
+
+```toml
+original_language = "sv"
+servings = 4
+active_minutes = 10
+total_minutes = 30
+tags = ["vegetarian"]
+photos = ["dillpotatis.jpg"]
+
+[source]
+kind = "web"
+url = "https://example.com/dillpotatis"
+title = "Example"
+
+[title]
+sv = "Dillpotatis"
+fi = "Tilliperunat"
+en = "Potatoes with dill"
+ru = "Картофель с укропом"
+
+[description]
+sv = "Kokt potatis med smör och dill."
+fi = "Keitettyjä perunoita, voita ja tilliä."
+en = "Boiled potatoes with butter and dill."
+ru = "Отварной картофель со сливочным маслом и укропом."
+
+[[ingredients]]
+id = "potato"
+quantity = 800
+unit = "g"
+
+[[ingredients]]
+id = "salt"
+quantity = 1
+unit = "tsp"
+
+[[ingredients]]
+id = "butter"
+quantity = 1
+unit = "tbsp"
+
+[[ingredients]]
+id = "fresh-dill"
+
+[ingredients.note]
+sv = "några kvistar"
+fi = "muutama oksa"
+en = "a few sprigs"
+ru = "несколько веточек"
+
+[[steps]]
+sv = "Koka potatisen i saltat vatten i ungefär 20 minuter, tills den är mjuk."
+fi = "Keitä perunoita suolalla maustetussa vedessä noin 20 minuuttia, kunnes ne ovat kypsiä."
+en = "Boil the potatoes in salted water for about 20 minutes, until they are soft."
+ru = "Варите картофель в подсоленной воде около 20 минут, до мягкости."
+
+[[steps]]
+sv = "Häll av vattnet. Vänd ner smöret och den hackade dillen."
+fi = "Kaada vesi pois. Sekoita joukkoon voi ja hienonnettu tilli."
+en = "Pour off the water. Stir in the butter and the chopped dill."
+ru = "Слейте воду. Добавьте масло и нарезанный укроп и перемешайте."
+
+[[notes]]
+sv = "Godast med färskpotatis."
+fi = "Parhaimmillaan uusista perunoista."
+en = "Best with new potatoes."
+ru = "Вкуснее всего с молодым картофелем."
+```
+
+A catalogue entry for an ingredient, and one for a unit:
+
+```toml
+[salt]
+section = "spices"
+staple = true
+name = { sv = "salt", fi = "suola", en = "salt", ru = "соль" }
+```
+
+```toml
+[dl]
+dimension = "volume"
+factor = 100
+label = { sv = "dl", fi = "dl", en = "dl", ru = "дл" }
+show_as = { ru = "ml" }
+```

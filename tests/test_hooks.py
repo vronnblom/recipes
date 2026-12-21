@@ -216,6 +216,14 @@ class StopCheckTest(unittest.TestCase):
         self.assert_bounded(lambda n: n == 1 and self.f.append("docs/glossary.md", "\nSee [x](missing.md).\n"))
         self.assertTrue((gitdir / "claude-stop-check.json").is_file())
 
+    def test_a_recipe_that_fails_the_check_blocks(self):
+        # A stray file, so the case does not depend on which recipes the repository holds.
+        self.f.write("recipes/notes.txt", "from the cookbook\n")
+        out = self.stop()
+        self.assertEqual(out.get("decision"), "block", out)
+        self.assertIn("$ tools/recipe_check.py", out["reason"])
+        self.assertIn("recipes/notes.txt:1: only recipe folders belong in recipes/", out["reason"])
+
     def test_warnings_block_as_in_ci(self):
         # The same --strict check as CI: a page overdue for review is a warning there.
         self.f.set_last_reviewed("docs/architecture.md", "2000-01-01")
