@@ -35,6 +35,14 @@ name = { sv = "tomat", fi = "tomaatti", en = "tomato", ru = "помидор" }
 section = "produce"
 name = { sv = "rödlök", fi = "punasipuli", en = "red onion", ru = "красный лук" }
 
+[fresh-rosemary]
+section = "produce"
+name = { sv = "färsk rosmarin", fi = "tuore rosmariini", en = "fresh rosemary", ru = "свежий розмарин" }
+
+[cherry-tomato]
+section = "produce"
+name = { sv = "körsbärstomat", fi = "kirsikkatomaatti", en = "cherry tomato", ru = "помидор черри" }
+
 # Meat and fish
 
 [salt-pork]
@@ -93,6 +101,18 @@ name = { sv = "vetemjöl", fi = "vehnäjauhot", en = "wheat flour", ru = "пше
 section = "pantry"
 name = { sv = "bakpulver", fi = "leivinjauhe", en = "baking powder", ru = "разрыхлитель" }
 
+[bread-flour]
+section = "pantry"
+name = { sv = "vetemjöl special", fi = "vahva vehnäjauho", en = "bread flour", ru = "хлебопекарная пшеничная мука" }
+
+[sugar]
+section = "pantry"
+name = { sv = "strösocker", fi = "sokeri", en = "sugar", ru = "сахар" }
+
+[instant-yeast]
+section = "pantry"
+name = { sv = "torrjäst", fi = "kuivahiiva", en = "instant dried yeast", ru = "быстродействующие сухие дрожжи" }
+
 # Spices
 
 [salt]
@@ -120,6 +140,14 @@ name = { sv = "lagerblad", fi = "laakerinlehti", en = "bay leaf", ru = "лавр
 section = "spices"
 name = { sv = "tacokrydda, påse", fi = "tacomausteseos, pussi", en = "taco seasoning, packet", ru = "приправа для тако, пакетик" }
 
+[sea-salt-flakes]
+section = "spices"
+name = { sv = "flingsalt", fi = "sormisuola", en = "sea salt flakes", ru = "морская соль хлопьями" }
+
+[dried-oregano]
+section = "spices"
+name = { sv = "torkad oregano", fi = "kuivattu oregano", en = "dried oregano", ru = "сушёный орегано" }
+
 # Tins, jars and sauces
 
 [mustard]
@@ -133,6 +161,14 @@ name = { sv = "sylt", fi = "hillo", en = "jam", ru = "варенье" }
 [mayonnaise]
 section = "condiments"
 name = { sv = "majonnäs", fi = "majoneesi", en = "mayonnaise", ru = "майонез" }
+
+[olive-oil]
+section = "condiments"
+name = { sv = "olivolja", fi = "oliiviöljy", en = "olive oil", ru = "оливковое масло" }
+
+[kalamata-olive]
+section = "condiments"
+name = { sv = "kalamataoliv", fi = "kalamataoliivi", en = "kalamata olive", ru = "маслина каламата" }
 
 # Other
 

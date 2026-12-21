@@ -1,0 +1,346 @@
+original_language = "en"
+servings = 6
+tags = ["baking", "vegetarian"]
+
+[source]
+kind = "web"
+url = "https://www.recipetineats.com/focaccia-recipe/"
+title = "RecipeTin Eats"
+
+[title]
+sv = "Focaccia"
+fi = "Focaccia"
+en = "Focaccia"
+ru = "Фокачча"
+
+[description]
+sv = "En tjock, mjuk focaccia som i Bari, med potatismos i degen och en skorpa som blir knaprig av olivolja. Degen knådas inte, och du väljer en av tre toppingar: vitlök och rosmarin, körsbärstomater eller oliver."
+fi = "Paksu, pehmeä focaccia Barin tapaan: taikinassa on perunamuusia, ja kuori paistuu rapeaksi oliiviöljyssä. Taikinaa ei vaivata, ja päällisen saa valita kolmesta: valkosipuli ja rosmariini, kirsikkatomaatit tai oliivit."
+en = "A thick, soft focaccia in the style of Bari, with mashed potato in the dough and a crust crisped in olive oil. The dough is not kneaded, and you choose one of three toppings: garlic and rosemary, cherry tomatoes or olives."
+ru = "Высокая мягкая фокачча по-барийски, с картофельным пюре в тесте и корочкой, хрустящей от оливкового масла. Тесто не нужно месить, а топпинг выбирают один из трёх: чеснок с розмарином, помидоры черри или маслины."
+
+[[ingredients]]
+id = "bread-flour"
+quantity = 250
+unit = "g"
+
+[[ingredients]]
+id = "sugar"
+quantity = 4
+unit = "tsp"
+
+[[ingredients]]
+id = "salt"
+quantity = 1.25
+unit = "tsp"
+
+[ingredients.note]
+sv = "vanligt salt eller koshersalt"
+fi = "tavallinen suola tai kosher-suola"
+en = "cooking or kosher salt"
+ru = "обычная или кошерная"
+
+[[ingredients]]
+id = "instant-yeast"
+quantity = 1
+unit = "tsp"
+
+[[ingredients]]
+id = "water"
+quantity = 185
+unit = "ml"
+
+[ingredients.note]
+sv = "mycket varmt, ungefär 40 °C"
+fi = "hyvin lämmin, noin 40 °C"
+en = "very warm, about 40 °C"
+ru = "очень тёплая, около 40 °C"
+
+[[ingredients]]
+id = "olive-oil"
+quantity = 1.5
+unit = "tbsp"
+
+[ingredients.note]
+sv = "extra virgin; till degen"
+fi = "extra virgin; taikinaan"
+en = "extra virgin; for the dough"
+ru = "extra virgin; для теста"
+
+[[ingredients]]
+id = "potato"
+quantity = 125
+unit = "g"
+
+[ingredients.note]
+sv = "kokt och mosad; ungefär en halv stor, mjölig potatis"
+fi = "keitettynä ja muussattuna; noin puolikas iso, jauhoinen peruna"
+en = "boiled and mashed; about half a large floury potato"
+ru = "отварной и размятый; примерно половина крупной рассыпчатой картофелины"
+
+[[ingredients]]
+id = "olive-oil"
+quantity = 4
+unit = "tbsp"
+
+[ingredients.note]
+sv = "extra virgin; till bunken, formen och ytan"
+fi = "extra virgin; kulhoon, vuokaan ja pinnalle"
+en = "extra virgin; for the bowl, the tin and the top"
+ru = "extra virgin; для миски, формы и поверхности"
+
+[[ingredients]]
+id = "sea-salt-flakes"
+quantity = 0.25
+unit = "tsp"
+
+[ingredients.note]
+sv = "till ytan"
+fi = "pinnalle"
+en = "for the top"
+ru = "для посыпки"
+
+[[ingredients]]
+id = "garlic-clove"
+quantity = 5
+unit = "pcs"
+
+[ingredients.note]
+sv = "topping med vitlök och rosmarin; skurna i tunna stavar"
+fi = "valkosipuli-rosmariinipäällinen; ohuiksi tikuiksi leikattuina"
+en = "garlic and rosemary topping; cut into thin sticks"
+ru = "топпинг с чесноком и розмарином; нарезать тонкими брусочками"
+
+[[ingredients]]
+id = "olive-oil"
+quantity = 185
+unit = "ml"
+
+[ingredients.note]
+sv = "extra virgin; topping med vitlök och rosmarin"
+fi = "extra virgin; valkosipuli-rosmariinipäällinen"
+en = "extra virgin; garlic and rosemary topping"
+ru = "extra virgin; топпинг с чесноком и розмарином"
+
+[[ingredients]]
+id = "fresh-rosemary"
+quantity = 2.5
+unit = "tsp"
+
+[ingredients.note]
+sv = "topping med vitlök och rosmarin; finhackade blad"
+fi = "valkosipuli-rosmariinipäällinen; lehdet hienonnettuina"
+en = "garlic and rosemary topping; leaves, finely chopped"
+ru = "топпинг с чесноком и розмарином; мелко нарезанные листики"
+
+[[ingredients]]
+id = "cherry-tomato"
+quantity = 12
+unit = "pcs"
+
+[ingredients.note]
+sv = "tomattopping; röda, upp till 14"
+fi = "tomaattipäällinen; punaisia, enintään 14"
+en = "tomato topping; red, up to 14"
+ru = "топпинг с помидорами; красные, до 14 штук"
+
+[[ingredients]]
+id = "dried-oregano"
+quantity = 0.75
+unit = "tsp"
+
+[ingredients.note]
+sv = "tomattopping; eller 2½ tsk finhackad färsk rosmarin"
+fi = "tomaattipäällinen; tai 2½ tl hienonnettua tuoretta rosmariinia"
+en = "tomato topping; or 2½ tsp finely chopped fresh rosemary"
+ru = "топпинг с помидорами; или 2½ ч. л. мелко нарезанного свежего розмарина"
+
+[[ingredients]]
+id = "kalamata-olive"
+quantity = 16
+unit = "pcs"
+
+[ingredients.note]
+sv = "olivtopping; urkärnade, upp till 18"
+fi = "oliivipäällinen; kivettömiä, enintään 18"
+en = "olive topping; pitted, up to 18"
+ru = "топпинг с маслинами; без косточек, до 18 штук"
+
+[[ingredients]]
+id = "dried-oregano"
+quantity = 0.75
+unit = "tsp"
+
+[ingredients.note]
+sv = "olivtopping; eller 2½ tsk finhackad färsk rosmarin"
+fi = "oliivipäällinen; tai 2½ tl hienonnettua tuoretta rosmariinia"
+en = "olive topping; or 2½ tsp finely chopped fresh rosemary"
+ru = "топпинг с маслинами; или 2½ ч. л. мелко нарезанного свежего розмарина"
+
+[[steps]]
+sv = "Skala potatisen och skär den i bitar på ungefär 2,5 cm. Koka dem i 10–15 minuter, tills en sticka går genom mitten utan motstånd. Häll av vattnet och mosa potatisen helt slät med potatispress eller stöt. Låt moset svalna och väg sedan upp 125 g."
+fi = "Kuori peruna ja leikkaa se noin 2,5 cm:n paloiksi. Keitä paloja 10–15 minuuttia, kunnes tikku uppoaa keskelle vastuksetta. Kaada vesi pois ja muussaa peruna täysin sileäksi perunapuristimella tai survimella. Anna muusin jäähtyä ja punnitse siitä 125 g."
+en = "Peel the potato and cut it into pieces of about 2.5 cm. Boil them for 10–15 minutes, until a skewer goes through the middle with no resistance. Drain them and mash them completely smooth with a ricer or a masher. Let the mash cool, then weigh out 125 g."
+ru = "Очистите картофель и нарежьте кусочками примерно по 2,5 см. Варите 10–15 минут, пока шпажка не будет свободно проходить в середину. Слейте воду и разомните картофель в совершенно гладкое пюре прессом или толкушкой. Дайте пюре остыть и отвесьте 125 г."
+
+[[steps]]
+sv = "Blanda mjölet, saltet, sockret och jästen väl i en stor bunke med en styv slickepott."
+fi = "Sekoita jauhot, suola, sokeri ja hiiva hyvin isossa kulhossa jämäkällä nuolijalla."
+en = "In a large bowl, stir the flour, the salt, the sugar and the yeast together well with a stiff spatula."
+ru = "В большой миске хорошо перемешайте жёсткой лопаткой муку, соль, сахар и дрожжи."
+
+[[steps]]
+sv = "Gör en grop i mitten och häll i 1½ msk olivolja och det varma vattnet. Rör med slickepotten tills inget torrt mjöl syns. Degen ska vara kladdig, för kladdig för att knåda för hand. Verkar den lite torr, arbeta in mer vatten, en matsked i taget."
+fi = "Tee keskelle kuoppa ja kaada siihen 1½ rkl oliiviöljyä ja lämmin vesi. Sekoita nuolijalla, kunnes kuivaa jauhoa ei enää näy. Taikinan kuuluu olla tahmeaa, liian tahmeaa käsin vaivattavaksi. Jos se tuntuu hieman kuivalta, lisää vettä ruokalusikallinen kerrallaan."
+en = "Make a hollow in the middle and pour in 1½ tbsp of the olive oil and the warm water. Stir with the spatula until no dry flour is left. The dough is meant to be sticky, too sticky to knead by hand. If it seems a little dry, work in more water, a tablespoon at a time."
+ru = "Сделайте в центре углубление и влейте 1½ ст. л. оливкового масла и тёплую воду. Мешайте лопаткой, пока не останется сухой муки. Тесто должно быть липким, слишком липким, чтобы месить его руками. Если оно кажется суховатым, подмешивайте воду по столовой ложке."
+
+[[steps]]
+sv = "Lägg i potatismoset. Vik först in det med slickepotten och stryk sedan ut degen mot bunkens kanter tills potatisen är jämnt fördelad. Samla degen till en grov boll i bunken."
+fi = "Lisää perunamuusi. Kääntele se ensin taikinaan nuolijalla ja hiero taikinaa sitten kulhon reunoja vasten, kunnes peruna on sekoittunut tasaisesti. Kokoa taikina kulhossa karkeaksi palloksi."
+en = "Add the mashed potato. Fold it in with the spatula first, then smear the dough against the sides of the bowl until the potato is evenly mixed in. Gather the dough into a rough ball in the bowl."
+ru = "Добавьте пюре. Сначала вмешайте его лопаткой складывающими движениями, затем растирайте тесто по стенкам миски, пока картофель не распределится равномерно. Соберите тесто в миске в подобие шара."
+
+[[steps]]
+sv = "Täck bunken med plastfolie och ställ den varmt, i ungefär 25 °C, i 30 minuter. Degen ska växa med hälften, och som mest till dubbel storlek."
+fi = "Peitä kulho kelmulla ja nosta se lämpimään paikkaan, noin 25 °C:seen, 30 minuutiksi. Taikinan pitäisi kasvaa puolella, enintään kaksinkertaiseksi."
+en = "Cover the bowl with cling film and leave it in a warm place, about 25 °C, for 30 minutes. The dough should grow by half, and at most to double its size."
+ru = "Накройте миску пищевой плёнкой и поставьте в тёплое место, около 25 °C, на 30 минут. Тесто должно увеличиться в полтора раза, самое большее вдвое."
+
+[[steps]]
+sv = "Ta fram en stor bunke till och gnid in den med 2 tsk olivolja med händerna. Skrapa över degen och vik in dess kanter mot mitten sex gånger. Forma degen till en boll och täck bunken med plastfolie."
+fi = "Ota toinen iso kulho ja sivele siihen käsin 2 tl oliiviöljyä. Kaavi taikina kulhoon ja taita sen reunat keskelle kuusi kertaa. Muotoile taikina palloksi ja peitä kulho kelmulla."
+en = "Rub 2 tsp of olive oil around the inside of a second large bowl with your hands. Scrape the dough into it and fold its edges into the middle six times. Shape the dough into a ball and cover the bowl with cling film."
+ru = "Возьмите вторую большую миску и разотрите по ней руками 2 ч. л. оливкового масла. Переложите в неё тесто и шесть раз сложите его края к центру. Сформируйте шар и накройте миску плёнкой."
+
+[[steps]]
+sv = "Låt degen jäsa varmt, i ungefär 25 °C, i 30 minuter till, tills den igen har vuxit med hälften eller upp till det dubbla."
+fi = "Kohota taikinaa lämpimässä, noin 25 °C:ssa, vielä 30 minuuttia, kunnes se on taas kasvanut puolella tai enintään kaksinkertaiseksi."
+en = "Leave it in a warm place, about 25 °C, for 30 minutes more, until it has again grown by half, or up to double."
+ru = "Оставьте в тёплом месте, около 25 °C, ещё на 30 минут, пока тесто снова не увеличится в полтора-два раза."
+
+[[steps]]
+sv = "Förbered under tiden den topping du har valt; bara en behövs. Vitlök och rosmarin: lägg vitlöken och 185 ml olivolja i en liten kastrull på medelvärme. När oljan är het, sänk till svag värme och låt stå i 10 minuter. Vitlöken ska inte fräsa, bara dra stilla i den varma oljan. Sila av oljan och låt vitlöken svalna. Tomaterna och oliverna behöver inte förberedas."
+fi = "Valmistele sillä välin valitsemasi päällinen; vain yksi tarvitaan. Valkosipuli ja rosmariini: laita valkosipuli ja 185 ml oliiviöljyä pieneen kattilaan keskilämmölle. Kun öljy on kuumaa, käännä lämpö miedoksi ja anna olla 10 minuuttia. Valkosipuli ei saa tiristä, vaan sen kuuluu hautua hiljalleen kuumassa öljyssä. Siivilöi öljy pois ja anna valkosipulin jäähtyä. Tomaatteja ja oliiveja ei tarvitse valmistella."
+en = "Meanwhile, get the topping you have chosen ready; you need only one. Garlic and rosemary: put the garlic and the 185 ml of olive oil in a small saucepan over medium heat. When the oil is hot, turn the heat down to low and leave it for 10 minutes. The garlic must not sizzle, only cook gently in the hot oil. Strain off the oil and let the garlic cool. The tomatoes and the olives need no preparing."
+ru = "Тем временем подготовьте выбранный топпинг; нужен только один. Чеснок и розмарин: положите чеснок в маленький сотейник, влейте 185 мл оливкового масла и поставьте на средний огонь. Когда масло нагреется, убавьте огонь до слабого и оставьте на 10 минут. Чеснок не должен шипеть, он просто томится в горячем масле. Процедите и дайте чесноку остыть. Помидоры и маслины подготовки не требуют."
+
+[[steps]]
+sv = "Gör också i ordning formen. Använd en metallform med nonstick-beläggning, ungefär 26,5 × 20 cm och 5 cm djup, eller en rund kakform på 23 cm, helst inte en med löstagbar kant. Häll i 2 msk olivolja och stryk ut den över botten och upp längs kanterna."
+fi = "Valmistele myös vuoka. Käytä tarttumattomaksi pinnoitettua metallivuokaa, jonka koko on noin 26,5 × 20 cm ja syvyys 5 cm, tai pyöreää 23 cm:n kakkuvuokaa, mieluiten ei irtopohjavuokaa. Kaada vuokaan 2 rkl oliiviöljyä ja levitä se pohjalle ja reunoille."
+en = "Get the tin ready too. Use a non-stick metal tin of about 26.5 × 20 cm, 5 cm deep, or a round 23 cm cake tin, preferably not a springform one. Pour in 2 tbsp of olive oil and spread it over the base and up the sides."
+ru = "Подготовьте и форму. Нужна металлическая форма с антипригарным покрытием размером примерно 26,5 × 20 см и глубиной 5 см или круглая форма для торта диаметром 23 см, лучше неразъёмная. Влейте в неё 2 ст. л. оливкового масла и размажьте по дну и стенкам."
+
+[[steps]]
+sv = "Sätt ugnen på 220 °C (200 °C varmluft) med ett galler i mitten. Ugnen ska ha varit varm i minst 15 minuter innan brödet sätts in."
+fi = "Kuumenna uuni 220 °C:seen (kiertoilmalla 200 °C) ja aseta ritilä keskitasolle. Uunin pitäisi olla ollut kuumana vähintään 15 minuuttia ennen kuin leipä laitetaan sinne."
+en = "Heat the oven to 220 °C (200 °C fan), with a rack in the middle. The oven should have been hot for at least 15 minutes before the bread goes in."
+ru = "Разогрейте духовку до 220 °C (200 °C с конвекцией), решётку поставьте на средний уровень. К моменту выпечки духовка должна быть горячей не меньше 15 минут."
+
+[[steps]]
+sv = "Skrapa över degen i formen. Dra och tänj ut den så att den täcker botten så gott det går. Degen är elastisk och drar gärna ihop sig. Jämna till ytan ungefär; ojämnheter slätas ut senare."
+fi = "Kaavi taikina vuokaan. Venytä ja vedä sitä niin, että se peittää pohjan niin hyvin kuin mahdollista. Taikina on kimmoisaa ja pyrkii vetäytymään takaisin. Tasoita pinta suurin piirtein; epätasaisuudet tasoittuvat myöhemmin."
+en = "Scrape the dough into the tin. Stretch and pull it to cover the base as well as you can. The dough is elastic and pulls back. Level the top roughly; any bumps even out later."
+ru = "Переложите тесто в форму. Растягивайте его, чтобы оно как можно лучше закрыло дно. Тесто упругое и норовит сжаться обратно. Примерно выровняйте поверхность; неровности потом сгладятся."
+
+[[steps]]
+sv = "Täck formen med plastfolie och ställ den varmt i 40 minuter, tills degen har brett ut sig och fyller formen och har blivit ungefär 25–30 % högre."
+fi = "Peitä vuoka kelmulla ja kohota lämpimässä 40 minuuttia, kunnes taikina on levinnyt täyttämään vuoan ja noussut noin 25–30 % korkeammaksi."
+en = "Cover the tin with cling film and leave it in a warm place for 40 minutes, until the dough has spread to fill the tin and stands about 25–30 % higher."
+ru = "Накройте форму плёнкой и поставьте в тёплое место на 40 минут, пока тесто не расползётся по всей форме и не станет выше примерно на 25–30 %."
+
+[[steps]]
+sv = "Ringla 2 tsk olivolja över degen och stryk försiktigt ut den med händerna."
+fi = "Valuta pinnalle 2 tl oliiviöljyä ja levitä se kevyesti käsin."
+en = "Drizzle 2 tsp of olive oil over the dough and rub it lightly over the top with your hands."
+ru = "Сбрызните поверхность 2 ч. л. оливкового масла и слегка разотрите его руками."
+
+[[steps]]
+sv = "Håll båda händerna som klor och tryck ner fingrarna djupt i degen, ända ner till formens botten, så att brödet får sina gropar. Gör det ungefär ett halvdussin gånger över hela ytan. Degen sjunker ihop något, och det gör inget."
+fi = "Pidä molempia käsiä kuin kynsiä ja paina sormet syvälle taikinaan, vuoan pohjaan asti, jotta leipään tulee sille ominaiset kuopat. Tee näin noin puoli tusinaa kertaa eri puolille pintaa. Taikina painuu hieman kasaan, eikä se haittaa."
+en = "Hold both hands like claws and push your fingers deep into the dough, right down to the base of the tin, to make the dimples the bread is known for. Do this about half a dozen times across the top. The dough sinks a little, and that is fine."
+ru = "Согните пальцы обеих рук, как когти, и глубоко вдавите их в тесто, до самого дна формы, чтобы получились характерные ямки. Повторите примерно полдюжины раз по всей поверхности. Тесто немного осядет, это нормально."
+
+[[steps]]
+sv = "Lägg på toppingen. Vitlök och rosmarin: tryck fast vitlöken på ytan och strö över rosmarinen. Tomat: krama varje tomat tätt över brödet så att den spricker, tryck ner den i degen och strö över oreganon. Oliver: tryck ner oliverna i degen och strö över oreganon."
+fi = "Lisää päällinen. Valkosipuli ja rosmariini: painele valkosipuli pintaan ja ripottele päälle rosmariini. Tomaatti: purista jokainen tomaatti rikki aivan leivän yläpuolella, paina se taikinaan ja ripottele päälle oregano. Oliivit: paina oliivit taikinaan ja ripottele päälle oregano."
+en = "Add the topping. Garlic and rosemary: press the garlic onto the top and sprinkle the rosemary over it. Tomato: squeeze each tomato just above the bread until it bursts, push it into the dough and sprinkle the oregano over. Olives: push the olives into the dough and sprinkle the oregano over."
+ru = "Выложите топпинг. Чеснок и розмарин: вдавите чеснок в поверхность и посыпьте розмарином. Помидоры: раздавите каждый помидор прямо над тестом, вдавите его в тесто и посыпьте орегано. Маслины: вдавите маслины в тесто и посыпьте орегано."
+
+[[steps]]
+sv = "Ringla över 2 msk olivolja så att den rinner ner i groparna, och strö över flingsaltet."
+fi = "Valuta päälle 2 rkl oliiviöljyä niin, että se valuu kuoppiin, ja ripottele pinnalle sormisuola."
+en = "Drizzle 2 tbsp of olive oil over the top so that it runs into the dimples, then sprinkle with the sea salt flakes."
+ru = "Полейте 2 ст. л. оливкового масла, чтобы оно стекло в ямки, и посыпьте морской солью."
+
+[[steps]]
+sv = "Grädda i 25–30 minuter, tills ovansidan är djupt gyllenbrun och lätt knaprig och kanterna är frasiga, nästan friterade."
+fi = "Paista 25–30 minuuttia, kunnes pinta on syvän kullanruskea ja kevyesti rapea ja reunat ovat rapeat, lähes öljyssä paistuneet."
+en = "Bake for 25–30 minutes, until the top is a deep golden brown and lightly crisp, and the sides are crusty, almost fried."
+ru = "Выпекайте 25–30 минут, пока верх не станет тёмно-золотистым и слегка хрустящим, а края — поджаристыми, будто обжаренными в масле."
+
+[[steps]]
+sv = "Stjälp upp brödet på ett galler och låt det vila i minst 10 minuter innan du skär upp det. Det är som allra bäst nybakat. Ringla gärna över lite mer olivolja, och ställ fram olivolja att doppa i."
+fi = "Kumoa leipä ritilälle ja anna sen levätä vähintään 10 minuuttia ennen leikkaamista. Parhaimmillaan se on vastaleivottuna. Halutessasi valuta pinnalle vielä hieman oliiviöljyä ja tarjoa oliiviöljyä dippaamiseen."
+en = "Turn the bread out onto a rack and let it rest for at least 10 minutes before you cut it. It is at its best freshly baked. If you like, drizzle a little more olive oil over it, and put out olive oil for dipping."
+ru = "Выложите фокаччу на решётку и дайте постоять не меньше 10 минут, прежде чем резать. Вкуснее всего она свежеиспечённой. По желанию сбрызните ещё оливковым маслом и подайте оливковое масло, чтобы макать в него хлеб."
+
+[[notes]]
+sv = "Vetemjöl special har högre proteinhalt än vanligt vetemjöl och ger ett segare, mer elastiskt inkråm. Vanligt vetemjöl går också bra; brödet blir bara inte riktigt lika segt."
+fi = "Vahvassa vehnäjauhossa on enemmän proteiinia kuin tavallisessa, ja siitä tulee sitkeämpi ja kimmoisampi sisus. Tavallinen vehnäjauho käy myös; leivästä tulee vain hieman vähemmän sitkeää."
+en = "Bread flour has more protein than plain flour and gives a chewier, more elastic crumb. Plain flour works too; the bread is only a little less chewy."
+ru = "В хлебопекарной муке больше белка, чем в обычной, и мякиш получается более тягучим и упругим. Подойдёт и обычная пшеничная мука, просто мякиш будет не таким тягучим."
+
+[[notes]]
+sv = "Den här torrjästen blandas direkt i mjölet. Har du torrjäst som först ska väckas i vätska: rör ut jästen i det varma vattnet tillsammans med sockret i en liten skål, täck över och låt stå varmt i 10 minuter, tills hela ytan skummar. Blanda de övriga torra ingredienserna, häll jästvattnet och olivoljan i gropen och fortsätt som vanligt."
+fi = "Tämä kuivahiiva sekoitetaan suoraan jauhoihin. Jos käytät kuivahiivaa, joka pitää ensin herättää nesteessä: sekoita hiiva ja sokeri lämpimään veteen pienessä kulhossa, peitä ja anna seistä lämpimässä 10 minuuttia, kunnes koko pinta vaahtoaa. Sekoita muut kuivat aineet, kaada hiivavesi ja oliiviöljy kuoppaan ja jatka ohjeen mukaan."
+en = "Instant yeast goes straight into the flour. With active dry yeast, which has to be woken first: stir the yeast and the sugar into the warm water in a small bowl, cover it and leave it in a warm place for 10 minutes, until the whole surface is foam. Mix the other dry ingredients, pour the yeast water and the olive oil into the hollow, and carry on."
+ru = "Быстродействующие дрожжи смешивают прямо с мукой. Если у вас активные сухие дрожжи, которые нужно сначала развести: размешайте их с сахаром в тёплой воде в небольшой миске, накройте и оставьте в тёплом месте на 10 минут, пока вся поверхность не покроется пеной. Смешайте остальные сухие ингредиенты, влейте в углубление дрожжевую воду и оливковое масло и продолжайте по рецепту."
+
+[[notes]]
+sv = "Mjölig potatis eller en allroundsort passar bättre i degen än fast potatis. Koka den i osaltat vatten, och ha varken smör eller grädde i moset."
+fi = "Jauhoinen peruna tai yleisperuna sopii taikinaan paremmin kuin kiinteä. Keitä se suolaamattomassa vedessä, äläkä lisää muusiin voita tai kermaa."
+en = "Floury or all-round potatoes suit the dough better than waxy ones. Boil them in unsalted water, and put no butter or cream in the mash."
+ru = "Для теста лучше подходит рассыпчатый или универсальный картофель, а не плотные сорта. Варите его в несолёной воде и не добавляйте в пюре ни масла, ни сливок."
+
+[[notes]]
+sv = "Strö flingsalt på ytan hellre än vanligt salt, och aldrig fint bordssalt: brödet blir för salt."
+fi = "Ripottele pinnalle mieluummin sormisuolaa kuin tavallista suolaa, äläkä koskaan hienoa pöytäsuolaa: leivästä tulee liian suolaista."
+en = "Use sea salt flakes on top rather than cooking salt, and never fine table salt: it makes the bread too salty."
+ru = "На поверхность лучше сыпать соль хлопьями, а не обычную, и ни в коем случае не мелкую столовую: фокачча выйдет пересоленной."
+
+[[notes]]
+sv = "Rå vitlök skulle brännas i den ugnsvärme brödet behöver, och därför kokas den först mjuk i olja. Skär klyftorna i 2 mm tjocka skivor och varje skiva i ungefär 6 mm breda bitar."
+fi = "Raaka valkosipuli palaisi leivän vaatimassa uunin lämmössä, ja siksi se kypsennetään ensin pehmeäksi öljyssä. Leikkaa kynnet 2 mm:n viipaleiksi ja jokainen viipale noin 6 mm:n levyisiksi paloiksi."
+en = "Raw garlic would burn at the heat the bread needs, so it is cooked soft in oil first. Cut the cloves into slices 2 mm thick, and each slice into pieces about 6 mm wide."
+ru = "Сырой чеснок сгорел бы при температуре, которая нужна хлебу, поэтому его сначала томят в масле до мягкости. Нарежьте зубчики ломтиками толщиной 2 мм, а каждый ломтик — кусочками шириной около 6 мм."
+
+[[notes]]
+sv = "Hur fort degen jäser beror på hur varmt den står. I 25 °C blir den nästan dubbelt så stor under var och en av de två första jäsningarna. Låt den inte växa mycket mer än till det dubbla: då tar jästens kraft slut, och brödet reser sig sämre i ugnen. På vintern duger torktumlaren som varm plats: kör den tom i ett par minuter, ställ in bunken och stäng luckan snabbt."
+fi = "Taikinan kohoamisnopeus riippuu siitä, kuinka lämpimässä se on. 25 °C:ssa se lähes kaksinkertaistuu kummallakin kahdesta ensimmäisestä kohotuksesta. Älä anna sen kasvaa paljon yli kaksinkertaiseksi: hiivan voima loppuu, ja leipä kohoaa uunissa huonommin. Talvella kuivausrumpu käy lämpimäksi paikaksi: käytä sitä tyhjänä pari minuuttia, nosta kulho sisään ja sulje luukku nopeasti."
+en = "How fast the dough rises depends on how warm it stands. At 25 °C it almost doubles in each of the first two rises. Do not let it grow much beyond double: the yeast runs out of strength, and the bread rises less in the oven. In winter a tumble dryer makes a warm place: run it empty for a couple of minutes, put the bowl in and shut the door quickly."
+ru = "Скорость подъёма зависит от того, насколько тепло стоит тесто. При 25 °C за каждый из первых двух подъёмов оно увеличивается почти вдвое. Не давайте ему вырасти намного больше чем вдвое: дрожжи выдохнутся, и в духовке хлеб поднимется хуже. Зимой тёплым местом может послужить сушильная машина: включите её пустой на пару минут, поставьте внутрь миску и быстро закройте дверцу."
+
+[[notes]]
+sv = "En metallform ger den knaprigaste skorpan, och en med nonstick-beläggning är bäst. Saknar formen beläggning, olja in botten jämnt och ordentligt: brödet kan fastna lite men lossnar ändå. Glas fungerar också ganska bra. Alla rektangulära formar som är ungefär 5 cm djupa och har en bottenyta på omkring 500–600 cm² går bra, till exempel en fyrkantig på 23 cm. En form med löstagbar kant läcker olja."
+fi = "Metallivuoassa kuoresta tulee rapein, ja tarttumaton pinnoite on paras. Jos vuoassa ei ole pinnoitetta, öljyä pohja tasaisesti ja huolella: leipä voi tarttua hieman mutta irtoaa silti. Lasivuokakin toimii melko hyvin. Mikä tahansa suorakulmainen, noin 5 cm syvä vuoka, jonka pohjan ala on noin 500–600 cm², käy, esimerkiksi 23 cm:n neliövuoka. Irtopohjavuoasta öljy vuotaa."
+en = "A metal tin gives the crispest crust, and a non-stick one is best. If the tin is not non-stick, oil its base evenly and well: the bread may stick a little but still comes out. Glass works fairly well too. Any rectangular tin about 5 cm deep with a base of roughly 500–600 cm² will do, such as a 23 cm square one. A springform tin leaks oil."
+ru = "В металлической форме корочка получается самой хрустящей, лучше всего с антипригарным покрытием. Если покрытия нет, смажьте дно маслом ровно и щедро: хлеб может слегка пристать, но всё равно отойдёт. Стеклянная форма тоже подходит неплохо. Годится любая прямоугольная форма глубиной около 5 см с площадью дна примерно 500–600 см², например квадратная со стороной 23 см. Из разъёмной формы вытекает масло."
+
+[[notes]]
+sv = "Var inte försiktig med groparna: gör många. De behöver inte vara jämna, och de flesta sluter sig i ugnen."
+fi = "Älä arkaile kuoppien kanssa: tee niitä reilusti. Niiden ei tarvitse olla tasaisia, ja useimmat umpeutuvat uunissa."
+en = "Do not be timid with the dimples: make plenty. They need not be even, and most of them close up in the oven."
+ru = "Не стесняйтесь с ямками: делайте их побольше. Им не обязательно быть ровными, и большинство затянется в духовке."
+
+[[notes]]
+sv = "Brödet håller sig några dagar i en försluten påse. Värm det i ugnen, i 180 °C (160 °C varmluft) otäckt på en plåt, så blir det mjukt inuti och knaprigt utanpå igen. Börja med 10 minuter; en större bit behöver längre tid."
+fi = "Leipä säilyy muutaman päivän suljetussa pussissa. Lämmitä se uunissa, 180 °C:ssa (kiertoilmalla 160 °C) pellillä peittämättä, niin siitä tulee taas pehmeä sisältä ja rapea päältä. Aloita 10 minuutista; isompi pala tarvitsee pidemmän ajan."
+en = "The bread keeps for a few days in a sealed bag. Reheat it in the oven, at 180 °C (160 °C fan), uncovered on a tray, to make it soft inside and crisp outside again. Start with 10 minutes; a larger piece needs longer."
+ru = "Фокачча хранится несколько дней в плотно закрытом пакете. Разогревайте её в духовке при 180 °C (160 °C с конвекцией) на противне, не накрывая, чтобы она снова стала мягкой внутри и хрустящей снаружи. Начните с 10 минут; большому куску нужно больше."
+
+[[notes]]
+sv = "Baka brödet samma dag som det ska ätas. En deg som står flera dagar i kylen tappar mycket av sin jäskraft och ger ett betydligt kompaktare bröd. En natt kan gå bra, men det har källan inte provat."
+fi = "Leivo leipä samana päivänä kuin tarjoat sen. Useita päiviä jääkaapissa seissyt taikina menettää suuren osan kohoamisvoimastaan, ja leivästä tulee selvästi tiiviimpi. Yksi yö voi onnistua, mutta lähde ei ole kokeillut sitä."
+en = "Bake the bread on the day you serve it. Dough kept in the fridge for several days loses much of its rising power and bakes into a much denser bread. One night may be fine, but the source has not tested it."
+ru = "Пеките в тот день, когда будете подавать. Тесто, простоявшее в холодильнике несколько дней, теряет большую часть подъёмной силы, и хлеб выходит гораздо плотнее. Одна ночь, возможно, пройдёт без вреда, но в источнике это не проверяли."
