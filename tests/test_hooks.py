@@ -149,13 +149,16 @@ class SessionStartTest(unittest.TestCase):
             header = "| Task | Title | Status | Plan | Notes |\n|---|---|---|---|---|\n"
             f.replace("docs/roadmap/status.md", header,
                       header + "| 001 | Add a cache | In progress (WS 1/3) | — | |\n| 002 | Later | Not started | — | |\n")
-            f.scaffold("adr", "Try a thing")
+            # Planted beside the repository's own records, whatever those are.
+            proposed = f.scaffold("adr", "Try a thing").split("/")[-1][:4]
+            f.scaffold("backlog", "Tidy the guides")
+            open_items = sum(row.endswith(("| Open |", "| Decided |")) for row in f.read("docs/backlog/backlog.md").splitlines())
             proc = f.hook("session_start.py", {"hook_event_name": "SessionStart"})
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertIn("task 001 Add a cache: In progress (WS 1/3) -> next: /implement-task 001", proc.stdout)
             self.assertNotIn("task 002", proc.stdout)
-            self.assertIn("ADRs still Proposed (only their Deciders accept them): 0005", proc.stdout)
-            self.assertIn("Backlog: 1 open item(s)", proc.stdout)
+            self.assertRegex(proc.stdout, rf"ADRs still Proposed \(only their Deciders accept them\): .*\b{proposed}\b")
+            self.assertIn(f"Backlog: {open_items} open item(s)", proc.stdout)
         finally:
             f.close()
 
@@ -215,7 +218,7 @@ class StopCheckTest(unittest.TestCase):
 
     def test_warnings_block_as_in_ci(self):
         # The same --strict check as CI: a page overdue for review is a warning there.
-        self.f.replace("docs/architecture.md", "last_reviewed: 2026-11-06", "last_reviewed: 2000-01-01")
+        self.f.set_last_reviewed("docs/architecture.md", "2000-01-01")
         out = self.stop()
         self.assertEqual(out.get("decision"), "block", out)
         self.assertIn("last reviewed 2000-01-01", out["reason"])

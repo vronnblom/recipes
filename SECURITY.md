@@ -1,18 +1,20 @@
 # Security
 
-Replace this page with your project's security policy when you adopt the template. Keep the sections.
+The repository and its website are public ([ADR 0005](docs/adr/0005-publish-from-a-public-repository-to-a-public.md)). Whatever is committed can be read by anyone, and stays in the history after it is deleted.
 
 ## Reporting a problem
 
-Report a vulnerability privately to `<owner contact>`. Do not open a public issue. You get an answer within `<n>` working days.
+Report a vulnerability privately, with **Report a vulnerability** on the repository's Security tab on GitHub. Do not open a public issue.
 
 ## What must never be committed
 
 - Secrets: tokens, passwords, private keys and signing keys.
-- Real personal data, and any data the project handles on behalf of others. Fixtures are synthetic.
+- Real personal data. A person a recipe came from is named only with a name they agreed to.
+- Source material: the photo, scan, screenshot, note or page a recipe was made from. It is not attached to an issue or a pull request either ([ADR 0010](docs/adr/0010-source-material-is-never-committed-web-recipes-are.md)).
+- Text and photos copied from a book or a website.
 - Build output and local working files. [.gitignore](.gitignore) is the first line of defence, and the pull-request review is the second.
 
-## What the template itself does
+## What the tools do
 
 - The docs checker and the hooks read files and run `git`. They make no network calls and send nothing anywhere.
 - The Claude Code guard hook refuses force pushes, pushes to `main`, `--no-verify` and `git add -f`. It is a guardrail, not a security boundary: a determined command can get round it.

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import re
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,15 @@ import docs_check  # noqa: E402
 import scaffold  # noqa: E402
 
 TODAY = "2026-11-06"
+
+
+def next_number(folder: str, width: int) -> str:
+    """The number scaffold.py gives the next record in `folder`.
+
+    The cases plant records beside the repository's own, so a hard-coded
+    number breaks as soon as an ADR, backlog item or task is added.
+    """
+    return f"{scaffold.next_number(ROOT / folder, width):0{width}d}"
 
 
 class Fixture:
@@ -51,6 +61,13 @@ class Fixture:
         if old not in text:
             raise AssertionError(f"fixture: {old!r} not in {rel}")
         self.write(rel, text.replace(old, new, 1))
+
+    def set_last_reviewed(self, rel: str, date: str) -> None:
+        # Whatever date the page carries: it moves each time the page is re-read.
+        text, n = re.subn(r"last_reviewed: \d{4}-\d{2}-\d{2}", f"last_reviewed: {date}", self.read(rel), count=1)
+        if not n:
+            raise AssertionError(f"fixture: no last_reviewed marker in {rel}")
+        self.write(rel, text)
 
     def delete(self, rel: str) -> None:
         self.path(rel).unlink()

@@ -1,7 +1,7 @@
-<!-- last_reviewed: 2026-11-06; review_every: 180 -->
+<!-- last_reviewed: 2026-12-19; review_every: 180 -->
 # Architecture
 
-How the parts of the repository fit together. In the template, those parts are the documentation system itself. Replace the Components and Data flow sections with your project's own, and keep Repo layout.
+How the parts of the repository fit together. So far the parts are the documentation system and its checks. The recipe site is decided in ADRs 0005 to 0010 and not built. [Not built yet](#not-built-yet) lists its parts.
 
 ## Components
 
@@ -53,7 +53,7 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 | `CHANGELOG.md` | What each release changed, for its users |
 | `CLAUDE.md` | Imports `AGENTS.md` and adds what is specific to Claude Code |
 | `CONTRIBUTING.md` | Workflow, which page owns what, and the Definition of Done |
-| `LICENSE` | The licence (a proprietary placeholder) |
+| `LICENSE` | The licence: all rights reserved |
 | `README.md` | What the repository is, and where to start |
 | `SECURITY.md` | Reporting, and what must never be committed |
 | `docs/` | The documentation ([map](README.md)) |
@@ -62,6 +62,28 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 | `tools/` | The docs checker, its settings, and the scaffolder |
 
 ## Not built yet
+
+The recipe site. Each part is described in the ADR beside it, and gets its row under Components when it exists.
+
+| Part | What it will do | ADR |
+|---|---|---|
+| Recipe files and the ingredient catalogue | Hold each recipe once, in every site language, with ingredients named by id | [ADR 0007](adr/0007-one-recipe-file-holds-every-language-ingredients-have.md) |
+| The recipe checker, `tools/recipe_check.py` | Fails on a missing translation, an unknown ingredient or an unknown unit | [ADR 0006](adr/0006-build-the-site-with-a-standard-library-python.md) |
+| The build script, `tools/build_site.py` | Writes the pages for each language and the shopping list's data file | [ADR 0006](adr/0006-build-the-site-with-a-standard-library-python.md) |
+| The Pages workflow | Builds the site from `main` and deploys it to GitHub Pages | [ADR 0005](adr/0005-publish-from-a-public-repository-to-a-public.md) |
+| The shopping list | Adds up the ingredients of the recipes a reader picks, in the browser | [ADR 0008](adr/0008-the-shopping-list-lives-in-the-browser-with.md) |
+| The `add-recipe` skill | Turns a photo, a note or a link into a recipe file and a pull request | [ADR 0009](adr/0009-recipes-are-added-by-the-add-recipe-skill.md) |
+
+The planned flow, once they exist:
+
+```text
+photo, note or link ──► add-recipe skill ──► recipe file + catalogue entries ──► pull request
+                                                                                      │ review, merge
+                                                                                      ▼
+reader's browser ◄── GitHub Pages ◄── Pages workflow: recipe check, then build ◄──── main
+```
+
+Also not built:
 
 - A generator for indexes. The ADR and backlog indexes are written by hand, through `scaffold.py`, and the checker holds them to the files.
 - A check that a page's words match the code. That stays with review.

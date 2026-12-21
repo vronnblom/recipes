@@ -1,8 +1,8 @@
 """Tests of tools/docs_check.py and tools/scaffold.py.
 
 Each case copies the repository, plants one fault and expects the check's
-message. The repository itself must pass, so the template stays an example of
-its own rules.
+message. The repository itself must pass, so it stays an example of its own
+rules.
 """
 from __future__ import annotations
 
@@ -10,12 +10,19 @@ import contextlib
 import io
 import unittest
 
-from support import ROOT, TODAY, Fixture, docs_check
+from support import ROOT, TODAY, Fixture, docs_check, next_number
 
 ADR1 = "docs/adr/0001-record-architecture-decisions.md"
 ADR2 = "docs/adr/0002-documentation-system.md"
-ITEM1 = "docs/backlog/items/001-adopt-this-template.md"
+NEXT_ADR = next_number("docs/adr", 4)
+NEXT_ITEM = next_number("docs/backlog/items", 3)
+NEXT_TASK = next_number("plans", 3)
 TASKS_HEADER = "| Task | Title | Status | Plan | Notes |\n|---|---|---|---|---|\n"
+
+
+def open_item(f: Fixture) -> str:
+    """A new Open item: the cases must not depend on what the backlog holds."""
+    return f.scaffold("backlog", "A new item")
 
 
 def task_row(status: str, notes: str = "") -> callable:
@@ -38,15 +45,15 @@ CASES = [
     ("ADR missing section", lambda f: f.replace(ADR2, "## Consequences", "## Results"), "sections must start ## Context, ## Decision, ## Consequences"),
     ("ADR stray section", lambda f: f.append(ADR2, "\n## Notes\n\nx\n"), "unexpected section '## Notes'"),
     ("ADR bad status", lambda f: f.replace(ADR2, "- **Status:** Accepted", "- **Status:** Accepted; amended by 0004"), "status must be Proposed, Accepted, Withdrawn"),
-    ("ADR missing field", lambda f: f.replace(ADR2, "- **Deciders:** the template's owner\n", ""), "missing field '- **Deciders:**'"),
+    ("ADR missing field", lambda f: f.replace(ADR2, "- **Deciders:** the repository's owner\n", ""), "missing field '- **Deciders:**'"),
     ("ADR title too long", lambda f: f.replace(ADR2, "# 0002. One home per fact", "# 0002. " + "Very long " * 10 + "one home per fact"), "the limit is 80"),
-    ("ADR not indexed", lambda f: f.write("docs/adr/0005-new.md", f.read("docs/adr/template.md").replace("NNNN", "0005").replace("<Title>", "New").replace("YYYY-MM-DD", TODAY)), "ADR 0005 has no row in the index"),
+    ("ADR not indexed", lambda f: f.write(f"docs/adr/{NEXT_ADR}-new.md", f.read("docs/adr/template.md").replace("NNNN", NEXT_ADR).replace("<Title>", "New").replace("YYYY-MM-DD", TODAY)), f"ADR {NEXT_ADR} has no row in the index"),
     ("ADR index title", lambda f: f.replace("docs/adr/README.md", "| One home per fact, checked", "| One home per fact, enforced"), "index title"),
-    ("ADR index orphan", lambda f: f.append("docs/adr/README.md", "| [0009](0009-ghost.md) | Ghost | Accepted |\n"), "index lists ADR 0009, which has no file"),
+    ("ADR index orphan", lambda f: f.append("docs/adr/README.md", "| [9999](9999-ghost.md) | Ghost | Accepted |\n"), "index lists ADR 9999, which has no file"),
     ("ADR one-sided supersession", lambda f: f.replace(ADR1, "- **Status:** Accepted", "- **Status:** Superseded by [0002](0002-documentation-system.md)"), "must list ADR 0001 under Supersedes"),
-    ("backlog not indexed", lambda f: f.write("docs/backlog/items/002-more.md", "# 002. More\n\n- **Status:** Open\n- **Closed:** none\n"), "backlog item 002 has no row in the index"),
-    ("backlog status mismatch", lambda f: f.replace(ITEM1, "- **Status:** Open\n- **Closed:** none", "- **Status:** Done\n- **Closed:** 2026-11-06"), "index status 'Open' differs from the item's 'Done'"),
-    ("backlog closed while open", lambda f: f.replace(ITEM1, "- **Closed:** none", "- **Closed:** 2026-11-06"), "has 'Closed: none'"),
+    ("backlog not indexed", lambda f: f.write(f"docs/backlog/items/{NEXT_ITEM}-more.md", f"# {NEXT_ITEM}. More\n\n- **Status:** Open\n- **Closed:** none\n"), f"backlog item {NEXT_ITEM} has no row in the index"),
+    ("backlog status mismatch", lambda f: f.replace(open_item(f), "- **Status:** Open\n- **Closed:** none", "- **Status:** Done\n- **Closed:** 2026-11-06"), "index status 'Open' differs from the item's 'Done'"),
+    ("backlog closed while open", lambda f: f.replace(open_item(f), "- **Closed:** none", "- **Closed:** 2026-11-06"), "has 'Closed: none'"),
     ("status value", task_row("Halfway"), "status 'Halfway' is not a status value"),
     ("status notes too long", task_row("Planned", "x" * 201), "Notes cell is 201 characters"),
     ("plan without workstages", lambda f: (f.write("plans/001-thing/plan.md", "# Plan\n"), f.write("plans/001-thing/log.md", "# Log\n")), "needs a '## Workstages' table"),
@@ -61,7 +68,7 @@ CASES = [
     ("unlisted top-level entry", lambda f: f.write("scripts/run.sh", "echo hi\n"), "no row for the top-level entry `scripts`"),
     ("undocumented tool", lambda f: f.write("tools/extra.py", "print('x')\n"), "tool: `tools/extra.py` is not named in docs/architecture.md"),
     ("undocumented skill", lambda f: f.write(".claude/skills/new/SKILL.md", "---\nname: brand-new\ndescription: x\n---\n\n# New\n"), "skill: `brand-new` is not named"),
-    ("impossible review date", lambda f: f.replace("docs/architecture.md", "last_reviewed: 2026-11-06", "last_reviewed: 2026-02-30"), "docs/architecture.md:1: last_reviewed 2026-02-30 is not a real date"),
+    ("impossible review date", lambda f: f.set_last_reviewed("docs/architecture.md", "2026-02-30"), "docs/architecture.md:1: last_reviewed 2026-02-30 is not a real date"),
     ("undocumented setting", lambda f: f.append("tools/docs_check.toml", "\n[mystery]\nx = 1\n"), "checker setting: `mystery` is not named"),
 ]
 
@@ -101,7 +108,7 @@ class DocsCheckTest(unittest.TestCase):
         try:
             out = run_check("--root", str(f.root), "--today", "2030-01-01")
             self.assertEqual(out[0], 0, out[1])
-            self.assertIn("warning: last reviewed 2026-11-06", out[1])
+            self.assertIn("warning: last reviewed 20", out[1])
             code, text = run_check("--root", str(f.root), "--today", "2030-01-01", "--strict")
             self.assertEqual(code, 1, text)
         finally:
@@ -181,13 +188,13 @@ class ScaffoldTest(unittest.TestCase):
     def test_new_records_pass_as_created(self):
         f = Fixture()
         try:
-            self.assertEqual(f.scaffold("adr", "Use a cache"), "docs/adr/0005-use-a-cache.md")
-            self.assertEqual(f.scaffold("backlog", "Tidy the guides"), "docs/backlog/items/002-tidy-the-guides.md")
-            self.assertEqual(f.scaffold("task", "cache", "Add a cache"), "plans/001-cache/plan.md")
+            self.assertEqual(f.scaffold("adr", "Use a cache"), f"docs/adr/{NEXT_ADR}-use-a-cache.md")
+            self.assertEqual(f.scaffold("backlog", "Tidy the guides"), f"docs/backlog/items/{NEXT_ITEM}-tidy-the-guides.md")
+            self.assertEqual(f.scaffold("task", "cache", "Add a cache"), f"plans/{NEXT_TASK}-cache/plan.md")
             code, out = f.check()
             self.assertEqual(code, 0, out)
-            self.assertIn("| [0005](0005-use-a-cache.md) | Use a cache | Proposed |", f.read("docs/adr/README.md"))
-            self.assertIn("| 001 | Add a cache | Not started |", f.read("docs/roadmap/status.md"))
+            self.assertIn(f"| [{NEXT_ADR}]({NEXT_ADR}-use-a-cache.md) | Use a cache | Proposed |", f.read("docs/adr/README.md"))
+            self.assertIn(f"| {NEXT_TASK} | Add a cache | Not started |", f.read("docs/roadmap/status.md"))
         finally:
             f.close()
 

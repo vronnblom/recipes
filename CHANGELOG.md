@@ -11,4 +11,5 @@ Rules (from [ADR 0002](docs/adr/0002-documentation-system.md)):
 
 ### Added
 
-- The template: the docs tree with its map, ADRs 0001–0004, agent files, the docs checker and `scaffold.py` with their tests, Claude Code hooks, rules and skills, and the GitHub templates ([ADR 0002](docs/adr/0002-documentation-system.md)).
+- The repository, started from the documentation template: the docs tree, ADRs 0001–0004, the agent files, the docs checker with its tests, and the Claude Code tooling ([ADR 0002](docs/adr/0002-documentation-system.md)).
+- The decisions for the recipe site, as ADRs 0005–0010. They are listed in the [ADR index](docs/adr/README.md#index).

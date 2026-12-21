@@ -2,7 +2,7 @@
 
 **Status: Stable.**
 
-The principles every change upholds. Code, docs and reviews cite them by id. A change to one is a decision, so it needs an ADR that supersedes the one it names. Add your project's own principles after these, numbered on.
+The principles every change upholds. Code, docs and reviews cite them by id. A change to one is a decision, so it needs an ADR that supersedes the one it names. A new principle goes after these, numbered on.
 
 ## P-1. One home per fact
 

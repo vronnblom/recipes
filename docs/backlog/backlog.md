@@ -4,4 +4,4 @@ Every item in [items/](README.md) has one row, in number order. The title and st
 
 | Item | Title | Status |
 |---|---|---|
-| 001 | [Adopt this template](items/001-adopt-this-template.md) | Open |
+| 001 | [Adopt this template](items/001-adopt-this-template.md) | Done |

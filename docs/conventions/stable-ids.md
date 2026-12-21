@@ -15,4 +15,4 @@
 | Definition of Done item | `DOD-3` | a `- **DOD-3 …**` item in [CONTRIBUTING.md](../../CONTRIBUTING.md#definition-of-done) | `1` up |
 | Task | `task 004` | its row in [status.md](../roadmap/status.md) and its `plans/004-slug/` folder | `001` up |
 
-A withdrawn record keeps its number, so the number is never handed out again. Add your project's own kinds of id as `[[ids]]` entries in `tools/docs_check.toml` ([docs-checker](../components/docs-checker.md#settings)).
+A withdrawn record keeps its number, so the number is never handed out again. Add a new kind of id as `[[ids]]` entries in `tools/docs_check.toml` ([docs-checker](../components/docs-checker.md#settings)).

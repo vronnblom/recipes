@@ -1,6 +1,6 @@
 # Agent instructions
 
-<project> is a template repository for a checked documentation strategy. Replace this paragraph with one that says what your project is, who uses it and what it must never do.
+This repository holds its owner's recipes and builds the website they are read on: in Swedish, Finnish and English, with a shopping list for the recipes a reader picks. The repository and the site are public, so it must never hold source material or anything else that is not the owner's to publish ([ADR 0010](docs/adr/0010-source-material-is-never-committed-web-recipes-are.md)).
 
 This file holds the rules every coding agent follows. Claude Code reads it through [CLAUDE.md](CLAUDE.md); other agents read it directly. Facts live in [docs/](docs/README.md). This file points at them and never copies them: read the page you touch.
 
@@ -24,7 +24,6 @@ The full layout is in [docs/architecture.md](docs/architecture.md#repo-layout).
 
 - `python3 tools/docs_check.py --strict`: every docs rule below that a machine can check. The output is `file:line: message`.
 - `python3 -m unittest discover -s tests`: the tools' and hooks' tests.
-- Add your project's own build, lint and test commands here.
 
 CI runs the same commands ([.github/workflows/docs.yml](.github/workflows/docs.yml)). A change is ready when they pass and the [Definition of Done](CONTRIBUTING.md#definition-of-done) holds.
 
@@ -62,4 +61,4 @@ Each invariant is a principle in [docs/reference/principles.md](docs/reference/p
 
 - Commits follow the [commit message rule](docs/conventions/commit-messages.md).
 - Comments explain why (what broke, the trade-off), not what the next line does.
-- Never commit secrets, real personal data or build output ([SECURITY.md](SECURITY.md)).
+- Never commit secrets, real personal data, source material or build output ([SECURITY.md](SECURITY.md)).

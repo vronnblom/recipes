@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-06
-- **Deciders:** the template's owner
+- **Deciders:** the repository's owner
 - **Supersedes:** none
 
 ## Context
