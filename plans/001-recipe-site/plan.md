@@ -49,7 +49,7 @@ Proposed in this plan, and not asked one by one. Approving the plan settles them
 | WS | Title | Status | PR |
 |---|---|---|---|
 | 1 | Recipe format, ingredient catalogue and recipe checker | Done | [#3](https://github.com/vronnblom/recipes/pull/3) |
-| 2 | Build script, pages and the Pages workflow | Not started | — |
+| 2 | Build script, pages and the Pages workflow | In review | [#5](https://github.com/vronnblom/recipes/pull/5) |
 | 3 | Shopping list | Not started | — |
 | 4 | The add-recipe skill | Not started | — |
 | 5 | Finding recipes, offline use and print | Not started | — |
