@@ -27,6 +27,7 @@ Fix the cause a hook names. Never route around a hook, and never edit `.claude/s
   - `/docs-change`: a change to docs with no code change.
   - `/backlog-item <n>`: work one backlog item to done.
   - `/check`: run the checks and explain failures.
+  - `/add-recipe`: add a recipe from a photo, typed text or a link.
 - **Planned work** (tier 2, [plans/README.md](plans/README.md)):
   - `/plan-task <n>` writes the plan;
   - `/implement-task <n>` implements one workstage per session;

@@ -40,6 +40,7 @@ Every skill has the same shape, in at most 80 lines:
 | `docs-change` | Changing docs with no code change: fixing, moving or splitting a page |
 | `backlog-item` | Working one backlog item to done |
 | `check` | Running the checks and explaining failures |
+| `add-recipe` | Adding a recipe from a photo, typed text or a link, with its pull request ([Add a recipe](../docs/guides/add-a-recipe.md)) |
 | `plan-task` | Planned tier: writing a task's plan |
 | `implement-task` | Planned tier: implementing the next workstage |
 | `review-task` | Planned tier: reviewing a task after its last workstage |

@@ -18,7 +18,7 @@ This file holds the rules every coding agent follows. Claude Code reads it throu
 | `plans/` | Plans, logs and reviews of planned tasks ([plans/README.md](plans/README.md)). |
 | `tools/` | `docs_check.py` (the docs checker), `recipe_check.py` (the recipe checker), `build_site.py` (builds the site into `_site/`) and `scaffold.py` (creates numbered records). |
 | `tests/` | Tests of the tools and the hooks, and in `tests/js/` the Node tests of the shopping list's script. |
-| `.claude/`, `.github/` | Agent tooling, CI, the Pages workflow and the PR template. |
+| `.claude/`, `.github/` | Agent tooling, among it the `add-recipe` skill, CI, the Pages workflow and the PR template. |
 
 The full layout is in [docs/architecture.md](docs/architecture.md#repo-layout).
 
@@ -52,7 +52,9 @@ Each invariant is a principle in [docs/reference/principles.md](docs/reference/p
 - **New docs checker setting:** describe it in [docs/components/docs-checker.md](docs/components/docs-checker.md).
 - **New hook or skill:** add it to the tables in [.claude/README.md](.claude/README.md).
 - **New status value:** update [status.md](docs/roadmap/status.md#status-values), `tools/docs_check.toml`, the session-start hook and the skills that set the value.
-- **The recipe format:** [recipe-format](docs/reference/recipe-format.md), `tools/recipe_check.py` and its tests, `tools/build_site.py`, and every recipe file ([ADR 0007](docs/adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)).
+- **The recipe format:** [recipe-format](docs/reference/recipe-format.md), `tools/recipe_check.py` and its tests, `tools/build_site.py`, every recipe file, and the `add-recipe` skill, which writes one ([ADR 0007](docs/adr/0007-one-recipe-file-holds-every-language-ingredients-have.md), [ADR 0009](docs/adr/0009-recipes-are-added-by-the-add-recipe-skill.md)).
+- **New recipe:** follow [Add a recipe](docs/guides/add-a-recipe.md): the recipe file, the catalogue entries it needs, and a pull request (ADR 0009).
+- **What may be committed:** a new ADR, [SECURITY.md](SECURITY.md) and the `add-recipe` skill (ADR 0010).
 - **New site text:** add it to `site/texts.toml` in every site language, to `TEXT_KEYS` in `tools/build_site.py`, and to the table in [build-script](docs/components/build-script.md#the-sites-own-texts).
 - **A template, the stylesheet or a script no test runs** (`language.js`, `shopping-list-page.js`): build the site and look at it in a browser ([Preview the site](docs/guides/preview-the-site.md)). No check can tell whether a page looks right.
 - **The shopping list's data file:** `Site.data` in `tools/build_site.py`, `site/static/shopping-list.js` and [The data file](docs/components/build-script.md#the-data-file) (ADR 0008).

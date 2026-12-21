@@ -7,6 +7,8 @@ Rules (from [ADR 0002](docs/adr/0002-documentation-system.md)):
 - Sections are Added, Changed, Deprecated, Removed, Fixed and Security.
 - Move Unreleased into a dated version when you release. An Unreleased section that only grows is a design log, and design logs belong in `log.md` and the ADRs.
 
+A recipe added to the collection gets no entry. The site's index is the list of the recipes.
+
 ## [Unreleased]
 
 ### Added
@@ -18,3 +20,4 @@ Rules (from [ADR 0002](docs/adr/0002-documentation-system.md)):
 - The website: an index and a page per recipe in each language, with a language switcher that stays on the same recipe. `tools/build_site.py` builds it, and a push to `main` publishes it ([build-script](docs/components/build-script.md)).
 - A guide to [previewing the site](docs/guides/preview-the-site.md) on your own machine.
 - The shopping list: pick recipes, set their servings, and get one list grouped by store section, to tick off, share by link or copy as text. It is kept in your browser ([guide](docs/guides/use-the-shopping-list.md), [ADR 0008](docs/adr/0008-the-shopping-list-lives-in-the-browser-with.md)).
+- The `add-recipe` skill: send a photo, typed text or a link in a Claude Code session, and get the recipe in every language as a pull request to review ([guide](docs/guides/add-a-recipe.md), [ADR 0009](docs/adr/0009-recipes-are-added-by-the-add-recipe-skill.md)).
