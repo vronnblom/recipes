@@ -33,6 +33,40 @@ It walks the folders under `recipes/` on the disk, so a file that git ignores co
 
 The id names the requirement the file breaks. Look it up in the [recipe format](../reference/recipe-format.md).
 
+### It says an ingredient is not in the catalogue
+
+A recipe names an ingredient by its id, and the id has to be in `catalogue/ingredients.toml` (RF-14). Look for the ingredient there under another id first: yellow onion is `onion`. If it is not there, add it, with its name in every site language and its store section.
+
+### It says a text has no entry for a language
+
+Every text has one entry for each site language in `site.toml`, and none for any other (RF-3). The message names the text and the language: a title, a step, a note, or a name in the catalogue.
+
+### It says a unit is not in the catalogue
+
+A recipe measures only in the [units](../reference/recipe-format.md#units) the catalogue has (RF-15). Turn the amount into one of them, such as a cup into decilitres. An amount with no number, such as a pinch, has neither a quantity nor a unit, and may have a note.
+
+### It says a photo is over the limit
+
+`photos.max_kb` in `site.toml` is the limit (RF-16). Make the photo smaller: [Resize a photo](../guides/add-a-recipe.md#resize-a-photo).
+
+## Adding a recipe
+
+### The skill could not read the link
+
+The website refused to be read by a program, asked for a login, or is a host the session's network does not allow. Open the page yourself, and paste the recipe's text into the session with the address. The recipe is still a website's, and names it as its source.
+
+### The pull request has no photo of the dish
+
+The skill adds a photo only when you say it is yours to publish, and when the session got it as a file. A picture that only shows in the conversation can't be committed. Add it by hand: [Resize a photo](../guides/add-a-recipe.md#resize-a-photo).
+
+### A recipe's pull request conflicts with `main`
+
+Two pull requests added ingredients at the same place in `catalogue/ingredients.toml`, and the other one merged first. Both entries are right. In the recipe's session, ask for `main` to be merged into the branch, keeping both entries.
+
+### The skill asks whose recipe it is
+
+Every recipe names its source, and the skill never guesses that a recipe is your own (RF-12). Answer with one of the four kinds in [Add a recipe](../guides/add-a-recipe.md#1-send-the-recipe).
+
 ## Build script
 
 ### It ends with "nothing built"

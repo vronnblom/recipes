@@ -7,6 +7,9 @@ __pycache__/
 
 # Local, per-machine files. Committed docs never link here (docs_check fails on it).
 /.claude/settings.local.json
+# A subagent's git worktree, which Claude Code makes and removes. It is a second
+# copy of the repository, so nothing here may read it as this one's files.
+/.claude/worktrees/
 /local/
 *.local.md
 

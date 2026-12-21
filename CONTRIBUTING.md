@@ -40,7 +40,7 @@ Each item has a stable id. The PR template and the review templates cite these i
 - **DOD-2 Docs are updated at the fact's home**, in the same change. Otherwise the PR says why no docs were needed.
 - **DOD-3 Decisions are recorded.** An ADR is added or superseded, or the PR says the change makes no decision.
 - **DOD-4 Tests come with the change.** A bug fix starts with a test that fails on the old code.
-- **DOD-5 The CHANGELOG has an entry** under Unreleased for any change a user notices.
+- **DOD-5 The CHANGELOG has an entry** under Unreleased for any change a user notices. The [CHANGELOG](CHANGELOG.md) says what needs none, such as a new recipe.
 - **DOD-6 Records are moved.** Status, backlog items and plan rows reflect the change.
 - **DOD-7 Agent files are still true.** The Map, Checks and Change together sections of [AGENTS.md](AGENTS.md) match the repository.
 

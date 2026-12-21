@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-21; review_every: 180 -->
 # Architecture
 
-How the parts of the repository fit together. The parts are the documentation system with its checks, the recipes with theirs, the build script that turns the recipes into the published site, and the shopping list that runs in a reader's browser. The `add-recipe` skill is decided and not built: [Not built yet](#not-built-yet) lists it.
+How the parts of the repository fit together. The parts are the documentation system with its checks, the recipes with theirs, the `add-recipe` skill that writes a recipe, the build script that turns the recipes into the published site, and the shopping list that runs in a reader's browser. [Not built yet](#not-built-yet) lists what is decided and has no code.
 
 ## Components
 
@@ -12,6 +12,7 @@ How the parts of the repository fit together. The parts are the documentation sy
 | The scaffolder | Creates numbered records from their templates and registers them. | [docs-checker](components/docs-checker.md#the-scaffolder) |
 | Recipe files and the catalogue | Hold each recipe once, in every site language, with ingredients named by catalogue id. | [recipe-format](reference/recipe-format.md) |
 | The recipe checker | Refuses a setting, a catalogue entry or a recipe file that breaks the recipe format. | [recipe-checker](components/recipe-checker.md) |
+| The `add-recipe` skill | Turns a photo, typed text or a link into a recipe file, its catalogue entries and a pull request. It is a procedure a Claude Code session follows, not a tool. | [add-a-recipe](guides/add-a-recipe.md) |
 | The build script | Writes the site from the recipe files: a start page, and an index, a page per recipe and the shopping list's page in each site language. | [build-script](components/build-script.md) |
 | The shopping list | Adds up the ingredients of the recipes a reader picks, in the browser, from the data file the build script writes. | [shopping-list](components/shopping-list.md) |
 | The Pages workflow | Runs the build script on every push to `main` and publishes the result with GitHub Pages. | [build-script](components/build-script.md#files) |
@@ -49,6 +50,14 @@ The docs checker cannot tell whether the words are still true, and the recipe ch
 
 The tests build the site from the repository's own recipes, so a change that breaks the build fails the Stop hook and CI. The Node tests are the shopping list's: they need Node and install nothing ([ADR 0008](adr/0008-the-shopping-list-lives-in-the-browser-with.md)). The build needs only Python.
 
+A recipe gets in through the `add-recipe` skill and a review ([ADR 0009](adr/0009-recipes-are-added-by-the-add-recipe-skill.md)). The source material stops at the session ([ADR 0010](adr/0010-source-material-is-never-committed-web-recipes-are.md)):
+
+```text
+photo, text or link ──► add-recipe skill ──► recipe file + catalogue entries ──► pull request ──► review, merge ──► main
+        │
+        └─ never written into the repository
+```
+
 A merged change reaches a reader like this:
 
 ```text
@@ -74,7 +83,7 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 
 | Path | What |
 |---|---|
-| `.claude/` | Claude Code hooks, rules, skills and agents ([.claude/README.md](../.claude/README.md)) |
+| `.claude/` | Claude Code hooks, rules, skills and agents, among them the `add-recipe` skill ([.claude/README.md](../.claude/README.md)) |
 | `.editorconfig` | Editor settings: UTF-8, LF, final newline |
 | `.gitattributes` | LF line endings for every text file |
 | `.github/` | The CI workflow, the Pages workflow, the PR template and the issue templates |
@@ -97,21 +106,9 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 
 ## Not built yet
 
-One part of the site has an ADR and no code. It gets its row under Components when it exists.
+Each part gets its row under Components when it exists.
 
-| Part | What it will do | ADR |
-|---|---|---|
-| The `add-recipe` skill | Turns a photo, a note or a link into a recipe file and a pull request | [ADR 0009](adr/0009-recipes-are-added-by-the-add-recipe-skill.md) |
-
-How a recipe will get in, once the skill exists:
-
-```text
-photo, note or link ──► add-recipe skill ──► recipe file + catalogue entries ──► pull request ──► review, merge ──► main
-```
-
-Also not built:
-
-- Using the site without a connection. ADR 0008 decides that the site and the shopping list work offline after the first visit. Today each page needs a connection.
+- Using the site without a connection. [ADR 0008](adr/0008-the-shopping-list-lives-in-the-browser-with.md) decides that the site and the shopping list work offline after the first visit. Today each page needs a connection.
 - Finding a recipe on an index. A tag is shown on a recipe and filters nothing yet, and there is no search.
 - A stylesheet for printing a recipe.
 - A generator for indexes. The ADR and backlog indexes are written by hand, through `scaffold.py`, and the checker holds them to the files.

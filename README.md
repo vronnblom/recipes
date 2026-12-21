@@ -4,7 +4,9 @@ A collection of recipes, and the tools that turn it into a website: readable in 
 
 The site is at <https://vronnblom.github.io/recipes/>. Every push to `main` builds and publishes it. The recipes are in [recipes/](recipes), in the [recipe format](docs/reference/recipe-format.md).
 
-Pick recipes on the site and it adds up one [shopping list](docs/guides/use-the-shopping-list.md) for them, kept in your own browser. The `add-recipe` skill is not built yet. [status.md](docs/roadmap/status.md) shows how far the work has come, and the ADRs below say what the site will be.
+Pick recipes on the site and it adds up one [shopping list](docs/guides/use-the-shopping-list.md) for them, kept in your own browser.
+
+A recipe gets in through a Claude Code session: send a photo, typed text or a link to the `add-recipe` skill, and review the pull request it opens ([Add a recipe](docs/guides/add-a-recipe.md)). [status.md](docs/roadmap/status.md) shows how far the work has come, and the ADRs below say what was decided.
 
 ## What is decided
 
@@ -21,6 +23,7 @@ Pick recipes on the site and it adds up one [shopping list](docs/guides/use-the-
 
 - [docs/README.md](docs/README.md) is the map of the documentation.
 - [docs/architecture.md](docs/architecture.md) says how the parts fit together, and what is not built yet.
+- [Add a recipe](docs/guides/add-a-recipe.md) says how a recipe gets in, and what to review.
 - [Preview the site](docs/guides/preview-the-site.md) says how to build the site and look at it on your own machine.
 - [Use the shopping list](docs/guides/use-the-shopping-list.md) is the guide for a reader of the site.
 - [CONTRIBUTING.md](CONTRIBUTING.md) holds the workflow and the Definition of Done.

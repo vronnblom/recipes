@@ -4,6 +4,7 @@ How-tos, each for one goal, in numbered steps. A guide links to the page that ow
 
 | Guide | Goal |
 |---|---|
+| [add-a-recipe.md](add-a-recipe.md) | Turn a photo, typed text or a link into a recipe on the site, and review it |
 | [add-a-check.md](add-a-check.md) | Make the checker hold a new kind of fact to its page |
 | [preview-the-site.md](preview-the-site.md) | Build the site on your own machine and look at it in a browser |
 | [use-the-shopping-list.md](use-the-shopping-list.md) | Get one list for the recipes you pick, tick it off and share it. For a reader of the site. |

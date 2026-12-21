@@ -95,6 +95,17 @@ class DocsCheckTest(unittest.TestCase):
                 finally:
                     f.close()
 
+    def test_a_subagent_worktree_is_not_read(self):
+        # Claude Code keeps a subagent's worktree under .claude/worktrees/. Copied without its
+        # .git file it is a plain folder with a second set of pages, which are not this repository's.
+        f = Fixture()
+        try:
+            f.write(".claude/worktrees/agent-1/docs/orphan.md", "# Orphan\n\nSee [x](missing.md).\n")
+            code, out = f.check()
+            self.assertEqual(code, 0, out)
+        finally:
+            f.close()
+
     def test_link_to_ignored_path(self):
         f = Fixture()
         try:
