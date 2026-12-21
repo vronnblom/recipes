@@ -23,11 +23,31 @@ name = { sv = "morot", fi = "porkkana", en = "carrot", ru = "морковь" }
 section = "produce"
 name = { sv = "färsk dill", fi = "tuore tilli", en = "fresh dill", ru = "свежий укроп" }
 
+[garlic-clove]
+section = "produce"
+name = { sv = "vitlöksklyfta", fi = "valkosipulinkynsi", en = "garlic clove", ru = "зубчик чеснока" }
+
+[tomato]
+section = "produce"
+name = { sv = "tomat", fi = "tomaatti", en = "tomato", ru = "помидор" }
+
+[red-onion]
+section = "produce"
+name = { sv = "rödlök", fi = "punasipuli", en = "red onion", ru = "красный лук" }
+
 # Meat and fish
 
 [salt-pork]
 section = "meat"
 name = { sv = "rimmat sidfläsk", fi = "suolattu siankylki", en = "salted pork belly", ru = "солёная свиная грудинка" }
+
+[minced-meat]
+section = "meat"
+name = { sv = "malet kött", fi = "jauheliha", en = "minced meat", ru = "мясной фарш" }
+
+[pepperoni]
+section = "meat"
+name = { sv = "pepperonikorv", fi = "pepperonimakkara", en = "pepperoni sausage", ru = "колбаса пепперони" }
 
 [salmon-fillet]
 section = "fish"
@@ -51,6 +71,14 @@ name = { sv = "vispgrädde", fi = "kuohukerma", en = "whipping cream", ru = "ж�
 section = "dairy"
 name = { sv = "ägg", fi = "kananmunat", en = "eggs", ru = "яйца" }
 
+[creme-fraiche]
+section = "dairy"
+name = { sv = "crème fraiche", fi = "ranskankerma", en = "crème fraîche", ru = "крем-фреш" }
+
+[grated-cheese]
+section = "dairy"
+name = { sv = "riven ost", fi = "juustoraaste", en = "grated cheese", ru = "тёртый сыр" }
+
 # Dry goods
 
 [dried-yellow-peas]
@@ -60,6 +88,10 @@ name = { sv = "torkade gula ärtor", fi = "kuivatut keltaiset herneet", en = "dr
 [wheat-flour]
 section = "pantry"
 name = { sv = "vetemjöl", fi = "vehnäjauhot", en = "wheat flour", ru = "пшеничная мука" }
+
+[baking-powder]
+section = "pantry"
+name = { sv = "bakpulver", fi = "leivinjauhe", en = "baking powder", ru = "разрыхлитель" }
 
 # Spices
 
@@ -84,6 +116,10 @@ name = { sv = "hel kryddpeppar", fi = "kokonainen maustepippuri", en = "whole al
 section = "spices"
 name = { sv = "lagerblad", fi = "laakerinlehti", en = "bay leaf", ru = "лавровый лист" }
 
+[taco-seasoning-packet]
+section = "spices"
+name = { sv = "tacokrydda, påse", fi = "tacomausteseos, pussi", en = "taco seasoning, packet", ru = "приправа для тако, пакетик" }
+
 # Tins, jars and sauces
 
 [mustard]
@@ -93,6 +129,10 @@ name = { sv = "senap", fi = "sinappi", en = "mustard", ru = "горчица" }
 [jam]
 section = "condiments"
 name = { sv = "sylt", fi = "hillo", en = "jam", ru = "варенье" }
+
+[mayonnaise]
+section = "condiments"
+name = { sv = "majonnäs", fi = "majoneesi", en = "mayonnaise", ru = "майонез" }
 
 # Other
 
