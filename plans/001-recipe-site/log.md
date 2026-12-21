@@ -78,3 +78,17 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
   - **WS 5 needs the site's full address** for the links between a page's languages and for the search engines' metadata. That is the first thing a relative link can't do, so it brings a setting, with its row in the contract's Settings table and its key in `Checker.settings`.
   - **No recipe has a photo yet.** The photo on a recipe page and on an index card was only ever built from the test's stand-in file. Look at both in a browser when the first real photo arrives.
 - **Follow-ups:** backlog item 004, a page of the site's own for an address that does not exist.
+
+## WS 2, after the merge (2026-12-21)
+
+An addition to the WS 2 entry above, which was written before the merge.
+
+- **PR:** [#5](https://github.com/vronnblom/recipes/pull/5), merged as `93f6fc0`.
+- **Landed:**
+  - **D-4's other half is shown.** The `pages` run on `main` ([run 50808454989](https://github.com/vronnblom/recipes/actions/runs/50808454989)) built and deployed the site on its second attempt. `https://vronnblom.github.io/recipes/` then answered with the start page, and so did `sv/`, `ru/pannkakor/`, `fi/lohikeitto/`, `en/shopping-list.json` and `static/site.css` under it.
+  - **D-2 is shown in CI.** The owner enabled the `docs` workflow. It passed on the pull request and on `main` after the merge, with the recipe check among its steps.
+- **Deviations:** the first attempt's `deploy` job failed with `Failed to create deployment (status: 404)`, because Pages was not enabled. The `build` job had passed. The owner set Pages to deploy from GitHub Actions, and a re-run of the failed job deployed. Nothing in the repository changed. Troubleshooting already names the setting, under "The published site is not updated after a merge".
+- **Notes for the next workstage:**
+  - Both of the owner's settings are now in place, so WS 3 has no step to wait for.
+  - The `deploy` job warns that `actions/deploy-pages@v4` targets Node.js 20, which the runners are retiring. It still ran. Raise the action's version when a newer one is out.
+- **Follow-ups:** none.
