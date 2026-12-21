@@ -5,3 +5,4 @@ Every item in [items/](README.md) has one row, in number order. The title and st
 | Item | Title | Status |
 |---|---|---|
 | 001 | [Adopt this template](items/001-adopt-this-template.md) | Done |
+| 002 | [Group the ingredients of a recipe under headings](items/002-group-the-ingredients-of-a-recipe-under-headings.md) | Open |
