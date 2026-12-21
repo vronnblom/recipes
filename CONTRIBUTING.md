@@ -36,7 +36,7 @@ The checker cannot tell whether the words are still true. Read the page you touc
 
 Each item has a stable id. The PR template and the review templates cite these ids.
 
-- **DOD-1 Checks pass.** `docs_check.py --strict`, the tests and the project's own checks all pass.
+- **DOD-1 Checks pass.** Every command under Checks in [AGENTS.md](AGENTS.md#checks) passes: the docs check, the recipe check and the tests.
 - **DOD-2 Docs are updated at the fact's home**, in the same change. Otherwise the PR says why no docs were needed.
 - **DOD-3 Decisions are recorded.** An ADR is added or superseded, or the PR says the change makes no decision.
 - **DOD-4 Tests come with the change.** A bug fix starts with a test that fails on the old code.

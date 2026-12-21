@@ -151,7 +151,7 @@ def source(text: str) -> callable:
 
 # (name, mutation, expected message fragment)
 CASES = [
-    # The four rules the task names.
+    # A translation, an ingredient id, a unit and the slug.
     ("missing translation", lambda c: c.replace(RECIPE, 'en = "Whisk together."\n', ""),
      f"{RECIPE}:36: step 1: no text for 'en' (RF-3)"),
     ("unknown ingredient id", lambda c: c.replace(RECIPE, 'id = "milk"', 'id = "oat-milk"'),
@@ -190,8 +190,13 @@ CASES = [
     ("unknown kind of source", source('[source]\nkind = "magazine"\n'), "source: kind must be one of own, person, book, web (RF-12)"),
     ("book without its author", source('[source]\nkind = "book"\ntitle = "Vår kokbok"\n'), "source: a book needs an author (RF-12)"),
     ("web without a link", source('[source]\nkind = "web"\n'), "source: a web recipe needs a url (RF-12)"),
-    ("link that is not a web address", source('[source]\nkind = "web"\nurl = "example.com/pannkakor"\n'), "source: url must start with http:// or https:// (RF-12)"),
-    ("field the kind does not have", source('[source]\nkind = "own"\nurl = "https://example.com/"\n'), "source: unknown key 'url' (RF-17)"),
+    ("link that is not a web address", source('[source]\nkind = "web"\nurl = "example.com/pannkakor"\n'), "source: url must be one web address that starts with http:// or https:// (RF-12)"),
+    ("field the kind does not have", source('[source]\nkind = "own"\nurl = "https://example.com/"\n'), "source: unknown key 'url' (RF-12)"),
+    ("link with a space in it", source('[source]\nkind = "web"\nurl = "https://example.com/tunna pannkakor"\n'), "source: url must be one web address"),
+    # The title of a source must not draw the line number of the recipe's own title.
+    ("title missing a language, beside a source with a title",
+     lambda c: (source('[source]\nkind = "web"\nurl = "https://example.com/"\ntitle = "Example"\n')(c), c.replace(RECIPE, 'en = "Pancakes"\n', "")),
+     f"{RECIPE}:13: title: no text for 'en' (RF-3)"),
     # Ingredients.
     ("no ingredients", lambda c: c.write(RECIPE, c.read(RECIPE).split("[[ingredients]]")[0] + "[[steps]]" + c.read(RECIPE).split("[[steps]]", 1)[1]),
      "no ingredients (RF-14)"),

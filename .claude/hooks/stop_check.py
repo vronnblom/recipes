@@ -2,7 +2,7 @@
 """Stop hook: run the full checks before Claude stops, when anything changed.
 
 Runs `tools/docs_check.py --strict`, `tools/recipe_check.py` and, when
-`tests/` exists, `python3 -m unittest discover -s tests`: the commands CI runs. It skips both when the tree
+`tests/` exists, `python3 -m unittest discover -s tests`: the commands CI runs. It skips them when the tree
 (tracked and untracked, not ignored) is the one that last passed. On failure
 it blocks the stop with the failing output. It blocks at most MAX_BLOCKS stops
 in a row, whether or not the tree changed in between, then lets the stop

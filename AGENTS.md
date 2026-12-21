@@ -8,7 +8,7 @@ This file holds the rules every coding agent follows. Claude Code reads it throu
 
 | Path | What |
 |---|---|
-| `recipes/`, `catalogue/`, `site.toml` | The recipe files, the ingredient catalogue with the units and tags, and the site settings. Their format is [recipe-format](docs/reference/recipe-format.md). |
+| `recipes/`, `catalogue/`, `site.toml` | The recipe files, the catalogue (ingredients, store sections, units and tags) and the site settings. Their format is [recipe-format](docs/reference/recipe-format.md). |
 | `docs/` | The documentation. [docs/README.md](docs/README.md) is the map, and every file there is listed in it. |
 | `docs/adr/` | Decision records: why things are as they are. |
 | `docs/reference/` | Contract pages. Code cites their ids (`P-1`, `RF-3`), never their section numbers. |
@@ -47,7 +47,7 @@ Each invariant is a principle in [docs/reference/principles.md](docs/reference/p
 
 - **New top-level file or folder:** add a row to [Repo layout](docs/architecture.md#repo-layout).
 - **New tool in `tools/`:** name it in [docs/architecture.md](docs/architecture.md) and give it a docs page if it has settings.
-- **New checker setting:** describe it in [docs/components/docs-checker.md](docs/components/docs-checker.md).
+- **New docs checker setting:** describe it in [docs/components/docs-checker.md](docs/components/docs-checker.md).
 - **New hook or skill:** add it to the tables in [.claude/README.md](.claude/README.md).
 - **New status value:** update [status.md](docs/roadmap/status.md#status-values), `tools/docs_check.toml`, the session-start hook and the skills that set the value.
 - **The recipe format:** [recipe-format](docs/reference/recipe-format.md), `tools/recipe_check.py` and its tests, and every recipe file ([ADR 0007](docs/adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the recipe files, the ingredient catalogue and the site settings.
+"""Check the recipe files, the catalogue and the site settings.
 
 Usage:
     python3 tools/recipe_check.py [--root DIR]
@@ -70,25 +70,31 @@ class TomlFile:
     text: str
     data: dict
 
-    def line(self, pattern: str, nth: int = 1) -> int:
-        """The line of the nth line that matches, or 1: tomllib keeps no positions."""
+    def find(self, pattern: str, nth: int = 1, before: int | None = None) -> int | None:
+        """The number of the nth line that matches, looking only above the line `before`."""
         seen = 0
-        for number, line in enumerate(self.text.splitlines(), start=1):
+        for number, line in enumerate(self.text.splitlines()[:None if before is None else before - 1], start=1):
             if re.match(pattern, line):
                 seen += 1
                 if seen == nth:
                     return number
-        return 1
+        return None
 
     def key_line(self, key: str) -> int:
-        """Where a key is set, as `key = …`, `[key]` or `[[key]]`."""
+        """Where a key is set, or 1: tomllib keeps no positions, so the text is searched.
+
+        A table's header comes first, then `key =` above the first table, then
+        `key =` anywhere. That order keeps a recipe's `[title]` apart from the
+        `title =` of its source.
+        """
         k = re.escape(key)
-        return self.line(rf"\s*(?:\[\[?{k}\]\]?|{k}\s*=)")
+        header = self.find(rf"\s*\[\[?{k}\]\]?\s*(?:#.*)?$")
+        first_table = self.find(r"\s*\[\[?[\w.\"'-]+\]\]?\s*(?:#.*)?$")
+        return header or self.find(rf"\s*{k}\s*=", before=first_table) or self.find(rf"\s*{k}\s*=") or 1
 
     def item_line(self, key: str, index: int) -> int:
         """Where the index-th `[[key]]` table starts, or where an inline list is set."""
-        found = self.line(rf"\s*\[\[{re.escape(key)}\]\]", index)
-        return found if found > 1 else self.key_line(key)
+        return self.find(rf"\s*\[\[{re.escape(key)}\]\]", index) or self.key_line(key)
 
 
 def is_number(value: object, whole: bool = False) -> bool:
@@ -129,10 +135,11 @@ class Checker:
             self.error(rel, line, f"not valid TOML: {reason} (RF-17)")
         return None
 
-    def unknown_keys(self, f: TomlFile, line: int | None, what: str, table: dict, known: set[str] | tuple[str, ...]) -> None:
+    def unknown_keys(self, f: TomlFile, line: int | None, what: str, table: dict, known: set[str] | tuple[str, ...],
+                     rule: str = "RF-17") -> None:
         for key in table:
             if key not in known:
-                self.error(f.rel, f.key_line(key) if line is None else line, f"{what}unknown key '{key}' (RF-17)")
+                self.error(f.rel, f.key_line(key) if line is None else line, f"{what}unknown key '{key}' ({rule})")
 
     def texts(self, f: TomlFile, line: int, what: str, value: object) -> None:
         """A text has one entry for each site language, and for no other."""
@@ -330,7 +337,7 @@ class Checker:
             self.error(f.rel, line, f"source: kind must be one of {', '.join(SOURCES)} (RF-12)")
             return
         required, optional, name = SOURCES[kind]
-        self.unknown_keys(f, line, "source: ", source, ("kind", *required, *optional))
+        self.unknown_keys(f, line, "source: ", source, ("kind", *required, *optional), rule="RF-12")
         for key in (*required, *optional):
             value = source.get(key)
             if key not in source:
@@ -339,7 +346,7 @@ class Checker:
             elif not isinstance(value, str) or not value.strip():
                 self.error(f.rel, line, f"source: {key} is empty (RF-12)")
             elif key == "url" and not re.match(r"^https?://\S+$", value):
-                self.error(f.rel, line, "source: url must start with http:// or https:// (RF-12)")
+                self.error(f.rel, line, "source: url must be one web address that starts with http:// or https:// (RF-12)")
 
     def ingredients(self, f: TomlFile) -> None:
         items = f.data.get("ingredients")

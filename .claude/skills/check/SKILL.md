@@ -12,8 +12,7 @@ Read first: Checks in [AGENTS.md](../../../AGENTS.md#checks). It is the list of 
 1. **Run each command** listed under Checks in AGENTS.md, from the repository root:
    - `python3 tools/docs_check.py --strict`;
    - `python3 tools/recipe_check.py`;
-   - `python3 -m unittest discover -s tests`;
-   - the project's own commands.
+   - `python3 -m unittest discover -s tests`.
 2. **For each failure**, quote the failing lines. Say what rule they enforce: the docs-checker page lists every check ([docs-checker](../../../docs/components/docs-checker.md#checks)), and a recipe check message ends with its rule's id in the [recipe format](../../../docs/reference/recipe-format.md).
 3. **Fix the cause.** Never weaken a check to make it pass:
    - no wider `scan.exclude`;

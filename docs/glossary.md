@@ -7,6 +7,7 @@ The words this repository uses, and the words it avoids. Use a term exactly as i
 | ADR | An architecture decision record: one decision, its context and its consequences, in `docs/adr/`. It is never rewritten, only superseded. | decision doc, design doc |
 | agent file | `AGENTS.md`, `CLAUDE.md`, or a nested `CLAUDE.md` in a subfolder. It holds the rules and pointers an agent needs every session. | prompt file |
 | backlog item | One piece of open work, in its own file in `docs/backlog/items/`, with a number that never changes. | ticket |
+| catalogue | The four files in `catalogue/`: the ingredient catalogue, the store sections, the tags and the units. Its fields are in the [recipe format](reference/recipe-format.md#the-catalogue). | — |
 | contract page | A page in `docs/reference/` that other code or people rely on. It has a Status line, and RFC 2119 keywords mark what is required. | — |
 | Definition of Done | The checklist a change must meet, items `DOD-1`… in [CONTRIBUTING.md](../CONTRIBUTING.md#definition-of-done). | — |
 | home | The one page that owns a fact. Every other page links to it. | — |

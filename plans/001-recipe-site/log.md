@@ -20,7 +20,7 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
 
     These stay inside ADR 0007, so no ADR was written.
   - **Rules the plan did not list:** a file may hold no key the contract does not name (RF-17), which is what refuses a free-text ingredient name. An ingredient may have no quantity, for "to taste" and "to serve" (RF-15). A photo's name is lower-case ASCII (RF-16).
-  - **Files beyond the plan's list:** `tools/docs_check.toml` (the id and coverage rules), `tests/support.py` (a plain temporary tree, split out of the repository copy), `tests/test_docs_check.py`, `tests/test_hooks.py`, `.gitattributes` (photo types are binary) and the `check` skill.
+  - **Files beyond the plan's list:** `tools/docs_check.toml` (the id and coverage rules), `tests/support.py` (a plain temporary tree, split out of the repository copy), `tests/test_docs_check.py`, `tests/test_hooks.py`, `.gitattributes` (photo types are binary), and the places that listed the check commands: `CONTRIBUTING.md`, the PR template and the `check`, `backlog-item` and `implement-task` skills.
   - **The checker's output is not a contract.** It is described on the component page. Nothing reads it but people: the hook and CI use the exit code.
 - **Notes for the next workstage:**
   - **Before WS 2 starts,** the owner makes the repository public and turns Pages on. On 2026-12-21 the GitHub API still showed it private, with Pages off.

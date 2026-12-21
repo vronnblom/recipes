@@ -2,7 +2,7 @@
 
 **Status: Stable.**
 
-The files that hold the recipes: the site settings, the ingredient catalogue and one recipe file per recipe. Everything that reads or writes a recipe relies on this contract. [ADR 0007](../adr/0007-one-recipe-file-holds-every-language-ingredients-have.md) decided the shape, and this page is the home of the exact fields. The [recipe checker](../components/recipe-checker.md) fails on a file that breaks a requirement, and its message ends with the requirement's id. A requirement it can't check says so.
+The files that hold the recipes: the site settings, the catalogue and one recipe file per recipe. Everything that reads or writes a recipe relies on this contract. [ADR 0007](../adr/0007-one-recipe-file-holds-every-language-ingredients-have.md) decided the shape, and this page is the home of the exact fields. The [recipe checker](../components/recipe-checker.md) fails on a file that breaks a requirement, and its message ends with the requirement's id. A requirement it can't check says so.
 
 ## Terms
 
@@ -25,7 +25,7 @@ recipes/<slug>/recipe.toml    one recipe file
 recipes/<slug>/<photo>        the photos that recipe lists
 ```
 
-- **RF-17.** Each of these files MUST be valid TOML in UTF-8, and MUST NOT hold a key this page does not name. The settings file and the four catalogue files MUST exist.
+- **RF-17.** Each of these files except a photo MUST be valid TOML in UTF-8. It MUST NOT hold a key in a place where this page does not name one. The settings file and the four catalogue files MUST exist.
 
 ## Settings
 
@@ -56,14 +56,14 @@ Each catalogue file holds one table per entry, under the entry's id.
 
 - **RF-4.** A store section and a tag MUST each have a `name`. The order of `sections.toml` is the order the shopping list shows the sections in.
 - **RF-5.** An ingredient MUST have a `name`, and a `section` that `sections.toml` defines. `staple` MUST be `true` or `false`. Without it the ingredient is not a staple.
-- **RF-6.** A unit MUST have a `dimension`, a `factor` and a `label`. The `factor` MUST be a number above zero: the size of the unit in millilitres for volume, in grams for mass, and in pieces for count.
-- **RF-7.** A unit MAY have `show_as`, which gives another unit for a site language. That unit MUST be in `units.toml` and MUST have the same dimension.
+- **RF-6.** A unit MUST have a `dimension`, a `factor` and a `label`. The `dimension` MUST be `volume`, `mass` or `count`. The `factor` MUST be a number above zero: the size of the unit in millilitres for volume, in grams for mass, and in pieces for count.
+- **RF-7.** A unit MAY have `show_as`: a table from a language code to the id of the unit that language shows it as. The code MUST be a site language. The unit MUST be in `units.toml` and MUST have the same dimension.
 
 An ingredient's name is written as it stands at the head of a line, with no amount in front of it (RF-18). Russian and Finnish change a noun's form after an amount, and with the name first the catalogue needs one name per language.
 
 ### Units
 
-The units a recipe may use. The docs checker fails on a unit in `catalogue/units.toml` that this table does not name. The factors and the labels are in that file.
+The units a recipe may use. The docs checker fails on a unit in `catalogue/units.toml` that this page does not name. The factors and the labels are in that file.
 
 | Unit | Dimension | What it is |
 |---|---|---|
@@ -97,7 +97,7 @@ The units a recipe may use. The docs checker fails on a unit in `catalogue/units
 - **RF-9.** `recipes/` MUST hold only recipe folders. A recipe's folder MUST hold its `recipe.toml` and the photos that file lists, and nothing else. Anything else would be source material, which is never committed ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)).
 - **RF-10.** `original_language` MUST be a site language. `servings`, `active_minutes` and `total_minutes` MUST be whole numbers above zero. `active_minutes` MUST NOT be more than `total_minutes`.
 - **RF-11.** Each tag MUST be an id in `tags.toml`, and MUST NOT appear twice.
-- **RF-12.** `source` MUST have a `kind` from the table below, with the fields that kind needs and no others. A field MUST NOT be empty. `url` MUST start with `http://` or `https://`.
+- **RF-12.** `source` MUST have a `kind` from the table below, with the fields that kind needs and no others. A field MUST NOT be empty. `url` MUST be one web address that starts with `http://` or `https://`, with no space in it.
 
   | `kind` | For | Needs | May have |
   |---|---|---|---|
@@ -137,7 +137,7 @@ The format carries no version number. Every file that uses it is in this reposit
 
 ## Examples
 
-A complete recipe file, for the four site languages in `site.toml`. A test checks it against the repository's catalogue.
+A complete recipe file, for the site languages in `site.toml`. A test checks it against the repository's catalogue.
 
 ```toml
 original_language = "sv"

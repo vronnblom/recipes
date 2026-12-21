@@ -1,6 +1,6 @@
 # Recipe checker
 
-`tools/recipe_check.py` holds the site settings, the ingredient catalogue and every recipe file to the [recipe format](../reference/recipe-format.md). A recipe that fails is not published: CI and the Stop hook run the check ([ADR 0006](../adr/0006-build-the-site-with-a-standard-library-python.md)). It reads files and never edits one. It needs only Python 3.11 or later.
+`tools/recipe_check.py` holds the site settings, the catalogue and every recipe file to the [recipe format](../reference/recipe-format.md). A recipe that fails is not published: CI and the Stop hook run the check ([ADR 0006](../adr/0006-build-the-site-with-a-standard-library-python.md)). It reads files and never edits one. It needs only Python 3.11 or later.
 
 ## How it works
 
@@ -58,6 +58,7 @@ The checker reads the site languages and the photo limit from `site.toml`. The [
 - **It walks the disk, not git's list of files.** An ignored file in a recipe's folder fails the check, and so does a `.DS_Store`. That is on purpose: an ignored photo of a cookbook page is one `git add -f` away from being published ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)). Delete the file, or keep it outside the repository.
 - **It can't tell what a photo shows.** A photo of a cookbook page that the recipe lists passes. So does a wrong translation. Both stay with the review in the pull request.
 - **Line numbers are found by searching the file.** Python's TOML reader keeps no positions. A problem in an ingredient or a step points at its `[[ingredients]]` or `[[steps]]` line. A list written inline points at its key, and anything not found points at line 1.
+- **A folder whose recipe file is missing or is not valid TOML is not searched for other files.** The photos it lists are unknown until the file can be read. Fix the file, and the check then names every file that does not belong.
 - **A new rule needs its id on the contract page.** The docs checker fails on an `RF-n` in the code that the page does not define.
 - **The tests use two site languages, not the site's four.** A check that names a language in the code passes on the repository and fails there.
 - **An entry nobody uses is not a problem.** The checker does not report an ingredient, a tag or a unit that no recipe names.

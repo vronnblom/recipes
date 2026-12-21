@@ -13,5 +13,5 @@ Rules (from [ADR 0002](docs/adr/0002-documentation-system.md)):
 
 - The repository, started from the documentation template: the docs tree, ADRs 0001–0004, the agent files, the docs checker with its tests, and the Claude Code tooling ([ADR 0002](docs/adr/0002-documentation-system.md)).
 - The decisions for the recipe site, as ADRs 0005–0010. They are listed in the [ADR index](docs/adr/README.md#index).
-- The [recipe format](docs/reference/recipe-format.md), the ingredient catalogue, and `tools/recipe_check.py`, which refuses a recipe that breaks the format.
+- The [recipe format](docs/reference/recipe-format.md), the catalogue of ingredients, store sections, units and tags, and `tools/recipe_check.py`, which refuses a recipe that breaks the format.
 - The first three recipes, in Swedish, Finnish, English and Russian: pea soup, thin pancakes and salmon soup.
