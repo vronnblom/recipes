@@ -1,0 +1,94 @@
+original_language = "sv"
+servings = 4
+tags = ["soup", "main", "vegetarian"]
+
+[source]
+kind = "person"
+
+[title]
+sv = "Purjolökssoppa"
+fi = "Purjokeitto"
+en = "Leek soup"
+ru = "Суп с луком-пореем"
+
+[description]
+sv = "Soppa på purjolök, potatis och lök, kokt i grönsaksbuljong. Smältost som får smälta i soppan gör den krämig."
+fi = "Keitto purjosta, perunoista ja sipulista, keitetty kasvisliemessä. Keittoon sulava sulatejuusto tekee siitä kermaisen."
+en = "A soup of leek, potatoes and onion, boiled in vegetable stock. Processed cheese melted into it makes it creamy."
+ru = "Суп из лука-порея, картофеля и репчатого лука на овощном бульоне. Плавленый сыр, растопленный в супе, делает его сливочным."
+
+[[ingredients]]
+id = "potato"
+quantity = 6
+unit = "pcs"
+
+[ingredients.note]
+sv = "medelstora, eller fler"
+fi = "keskikokoista, tai enemmän"
+en = "medium-sized, or more"
+ru = "среднего размера, или больше"
+
+[[ingredients]]
+id = "onion"
+quantity = 1
+unit = "pcs"
+
+[[ingredients]]
+id = "leek"
+quantity = 1
+unit = "pcs"
+
+[[ingredients]]
+id = "water"
+
+[ingredients.note]
+sv = "lagom mycket, hellre för lite än för mycket"
+fi = "sopivasti, mieluummin liian vähän kuin liikaa"
+en = "just enough, rather too little than too much"
+ru = "сколько нужно, лучше меньше, чем больше"
+
+[[ingredients]]
+id = "vegetable-stock-cube"
+quantity = 2
+unit = "pcs"
+
+[[ingredients]]
+id = "processed-cheese"
+quantity = 125
+unit = "g"
+
+[ingredients.note]
+sv = "Koskenlaskija (vanlig), en halv ost"
+fi = "Koskenlaskija (tavallinen), puolikas paketti"
+en = "Koskenlaskija (the regular kind), half a pack"
+ru = "«Коскенлаския» (обычный), половина упаковки"
+
+[[ingredients]]
+id = "salt"
+
+[[ingredients]]
+id = "white-pepper"
+
+[[steps]]
+sv = "Skala potatis (minst 6 medelstora potatisar) och skär i bitar. Skala och hacka lök (jag brukar ta en lök). Skölj och skär purjolöken i strimlor (tvärs över), skölj även strimlorna."
+fi = "Kuori perunat (vähintään 6 keskikokoista) ja leikkaa ne paloiksi. Kuori ja hienonna sipuli (otan yleensä yhden sipulin). Huuhtele purjo ja leikkaa se poikittain suikaleiksi, ja huuhtele myös suikaleet."
+en = "Peel the potatoes (at least 6 medium-sized ones) and cut them into pieces. Peel and chop the onion (I usually take one). Rinse the leek and cut it across into strips, then rinse the strips as well."
+ru = "Очистите картофель (не меньше 6 средних картофелин) и нарежьте кусочками. Очистите и нарежьте лук (я обычно беру одну луковицу). Промойте лук-порей и нарежьте его поперёк полосками, затем промойте и полоски."
+
+[[steps]]
+sv = "Koka upp allt detta i lagom mycket vatten (hellre för lite än för mycket, lättare att lägga till sen). Lägg i två tärningar grönsaksbuljong och låt koka ca 20 minuter."
+fi = "Kuumenna kaikki kiehuvaksi sopivassa määrässä vettä (mieluummin liian vähän kuin liikaa, sitä on helpompi lisätä myöhemmin). Lisää kaksi kasvisliemikuutiota ja keitä noin 20 minuuttia."
+en = "Bring all of this to the boil in just enough water (rather too little than too much: it is easier to add more later). Add two vegetable stock cubes and let it boil for about 20 minutes."
+ru = "Залейте всё это водой и доведите до кипения. Воды берите сколько нужно: лучше меньше, чем больше, долить потом проще. Положите два кубика овощного бульона и варите около 20 минут."
+
+[[steps]]
+sv = "Skär eller bryt halva Koskenlaskija-osten i bitar och lägg i dem när det är ca 10 minuter av koktiden kvar."
+fi = "Leikkaa tai murra puolikas Koskenlaskija-juusto paloiksi ja lisää palat keittoon, kun keittoaikaa on jäljellä noin 10 minuuttia."
+en = "Cut or break half the Koskenlaskija cheese into pieces and add them when about 10 minutes of the cooking time are left."
+ru = "Нарежьте или разломайте на кусочки половину сыра «Коскенлаския» и положите их в суп, когда до конца варки останется около 10 минут."
+
+[[steps]]
+sv = "Smaka av med salt och vitpeppar. Smaklig måltid!"
+fi = "Mausta suolalla ja valkopippurilla. Hyvää ruokahalua!"
+en = "Season to taste with salt and white pepper. Enjoy your meal!"
+ru = "Приправьте по вкусу солью и белым перцем. Приятного аппетита!"

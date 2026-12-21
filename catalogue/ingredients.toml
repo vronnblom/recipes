@@ -43,6 +43,10 @@ name = { sv = "färsk rosmarin", fi = "tuore rosmariini", en = "fresh rosemary",
 section = "produce"
 name = { sv = "körsbärstomat", fi = "kirsikkatomaatti", en = "cherry tomato", ru = "помидор черри" }
 
+[leek]
+section = "produce"
+name = { sv = "purjolök", fi = "purjo", en = "leek", ru = "лук-порей" }
+
 # Meat and fish
 
 [salt-pork]
@@ -86,6 +90,10 @@ name = { sv = "crème fraiche", fi = "ranskankerma", en = "crème fraîche", ru 
 [grated-cheese]
 section = "dairy"
 name = { sv = "riven ost", fi = "juustoraaste", en = "grated cheese", ru = "тёртый сыр" }
+
+[processed-cheese]
+section = "dairy"
+name = { sv = "smältost", fi = "sulatejuusto", en = "processed cheese", ru = "плавленый сыр" }
 
 # Dry goods
 
@@ -147,6 +155,14 @@ name = { sv = "flingsalt", fi = "sormisuola", en = "sea salt flakes", ru = "мо
 [dried-oregano]
 section = "spices"
 name = { sv = "torkad oregano", fi = "kuivattu oregano", en = "dried oregano", ru = "сушёный орегано" }
+
+[vegetable-stock-cube]
+section = "spices"
+name = { sv = "grönsaksbuljongtärning", fi = "kasvisliemikuutio", en = "vegetable stock cube", ru = "кубик овощного бульона" }
+
+[white-pepper]
+section = "spices"
+name = { sv = "vitpeppar", fi = "valkopippuri", en = "white pepper", ru = "белый перец" }
 
 # Tins, jars and sauces
 
