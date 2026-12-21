@@ -112,8 +112,17 @@
     write();
   }
 
-  // A link to the same index with another choice, or an address edited by hand.
-  window.addEventListener("hashchange", follow);
+  // A link to the same index with another choice, or an address edited by
+  // hand. A fragment that is no search is a place on this page, such as the
+  // one the skip link leads to: the index stays as it is, and the address
+  // gets its search back, so that Back and a copied link still hold it.
+  window.addEventListener("hashchange", function () {
+    if (search.carries(window.location.hash)) {
+      follow();
+    } else {
+      write();
+    }
+  });
 
   form.hidden = false;
   follow();

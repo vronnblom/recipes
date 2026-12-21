@@ -9,14 +9,14 @@
 // file but a browser: docs/guides/preview-the-site.md says how to check it.
 "use strict";
 
-// A hash of everything in FILES. A changed site is a changed worker, which a
-// browser installs as a new one, with a new copy.
+// A hash of everything in FILES and of this file. A changed site is a changed
+// worker, which a browser installs as a new one, with a new copy.
 var VERSION = $version;
 // Every page, data file and static file of the site, relative to this file.
 // A page is named as a link names it: by its folder.
 var FILES = $files;
-// Each photo, with a hash of what it holds. A photo is kept when a reader
-// first sees it, so that the first visit does not fetch every photo.
+// Each photo, with a hash of what it holds. A photo is kept when a page
+// first shows it, so that the first visit does not fetch every photo.
 var PHOTOS = $photos;
 
 // Every site on a host shares the host's caches, so the names start with

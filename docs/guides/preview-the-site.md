@@ -82,12 +82,12 @@ No test runs the script that shows the [search](../components/search.md), so che
 
 ## 7. Check offline use and print
 
-No test runs the service worker or the script that registers it, so check them by hand when you change `site/templates/sw.js`, `site/static/offline.js` or `Site.worker` in the build script. [Offline use](../components/offline.md) says what the worker keeps. Use a private window, so that you start without a copy.
+No test runs the service worker or the script that registers it, so check them by hand when you change `site/templates/sw.js`, `site/static/offline.js` or `Site.worker` in the build script. [Offline use](../components/offline.md) says what the worker keeps. Start without a copy: use a private window, or clear the browser's data for `localhost:8000`. Some browsers refuse a service worker in a private window, and then only clearing the data works.
 
-1. Open `http://localhost:8000/`, pick a recipe for the shopping list, and open a recipe that has a photo.
+1. Open `http://localhost:8000/`, pick a recipe for the shopping list, and open a recipe, one with a photo if the site has one.
 2. Stop the server with Ctrl+C. The site now has no connection.
 3. Open the start page, an index in another language, a recipe you have not opened, and the shopping list. Each opens, the search works, and the list shows its items.
-4. Open the recipe with the photo again. The photo shows.
+4. Open the recipe with the photo again, if there is one. The photo shows. A photo that no page has shown yet is missing.
 5. Start the server again. Change a recipe's title, build, and reload a page. It shows the old title for a moment, then reloads by itself with the new one. It does not reload a second time.
 
 Check the print stylesheet when you change the stylesheet or a recipe's template:

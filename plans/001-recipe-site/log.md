@@ -251,3 +251,22 @@ An addition to the WS 3 entry above, which was written before the merge.
   - **`offline.js` is not on the start page.** That page sends the reader on at once, and the page it leads to registers the worker. The start page itself is in the copy.
   - **A new file in the built site must be written before `Site.worker` runs.** `AGENTS.md` says so under Change together.
 - **Follow-ups:** backlog item 007, fetching one language at a time for offline use.
+
+## WS 5, after the consistency review (2026-12-21)
+
+An addition to the WS 5 entry above, which was written while the docs consistency reviewer read the change.
+
+- **PR:** [#9](https://github.com/vronnblom/recipes/pull/9)
+- **Landed:**
+  - **Two faults the reviewer found by reading the code.** The session read the same in the code, fixed each, and checked the fix in Chromium:
+    - **The skip link ended a search.** It leads to `#content`, and the index read that as a search with nothing in it. `carries()` in `search.js` now tells a search from a place on the page, with a Node test written first. After the skip link the index keeps its tags and its words, and the address gets them back.
+    - **The photos of the first page of a first visit were not kept.** That page is shown before there is a worker. `offline.js` now asks for its photos again once the worker has taken over. A first visit that landed on a recipe with a photo showed the photo again with the server stopped, on the recipe and on its card.
+  - **The docs it found wrong or thin are corrected:** what Back does on an index, what a printed recipe holds, where the print rules are described, which addresses the link check reads, and the steps of the preview guide that need a photo or a private window. Backlog item 004 names the `address` setting.
+  - 90 Python tests and 42 Node tests pass.
+- **Deviations:**
+  - **RF-22 no longer says that a link MUST NOT be built from `address`.** ADR 0005 allows a link that is relative or built from one setting, and a rule on the contract page that forbids the second would narrow the ADR. The page now says what the site builds from the address. Backlog item 004 may need a link built from it.
+  - **The numbers of files and kilobytes are in backlog item 007 only.** The component page would be wrong after the next recipe.
+- **Notes for the next workstage:**
+  - **The offline check with the server stopped was done twice:** on the first run of the session's script, and again for the first page's photos. On a run in between the server was still up and only the browser was set to have no connection. Both ways gave the same result.
+  - **What the reviewer left with the owner:** no ADR records how the service worker keeps and renews its copy, or the form of a search in an address. Both are described on their component pages. The task review can ask for an ADR if either should bind later changes.
+- **Follow-ups:** none.

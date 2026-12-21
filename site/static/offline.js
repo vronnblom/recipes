@@ -20,10 +20,22 @@
   var hadCopy = Boolean(navigator.serviceWorker.controller);
   var reloading = false;
   navigator.serviceWorker.addEventListener("controllerchange", function () {
-    if (hadCopy && !reloading) {
+    if (reloading) {
+      return;
+    }
+    if (hadCopy) {
       reloading = true;
       window.location.reload();
+      return;
     }
+    // The first visit. The worker keeps a photo when it is asked for one,
+    // and this page's photos were fetched before there was a worker. Asking
+    // again costs a question to the server, not the photo a second time.
+    Array.prototype.forEach.call(document.images, function (image) {
+      if (image.complete && image.currentSrc) {
+        window.fetch(image.currentSrc).catch(function () {});
+      }
+    });
   });
 
   navigator.serviceWorker.register(script.getAttribute("data-worker")).catch(function () {

@@ -89,8 +89,8 @@ ol {
   padding: 0;
 }
 
-/* A part the shopping list's script has not shown stays out of sight, whatever
-   display its class gives it. */
+/* A part that a script has not shown stays out of sight, whatever display its
+   class gives it. */
 [hidden] {
   display: none !important;
 }

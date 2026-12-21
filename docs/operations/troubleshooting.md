@@ -73,7 +73,7 @@ Every recipe names its source, and the skill never guesses that a recipe is your
 
 Each line above that one names a problem, and the output folder is as it was before.
 
-- A line that ends with an id such as `(RF-14)` is the recipe checker's. Fix the recipe file or the catalogue.
+- A line that ends with an id such as `(RF-14)` and starts with a file of the repository is the recipe checker's. Fix the recipe file, the catalogue or `site.toml`.
 - A line that starts with `site/texts.toml` names a site text that lacks a language, or a key the [build script](../components/build-script.md#the-sites-own-texts) does not know.
 - A line that starts with `site/templates/` names a template that is missing, or one with a `$name` the build script does not fill. Write `$$` for a dollar sign.
 - A line that starts with a page, such as `sv/index.html`, names a link in a template that would break on the published site. [Links](../components/build-script.md#links) says what a link may be.
@@ -114,7 +114,7 @@ The copy needs scripts, and a browser that has service workers. Without them eve
 
 ### A recipe has no photo without a connection
 
-A photo is kept when you first see it, not at the first visit. Open the recipe once with a connection.
+A photo is kept when a page first shows it to you, not at the first visit ([offline use](../components/offline.md#how-it-works)). Open the recipe once with a connection.
 
 ### The search does not find a word I can see on the page
 
@@ -159,6 +159,8 @@ The browser refused to copy. It does that on a page that is not served over http
 ### An item I ticked off has come back unticked
 
 A tick lasts while a picked recipe uses the ingredient. Removing the last recipe that uses it drops the tick, and picking the recipe again starts it unticked.
+
+## Tests
 
 ### The Node tests end with "Cannot find module", or run no test
 

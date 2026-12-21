@@ -40,19 +40,20 @@ python3 tools/build_site.py
 What a page shows:
 
 - **The same recipe has the same address in every language** but for the language's folder: `sv/artsoppa/` and `fi/artsoppa/` ([ADR 0007](../adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). The language switcher on a recipe leads to that recipe in each language. On an index it leads to the other indexes, and on the shopping list's page to that page.
-- **Every page of a language** has a link to the shopping list in its header. It loads the list's two scripts, and the script that registers the [service worker](offline.md).
+- **Every page of a language** has a link to the shopping list in its header. It loads the script that remembers a chosen language, the list's two scripts, and the script that registers the [service worker](offline.md).
 - **An index** lists the recipes by title in its language, each with its main photo, its description, its total time, its tags and the button that picks it for the shopping list. Above them it has the [search](search.md): a box, and a button for each tag that a recipe carries. Each recipe's card holds what the search finds it by.
 - **A recipe page** shows its main photo under the heading, and any other photo after the notes. Under its facts it has the same button, with a control for the servings. Each of its tags is a link to the index, filtered by that tag.
 - **The shopping list's page** holds the list's texts and no list. The list's script draws the list in the reader's browser: [shopping list](shopping-list.md#how-it-works).
 - **An ingredient line** shows the name, then the amount, then the note, in the unit and with the decimal mark of the language. The rules are RF-18 to RF-21 in the [recipe format](../reference/recipe-format.md#how-an-ingredient-is-shown).
 - **A time** is shown in hours and minutes: 840 minutes is `14 h`.
+- **On paper** a recipe page and the shopping list's page leave out the header and the buttons. A recipe keeps its main photo and no other, shows the ingredients beside the method, and writes out a web source's address. The rules are the `@media print` part of the stylesheet.
 - **The source** stands at the end of every recipe page ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)). A web recipe links to its address, and the link's words are the source's `title`, or the host's name without one.
 
 ## Links
 
 Every address inside the site is relative to the page it is on: `../../static/site.css`, never `/static/site.css`. So the site works at whatever path it is served under, and no link depends on a setting (ADR 0005).
 
-The one exception is in a page's head. A `<link rel="canonical">` and a `<link rel="alternate">` name a page for a search engine, which wants a full address. The build writes them from `address` in `site.toml` (RF-22): [What a search engine reads](#what-a-search-engine-reads).
+The exception is in a page's head, which names pages and photos for a search engine and for a shared link. Those want a full address, and the build writes them from `address` in `site.toml` (RF-22): [What a search engine reads](#what-a-search-engine-reads). Of these the link check reads the `<link rel="canonical">` and the `<link rel="alternate">`.
 
 The build checks every `href` and `src` of the pages it wrote, and fails on:
 
@@ -73,7 +74,7 @@ A click on a language's link is a choice, on the start page or in the language s
 
 ## What a search engine reads
 
-The head of a page holds what a program reads and a reader does not see. All of it that holds a full address is built from `address` in `site.toml` (RF-22), and is left out when the settings have none.
+The head of a page holds what a program reads and a reader does not see. Its full addresses are built from `address` in `site.toml` (RF-22). When the settings have none, the two kinds of `<link>` and every `og:` tag are left out.
 
 | In the head | On | Holds |
 |---|---|---|
@@ -191,7 +192,9 @@ A template is filled by Python's `string.Template`: `$name` is a place the scrip
 - **The output folder is emptied before each build.** The script leaves a `.build_site` file in a folder it wrote, and refuses to empty a folder without one. Never point `--out` at a folder you keep things in.
 - **A build that is killed leaves its temporary folder,** `_site.<letters>/`, beside the output folder. Git ignores it. Delete it.
 - **The link check reads only `href` and `src`.** It can't see what a script fetches, or what the stylesheet loads with `url()` or `@import`. Whether a page loads nothing from another host (ADR 0005) stays with review for those. The shopping list's script fetches the data file and links to a recipe: [shopping list](shopping-list.md#pitfalls). The address of the service worker is in a `data-worker` attribute, which `test_every_page_of_a_language_registers_the_service_worker` resolves instead.
-- **The site's address is written in four places beside `site.toml`:** the README, the [preview guide](../guides/preview-the-site.md#4-check-it-under-the-sites-path), ADR 0005 and, as an example, the recipe format. `ADDRESS` in the tests has another host and the same path. Change them together when the address changes. No link inside the site depends on it, so a wrong `address` breaks no page: it misleads a search engine.
+- **The site's address is written in other places beside `site.toml`:** the README, the [preview guide](../guides/preview-the-site.md#4-check-it-under-the-sites-path) and, as an example, the recipe format. The tests have another host and the same path, `/recipes/`, as this page has. Change them together when the address changes, with a new ADR that supersedes ADR 0005, which names the address. No link inside the site depends on `address`, so a wrong one breaks no page: it misleads a search engine.
+- **The link check does not read an `og:` tag or the recipe data.** Their addresses are in `content` and in a script. `test_a_recipe_page_describes_the_recipe_to_a_search_engine` holds them to the site's address.
+- **A printer leaves out a background,** so on paper nothing may be told by one. A step's number is white on the accent colour on a screen, and gets a ring in the `@media print` part of the stylesheet. Check a change to the stylesheet in the browser's print preview: [Preview the site](../guides/preview-the-site.md#7-check-offline-use-and-print).
 - **A page's head and its switcher name the other languages twice,** once with a full address and once with a relative one. `test_each_page_links_its_other_languages` and `test_the_language_switcher_stays_on_the_same_recipe` hold each.
 - **A file the build writes after the service worker is not kept for offline use.** `Site.worker` lists what is in the output folder when it runs, so it runs last. `test_the_service_workers_file_list_matches_the_built_tree` compares the list with the tree.
 - **A `$` in the service worker's template starts a placeholder too.** Write `$$`, in a comment as well.

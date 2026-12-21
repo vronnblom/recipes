@@ -124,6 +124,16 @@ test("an address that carries no search reads as none", () => {
   }
 });
 
+test("a place on the page is not a search", () => {
+  // The skip link leads to #content. Following it must not end a search.
+  for (const fragment of ["#content", "#", "", "#list=1&r=artsoppa.6", "#other=1"]) {
+    assert.equal(search.carries(fragment), false, fragment);
+  }
+  for (const fragment of ["#tags=soup", "#q=lax", "#tags=", "#q=", "#other=1&q=lax", "#tags=soup&q=lax"]) {
+    assert.equal(search.carries(fragment), true, fragment);
+  }
+});
+
 test("what is not a tag or a search is dropped from an address", () => {
   // A tag has the form of a catalogue id (RF-2). Nothing else is read as one.
   assert.deepEqual(search.fromFragment("#tags=soup,<b>,Fish,soup,a--b,main").tags, ["soup", "main"]);

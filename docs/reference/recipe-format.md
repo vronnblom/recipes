@@ -38,7 +38,7 @@ recipes/<slug>/<photo>        the photos that recipe lists
 | `photos.max_kb` | yes | The largest photo a recipe may list, in kilobytes |
 
 - **RF-1.** `languages` MUST list at least one code. A code MUST be two or three lower-case letters, and MUST NOT appear twice.
-- **RF-22.** `address`, where it is set, MUST be one address that starts with `https://` and ends with `/`, with no query, no fragment and no space in it. Every link inside the site is relative and MUST NOT be built from it. It is only for what needs a full address: the links between a page's languages, and what a search engine or a shared link reads ([build script](../components/build-script.md#what-a-search-engine-reads)). Without it the site is built without those.
+- **RF-22.** `address`, where it is set, MUST be one address that starts with `https://` and ends with `/`, with no query, no fragment and no space in it. The site builds from it what needs a full address: the links between a page's languages, and what a search engine or a shared link reads ([build script](../components/build-script.md#what-a-search-engine-reads)). Without it the site is built without those.
 
 ## Ids and texts
 

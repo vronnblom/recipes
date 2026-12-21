@@ -95,6 +95,16 @@
     return parts.length ? "#" + parts.join("&") : "";
   }
 
+  // Whether a fragment is a search's at all. One that is not, such as the
+  // #content the skip link leads to, is a place on the page: it says
+  // nothing about what the index shows.
+  function carries(fragment) {
+    return String(fragment || "").replace(/^#/, "").split("&").some(function (part) {
+      var key = part.split("=")[0];
+      return part.indexOf("=") !== -1 && (key === "tags" || key === "q");
+    });
+  }
+
   // Reads a fragment, and never fails: an address is typed, cut and passed
   // on. What is not a tag's id or a search is dropped. A key is read where it
   // first appears, and a key the format does not have is passed over, so the
@@ -138,6 +148,7 @@
     toggle: toggle,
     tagsOnly: tagsOnly,
     toFragment: toFragment,
+    carries: carries,
     fromFragment: fromFragment,
   };
 });

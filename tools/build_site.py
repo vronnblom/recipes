@@ -228,9 +228,9 @@ class Site:
     def named(self, here: str, language: str | None, default: str) -> list[Html]:
         """The page's own address and its address in each language, for a search engine.
 
-        These are the only full addresses a page holds, so they need the
-        `address` setting (RF-22). `default` is the page for a reader whose
-        language the site lacks.
+        They are full addresses, like those `shared` and `recipe_data` write,
+        so they need the `address` setting (RF-22). `default` is the page for
+        a reader whose language the site lacks.
         """
         address = self.c.address
         if not address:
@@ -508,9 +508,10 @@ class Site:
         """The service worker for the tree in `out`: what it keeps, and a version of it.
 
         It keeps every page, data file and static file from the first visit,
-        and a photo from when a reader first sees it. The version is a hash of
-        what it keeps, so a changed site is a changed worker, and a browser
-        fetches the site again only then.
+        and a photo from when a page first shows it. The version is a hash of
+        the files it keeps from the first visit and of its own template, so a
+        changed site is a changed worker, and a browser fetches the site
+        again only then. A photo has a hash of its own.
         """
         files, photos = [], {}
         digest = hashlib.sha256(self.templates[WORKER].encode("utf-8"))
@@ -548,7 +549,7 @@ def broken_links(out: Path, address: str | None = None) -> list[str]:
     The site is served under a path (ADR 0005), so a link inside it must be
     relative and must stay inside the tree. Only an <a> may lead to another
     host: a page loads nothing from one. A <link> that names a page for a
-    search engine is the one full address, and must be a page of the tree
+    search engine holds a full address, which must be a page of the tree
     under `address`, the site's own (RF-22).
     """
     def exists(target: str, folder: bool) -> bool:

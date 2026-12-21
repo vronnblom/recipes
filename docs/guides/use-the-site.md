@@ -29,7 +29,7 @@ The link opens in the language you sent it from. The other person can choose the
 
 ## 4. Print a recipe
 
-Open the recipe and print it from the browser's menu. The paper holds the recipe and nothing else: the title, the ingredients beside the method, the notes and the source. The buttons, the languages and all but the main photo are left out.
+Open the recipe and print it from the browser's menu. The paper holds the recipe: its title, its description and facts, the main photo, the ingredients beside the method, the notes and the source. The top of the site, the buttons and any other photo are left out.
 
 The shopping list prints the same way, with a box to tick beside each item.
 
@@ -37,7 +37,7 @@ The shopping list prints the same way, with a box to tick beside each item.
 
 The first time you open the site, your browser keeps a copy of it: every recipe in every language, and the shopping list. After that the site opens without a connection, on that device and in that browser.
 
-- **A photo is kept once you have seen it.** A recipe you never opened shows without its photo while you have no connection.
+- **A photo is kept once a page has shown it to you.** A photo you have not seen yet is missing while you have no connection.
 - **A new recipe arrives the next time you open the site with a connection.** The page you are on shows the site as it was for a moment, and then reloads by itself.
 - **Clearing the browser's data for the site removes the copy.** The next visit with a connection keeps a new one.
 

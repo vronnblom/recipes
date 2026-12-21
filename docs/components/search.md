@@ -49,9 +49,11 @@ An index has a button only for a tag that some recipe carries. A tag that none c
 
 A key with nothing to hold is left out, and an index that shows every recipe has no fragment.
 
-- **Back shows the index as the reader left it.** The address is replaced on each change, so one search is one step for Back, not one for each letter.
+- **Back from a recipe shows the index as the reader left it.** The address is replaced on each change, so a search adds no step for Back: Back on the index leaves the index.
 - **A link to an index can carry a search,** such as every soup. A tag on a recipe page is such a link.
 - **The language switcher carries the tags and not the words.** A tag is the same recipe in every language, and a word is not.
+
+A fragment that holds neither key is a place on the page, such as the `#content` the skip link leads to. `carries()` tells the two apart. The index then stays as it is, and the page writes the search back into the address.
 
 `fromFragment()` never fails, because an address is typed, cut and passed on. It reads a key where it first appears and passes over a key it does not know. It drops a tag that has not the form of a catalogue id (RF-2), and cuts a search at `MAX_QUERY` characters. The page drops a tag that the index has no button for. The search is only ever compared with the cards and written into the box as text, so an address can't add markup to the page.
 
@@ -89,6 +91,6 @@ node --test tests/js/*.test.js
 - **The marks are taken from every letter, in every language.** So å, ä and ö read as a and o, and й reads as и. A search finds a little more than was typed, and never less.
 - **No test runs `search-page.js`.** Check the search in a browser when you change it, a template or the stylesheet: [Preview the site](../guides/preview-the-site.md#6-check-the-search).
 - **The script and the templates name the same attributes,** such as `data-search-form`, `data-card` and `data-tag`. Rename one in both places. A part the script can't find stops the script.
-- **A new word in the search is a site text.** It needs the [three places](build-script.md#pitfalls) every site text needs, and its `$name` in `search.html`. Never write a word in a script.
+- **A new word in the search is a site text.** It needs the [three places](build-script.md#pitfalls) every site text needs, its `$name` in `search.html`, and its key in `SEARCH_TEXTS` in the build script. Never write a word in a script.
 - **The number of recipes follows its label,** as in "Recipes shown: 2". Russian and Finnish change a noun's form after a number, so the texts have no sentence with the number inside it.
-- **The fragment of an index is the search's, and the fragment of the shopping list's page is the list's.** The two pages never read each other's. A new use of a fragment on an index needs a key that `fromFragment()` passes over.
+- **The fragment of an index is the search's, and the fragment of the shopping list's page is the list's.** The two pages never read each other's. A fragment on an index that is not a search must not end one: a Node test holds `carries()` to that, for the skip link's `#content`.
