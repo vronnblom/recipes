@@ -1,6 +1,6 @@
 # Use the shopping list
 
-Get one list of what to buy for the recipes you want to cook, tick it off in the shop, and send it to someone else. This guide is for a reader of the site. You need a browser with scripts switched on, and nothing else: no account and no app. How the list works inside is on the [shopping list](../components/shopping-list.md) page.
+Get one list of what to buy for the recipes you want to cook, tick it off in the shop, and send it to someone else. This guide is for a reader of the site. You need a browser that allows scripts and storage for the site, and nothing else: no account and no app. How the list works inside is on the [shopping list](../components/shopping-list.md) page.
 
 ## 1. Pick the recipes
 
@@ -33,6 +33,8 @@ Choose **×** beside an item you already have at home. It moves to **Left off th
 ## 5. Tick off what you buy
 
 In the shop, tap an item to tick it off. It stays on the list, crossed out, so you can untick it.
+
+Opening the list needs a connection. Open it before you go into a shop with no signal, and keep the page open: ticking works without one.
 
 The list is kept in your browser, on that device. It is still there when you close the page and come back, and you can read the whole site in another language without losing it. It is not there in another browser or on another device: see the next step. Clearing the browser's data for the site removes it.
 

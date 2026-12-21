@@ -54,7 +54,7 @@ Each invariant is a principle in [docs/reference/principles.md](docs/reference/p
 - **New status value:** update [status.md](docs/roadmap/status.md#status-values), `tools/docs_check.toml`, the session-start hook and the skills that set the value.
 - **The recipe format:** [recipe-format](docs/reference/recipe-format.md), `tools/recipe_check.py` and its tests, `tools/build_site.py`, and every recipe file ([ADR 0007](docs/adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)).
 - **New site text:** add it to `site/texts.toml` in every site language, to `TEXT_KEYS` in `tools/build_site.py`, and to the table in [build-script](docs/components/build-script.md#the-sites-own-texts).
-- **A template or the stylesheet:** build the site and look at it in a browser ([Preview the site](docs/guides/preview-the-site.md)). No check can tell whether a page looks right.
+- **A template, the stylesheet or a script no test runs** (`language.js`, `shopping-list-page.js`): build the site and look at it in a browser ([Preview the site](docs/guides/preview-the-site.md)). No check can tell whether a page looks right.
 - **The shopping list's data file:** `Site.data` in `tools/build_site.py`, `site/static/shopping-list.js` and [The data file](docs/components/build-script.md#the-data-file) (ADR 0008).
 - **The stored shopping list or its link:** raise `VERSION` in `site/static/shopping-list.js`, and update its tests and [shopping-list](docs/components/shopping-list.md#changing-a-format).
 - **The output folder:** `OUT` in `tools/build_site.py`, `.gitignore` and the Pages workflow ([ADR 0006](docs/adr/0006-build-the-site-with-a-standard-library-python.md)).

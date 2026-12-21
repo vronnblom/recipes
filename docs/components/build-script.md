@@ -93,7 +93,7 @@ The site languages and their order come from `site.toml`, which the [recipe form
 | `language_switcher` | What a screen reader calls the language switcher |
 | `skip_to_content` | The link a keyboard reaches first, which jumps over the header |
 | `no_recipes` | An index with no recipe on it |
-| `servings`, `active_time`, `total_time` | The labels of a recipe's facts. The number follows the label, so no word changes its form with it. |
+| `servings`, `active_time`, `total_time` | The labels of a recipe's facts. The number follows the label, so no word changes its form with it. `servings` also labels the control for the servings, on a recipe page and on the shopping list's page. |
 | `hours_short`, `minutes_short` | The abbreviations after a time |
 | `decimal_mark` | How the language writes a number: `,` or `.` (RF-21) |
 | `ingredients`, `method`, `notes` | The headings on a recipe page |
@@ -107,7 +107,7 @@ The site languages and their order come from `site.toml`, which the [recipe form
 | `list_fewer`, `list_more` | What a screen reader calls the two buttons beside the servings |
 | `list_unavailable` | The list's page until its script takes over: without scripts or storage there is no list |
 | `list_recipes`, `list_to_buy`, `list_off` | The headings on the list's page: the picked recipes, the items, and what is left off |
-| `list_empty`, `list_browse` | A list with no recipe, and the link under it that leads to the index |
+| `list_empty`, `list_browse` | A list with no recipe, and the link beside it that leads to the index |
 | `list_remove` | The button beside a picked recipe, and what a screen reader calls the cross beside an item |
 | `list_off_hint` | The sentence under the heading of what is left off |
 | `list_put_on` | The button that puts a staple or a removed item on the list |

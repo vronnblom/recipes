@@ -189,6 +189,17 @@ test("a number is written with at most two decimals and no trailing zero", () =>
   assert.equal(list.number(1 / 3, ","), "0,33");
   assert.equal(list.number(0.1 * 3 * 100, "."), "30");
   assert.equal(list.number(1000, ","), "1000");
+  // An exact tie goes up here. Python's rounding, which the build uses, writes 0.62.
+  assert.equal(list.number(0.625, "."), "0.63");
+});
+
+test("a small amount can vanish into a large one", () => {
+  // 1 l and 1 tsp are 1.005 l, which two decimals write as 1. Close enough to shop by.
+  const soup = data();
+  soup.units.l = { dimension: "volume", factor: 1000, label: "l" };
+  soup.recipes.soup.ingredients = [{ id: "milk", quantity: 1, unit: "l" }, { id: "milk", quantity: 1, unit: "tsp" }];
+  assert.equal(item(list.addUp(soup, picked(["soup", 2])), "milk").amount, "1 l");
+  assert.equal(item(list.addUp(soup, picked(["soup", 4])), "milk").amount, "2.01 l");
 });
 
 test("a recipe or an ingredient the site no longer has is skipped", () => {
@@ -305,6 +316,8 @@ test("a link that is cut short or changed is refused", () => {
   for (const fragment of cases) {
     assert.deepEqual(list.fromFragment(fragment), { error: "format" }, fragment);
   }
+  // A link cut between two entries is a shorter list. Nothing in it shows that an entry is gone.
+  assert.deepEqual(list.fromFragment("#list=1&r=soup.2,pancakes.4&t=egg".slice(0, 16)), { state: picked(["soup", 2]) });
   // A link to an empty list is a list all the same.
   assert.deepEqual(list.fromFragment("#list=1"), { state: list.empty() });
 });

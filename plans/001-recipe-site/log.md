@@ -97,7 +97,7 @@ An addition to the WS 2 entry above, which was written before the merge.
 
 - **PR:** [#7](https://github.com/vronnblom/recipes/pull/7)
 - **Landed:**
-  - `site/static/shopping-list.js`, the module that adds up, and `tests/js/shopping-list.test.js`. The 26 Node tests were written first and failed on the missing module. They cover every case the plan names, and the stored list, the link and the text.
+  - `site/static/shopping-list.js`, the module that adds up, and `tests/js/shopping-list.test.js`. The Node tests were written first and failed on the missing module. They cover every case the plan names, and the stored list, the link and the text.
   - `site/static/shopping-list-page.js`, the part a reader sees: the button on each index card and recipe page, the servings control, the count in the header and the list's page.
   - The build writes `<language>/shopping-list.html` from three new templates, with 25 new site texts in the four languages. `python3 tools/build_site.py` prints `build_site: OK (21 page(s), 3 recipe(s), 4 language(s)) in _site/`.
   - The Stop hook and the `docs` workflow run `node --test tests/js/*.test.js`. The workflow gets Node 22 from `actions/setup-node`.
@@ -140,6 +140,9 @@ An addition to the WS 2 entry above, which was written before the merge.
   - **A new script is a line in `page.html`,** and `test_every_page_of_a_language_leads_to_the_shopping_list` names the scripts a page loads, in order. Change the two together.
   - **WS 5, print:** hide `.pick`, `.list-link` and the language switcher. The stylesheet's `[hidden]` rule must keep its `!important`.
   - **`node --test` takes files, not a folder,** on Node 22. The Stop hook lists the files itself, because it runs no shell.
+  - **The docs consistency reviewer read the change before the merge.** What it found is fixed in the same pull request: two wrong examples of rounding, a claim that every cut link is refused, and gaps in troubleshooting and the readers' guide.
+  - **The two `number()` functions differ on an exact tie.** The script writes 0.625 as `0.63` and the build as `0.62`. No page shows both today. Backlog item 005 would.
+  - **A link cut between two entries reads as a shorter list.** The format has no checksum. A test holds that, and troubleshooting names it.
   - **The list's formats are at version 1.** `VERSION` is in `shopping-list.js`, and the component page says what raising it asks for.
   - **No recipe has a photo yet,** so a card with a photo and a button was not looked at.
 - **Follow-ups:** backlog item 005, scaling the amounts on a recipe page with the servings.

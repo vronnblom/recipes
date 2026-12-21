@@ -125,8 +125,9 @@ fi = "{author}: {title}"
 en = "{title} by {author}"
 ru = "{author}, «{title}»"
 
-# The shopping list (ADR 0008). Its page is filled in by a script, and these
-# are all the words that script shows: the page's template holds each one.
+# The shopping list (ADR 0008). Its page is filled in by a script, and the
+# texts from here on are all the words that script shows. The templates hold
+# each one, so the script holds none.
 [list_title]
 sv = "Inköpslista"
 fi = "Ostoslista"
@@ -179,7 +180,7 @@ fi = "Et ole vielä valinnut reseptejä."
 en = "You have not picked any recipes yet."
 ru = "Вы пока не выбрали ни одного рецепта."
 
-# The link under an empty list, which leads to the index.
+# The link beside the text of an empty list, which leads to the index.
 [list_browse]
 sv = "Välj recept"
 fi = "Valitse reseptejä"

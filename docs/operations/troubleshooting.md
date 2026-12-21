@@ -74,7 +74,19 @@ The list is made in the browser, so it needs scripts. It is kept in the browser,
 
 ### A link says its list can't be read
 
-The link was cut short on the way, or it was made by a newer version of the site than the one your browser has. Ask for the link again, and reload the page first. The list you already had is untouched. [The link](../components/shopping-list.md#the-link) says what a link holds.
+The link was changed or cut short on the way, or it was made by a newer version of the site than the one your browser has. Ask for the link again, and reload the page first. The list you already had is untouched. [The link](../components/shopping-list.md#the-link) says what a link holds.
+
+### A shared list lacks a recipe or a tick
+
+The link was cut between two of its entries, and what was left still read as a list. A link has no way to show that. Ask for the link again, and copy the whole of it.
+
+### The page says the shopping list could not be loaded
+
+The list's page fetches its data file each time it opens, so it needs a connection. Your list is still in the browser. Reload the page when the connection is back.
+
+### The page says copying did not work
+
+The browser refused to copy. It does that on a page that is not served over https or from `localhost`, and when it is set to refuse. The text is in the box under the buttons: select it and copy it yourself.
 
 ### An item I ticked off has come back unticked
 

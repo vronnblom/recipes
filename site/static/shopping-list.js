@@ -119,7 +119,8 @@
 
   // Adding up ------------------------------------------------------------------
   // A quantity as a page shows it: at most two decimals, no trailing zeros
-  // (RF-21). number() in tools/build_site.py writes the same.
+  // (RF-21). number() in tools/build_site.py writes the same, but for an
+  // exact tie: this writes 0.625 as 0.63, and Python as 0.62.
   function number(value, mark) {
     return value.toFixed(2).replace(/\.?0+$/, "").replace(".", mark);
   }

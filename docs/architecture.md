@@ -97,7 +97,7 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 
 ## Not built yet
 
-One part of the site. It is described in the ADR beside it, and gets its row under Components when it exists.
+One part of the site has an ADR and no code. It gets its row under Components when it exists.
 
 | Part | What it will do | ADR |
 |---|---|---|
@@ -112,6 +112,7 @@ photo, note or link ──► add-recipe skill ──► recipe file + catalogue
 Also not built:
 
 - Using the site without a connection. ADR 0008 decides that the site and the shopping list work offline after the first visit. Today each page needs a connection.
-
+- Finding a recipe on an index. A tag is shown on a recipe and filters nothing yet, and there is no search.
+- A stylesheet for printing a recipe.
 - A generator for indexes. The ADR and backlog indexes are written by hand, through `scaffold.py`, and the checker holds them to the files.
 - A check that a page's words match the code. That stays with review.
