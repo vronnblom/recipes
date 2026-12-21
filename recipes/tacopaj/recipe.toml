@@ -1,0 +1,152 @@
+original_language = "sv"
+servings = 4
+tags = ["main", "meat"]
+
+[source]
+kind = "person"
+
+[title]
+sv = "Tacopaj"
+fi = "Tacopiiras"
+en = "Taco pie"
+ru = "Тако-пирог"
+
+[description]
+sv = "Matpaj med tacokryddad köttfyllning, tomater och ett täcke av crème fraiche, majonnäs och ost."
+fi = "Suolainen piiras, jossa on tacomaustettu jauhelihatäyte, tomaattia ja kuorrutus ranskankermasta, majoneesista ja juustosta."
+en = "A savoury pie with a taco-seasoned mince filling, tomatoes and a topping of crème fraîche, mayonnaise and cheese."
+ru = "Сытный пирог с начинкой из фарша с приправой для тако, помидорами и заливкой из крем-фреша, майонеза и сыра."
+
+[[ingredients]]
+id = "wheat-flour"
+quantity = 3
+unit = "dl"
+
+[[ingredients]]
+id = "butter"
+quantity = 0.5
+unit = "dl"
+
+[ingredients.note]
+sv = "smält"
+fi = "sulatettuna"
+en = "melted"
+ru = "растопленное"
+
+[[ingredients]]
+id = "milk"
+quantity = 1.5
+unit = "dl"
+
+[[ingredients]]
+id = "baking-powder"
+quantity = 1
+unit = "tsp"
+
+[[ingredients]]
+id = "salt"
+
+[ingredients.note]
+sv = "lite"
+fi = "hieman"
+en = "a little"
+ru = "немного"
+
+[[ingredients]]
+id = "minced-meat"
+quantity = 400
+unit = "g"
+
+[[ingredients]]
+id = "onion"
+quantity = 1
+unit = "pcs"
+
+[[ingredients]]
+id = "garlic-clove"
+quantity = 2
+unit = "pcs"
+
+[[ingredients]]
+id = "taco-seasoning-packet"
+quantity = 1
+unit = "pcs"
+
+[[ingredients]]
+id = "water"
+quantity = 1
+unit = "dl"
+
+[[ingredients]]
+id = "tomato"
+quantity = 3
+unit = "pcs"
+
+[[ingredients]]
+id = "creme-fraiche"
+quantity = 200
+unit = "g"
+
+[[ingredients]]
+id = "mayonnaise"
+quantity = 4
+unit = "tbsp"
+
+[[ingredients]]
+id = "grated-cheese"
+quantity = 2
+unit = "dl"
+
+[[ingredients]]
+id = "red-onion"
+
+[ingredients.note]
+sv = "till dekoration"
+fi = "koristeluun"
+en = "to decorate"
+ru = "для украшения"
+
+[[ingredients]]
+id = "pepperoni"
+
+[ingredients.note]
+sv = "till dekoration"
+fi = "koristeluun"
+en = "to decorate"
+ru = "для украшения"
+
+[[steps]]
+sv = "Botten: vetemjöl, smält smör, mjölk, bakpulver och lite salt blandas ihop och trycks ut i en pajform."
+fi = "Pohja: sekoita vehnäjauhot, sulatettu voi, maito, leivinjauhe ja hieman suolaa, ja painele taikina piirasvuokaan."
+en = "The crust: mix the flour, the melted butter, the milk, the baking powder and a little salt, and press the dough out in a pie dish."
+ru = "Основа: смешайте муку, растопленное масло, молоко, разрыхлитель и немного соли и распределите тесто руками по форме для пирога."
+
+[[steps]]
+sv = "Fyllning: stek det malda köttet med lök, vitlök och tacokrydda. Häll på vattnet och låt koka tills vattnet har kokat bort."
+fi = "Täyte: paista jauheliha sipulin, valkosipulin ja tacomausteen kanssa. Lisää vesi ja keitä, kunnes vesi on haihtunut."
+en = "The filling: fry the minced meat with the onion, the garlic and the taco seasoning. Pour in the water and let it boil until the water has boiled away."
+ru = "Начинка: обжарьте фарш с луком, чесноком и приправой для тако. Влейте воду и готовьте, пока вода не выкипит."
+
+[[steps]]
+sv = "Bred ut köttfyllningen i pajskalet och hacka tre tomater som breds ovanpå fyllningen."
+fi = "Levitä jauhelihatäyte pohjan päälle. Pilko kolme tomaattia ja levitä ne täytteen päälle."
+en = "Spread the meat filling in the crust. Chop the three tomatoes and spread them on top of the filling."
+ru = "Выложите мясную начинку на основу. Нарежьте три помидора и разложите их поверх начинки."
+
+[[steps]]
+sv = "Rör ihop crème fraiche, majonnäs och riven ost."
+fi = "Sekoita keskenään ranskankerma, majoneesi ja juustoraaste."
+en = "Stir together the crème fraîche, the mayonnaise and the grated cheese."
+ru = "Смешайте крем-фреш, майонез и тёртый сыр."
+
+[[steps]]
+sv = "Bred över blandningen på köttfyllningen och dekorera med rödlök och pepperoni ovanpå."
+fi = "Levitä seos jauhelihatäytteen päälle ja koristele pinta punasipulilla ja pepperonilla."
+en = "Spread the mixture over the meat filling and decorate the top with red onion and pepperoni."
+ru = "Распределите смесь поверх мясной начинки и украсьте сверху красным луком и пепперони."
+
+[[steps]]
+sv = "Grädda i ca 30–45 minuter i 200 °C."
+fi = "Paista 200 °C:ssa noin 30–45 minuuttia."
+en = "Bake at 200 °C for about 30–45 minutes."
+ru = "Выпекайте при 200 °C примерно 30–45 минут."
