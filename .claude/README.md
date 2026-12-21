@@ -61,3 +61,4 @@ Every skill has the same shape, in at most 80 lines:
 - **A new skill:** add `skills/<name>/SKILL.md` and a row above. Mention it in [CLAUDE.md](../CLAUDE.md) only if a session needs it every time.
 - **A changed status value:** update the Status values section of [status.md](../docs/roadmap/status.md), `tools/docs_check.toml`, the `NEXT` mapping in `session_start.py`, and the task skills.
 - `settings.local.json` is for your own machine and is ignored by git.
+- `worktrees/` holds the git worktree of a subagent that works in isolation, while it runs. Git ignores it, and so do the checks.
