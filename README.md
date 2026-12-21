@@ -1,6 +1,6 @@
 # recipes
 
-A collection of recipes, and the tools that turn it into a website: readable in Swedish, Finnish and English, with a shopping list for the recipes you pick.
+A collection of recipes, and the tools that turn it into a website: readable in Swedish, Finnish, English and Russian, with a shopping list for the recipes you pick.
 
 The site is not built yet. [status.md](docs/roadmap/status.md) shows how far the work has come. The ADRs below say what the site will be.
 
