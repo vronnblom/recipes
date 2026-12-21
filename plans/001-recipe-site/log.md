@@ -146,3 +146,15 @@ An addition to the WS 2 entry above, which was written before the merge.
   - **The list's formats are at version 1.** `VERSION` is in `shopping-list.js`, and the component page says what raising it asks for.
   - **No recipe has a photo yet,** so a card with a photo and a button was not looked at.
 - **Follow-ups:** backlog item 005, scaling the amounts on a recipe page with the servings.
+
+## WS 3, after the merge (2026-12-21)
+
+An addition to the WS 3 entry above, which was written before the merge.
+
+- **PR:** [#7](https://github.com/vronnblom/recipes/pull/7), merged as `a93334b`.
+- **Landed:**
+  - **The shopping list is published.** The `pages` run on `main` ([run 50815668305](https://github.com/vronnblom/recipes/actions/runs/50815668305)) built and deployed on its first attempt. `https://vronnblom.github.io/recipes/` then answered with `en/shopping-list.html`, `ru/shopping-list.html`, `sv/shopping-list.json` and the two scripts under `static/`.
+  - **CI passed on `main`.** The `docs` workflow's [run 50815668314](https://github.com/vronnblom/recipes/actions/runs/50815668314) passed, with "Tests of the shopping list's script" among its steps.
+- **Deviations:** none. D-6 was not checked again on the published site: the entry above shows it on the same build, served under `/recipes/`.
+- **Notes for the next workstage:** nothing waits on the owner before WS 4.
+- **Follow-ups:** none.
