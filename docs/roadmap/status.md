@@ -6,7 +6,7 @@ The status of every planned task, in one table. This is the only place a task's 
 
 | Task | Title | Status | Plan | Notes |
 |---|---|---|---|---|
-| 001 | Build the recipe site | In progress (WS 3/5) | [plan](../../plans/001-recipe-site/plan.md) | WS 3 is merged and the shopping list is published. Next is WS 4, the add-recipe skill. |
+| 001 | Build the recipe site | In progress (WS 3/5) | [plan](../../plans/001-recipe-site/plan.md) | WS 4, the add-recipe skill, waits on its pull request. D-7 then needs three recipes added with it: a photo, a text and a link from the owner. After that, WS 5. |
 
 Create a task with `python3 tools/scaffold.py task <slug> "Title"`, which adds its row here. A Notes cell holds at most 200 characters: a blocker, or what waits on what. The detail goes in the task's `log.md`.
 

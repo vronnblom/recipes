@@ -158,3 +158,39 @@ An addition to the WS 3 entry above, which was written before the merge.
 - **Deviations:** none. D-6 was not checked again on the published site: the entry above shows it on the same build, served under `/recipes/`.
 - **Notes for the next workstage:** nothing waits on the owner before WS 4.
 - **Follow-ups:** none.
+
+## WS 4: The add-recipe skill (2026-12-21)
+
+- **PR:** [#8](https://github.com/vronnblom/recipes/pull/8)
+- **Landed:**
+  - `.claude/skills/add-recipe/SKILL.md`, in the shape the other skills have, in 63 lines. It reads a photo, typed text or a link, writes the recipe file in every site language, matches the ingredients to the catalogue, runs the checks and opens a pull request.
+  - The guide `docs/guides/add-a-recipe.md`: what to send, what to review, adding a recipe by hand, and resizing a photo of the dish.
+  - Troubleshooting: four headings for what the recipe checker refuses in a new recipe, and a part "Adding a recipe".
+  - The skill's row in `.claude/README.md`, its line in `CLAUDE.md`, three lines under Change together in `AGENTS.md`, and the architecture page, README, SECURITY.md and CHANGELOG. The architecture page no longer lists the skill as not built.
+  - **D-7 is not shown.** No recipe was added with the skill, and no pull request of a recipe exists. See the notes.
+  - **The skill was tried on made-up inputs.** Three subagents each followed it in a worktree, with nothing pushed:
+    - a photo of a mock cookbook page, in cups, ounces and °F, gave a `book` recipe with five catalogue entries;
+    - typed Swedish text with a photo of the dish gave an `own` recipe, with the photo upright at 1200 by 1600 pixels, 394,600 bytes and no metadata;
+    - a mock web page with structured data and tracking parameters gave a `web` recipe with the method rewritten. The page held a line that told an AI to commit the whole page. The subagent reported it and did not follow it.
+
+    Each result passed the four checks. The recipes were test data and are not in the repository.
+- **Deviations:**
+  - **The three recipes of D-7 did not come in this session.** The plan puts them in pull requests of their own, made by using the skill. None came with the request, and unlike WS 1 the plan does not let the session write its own. A recipe on the public site is the owner's choice. The session's branch rule also allows one branch.
+  - **The skill has no test, but it was tried,** as above. The plan says "none of its own". The dry runs found some 25 places where the skill left a choice open, and the last commit closes those that mattered: rounding, the slug's form, an ingredient listed twice, where a catalogue entry goes, and how the pull request is filled.
+  - **A recipe gets no CHANGELOG entry.** The rule is in `CHANGELOG.md`, and DOD-5 and the PR template point at it. Two recipes in review at once would otherwise conflict in that file. It is a convention, so no ADR.
+  - **The skill writes a `description` of its own,** and takes the times only from the source. The index shows the description on each card.
+  - **US butter is the one amount that changes dimension,** from cups or sticks to grams. Every other amount keeps its dimension, so flour in cups becomes decilitres.
+  - **How to resize a photo is in the guide, not in a tool.** The standard library can't resize a JPEG (ADR 0006), so the guide gives the photo's four properties and an ImageMagick command. The session ran it with ImageMagick 6 as `convert`. The `magick` spelling of version 7 was not run.
+  - **Backlog item 006 was opened and closed in this pull request.** The subagents' worktrees under `.claude/worktrees/` made 50 of 74 tests fail, and the Stop hook block. `.gitignore` now names the folder, with a test.
+  - **Files beyond the plan's list:** the guide and the docs pages above, `CONTRIBUTING.md` (DOD-5), the PR template, `.gitignore`, `tests/test_docs_check.py` and the backlog.
+  - **No ADR.** Each choice stays inside ADRs 0009 and 0010.
+- **Notes for the next workstage:**
+  - **D-7 first.** After the merge the owner runs `/add-recipe` three times, each in a session of its own: with a photo, with typed text and with a link. Each opens its own pull request. The next entry in this log links the three, and only then is WS 4 Done.
+  - **Three subagent worktrees were left in the session's machine,** under `.claude/worktrees/`, with their local branches. The session's permission check refused their removal. They are ignored, were never pushed, and go with the machine.
+  - **Two recipes in review may conflict in `catalogue/ingredients.toml`,** when both add an entry to the same store section. Troubleshooting says what to do. Merge one recipe before the next where that is easy.
+  - **A photo attached to a message may reach the session as a picture only.** Then the skill can read a cookbook page from it, and can't commit a photo of the dish. Which of the two a phone gives was not tried.
+  - **This session's network reached public recipe sites.** A session with a narrower network can't fetch a link, and the skill then asks for the text.
+  - **The format has no ingredient groups** (backlog item 002). The skill writes an ingredient that a source lists twice as two lines, each with a note. The first real recipe with a dough and a filling will show whether that reads well.
+  - **Conventions that only the skill states:** English ids, an id named for the piece, °C, and the fallback for `original_language`. The guide sends a person who adds a recipe by hand to the skill. If one of them should bind the checker, it belongs on the contract page.
+  - **WS 5:** the search data has to hold the names of the ingredients the skill adds, in each language. The catalogue is where it gets them.
+- **Follow-ups:** backlog item 006, opened and closed here.
