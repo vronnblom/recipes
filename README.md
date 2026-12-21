@@ -4,7 +4,7 @@ A collection of recipes, and the tools that turn it into a website: readable in 
 
 The site is at <https://vronnblom.github.io/recipes/>. Every push to `main` builds and publishes it. The recipes are in [recipes/](recipes), in the [recipe format](docs/reference/recipe-format.md).
 
-Pick recipes on the site and it adds up one [shopping list](docs/guides/use-the-shopping-list.md) for them, kept in your own browser.
+Pick recipes on the site and it adds up one [shopping list](docs/guides/use-the-shopping-list.md) for them, kept in your own browser. Each language's first page has a search and a filter by tag, a recipe prints without the site around it, and after the first visit the site works without a connection ([Use the site](docs/guides/use-the-site.md)).
 
 A recipe gets in through a Claude Code session: send a photo, typed text or a link to the `add-recipe` skill, and review the pull request it opens ([Add a recipe](docs/guides/add-a-recipe.md)). [status.md](docs/roadmap/status.md) shows how far the work has come, and the ADRs below say what was decided.
 
@@ -25,7 +25,7 @@ A recipe gets in through a Claude Code session: send a photo, typed text or a li
 - [docs/architecture.md](docs/architecture.md) says how the parts fit together, and what is not built yet.
 - [Add a recipe](docs/guides/add-a-recipe.md) says how a recipe gets in, and what to review.
 - [Preview the site](docs/guides/preview-the-site.md) says how to build the site and look at it on your own machine.
-- [Use the shopping list](docs/guides/use-the-shopping-list.md) is the guide for a reader of the site.
+- [Use the site](docs/guides/use-the-site.md) and [Use the shopping list](docs/guides/use-the-shopping-list.md) are the guides for a reader of the site.
 - [CONTRIBUTING.md](CONTRIBUTING.md) holds the workflow and the Definition of Done.
 - [AGENTS.md](AGENTS.md) holds the rules for coding agents.
 
@@ -47,7 +47,7 @@ python3 -m unittest discover -s tests
 node --test tests/js/*.test.js
 ```
 
-The first three need only Python 3.11 or later and git. The last one tests the shopping list's script, and needs Node 22 or later. None of them installs a package.
+The first three need only Python 3.11 or later and git. The last one tests the shopping list's and the search's scripts, and needs Node 22 or later. None of them installs a package.
 
 ## Licence
 

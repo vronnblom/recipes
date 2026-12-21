@@ -28,8 +28,11 @@ import build_site
 
 TEXTS = "site/texts.toml"
 LANGUAGES = ("sv", "en")
-# The address ADR 0005 serves the site at. No link may leave its path.
+# The address the small collection's settings give the site, under a path as
+# ADR 0005 serves it. No link may leave its path.
 ADDRESS = "https://example.test/recipes/"
+SETTINGS = "site.toml"
+WORKER = "sw.js"
 NODE = shutil.which("node")
 # Adds up a built data file with the site's own script, as a reader's browser does.
 ADD_UP = """
@@ -53,6 +56,13 @@ def add_up(out: Path, language: str, fragment: str) -> dict:
 def amounts(result: dict) -> dict[str, str]:
     """Each item on an added-up list by its id, with its amount."""
     return {item["id"]: item["amount"] for section in result["sections"] for item in section["items"]}
+
+
+def worker(out: Path) -> dict:
+    """What the build wrote into the service worker: its version, its files and its photos."""
+    text = (out / WORKER).read_text(encoding="utf-8")
+    return {name.lower(): json.loads(re.search(rf"^var {name} = (.*);$", text, re.M).group(1))
+            for name in ("VERSION", "FILES", "PHOTOS")}
 
 
 def toml_texts(texts: dict[str, dict[str, str]], languages: tuple[str, ...]) -> str:
@@ -96,6 +106,8 @@ class Page(HTMLParser):
         self.links: list[tuple[str, str, dict]] = []  # (tag, address, attributes)
         self.tags: list[tuple[str, dict]] = []
         self.words: list[str] = []
+        self.scripts: list[tuple[dict, str]] = []  # (attributes, what the script holds)
+        self._script: dict | None = None
         self.feed(html)
         self.close()
         self.text = " ".join(" ".join(self.words).replace("\u00a0", " ").split())
@@ -106,16 +118,46 @@ class Page(HTMLParser):
         for name in ("href", "src"):
             if name in attrs:
                 self.links.append((tag, attrs[name], attrs))
+        if tag == "script":
+            self._script = attrs
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self._script = None
 
     def handle_data(self, data):
-        self.words.append(data)
+        # What a script holds is not a word a reader sees.
+        if self._script is None:
+            self.words.append(data)
+        else:
+            self.scripts.append((self._script, data))
 
-    def link(self, **wanted: str) -> dict:
-        """The one link that has these attributes."""
-        found = [attrs for _, _, attrs in self.links if all(attrs.get(k) == v for k, v in wanted.items())]
+    def link(self, tag: str = "a", **wanted: str) -> dict:
+        """The one link of a kind that has these attributes."""
+        found = [attrs for kind, _, attrs in self.links if kind == tag and all(attrs.get(k) == v for k, v in wanted.items())]
         if len(found) != 1:
-            raise AssertionError(f"{len(found)} links with {wanted}")
+            raise AssertionError(f"{len(found)} <{tag}> links with {wanted}")
         return found[0]
+
+    def head(self, rel: str) -> dict[str | None, str]:
+        """The addresses the head names with <link rel>, by their hreflang."""
+        return {attrs.get("hreflang"): address for tag, address, attrs in self.links if tag == "link" and attrs.get("rel") == rel}
+
+    def meta(self) -> dict[str, str]:
+        """The <meta> elements, by their name or property."""
+        return {attrs.get("name") or attrs.get("property"): attrs.get("content") for tag, attrs in self.tags
+                if tag == "meta" and ("name" in attrs or "property" in attrs)}
+
+    def all(self, attribute: str) -> list[dict]:
+        """The attributes of every element that has the attribute."""
+        return [attrs for _, attrs in self.tags if attribute in attrs]
+
+    def recipe_data(self) -> dict:
+        """The recipe as a search engine reads it."""
+        found = [data for attrs, data in self.scripts if attrs.get("type") == "application/ld+json"]
+        if len(found) != 1:
+            raise AssertionError(f"{len(found)} blocks of structured data")
+        return json.loads(found[0])
 
 
 def source(text: str):
@@ -142,7 +184,7 @@ class BuildSiteTest(unittest.TestCase):
         site = self.built()
         files = sorted(p.relative_to(site.out).as_posix() for p in site.out.rglob("*") if p.is_file())
         self.assertEqual(files, sorted([
-            build_site.MARKER, "index.html",
+            build_site.MARKER, "index.html", WORKER,
             "sv/index.html", "sv/pannkakor/index.html", "sv/shopping-list.html", "sv/shopping-list.json",
             "en/index.html", "en/pannkakor/index.html", "en/shopping-list.html", "en/shopping-list.json",
             "photos/pannkakor/pannkakor.jpg",
@@ -218,7 +260,7 @@ class BuildSiteTest(unittest.TestCase):
                 self.assertTrue(file.is_file(), f"{path}: {link} leads nowhere")
                 seen += 1
         self.assertGreater(seen, 20)
-        self.assertEqual(build_site.broken_links(site.out), [])
+        self.assertEqual(build_site.broken_links(site.out, ADDRESS), [])
 
     def test_a_broken_link_is_found(self):
         site = self.built()
@@ -227,7 +269,7 @@ class BuildSiteTest(unittest.TestCase):
         page.write_text(html.replace("</main>", '<a href="/sv/">a</a><a href="saknas/">b</a><a href="../../x/">c</a>'
                                                 '<img src="https://example.com/a.jpg"><a href="https://example.com/">d</a></main>'),
                         encoding="utf-8")
-        self.assertEqual(build_site.broken_links(site.out), [
+        self.assertEqual(build_site.broken_links(site.out, ADDRESS), [
             "sv/index.html: '../../x/' leaves the site",
             "sv/index.html: '/sv/' starts with /, so it breaks under the site's path (ADR 0005)",
             "sv/index.html: 'https://example.com/a.jpg' loads from another host (ADR 0005)",
@@ -281,7 +323,7 @@ class BuildSiteTest(unittest.TestCase):
                 self.assertEqual(code, 0, output)
                 page = Page(site.page("en/pannkakor/index.html"))
                 self.assertIn(shown, page.text)
-                outside = [a for tag, a, _ in page.links if urlsplit(a).scheme]
+                outside = [a for tag, a, _ in page.links if tag == "a" and urlsplit(a).scheme]
                 self.assertEqual(outside, [address] if address else [])
 
     def test_a_site_text_without_a_language_stops_the_build(self):
@@ -379,7 +421,7 @@ class BuildSiteTest(unittest.TestCase):
         site = self.built()
         recipe = Page(site.page("en/pannkakor/index.html"))
         self.assertIn(("img", "../../photos/pannkakor/pannkakor.jpg"), [(t, a) for t, a, _ in recipe.links])
-        self.assertEqual(recipe.link(src="../../photos/pannkakor/pannkakor.jpg")["alt"], "Pancakes")
+        self.assertEqual(recipe.link("img", src="../../photos/pannkakor/pannkakor.jpg")["alt"], "Pancakes")
         index = Page(site.page("en/index.html"))
         self.assertIn(("img", "../photos/pannkakor/pannkakor.jpg"), [(t, a) for t, a, _ in index.links])
 
@@ -428,9 +470,10 @@ class BuildSiteTest(unittest.TestCase):
                           ("en/shopping-list.html", "shopping-list.html")):
             page = Page(site.page(rel))
             self.assertEqual(page.link(**{"class": "list-link"})["href"], href, rel)
-            # The script that adds up comes before the one that uses it.
+            # The script that adds up comes before the one that uses it, and so does the one that searches.
             scripts = [address.rsplit("/", 1)[-1] for tag, address, _ in page.links if tag == "script"]
-            self.assertEqual(scripts, ["language.js", "shopping-list.js", "shopping-list-page.js"], rel)
+            search = ["search.js", "search-page.js"] if rel == "en/index.html" else []
+            self.assertEqual(scripts, ["language.js", "shopping-list.js", "shopping-list-page.js", *search, "offline.js"], rel)
         self.assertIn("Shopping list", Page(site.page("en/index.html")).text)
         self.assertIn("Inköpslista", Page(site.page("sv/pannkakor/index.html")).text)
         # The start page belongs to no language, and has no list.
@@ -479,6 +522,205 @@ class BuildSiteTest(unittest.TestCase):
         html = site.page("en/shopping-list.html")
         self.assertIn("Copy &lt;b&gt;link&lt;/b&gt; &amp; &quot;more&quot;", html)
         self.assertNotIn('onclick="alert', html)
+
+    # Finding a recipe ---------------------------------------------------------
+    def test_the_search_data_holds_every_title_and_ingredient_name(self):
+        site = self.site
+        other = FILES[RECIPE].replace('sv = "Pannkakor"\nen = "Pancakes"', 'sv = "Äggröra"\nen = "Buttered eggs"')
+        other = other.replace('tags = ["dessert"]\n', "").replace('id = "wheat-flour"\nquantity = 2.5\nunit = "dl"', 'id = "milk"')
+        site.write("recipes/eggs/recipe.toml", other.replace('photos = ["pannkakor.jpg"]\n', ""))
+        self.built()
+        for language, cards in (("sv", {"pannkakor/": ("Pannkakor", "vetemjöl", "mjölk", "salt"), "eggs/": ("Äggröra", "mjölk", "salt")}),
+                                ("en", {"pannkakor/": ("Pancakes", "wheat flour", "milk", "salt"), "eggs/": ("Buttered eggs", "milk", "salt")})):
+            page = Page(site.page(f"{language}/index.html"))
+            found = {attrs["data-card"] + "/": attrs for attrs in page.all("data-card")}
+            # One line for the title and one for each ingredient, named once however often the recipe lists it.
+            self.assertEqual({href: tuple(attrs["data-search"].split("\n")) for href, attrs in found.items()}, cards, language)
+            # The tags by id, so that one filter finds the same recipes in every language.
+            self.assertEqual({href: attrs["data-tags"] for href, attrs in found.items()}, {"pannkakor/": "dessert", "eggs/": ""})
+
+    def test_an_index_has_the_search_and_a_button_for_each_tag_in_use(self):
+        site = self.site
+        site.append("catalogue/tags.toml", '\n[soup]\nname = { sv = "Soppa", en = "Soup" }\n')
+        self.built()
+        for language, tag, words in (("sv", "Efterrätt", ("Sök på titel eller ingrediens", "Visade recept:", "Visa alla", "Inget recept")),
+                                     ("en", "Dessert", ("Search by title or ingredient", "Recipes shown:", "Show all", "No recipe"))):
+            html = site.page(f"{language}/index.html")
+            page = Page(html)
+            # Without scripts nothing can filter, so the script is what shows the search.
+            self.assertEqual([("hidden" in attrs, attrs.get("role")) for attrs in page.all("data-search-form")], [(True, "search")], language)
+            self.assertEqual([attrs["type"] for attrs in page.all("data-search-input")], ["search"])
+            # A tag no recipe carries would filter everything away, so it gets no button.
+            self.assertEqual([(attrs["data-tag"], attrs["aria-pressed"]) for attrs in page.all("data-tag")], [("dessert", "false")])
+            self.assertIn(tag, page.text)
+            for word in words:
+                self.assertIn(word, html, language)
+            self.assertEqual(["hidden" in attrs for attrs in page.all("data-search-none")], [True])
+        # No other page has the search.
+        self.assertEqual(Page(site.page("en/pannkakor/index.html")).all("data-search-form"), [])
+
+    def test_an_index_without_recipes_has_no_search(self):
+        shutil.rmtree(self.site.path("recipes"))
+        site = self.built()
+        self.assertEqual(Page(site.page("en/index.html")).all("data-search-form"), [])
+
+    def test_a_tag_on_a_recipe_page_leads_to_the_index_filtered_by_it(self):
+        site = self.built()
+        page = Page(site.page("en/pannkakor/index.html"))
+        self.assertEqual([a for _, a, attrs in page.links if attrs.get("class") == "tag"], ["../#tags=dessert"])
+
+    # What a search engine reads ---------------------------------------------------
+    def test_each_page_links_its_other_languages(self):
+        site = self.built()
+        for rel, here, default in (("sv/pannkakor/index.html", "pannkakor/", "sv/pannkakor/"), ("en/pannkakor/index.html", "pannkakor/", "sv/pannkakor/"),
+                                   ("sv/index.html", "", ""), ("en/index.html", "", "")):
+            page = Page(site.page(rel))
+            language = rel.split("/")[0]
+            self.assertEqual(page.head("canonical"), {None: f"{ADDRESS}{language}/{here}"}, rel)
+            # A recipe has no page outside the languages, so the first site language stands for it.
+            self.assertEqual(page.head("alternate"), {"sv": f"{ADDRESS}sv/{here}", "en": f"{ADDRESS}en/{here}", "x-default": ADDRESS + default}, rel)
+        start = Page(site.page("index.html"))
+        self.assertEqual(start.head("canonical"), {None: ADDRESS})
+        self.assertEqual(start.head("alternate"), {"sv": f"{ADDRESS}sv/", "en": f"{ADDRESS}en/", "x-default": ADDRESS})
+        # A reader's list is in their browser, so the list's page has nothing to find.
+        shopping = Page(site.page("en/shopping-list.html"))
+        self.assertEqual((shopping.head("canonical"), shopping.head("alternate")), ({}, {}))
+        self.assertEqual(shopping.meta().get("robots"), "noindex")
+        self.assertNotIn("robots", Page(site.page("en/index.html")).meta())
+
+    def test_a_recipe_page_describes_the_recipe_to_a_search_engine(self):
+        site = self.site
+        site.replace(RECIPE, 'id = "milk"\nquantity = 6\nunit = "dl"\n',
+                     'id = "milk"\nquantity = 6\nunit = "dl"\n\n[ingredients.note]\nsv = "kall"\nen = "cold"\n')
+        self.built()
+        page = Page(site.page("en/pannkakor/index.html"))
+        data = page.recipe_data()
+        self.assertEqual(data, {
+            "@context": "https://schema.org", "@type": "Recipe", "name": "Pancakes", "inLanguage": "en",
+            "description": "Thin pancakes.", "recipeYield": "4", "totalTime": "PT45M", "recipeCategory": ["Dessert"],
+            # As the page shows them: the name first (RF-18), in the unit of the language (RF-20).
+            "recipeIngredient": ["wheat flour 250 ml", "milk 600 ml, cold", "salt, a pinch"],
+            "recipeInstructions": [{"@type": "HowToStep", "text": "Whisk together."}, {"@type": "HowToStep", "text": "Fry."}],
+            "url": f"{ADDRESS}en/pannkakor/", "image": [f"{ADDRESS}photos/pannkakor/pannkakor.jpg"],
+        })
+        self.assertEqual(Page(site.page("sv/pannkakor/index.html")).recipe_data()["recipeIngredient"][0], "vetemjöl 2,5 dl")
+        # What a link to the recipe shows when it is sent in a message.
+        meta = page.meta()
+        self.assertEqual({key: meta[key] for key in meta if key.startswith("og:")}, {
+            "og:type": "article", "og:title": "Pancakes", "og:description": "Thin pancakes.", "og:site_name": "Recipes",
+            "og:url": f"{ADDRESS}en/pannkakor/", "og:image": f"{ADDRESS}photos/pannkakor/pannkakor.jpg"})
+        self.assertEqual(Page(site.page("en/index.html")).meta()["og:type"], "website")
+        # Only a recipe page describes a recipe.
+        self.assertEqual([attrs for attrs, _ in Page(site.page("en/index.html")).scripts], [])
+
+    def test_the_recipe_data_names_where_the_recipe_came_from(self):
+        book = {"@type": "Book", "name": "Vår kokbok", "author": {"@type": "Person", "name": "KF"}}
+        cases = [
+            ('[source]\nkind = "own"\n', {}),
+            ('[source]\nkind = "person"\nname = "Aunt Maj"\n', {"author": {"@type": "Person", "name": "Aunt Maj"}}),
+            ('[source]\nkind = "book"\ntitle = "Vår kokbok"\nauthor = "KF"\n', {"isBasedOn": book}),
+            ('[source]\nkind = "web"\nurl = "https://example.com/p?a=1&b=2"\ntitle = "Example"\n', {"isBasedOn": "https://example.com/p?a=1&b=2"}),
+        ]
+        for text, expected in cases:
+            with self.subTest(source=text):
+                site = Site()
+                self.addCleanup(site.close)
+                source(text)(site)
+                code, output = site.build()
+                self.assertEqual(code, 0, output)
+                data = Page(site.page("en/pannkakor/index.html")).recipe_data()
+                self.assertEqual({key: data[key] for key in ("author", "isBasedOn") if key in data}, expected)
+
+    def test_the_recipe_data_cannot_end_its_script(self):
+        site = self.site
+        site.replace(RECIPE, 'en = "Whisk together."', 'en = "Whisk </script><script>alert(1)</script> & <!-- together."')
+        self.built()
+        html = site.page("en/pannkakor/index.html")
+        self.assertNotIn("</script><script>alert", html)
+        self.assertNotIn("<!-- together", html)
+        steps = Page(html).recipe_data()["recipeInstructions"]
+        self.assertEqual(steps[0]["text"], "Whisk </script><script>alert(1)</script> & <!-- together.")
+
+    def test_without_an_address_no_page_names_one(self):
+        # RF-22: the address is for what needs a full address. Every link inside the site is relative.
+        site = self.site
+        site.replace(SETTINGS, f'address = "{ADDRESS}"\n', "")
+        self.built()
+        for rel in ("index.html", "en/index.html", "en/pannkakor/index.html"):
+            page = Page(site.page(rel))
+            self.assertEqual((page.head("canonical"), page.head("alternate")), ({}, {}), rel)
+            self.assertEqual([key for key in page.meta() if key.startswith("og:")], [], rel)
+            self.assertNotIn("https://", site.page(rel).replace("https://schema.org", ""), rel)
+        data = Page(site.page("en/pannkakor/index.html")).recipe_data()
+        self.assertEqual((data["name"], "url" in data, "image" in data), ("Pancakes", False, False))
+
+    def test_a_link_in_the_head_that_leaves_the_site_is_found(self):
+        site = self.built()
+        page = site.out / "sv/index.html"
+        html = page.read_text(encoding="utf-8")
+        page.write_text(html.replace("</head>", '<link rel="alternate" hreflang="fi" href="https://example.test/recipes/fi/">'
+                                                '<link rel="canonical" href="https://example.com/sv/">'
+                                                '<link rel="stylesheet" href="https://example.test/recipes/static/site.css"></head>'),
+                        encoding="utf-8")
+        self.assertEqual(build_site.broken_links(site.out, ADDRESS), [
+            "sv/index.html: 'https://example.com/sv/' is not under the site's address (RF-22)",
+            "sv/index.html: 'https://example.test/recipes/fi/' leads to no file",
+            "sv/index.html: 'https://example.test/recipes/static/site.css' loads from another host (ADR 0005)",
+        ])
+
+    # Without a connection ---------------------------------------------------------
+    def test_the_service_workers_file_list_matches_the_built_tree(self):
+        site = self.built()
+        files = [p.relative_to(site.out).as_posix() for p in site.out.rglob("*") if p.is_file()]
+        # A page is kept under the address a link names it by: its folder's.
+        pages = sorted(re.sub(r"(^|/)index\.html$", r"\1", rel) or "./" for rel in files
+                       if rel not in (build_site.MARKER, WORKER) and not rel.startswith("photos/"))
+        found = worker(site.out)
+        self.assertEqual(found["files"], pages)
+        self.assertIn("./", pages)
+        self.assertIn("sv/pannkakor/", pages)
+        self.assertIn("en/shopping-list.json", pages)
+        self.assertIn("static/shopping-list.js", pages)
+        # A photo is kept when a reader first sees it, so the first visit does not fetch them all.
+        self.assertEqual(list(found["photos"]), ["photos/pannkakor/pannkakor.jpg"])
+        for address in [*found["files"], *found["photos"]]:
+            file = site.out / address
+            self.assertTrue((file / "index.html" if address.endswith("/") else file).is_file(), address)
+
+    def test_the_service_worker_changes_when_the_site_does(self):
+        site = self.built()
+        first = worker(site.out)
+        self.built()
+        self.assertEqual(worker(site.out), first)
+        # A browser fetches the site again when the worker's file has changed, and not before.
+        site.replace(RECIPE, 'en = "Whisk together."', 'en = "Whisk it together."')
+        self.built()
+        second = worker(site.out)
+        self.assertNotEqual(second["version"], first["version"])
+        self.assertEqual(second["photos"], first["photos"])
+        site.path(PHOTO).write_bytes(b"another photo" * 32)
+        self.built()
+        third = worker(site.out)
+        self.assertEqual(third["version"], second["version"])
+        self.assertNotEqual(third["photos"], second["photos"])
+        site.replace("site/static/site.css", "color-scheme: light dark;", "color-scheme: light;")
+        self.built()
+        self.assertNotEqual(worker(site.out)["version"], third["version"])
+
+    def test_every_page_of_a_language_registers_the_service_worker(self):
+        site = self.built()
+        for rel in ("en/index.html", "en/pannkakor/index.html", "en/shopping-list.html"):
+            page = Page(site.page(rel))
+            named = [attrs["data-worker"] for attrs in page.all("data-worker")]
+            self.assertEqual(len(named), 1, rel)
+            # The worker serves the folder it is in, so it is at the top of the site.
+            target = urlsplit(urljoin(urljoin(ADDRESS, rel), named[0]))
+            self.assertEqual(target.path, f"/recipes/{WORKER}", rel)
+        self.assertTrue((site.out / WORKER).is_file())
+
+    def test_a_worker_template_that_is_missing_stops_the_build(self):
+        self.site.delete("site/templates/sw.js")
+        self.assertIn("site/templates/sw.js:1: the file is missing", self.failed())
 
     # The output folder ------------------------------------------------------
     def test_a_rebuild_drops_the_page_of_a_recipe_that_is_gone(self):
@@ -535,7 +777,29 @@ class RepositoryTest(unittest.TestCase):
             self.assertTrue((tree.root / language / "shopping-list.html").is_file())
             for slug in slugs:
                 self.assertTrue((tree.root / language / slug / "index.html").is_file(), f"{language}/{slug}")
-        self.assertEqual(build_site.broken_links(tree.root), [])
+        settings = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
+        self.assertEqual(build_site.broken_links(tree.root, settings["address"]), [])
+        # The search finds a recipe by any of its ingredients, in each language's own words.
+        catalogue = tomllib.loads((ROOT / "catalogue/ingredients.toml").read_text(encoding="utf-8"))
+        for language in languages:
+            cards = {attrs["data-card"]: attrs["data-search"].split("\n")
+                     for attrs in Page((tree.root / language / "index.html").read_text(encoding="utf-8")).all("data-card")}
+            self.assertEqual(sorted(cards), sorted(slugs))
+            for slug in slugs:
+                recipe = tomllib.loads((ROOT / "recipes" / slug / "recipe.toml").read_text(encoding="utf-8"))
+                self.assertEqual(cards[slug][0], recipe["title"][language])
+                for item in recipe["ingredients"]:
+                    self.assertIn(catalogue[item["id"]]["name"][language], cards[slug][1:], f"{language}/{slug}")
+        # Each page names itself and its other languages at the address the site is published at.
+        page = Page((tree.root / "ru/pannkakor/index.html").read_text(encoding="utf-8"))
+        self.assertEqual(page.head("canonical"), {None: settings["address"] + "ru/pannkakor/"})
+        self.assertEqual(sorted(page.head("alternate")), sorted([*languages, "x-default"]))
+        # The worker keeps every page of every language.
+        kept = worker(tree.root)["files"]
+        for language in languages:
+            for address in (f"{language}/", f"{language}/shopping-list.html", f"{language}/shopping-list.json",
+                            *(f"{language}/{slug}/" for slug in slugs)):
+                self.assertIn(address, kept)
         # RF-20 on the site's own catalogue: Russian shows dl as ml.
         self.assertIn("600 мл", Page((tree.root / "ru/pannkakor/index.html").read_text(encoding="utf-8")).text)
         self.assertIn("6 dl", Page((tree.root / "sv/pannkakor/index.html").read_text(encoding="utf-8")).text)

@@ -94,6 +94,40 @@ You opened the site as a file. A link to a recipe is the address of its folder, 
 
 The Pages workflow builds and deploys on a push to `main`. Look at its latest run under Actions on GitHub. It deploys only when Pages is set to deploy from GitHub Actions, under Settings, Pages.
 
+## Reading the site
+
+### A page shows the site as it was, then reloads by itself
+
+The browser keeps a copy of the site, and shows a page from it before it asks for news ([offline use](../components/offline.md#how-it-works)). When the site has changed, the browser fetches it again and the page reloads once. After a merge, wait for the Pages workflow to finish first.
+
+### The site still shows the old version
+
+The browser has not fetched the new site yet. It asks when a page of the site opens with a connection, so open or reload a page and wait a moment. If nothing changes, the Pages workflow may not have deployed: [The published site is not updated after a merge](#the-published-site-is-not-updated-after-a-merge).
+
+A preview on `localhost` behaves the same after a build. A private window starts without a copy.
+
+### A page does not open without a connection
+
+The browser keeps its copy at the first visit with a connection, so a device that has never opened the site has none. A private window keeps none between visits, and clearing the browser's data for the site removes it. An address that is not a page of the site is not in the copy either.
+
+The copy needs scripts, and a browser that has service workers. Without them every page needs a connection.
+
+### A recipe has no photo without a connection
+
+A photo is kept when you first see it, not at the first visit. Open the recipe once with a connection.
+
+### The search does not find a word I can see on the page
+
+The search looks in a recipe's title and in the names of its ingredients ([search](../components/search.md#what-a-search-finds)). It does not look in a description, a step or a note. An ingredient is found by its name in the catalogue, which can differ from the word a note uses.
+
+### An index has no search box
+
+The search needs scripts. Without them the index lists every recipe. An index with no recipe has no search either.
+
+### A link to an index shows fewer recipes than I expect
+
+The link carries a search: its address ends in `#tags=` or `#q=`. Choose **Show all**.
+
 ## Shopping list
 
 ### My list is gone
@@ -116,7 +150,7 @@ The link was cut between two of its entries, and what was left still read as a l
 
 ### The page says the shopping list could not be loaded
 
-The list's page fetches its data file each time it opens, so it needs a connection. Your list is still in the browser. Reload the page when the connection is back.
+The list's page fetches its data file each time it opens. Without a connection the browser answers from the copy of the site it keeps, and this browser has none yet ([Use the site](../guides/use-the-site.md#5-cook-without-a-connection)). Your list is still in the browser. Reload the page when the connection is back.
 
 ### The page says copying did not work
 
@@ -134,11 +168,11 @@ Node takes the test files, not their folder: `node --test tests/js/*.test.js`. R
 
 ### The Stop hook keeps sending me back
 
-It blocks while `docs_check.py --strict`, `recipe_check.py`, the tests or the shopping list's Node tests fail. A docs warning blocks it too, as it fails CI. Run `/check` to see the whole output. It lets you stop after three blocked stops in a row, with a warning, even if you changed files in between. The count starts again when the checks pass or the user sends a new message.
+It blocks while `docs_check.py --strict`, `recipe_check.py`, the tests or the Node tests of the site's scripts fail. A docs warning blocks it too, as it fails CI. Run `/check` to see the whole output. It lets you stop after three blocked stops in a row, with a warning, even if you changed files in between. The count starts again when the checks pass or the user sends a new message.
 
 ### The Stop hook says node is not installed
 
-The shopping list's tests need Node, and the hook can't run them without it. It tells you so and lets you stop. CI still runs them. Install Node 22 or later to run them yourself.
+The tests of the shopping list's and the search's scripts need Node, and the hook can't run them without it. It tells you so and lets you stop. CI still runs them. Install Node 22 or later to run them yourself.
 
 ### The session start prints no tasks
 

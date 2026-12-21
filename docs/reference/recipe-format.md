@@ -29,14 +29,16 @@ recipes/<slug>/<photo>        the photos that recipe lists
 
 ## Settings
 
-`site.toml` holds the settings that the recipes depend on.
+`site.toml` holds the settings that the recipes and the site depend on.
 
-| Key | Holds |
-|---|---|
-| `languages` | The site languages, as a list of language codes. The site offers them in this order, and the first is the one a reader gets whose browser asks for none of them. |
-| `photos.max_kb` | The largest photo a recipe may list, in kilobytes |
+| Key | Needed | Holds |
+|---|---|---|
+| `languages` | yes | The site languages, as a list of language codes. The site offers them in this order, and the first is the one a reader gets whose browser asks for none of them. |
+| `address` | no | The address the site is published at, such as `https://vronnblom.github.io/recipes/` |
+| `photos.max_kb` | yes | The largest photo a recipe may list, in kilobytes |
 
 - **RF-1.** `languages` MUST list at least one code. A code MUST be two or three lower-case letters, and MUST NOT appear twice.
+- **RF-22.** `address`, where it is set, MUST be one address that starts with `https://` and ends with `/`, with no query, no fragment and no space in it. Every link inside the site is relative and MUST NOT be built from it. It is only for what needs a full address: the links between a page's languages, and what a search engine or a shared link reads ([build script](../components/build-script.md#what-a-search-engine-reads)). Without it the site is built without those.
 
 ## Ids and texts
 

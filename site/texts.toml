@@ -287,3 +287,37 @@ sv = "Inköpslistan kunde inte laddas. Kontrollera anslutningen och ladda om sid
 fi = "Ostoslistaa ei voitu ladata. Tarkista yhteys ja lataa sivu uudelleen."
 en = "The shopping list could not be loaded. Check the connection and reload the page."
 ru = "Не удалось загрузить список покупок. Проверьте подключение и обновите страницу."
+
+# The search on an index. The one text is what a screen reader calls the box
+# and what the box shows while it is empty.
+[search_label]
+sv = "Sök på titel eller ingrediens"
+fi = "Hae nimellä tai ainesosalla"
+en = "Search by title or ingredient"
+ru = "Поиск по названию или ингредиенту"
+
+# What a screen reader calls the buttons that filter by tag.
+[search_tags]
+sv = "Filtrera efter tagg"
+fi = "Suodata tunnisteen mukaan"
+en = "Filter by tag"
+ru = "Фильтр по меткам"
+
+# The number of recipes follows the label, so that no word changes its form with it.
+[search_shown]
+sv = "Visade recept:"
+fi = "Näytettyjä reseptejä:"
+en = "Recipes shown:"
+ru = "Показано рецептов:"
+
+[search_reset]
+sv = "Visa alla"
+fi = "Näytä kaikki"
+en = "Show all"
+ru = "Показать все"
+
+[search_none]
+sv = "Inget recept matchar sökningen."
+fi = "Yksikään resepti ei vastaa hakua."
+en = "No recipe matches the search."
+ru = "По вашему запросу ничего не найдено."

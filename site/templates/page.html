@@ -5,10 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$title</title>
 $description
+$meta
 <link rel="stylesheet" href="$static/site.css">
 <script src="$static/language.js" defer></script>
 <script src="$static/shopping-list.js" defer></script>
 <script src="$static/shopping-list-page.js" defer></script>
+$scripts
+<script src="$static/offline.js" data-worker="$worker" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#content">$skip_to_content</a>

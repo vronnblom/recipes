@@ -8,5 +8,7 @@ One page per component. A component's page owns its settings, its files and its 
 | [recipe-checker.md](recipe-checker.md) | `tools/recipe_check.py` |
 | [build-script.md](build-script.md) | `tools/build_site.py`, the page templates, the site's own texts and the Pages workflow |
 | [shopping-list.md](shopping-list.md) | The shopping list's scripts, its stored list and its link |
+| [search.md](search.md) | The search and the tag filter on an index, and the search in an address |
+| [offline.md](offline.md) | The service worker, and the copy of the site it keeps in a reader's browser |
 
 A "Pitfalls" section is where a hard-won gotcha belongs. It does not belong in an agent file or a changelog. Where a test can catch the mistake instead, write the test and link it from the pitfall.

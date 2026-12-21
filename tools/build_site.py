@@ -6,7 +6,8 @@ Usage:
 
 Writes a start page and, for each site language, an index, a page per recipe
 and the shopping list's page with its data file. It copies the photos and
-the static files. It stops, and writes nothing, on a recipe that fails
+the static files, and writes the service worker that keeps the site in a
+reader's browser. It stops, and writes nothing, on a recipe that fails
 tools/recipe_check.py, on a site text that lacks a language and on a link
 that would break when the site is served under a path. The tool is described
 in docs/components/build-script.md.
@@ -17,6 +18,7 @@ package (ADR 0006).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import posixpath
@@ -39,7 +41,11 @@ STATIC = "site/static"
 # The build leaves this file in a folder it wrote, and empties no folder without it.
 MARKER = ".build_site"
 
-PAGE_TEMPLATES = ("page", "start", "index", "card", "recipe", "pick", "stepper", "list")
+PAGE_TEMPLATES = ("page", "start", "index", "search", "card", "recipe", "pick", "stepper", "list")
+# The service worker, which the build fills in like a page and writes at the
+# top of the site: a worker answers only for the folder it is in (ADR 0008).
+WORKER = "sw.js"
+PHOTOS = "photos"
 # The shopping list's page and its data file, in each language's folder. A slug
 # holds no dot (RF-8), so neither name can be a recipe's address.
 LIST_PAGE = "shopping-list.html"
@@ -57,9 +63,14 @@ TEXT_KEYS: dict[str, tuple[str, ...]] = {
     "list_copy_link": (), "list_copy_text": (), "list_copied": (), "list_copy_manual": (),
     "list_clear": (), "list_clear_confirm": (),
     "list_link_found": (), "list_link_use": (), "list_link_keep": (), "list_link_unreadable": (), "list_load_failed": (),
+    "search_label": (), "search_tags": (), "search_shown": (), "search_reset": (), "search_none": (),
 }
 # The site texts the shopping list's page shows, which its template names as they are.
 LIST_TEXTS = tuple(key for key in TEXT_KEYS if key.startswith("list_"))
+# The same for the search on an index. Its label for the tags is not in the template.
+SEARCH_TEXTS = ("search_label", "search_shown", "search_reset", "search_none")
+# The <link>s that name a page of the site by its full address. They load nothing.
+NAMES_A_PAGE = ("canonical", "alternate")
 DECIMAL_MARKS = (",", ".")
 PLACEHOLDER_RE = re.compile(r"\{(\w+)\}")
 
@@ -97,6 +108,16 @@ def fill(text: str, **parts: object) -> Html:
     return Html(PLACEHOLDER_RE.sub(lambda m: esc(parts[m.group(1)]) if m.group(1) in parts else m.group(0), esc(text)))
 
 
+def structured(data: dict) -> Html:
+    """Data for a search engine, as a script that a browser does not run."""
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    # JSON's own escapes for the three characters that mean something to HTML,
+    # so that no text of a recipe can end the script.
+    for char in "<>&":
+        text = text.replace(char, f"\\u{ord(char):04x}")
+    return Html(f'<script type="application/ld+json">{text}</script>')
+
+
 def link(target: str, folder: str) -> str:
     """The relative address of a path in the site, seen from a page in `folder`.
 
@@ -111,6 +132,12 @@ def link(target: str, folder: str) -> str:
 def number(value: float, mark: str) -> str:
     """A quantity as a page shows it: at most two decimals, no trailing zeros (RF-21)."""
     return f"{value:.2f}".rstrip("0").rstrip(".").replace(".", mark)
+
+
+def iso_duration(minutes: int) -> str:
+    """A time as structured data writes it: 90 minutes is PT1H30M."""
+    hours, rest = divmod(minutes, 60)
+    return "PT" + (f"{hours}H" if hours else "") + (f"{rest}M" if rest or not hours else "")
 
 
 def duration(minutes: int, hours_label: str, minutes_label: str) -> str:
@@ -163,12 +190,12 @@ def load_texts(root: Path, languages: list[str]) -> dict[str, dict[str, str]]:
 
 def load_templates(root: Path) -> dict[str, str]:
     templates, missing = {}, []
-    for name in PAGE_TEMPLATES:
-        path = root / TEMPLATES / f"{name}.html"
+    for name in (*(f"{name}.html" for name in PAGE_TEMPLATES), WORKER):
+        path = root / TEMPLATES / name
         if path.is_file():
-            templates[name] = path.read_text(encoding="utf-8")
+            templates[name.removesuffix(".html")] = path.read_text(encoding="utf-8")
         else:
-            missing.append(f"{TEMPLATES}/{name}.html:1: the file is missing")
+            missing.append(f"{TEMPLATES}/{name}:1: the file is missing")
     if missing:
         raise BuildError(missing)
     return templates
@@ -198,7 +225,35 @@ class Site:
         return sorted(self.c.recipes, key=lambda slug: (self.c.recipes[slug]["title"][language].casefold(), slug))
 
     # Parts of a page
-    def page(self, language: str, folder: str, here: str, title: str, description: str | None, content: Html) -> Html:
+    def named(self, here: str, language: str | None, default: str) -> list[Html]:
+        """The page's own address and its address in each language, for a search engine.
+
+        These are the only full addresses a page holds, so they need the
+        `address` setting (RF-22). `default` is the page for a reader whose
+        language the site lacks.
+        """
+        address = self.c.address
+        if not address:
+            return []
+        return [
+            render('<link rel="canonical" href="$href">', href=address + (f"{language}/{here}" if language else "")),
+            *(render('<link rel="alternate" hreflang="$code" href="$href">', code=code, href=f"{address}{code}/{here}")
+              for code in self.c.languages),
+            render('<link rel="alternate" hreflang="x-default" href="$href">', href=address + default)]
+
+    def shared(self, kind: str, language: str, own: str, title: str, description: str | None = None,
+               image: str | None = None) -> list[Html]:
+        """What a link to the page shows where it is sent on: in a message, or on another site."""
+        address = self.c.address
+        if not address:
+            return []
+        facts = [("og:type", kind), ("og:title", title), ("og:description", description),
+                 ("og:site_name", self.text("site_title", language)), ("og:url", address + own),
+                 ("og:image", address + image if image else None)]
+        return [render('<meta property="$name" content="$value">', name=name, value=value) for name, value in facts if value]
+
+    def page(self, language: str, folder: str, here: str, title: str, description: str | None, content: Html,
+             meta: list[Html] | None = None, scripts: tuple[str, ...] = ()) -> Html:
         """The shell of every page in a language. `here` is the page's address inside
         the language's folder, and the switcher leads to the same address in each language."""
         languages = [
@@ -209,6 +264,8 @@ class Site:
         return self.template(
             "page", language=language, title=title, content=content, languages=join(languages),
             description=render('<meta name="description" content="$text">', text=description) if description else "",
+            meta=join(meta or []), worker=link(WORKER, folder),
+            scripts=join([render('<script src="$src" defer></script>', src=link(f"static/{name}", folder)) for name in scripts]),
             static=link("static", folder), home=link(f"{language}/", folder),
             list=link(f"{language}/{LIST_PAGE}", folder), list_title=self.text("list_title", language),
             list_current=Html(' aria-current="page"') if here == LIST_PAGE else "",
@@ -231,12 +288,23 @@ class Site:
     def time(self, minutes: int, language: str) -> str:
         return duration(minutes, self.text("hours_short", language), self.text("minutes_short", language))
 
-    def tags(self, recipe: dict, language: str) -> Html | str:
-        tags = [render("<li>$name</li>", name=self.c.tags[tag]["name"][language]) for tag in recipe.get("tags", [])]
+    def tags(self, recipe: dict, language: str, index: str | None = None) -> Html | str:
+        """A recipe's tags. Given the index's address, each leads to the index filtered by it."""
+        tags = []
+        for tag in recipe.get("tags", []):
+            name = esc(self.c.tags[tag]["name"][language])
+            if index:
+                # What the search's script reads from an address: search.js.
+                name = render('<a class="tag" href="$href">$name</a>', href=f"{index}#tags={tag}", name=name)
+            tags.append(render("<li>$name</li>", name=name))
         return render('<ul class="tags">$tags</ul>', tags=join(tags)) if tags else ""
 
+    def names(self, recipe: dict, language: str) -> list[str]:
+        """The names of a recipe's ingredients, each once, in the order the recipe uses them."""
+        return list(dict.fromkeys(self.c.ingredients[item["id"]]["name"][language] for item in recipe["ingredients"]))
+
     def photo(self, slug: str, name: str, folder: str, alt: str, lazy: bool = False) -> Html:
-        return render('<img src="$src" alt="$alt"$lazy>', src=link(f"photos/{slug}/{name}", folder), alt=alt,
+        return render('<img src="$src" alt="$alt"$lazy>', src=link(f"{PHOTOS}/{slug}/{name}", folder), alt=alt,
                       lazy=Html(' loading="lazy"') if lazy else "")
 
     def amount(self, item: dict, language: str) -> str | None:
@@ -259,6 +327,35 @@ class Site:
             amount=render(' <span class="amount">$amount</span>', amount=amount) if amount else "",
             note=render(' <span class="ingredient-note">$note</span>', note=item["note"][language]) if "note" in item else "")
 
+    def line(self, item: dict, language: str) -> str:
+        """An ingredient line as plain text, in the order a page shows it (RF-18)."""
+        amount = self.amount(item, language)
+        text = self.c.ingredients[item["id"]]["name"][language] + (f" {amount}" if amount else "")
+        return (text + (f", {item['note'][language]}" if "note" in item else "")).replace("\u00a0", " ")
+
+    def recipe_data(self, slug: str, language: str) -> Html:
+        """The recipe as schema.org's Recipe, which a search engine reads beside the page."""
+        recipe = self.c.recipes[slug]
+        source = recipe["source"]
+        address = self.c.address
+        person = lambda name: {"@type": "Person", "name": name}
+        data = {
+            "@context": "https://schema.org", "@type": "Recipe", "name": recipe["title"][language], "inLanguage": language,
+            "description": recipe.get("description", {}).get(language),
+            "url": f"{address}{language}/{slug}/" if address else None,
+            "image": [f"{address}{PHOTOS}/{slug}/{name}" for name in recipe.get("photos", [])] if address else None,
+            "recipeYield": str(recipe["servings"]),
+            "totalTime": iso_duration(recipe["total_minutes"]) if "total_minutes" in recipe else None,
+            "recipeCategory": [self.c.tags[tag]["name"][language] for tag in recipe.get("tags", [])],
+            "recipeIngredient": [self.line(item, language) for item in recipe["ingredients"]],
+            "recipeInstructions": [{"@type": "HowToStep", "text": step[language]} for step in recipe["steps"]],
+            # Where it came from, as the page says under the recipe (ADR 0010).
+            "author": person(source["name"]) if source["kind"] == "person" and "name" in source else None,
+            "isBasedOn": source["url"] if source["kind"] == "web" else
+            {"@type": "Book", "name": source["title"], "author": person(source["author"])} if source["kind"] == "book" else None,
+        }
+        return structured({key: value for key, value in data.items() if value})
+
     def source(self, source: dict, language: str) -> Html:
         """Where the recipe came from, which every recipe page shows (ADR 0010)."""
         kind = source["kind"]
@@ -280,7 +377,18 @@ class Site:
                             code=code, name=self.text("language_name", code)) for code in self.c.languages]
         return self.template("start", language=self.c.languages[0], codes=" ".join(self.c.languages),
                              title=" · ".join(self.text("site_title", code) for code in self.c.languages),
-                             languages=join(languages))
+                             meta=join(self.named("", None, "")), languages=join(languages))
+
+    def search(self, language: str) -> Html:
+        """The search on an index, with a button for each tag a recipe carries. It is
+        hidden until its script shows it: without scripts nothing can filter."""
+        used = {tag for recipe in self.c.recipes.values() for tag in recipe.get("tags", [])}
+        # In the catalogue's order, like the tags on a recipe.
+        buttons = [render('<button type="button" class="tag-filter" data-tag="$tag" aria-pressed="false">$name</button>',
+                          tag=tag, name=entry["name"][language]) for tag, entry in self.c.tags.items() if tag in used]
+        tags = render('<div class="tag-filters" role="group" aria-label="$label">\n$buttons\n</div>',
+                      label=self.text("search_tags", language), buttons=join(buttons)) if buttons else ""
+        return self.template("search", tags=tags, **{key: self.text(key, language) for key in SEARCH_TEXTS})
 
     def index(self, language: str) -> Html:
         cards = []
@@ -290,6 +398,8 @@ class Site:
             photos = recipe.get("photos", [])
             cards.append(self.template(
                 "card", href=link(f"{language}/{slug}/", language), title=title, tags=self.tags(recipe, language),
+                # What the search finds the recipe by: search.js reads one name on each line.
+                slug=slug, tag_ids=" ".join(recipe.get("tags", [])), search="\n".join([title, *self.names(recipe, language)]),
                 pick=self.pick(slug, language, stepper=False),
                 photo=self.photo(slug, photos[0], language, alt="", lazy=True) if photos else "",
                 description=render("<p>$text</p>", text=recipe["description"][language]) if "description" in recipe else "",
@@ -298,7 +408,10 @@ class Site:
         recipes = (render('<ul class="cards">\n$cards\n</ul>', cards=join(cards)) if cards
                    else render('<p class="empty">$text</p>', text=self.text("no_recipes", language)))
         title = self.text("site_title", language)
-        return self.page(language, language, "", title, None, self.template("index", site_title=title, recipes=recipes))
+        content = self.template("index", site_title=title, recipes=recipes, search=self.search(language) if cards else "")
+        # A reader whose language the site lacks is sent on by the start page.
+        meta = self.named("", language, "") + self.shared("website", language, f"{language}/", title)
+        return self.page(language, language, "", title, None, content, meta, ("search.js", "search-page.js") if cards else ())
 
     def recipe(self, language: str, slug: str) -> Html:
         recipe = self.c.recipes[slug]
@@ -311,7 +424,8 @@ class Site:
         photos = [self.photo(slug, name, folder, alt=title) for name in recipe.get("photos", [])]
         notes = [render("<li>$text</li>", text=note[language]) for note in recipe.get("notes", [])]
         content = self.template(
-            "recipe", title=title, tags=self.tags(recipe, language), pick=self.pick(slug, language, stepper=True),
+            "recipe", title=title, tags=self.tags(recipe, language, index=link(f"{language}/", folder)),
+            pick=self.pick(slug, language, stepper=True),
             description=render('<p class="description">$text</p>', text=description) if description else "",
             facts=join([render("<div><dt>$label</dt> <dd>$value</dd></div>", label=self.text(key, language), value=value)
                         for key, value in facts]),
@@ -324,7 +438,12 @@ class Site:
                          heading=self.text("notes", language), notes=join(notes)) if notes else "",
             photos=render('<div class="more-photos">\n$photos\n</div>', photos=join(photos[1:])) if photos[1:] else "",
             source_label=self.text("source", language), source=self.source(recipe["source"], language))
-        return self.page(language, folder, f"{slug}/", f"{title} · {self.text('site_title', language)}", description, content)
+        names = recipe.get("photos", [])
+        # A recipe has no page outside the languages, so the first site language stands for it.
+        meta = [*self.named(f"{slug}/", language, f"{self.c.languages[0]}/{slug}/"),
+                *self.shared("article", language, f"{folder}/", title, description, f"{PHOTOS}/{slug}/{names[0]}" if names else None),
+                self.recipe_data(slug, language)]
+        return self.page(language, folder, f"{slug}/", f"{title} · {self.text('site_title', language)}", description, content, meta)
 
     def shopping_list(self, language: str) -> Html:
         """The shopping list's page. It holds the list's texts, and the parts its script
@@ -334,7 +453,9 @@ class Site:
             "list", data=link(f"{language}/{LIST_DATA}", language), home=link(f"{language}/", language),
             # The script fills in each recipe's servings.
             stepper=self.stepper(language, ""), **{key: self.text(key, language) for key in LIST_TEXTS})
-        return self.page(language, language, LIST_PAGE, f"{title} · {self.text('site_title', language)}", None, content)
+        # A reader's list is in their own browser (ADR 0008), so this page holds nothing to find.
+        meta = [Html('<meta name="robots" content="noindex">')]
+        return self.page(language, language, LIST_PAGE, f"{title} · {self.text('site_title', language)}", None, content, meta)
 
     def data(self, language: str) -> dict:
         """What the shopping list adds up from, in one language (ADR 0008)."""
@@ -376,54 +497,94 @@ class Site:
             shutil.copytree(root / STATIC, out / "static")
         for slug, recipe in self.c.recipes.items():
             for name in recipe.get("photos", []):
-                (out / "photos" / slug).mkdir(parents=True, exist_ok=True)
+                (out / PHOTOS / slug).mkdir(parents=True, exist_ok=True)
                 # A photo is copied as it is: it was resized before it was committed (ADR 0006).
-                shutil.copyfile(root / recipe_check.RECIPES / slug / name, out / "photos" / slug / name)
+                shutil.copyfile(root / recipe_check.RECIPES / slug / name, out / PHOTOS / slug / name)
+        # Last, because it names every file above.
+        (out / WORKER).write_text(self.worker(out), encoding="utf-8")
         return len(pages)
+
+    def worker(self, out: Path) -> str:
+        """The service worker for the tree in `out`: what it keeps, and a version of it.
+
+        It keeps every page, data file and static file from the first visit,
+        and a photo from when a reader first sees it. The version is a hash of
+        what it keeps, so a changed site is a changed worker, and a browser
+        fetches the site again only then.
+        """
+        files, photos = [], {}
+        digest = hashlib.sha256(self.templates[WORKER].encode("utf-8"))
+        for path in sorted(p for p in out.rglob("*") if p.is_file()):
+            rel = path.relative_to(out).as_posix()
+            held = hashlib.sha256(path.read_bytes())
+            if rel.startswith(f"{PHOTOS}/"):
+                photos[rel] = held.hexdigest()[:16]
+                continue
+            digest.update(rel.encode("utf-8") + b"\0" + held.digest())
+            # A page by its folder, which is what a link names and a browser asks for.
+            name = "index.html"
+            files.append((rel[:-len(name)] or "./") if rel == name or rel.endswith(f"/{name}") else rel)
+        try:
+            return string.Template(self.templates[WORKER]).substitute(
+                version=json.dumps(digest.hexdigest()[:16]), files=json.dumps(sorted(files)), photos=json.dumps(photos))
+        except (KeyError, ValueError) as exc:
+            raise BuildError([f"{TEMPLATES}/{WORKER}:1: the template can't be filled: {exc}"]) from exc
 
 
 # Links ------------------------------------------------------------------------
 class Links(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
-        self.found: list[tuple[str, str]] = []  # (tag, address)
+        self.found: list[tuple[str, str, str]] = []  # (tag, address, rel)
 
     def handle_starttag(self, tag, attrs):
-        self.found += [(tag, value) for name, value in attrs if name in ("href", "src") and value is not None]
+        rel = dict(attrs).get("rel") or ""
+        self.found += [(tag, value, rel) for name, value in attrs if name in ("href", "src") and value is not None]
 
 
-def broken_links(out: Path) -> list[str]:
+def broken_links(out: Path, address: str | None = None) -> list[str]:
     """The links in a built tree that would not work on the published site, sorted.
 
     The site is served under a path (ADR 0005), so a link inside it must be
     relative and must stay inside the tree. Only an <a> may lead to another
-    host: a page loads nothing from one.
+    host: a page loads nothing from one. A <link> that names a page for a
+    search engine is the one full address, and must be a page of the tree
+    under `address`, the site's own (RF-22).
     """
+    def exists(target: str, folder: bool) -> bool:
+        file = out / target
+        # GitHub Pages serves a folder's index.html at the folder's address.
+        return (file / "index.html" if folder or file.is_dir() else file).is_file()
+
     problems = []
     for page in sorted(out.rglob("*.html")):
         rel = page.relative_to(out).as_posix()
         parser = Links()
         parser.feed(page.read_text(encoding="utf-8"))
         parser.close()
-        for tag, address in parser.found:
-            url = urlsplit(address)
+        for tag, found, kind in parser.found:
+            url = urlsplit(found)
+            if tag == "link" and kind in NAMES_A_PAGE:
+                if not address or not found.startswith(address):
+                    problems.append(f"{rel}: '{found}' is not under the site's address (RF-22)")
+                elif not exists(found[len(address):], found.endswith("/")):
+                    problems.append(f"{rel}: '{found}' leads to no file")
+                continue
             if url.scheme or url.netloc:
                 if tag != "a":
-                    problems.append(f"{rel}: '{address}' loads from another host (ADR 0005)")
+                    problems.append(f"{rel}: '{found}' loads from another host (ADR 0005)")
                 continue
             if not url.path:  # a place on the page itself
                 continue
             if url.path.startswith("/"):
-                problems.append(f"{rel}: '{address}' starts with /, so it breaks under the site's path (ADR 0005)")
+                problems.append(f"{rel}: '{found}' starts with /, so it breaks under the site's path (ADR 0005)")
                 continue
             target = posixpath.normpath(posixpath.join(posixpath.dirname(rel), url.path))
             if target == ".." or target.startswith("../"):
-                problems.append(f"{rel}: '{address}' leaves the site")
+                problems.append(f"{rel}: '{found}' leaves the site")
                 continue
-            file = out / target
-            # GitHub Pages serves a folder's index.html at the folder's address.
-            if not (file / "index.html" if url.path.endswith("/") or file.is_dir() else file).is_file():
-                problems.append(f"{rel}: '{address}' leads to no file")
+            if not exists(target, url.path.endswith("/")):
+                problems.append(f"{rel}: '{found}' leads to no file")
     return sorted(problems)
 
 
@@ -442,7 +603,7 @@ def build(root: Path, out: Path) -> tuple[int, recipe_check.Collection]:
     work = Path(tempfile.mkdtemp(prefix=f"{out.name}.", dir=out.parent))
     try:
         pages = site.write(root, work)
-        broken = broken_links(work)
+        broken = broken_links(work, collection.address)
         if broken:
             raise BuildError(broken)
         (work / MARKER).write_text("Written by tools/build_site.py, which empties this folder before each build.\n",

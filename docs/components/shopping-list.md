@@ -24,6 +24,8 @@ The page's words are not in the scripts. The build writes each [site text](build
 
 Without scripts, or with storage switched off, there is no list. The buttons stay hidden, and the list's page says why.
 
+The list's page fetches the data file each time it opens. Once the site has been opened on the device, the service worker answers that from the copy it keeps, so the list works without a connection: [offline use](offline.md).
+
 ## Adding up
 
 `addUp(data, state)` makes the list from the data file and the reader's choices:

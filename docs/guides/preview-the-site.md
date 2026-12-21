@@ -24,7 +24,7 @@ Then open `http://localhost:8000/` in a browser. Stop the server with Ctrl+C whe
 
 Opening `_site/index.html` as a file does not work. A link to a recipe is the address of its folder, and only a web server answers that with the page inside.
 
-After a change, build again and reload the page. The server can stay running.
+After a change, build again and reload the page. The server can stay running. The browser keeps a copy of the preview, as it does of the published site, so the page shows the old build for a moment and then reloads by itself ([offline use](../components/offline.md)).
 
 ## 3. Check the start page
 
@@ -65,3 +65,33 @@ No test runs the script that shows the [shopping list](../components/shopping-li
 8. Choose another language in the language switcher. The list is the same, in that language.
 9. Open the list's page with `#list=2` after its address. The page says that the link can't be read.
 10. Switch scripts off and open the list's page. It says that the list needs scripts, and an index shows no button.
+
+## 6. Check the search
+
+No test runs the script that shows the [search](../components/search.md), so check it by hand when you change `site/static/search-page.js`, a template or the stylesheet. [Use the site](use-the-site.md#2-find-a-recipe) says what a reader sees.
+
+1. Open an index. The search box and a button for each tag are above the recipes.
+2. Type a word of a title, then a word of an ingredient, in capitals and without the marks on its letters. The recipes that match stay, and a line says how many are shown.
+3. Type a word that nothing matches. The page says that no recipe matches.
+4. Choose **Show all**, then a tag, then a second tag. Only the recipes that carry both stay.
+5. Open a recipe and go back. The index is as you left it, and its address ends in `#tags=` and the tags.
+6. Choose another language in the language switcher. The same tags are chosen there.
+7. On a recipe page, choose one of its tags. The index opens with that tag chosen.
+8. Do the same in a language that is not written in Latin letters, such as Russian.
+9. Switch scripts off and open an index. It shows every recipe, and no search.
+
+## 7. Check offline use and print
+
+No test runs the service worker or the script that registers it, so check them by hand when you change `site/templates/sw.js`, `site/static/offline.js` or `Site.worker` in the build script. [Offline use](../components/offline.md) says what the worker keeps. Use a private window, so that you start without a copy.
+
+1. Open `http://localhost:8000/`, pick a recipe for the shopping list, and open a recipe that has a photo.
+2. Stop the server with Ctrl+C. The site now has no connection.
+3. Open the start page, an index in another language, a recipe you have not opened, and the shopping list. Each opens, the search works, and the list shows its items.
+4. Open the recipe with the photo again. The photo shows.
+5. Start the server again. Change a recipe's title, build, and reload a page. It shows the old title for a moment, then reloads by itself with the new one. It does not reload a second time.
+
+Check the print stylesheet when you change the stylesheet or a recipe's template:
+
+1. Open a recipe and choose Print in the browser. The preview shows the recipe without the header, the languages and the buttons, with the ingredients beside the method.
+2. Each step has its number, in a ring. A printer leaves out a background, so nothing may be told by one.
+3. Do the same on the shopping list. It shows the recipes, and each item with a box to tick.

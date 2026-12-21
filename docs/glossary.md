@@ -16,6 +16,7 @@ The words this repository uses, and the words it avoids. Use a term exactly as i
 | principle | A numbered rule (`P-1`…) in [principles.md](reference/principles.md). Code and docs cite it by its id. | — |
 | process record | A plan, log, review or audit. It records how work went, not what is true now. | — |
 | recipe file | The one TOML file that holds a recipe in every site language ([ADR 0007](adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). Its fields are in the [recipe format](reference/recipe-format.md). | — |
+| service worker | The script a browser keeps for the site. It holds a copy of the site, so that the site works without a connection ([offline](components/offline.md)). | — |
 | shopping list | The items to buy for the recipes a reader picked, added up in the browser ([ADR 0008](adr/0008-the-shopping-list-lives-in-the-browser-with.md), [shopping-list](components/shopping-list.md)). | grocery list |
 | site language | A language the whole site is published in. Every text in a recipe file, in the catalogue and in `site/texts.toml` has an entry for each one. | — |
 | slug | The name of a recipe's folder, in lower-case ASCII. It is the recipe's address in every language. | — |
