@@ -10,7 +10,7 @@
 - [ ] DOD-2 Docs are updated at each fact's home, in this change.
 - [ ] DOD-3 An ADR is added or superseded, or this change makes no decision.
 - [ ] DOD-4 Tests come with the change; a bug fix has a test that failed before it.
-- [ ] DOD-5 The CHANGELOG has an Unreleased entry, or users won't notice this change.
+- [ ] DOD-5 The CHANGELOG has an Unreleased entry, or this change needs none.
 - [ ] DOD-6 Status, backlog items and plan rows reflect this change.
 - [ ] DOD-7 AGENTS.md (Map, Checks, Change together) is still true.
 

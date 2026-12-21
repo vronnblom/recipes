@@ -47,7 +47,7 @@ A recipe measures only in the [units](../reference/recipe-format.md#units) the c
 
 ### It says a photo is over the limit
 
-A photo is committed at the size the site serves it, and `photos.max_kb` in `site.toml` is the limit (RF-16). Make it smaller: [Resize a photo](../guides/add-a-recipe.md#resize-a-photo).
+`photos.max_kb` in `site.toml` is the limit (RF-16). Make the photo smaller: [Resize a photo](../guides/add-a-recipe.md#resize-a-photo).
 
 ## Adding a recipe
 

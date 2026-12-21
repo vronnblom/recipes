@@ -27,7 +27,7 @@ The skill asks when it can't tell. It never guesses that a recipe is your own.
 
 Send only a photo you took yourself, or one you have permission to publish, and say so. A photo from the book or from the website is never used ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)).
 
-The skill makes the photo smaller and removes what the camera wrote into it, such as the place it was taken: [Resize a photo](#resize-a-photo).
+The skill looks at the photo, makes it smaller and removes what the camera wrote into it, such as the place it was taken: [Resize a photo](#resize-a-photo). It asks before it uses a photo that shows a person.
 
 The photo has to reach the session as a file. Where the session gets only the picture and no file, the recipe goes in without a photo, and the skill says so.
 
@@ -42,19 +42,19 @@ The skill:
 5. adds the ingredients the catalogue lacks;
 6. runs the checks, and opens a pull request.
 
-The pull request lists what the skill converted, guessed or could not read.
+The pull request lists what the skill converted, estimated or had to ask about.
 
 ## 4. Review the pull request
 
 No check can tell whether a recipe is right, so this step is yours.
 
 1. **Compare the ingredients and amounts with your original.** The original is not in the repository, so nobody can do this later.
-2. **Read the recipe in each language you know.** A translation should read the way a cook writes in that language.
+2. **Read the recipe in every language,** as far as you read it. A translation should read the way a cook writes in that language.
 3. **Look at each new ingredient in `catalogue/ingredients.toml`:**
    - its name in each language;
    - its store section;
    - whether it is a staple. A staple is left off every shopping list until the reader adds it.
-4. **Read the pull request's list** of what was converted or guessed, such as the servings.
+4. **Read the pull request's list** of what was converted or estimated, such as the servings.
 5. **Look at the page,** if you want to see it before it is published: [Preview the site](preview-the-site.md).
 
 Ask for changes in the same session. Merging the pull request publishes the recipe: the Pages workflow builds the site again on every push to `main`.
@@ -70,7 +70,9 @@ A recipe written or changed by hand goes the same way: the same checks, and a pu
 1. Edit `recipes/<slug>/recipe.toml`, or copy the [example](../reference/recipe-format.md#examples) into a new folder. Every text needs every site language.
 2. Add an ingredient the catalogue lacks to `catalogue/ingredients.toml`.
 3. Run the checks in [AGENTS.md](../../AGENTS.md#checks). [Troubleshooting](../operations/troubleshooting.md#recipe-checker) explains what the recipe checker refuses.
-4. Open a pull request.
+4. Open a pull request. A recipe needs no entry in the [CHANGELOG](../../CHANGELOG.md).
+
+The skill's procedure, `.claude/skills/add-recipe/SKILL.md`, holds what the format leaves open: how an amount is converted, how an ingredient's id is chosen, and what makes a staple. Follow it by hand too.
 
 Never rename a recipe's folder once the recipe is published, and never rename an ingredient's id. The folder's name is the recipe's address, and saved shopping lists name the id (RF-2, RF-8).
 
@@ -79,14 +81,23 @@ Never rename a recipe's folder once the recipe is published, and never rename an
 A photo is committed at the size the site serves it, because the build copies it as it is. Before you commit one:
 
 - make its longer side at most 1600 pixels;
-- save it as a JPEG, upright, with no metadata. A phone writes the place and the time into a photo;
-- keep it under `photos.max_kb` in `site.toml` (RF-16);
-- name it after the slug, such as `artsoppa.jpg`, and list it under `photos` in the recipe file.
+- save it upright, with no metadata. A phone writes the place and the time into a photo;
+- save it as a JPEG, which keeps a photo small. The format allows PNG and WebP too (RF-16);
+- make it no larger than `photos.max_kb` in `site.toml`;
+- name it after the slug, such as `artsoppa.jpg`, and a second photo `artsoppa-2.jpg`. List it under `photos` in the recipe file.
 
-With ImageMagick, one command does the first three. Write the limit after `extent=`:
+With ImageMagick, one command does the first four. The number after `extent=` is the limit in `site.toml`:
 
 ```bash
 magick original.jpg -auto-orient -resize '1600x1600>' -strip -define jpeg:extent=400kb recipes/artsoppa/artsoppa.jpg
 ```
 
 On ImageMagick 6 the command is `convert` instead of `magick`. Keep the original outside the repository: a second file in the recipe's folder fails the recipe check (RF-9).
+
+Then check the result. No check can see what a photo holds, and a pull request does not show its metadata:
+
+```bash
+magick identify -format '%w x %h [%[EXIF:*]]' recipes/artsoppa/artsoppa.jpg
+```
+
+It prints the size and, between the brackets, the metadata that is left: `1200 x 1600 []` when there is none. On ImageMagick 6 the command is `identify`. Look at the photo too. If it has turned coarse to fit the limit, resize it again with a smaller number than 1600.
