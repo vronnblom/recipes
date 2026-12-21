@@ -89,6 +89,25 @@ ol {
   padding: 0;
 }
 
+/* A part the shopping list's script has not shown stays out of sight, whatever
+   display its class gives it. */
+[hidden] {
+  display: none !important;
+}
+
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .skip-link {
   position: absolute;
   left: 0.5rem;
@@ -125,6 +144,36 @@ main {
   color: inherit;
   font: 600 1.25rem var(--title-font);
   text-decoration: none;
+}
+
+/* The link to the shopping list, with the number of recipes picked. It keeps
+   to the right, beside the languages, and wraps under the title when it must. */
+.list-link {
+  margin-left: auto;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: inherit;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.list-link:hover,
+.list-link[aria-current] {
+  border-color: var(--accent);
+}
+
+.list-count {
+  display: inline-block;
+  min-width: 1.4rem;
+  margin-left: 0.15rem;
+  padding-inline: 0.35rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
 }
 
 .languages ul,
@@ -431,4 +480,213 @@ main {
 
 .source a {
   overflow-wrap: anywhere;
+}
+
+/* Picking a recipe for the shopping list */
+
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.25rem;
+}
+
+/* A card is one link from edge to edge. Its button lies above that link. */
+.card .pick {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.25rem;
+}
+
+.pick-button,
+.buttons button {
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.picked .pick-button,
+.buttons .quiet,
+.quiet {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  font-weight: 400;
+}
+
+.quiet {
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+}
+
+.pick-button:hover,
+.quiet:hover {
+  border-color: var(--accent);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.stepper-label {
+  margin-right: 0.25rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.stepper button {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.stepper button:hover {
+  border-color: var(--accent);
+}
+
+.stepper output {
+  min-width: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* The shopping list's page */
+
+.list,
+.notice {
+  max-width: 44rem;
+}
+
+/* The page takes the focus when the control that had it is gone. */
+.list:focus {
+  outline: none;
+}
+
+.notice {
+  margin-top: 1.25rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.notice p {
+  margin: 0;
+}
+
+.notice .buttons {
+  margin-top: 0.75rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.list section,
+.list-actions {
+  margin-top: 2.25rem;
+}
+
+.list ul {
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-block: 0.4rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.list-recipes li {
+  flex-wrap: wrap;
+  padding-block: 0.6rem;
+}
+
+.list-recipes li a {
+  flex: 1 1 12rem;
+  font-weight: 600;
+}
+
+.list .list-section {
+  margin-top: 1.5rem;
+}
+
+.list-section h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* The whole line ticks the item off, which a thumb finds in a shop. */
+.list-section label {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-height: 2.25rem;
+  padding-block: 0.3rem;
+  cursor: pointer;
+}
+
+.list-section input {
+  flex: none;
+  align-self: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.list li .ingredient-name {
+  flex: 1;
+}
+
+.ticked .ingredient-name,
+.ticked .amount {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.status {
+  min-height: 1.6em;
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.manual {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 0.9375rem;
 }

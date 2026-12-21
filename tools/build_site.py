@@ -4,11 +4,12 @@
 Usage:
     python3 tools/build_site.py [--root DIR] [--out DIR]
 
-Writes a start page, an index and a page per recipe for each site language,
-the photos, the static files and the shopping list's data file. It stops,
-and writes nothing, on a recipe that fails tools/recipe_check.py, on a site
-text that lacks a language and on a link that would break when the site is
-served under a path. The tool is described in docs/components/build-script.md.
+Writes a start page and, for each site language, an index, a page per recipe
+and the shopping list's page with its data file. It copies the photos and
+the static files. It stops, and writes nothing, on a recipe that fails
+tools/recipe_check.py, on a site text that lacks a language and on a link
+that would break when the site is served under a path. The tool is described
+in docs/components/build-script.md.
 
 Standard library only (Python 3.11+): no step of the build installs a
 package (ADR 0006).
@@ -38,7 +39,11 @@ STATIC = "site/static"
 # The build leaves this file in a folder it wrote, and empties no folder without it.
 MARKER = ".build_site"
 
-PAGE_TEMPLATES = ("page", "start", "index", "card", "recipe")
+PAGE_TEMPLATES = ("page", "start", "index", "card", "recipe", "pick", "stepper", "list")
+# The shopping list's page and its data file, in each language's folder. A slug
+# holds no dot (RF-8), so neither name can be a recipe's address.
+LIST_PAGE = "shopping-list.html"
+LIST_DATA = "shopping-list.json"
 # The site's own texts, each with the placeholders it must hold.
 TEXT_KEYS: dict[str, tuple[str, ...]] = {
     "language_name": (), "site_title": (), "language_switcher": (), "skip_to_content": (), "no_recipes": (),
@@ -46,7 +51,15 @@ TEXT_KEYS: dict[str, tuple[str, ...]] = {
     "ingredients": (), "method": (), "notes": (),
     "source": (), "source_own": (), "source_person": ("name",), "source_person_unnamed": (),
     "source_book": ("title", "author"),
+    "list_title": (), "list_add": (), "list_drop": (), "list_fewer": (), "list_more": (), "list_unavailable": (),
+    "list_recipes": (), "list_empty": (), "list_browse": (), "list_to_buy": (), "list_remove": (),
+    "list_off": (), "list_off_hint": (), "list_put_on": (),
+    "list_copy_link": (), "list_copy_text": (), "list_copied": (), "list_copy_manual": (),
+    "list_clear": (), "list_clear_confirm": (),
+    "list_link_found": (), "list_link_use": (), "list_link_keep": (), "list_link_unreadable": (), "list_load_failed": (),
 }
+# The site texts the shopping list's page shows, which its template names as they are.
+LIST_TEXTS = tuple(key for key in TEXT_KEYS if key.startswith("list_"))
 DECIMAL_MARKS = (",", ".")
 PLACEHOLDER_RE = re.compile(r"\{(\w+)\}")
 
@@ -185,9 +198,9 @@ class Site:
         return sorted(self.c.recipes, key=lambda slug: (self.c.recipes[slug]["title"][language].casefold(), slug))
 
     # Parts of a page
-    def page(self, language: str, folder: str, slug: str | None, title: str, description: str | None, content: Html) -> Html:
-        """The shell of every page in a language. The switcher leads to the same recipe, or to the index."""
-        here = f"{slug}/" if slug else ""
+    def page(self, language: str, folder: str, here: str, title: str, description: str | None, content: Html) -> Html:
+        """The shell of every page in a language. `here` is the page's address inside
+        the language's folder, and the switcher leads to the same address in each language."""
         languages = [
             render('<li><a href="$href" lang="$code" hreflang="$code" data-language="$code"$current>$name</a></li>',
                    href=link(f"{code}/{here}", folder), code=code, name=self.text("language_name", code),
@@ -197,8 +210,23 @@ class Site:
             "page", language=language, title=title, content=content, languages=join(languages),
             description=render('<meta name="description" content="$text">', text=description) if description else "",
             static=link("static", folder), home=link(f"{language}/", folder),
+            list=link(f"{language}/{LIST_PAGE}", folder), list_title=self.text("list_title", language),
+            list_current=Html(' aria-current="page"') if here == LIST_PAGE else "",
             site_title=self.text("site_title", language), skip_to_content=self.text("skip_to_content", language),
             language_switcher=self.text("language_switcher", language))
+
+    def stepper(self, language: str, servings: int | str) -> Html:
+        """The control that sets the servings of a recipe on the shopping list."""
+        return self.template("stepper", servings=servings, servings_label=self.text("servings", language),
+                             list_fewer=self.text("list_fewer", language), list_more=self.text("list_more", language))
+
+    def pick(self, slug: str, language: str, stepper: bool) -> Html:
+        """The control that puts a recipe on the shopping list. It is hidden until the
+        list's script shows it, because without scripts there is no list (ADR 0008)."""
+        servings = self.c.recipes[slug]["servings"]
+        return self.template("pick", slug=slug, servings=servings,
+                             stepper=self.stepper(language, servings) if stepper else "",
+                             list_add=self.text("list_add", language), list_drop=self.text("list_drop", language))
 
     def time(self, minutes: int, language: str) -> str:
         return duration(minutes, self.text("hours_short", language), self.text("minutes_short", language))
@@ -262,6 +290,7 @@ class Site:
             photos = recipe.get("photos", [])
             cards.append(self.template(
                 "card", href=link(f"{language}/{slug}/", language), title=title, tags=self.tags(recipe, language),
+                pick=self.pick(slug, language, stepper=False),
                 photo=self.photo(slug, photos[0], language, alt="", lazy=True) if photos else "",
                 description=render("<p>$text</p>", text=recipe["description"][language]) if "description" in recipe else "",
                 time=render('<p class="card-time">$time</p>', time=self.time(recipe["total_minutes"], language))
@@ -269,7 +298,7 @@ class Site:
         recipes = (render('<ul class="cards">\n$cards\n</ul>', cards=join(cards)) if cards
                    else render('<p class="empty">$text</p>', text=self.text("no_recipes", language)))
         title = self.text("site_title", language)
-        return self.page(language, language, None, title, None, self.template("index", site_title=title, recipes=recipes))
+        return self.page(language, language, "", title, None, self.template("index", site_title=title, recipes=recipes))
 
     def recipe(self, language: str, slug: str) -> Html:
         recipe = self.c.recipes[slug]
@@ -282,7 +311,7 @@ class Site:
         photos = [self.photo(slug, name, folder, alt=title) for name in recipe.get("photos", [])]
         notes = [render("<li>$text</li>", text=note[language]) for note in recipe.get("notes", [])]
         content = self.template(
-            "recipe", title=title, tags=self.tags(recipe, language),
+            "recipe", title=title, tags=self.tags(recipe, language), pick=self.pick(slug, language, stepper=True),
             description=render('<p class="description">$text</p>', text=description) if description else "",
             facts=join([render("<div><dt>$label</dt> <dd>$value</dd></div>", label=self.text(key, language), value=value)
                         for key, value in facts]),
@@ -295,7 +324,17 @@ class Site:
                          heading=self.text("notes", language), notes=join(notes)) if notes else "",
             photos=render('<div class="more-photos">\n$photos\n</div>', photos=join(photos[1:])) if photos[1:] else "",
             source_label=self.text("source", language), source=self.source(recipe["source"], language))
-        return self.page(language, folder, slug, f"{title} · {self.text('site_title', language)}", description, content)
+        return self.page(language, folder, f"{slug}/", f"{title} · {self.text('site_title', language)}", description, content)
+
+    def shopping_list(self, language: str) -> Html:
+        """The shopping list's page. It holds the list's texts, and the parts its script
+        repeats as <template> elements, so every word on it is escaped here."""
+        title = self.text("list_title", language)
+        content = self.template(
+            "list", data=link(f"{language}/{LIST_DATA}", language), home=link(f"{language}/", language),
+            # The script fills in each recipe's servings.
+            stepper=self.stepper(language, ""), **{key: self.text(key, language) for key in LIST_TEXTS})
+        return self.page(language, language, LIST_PAGE, f"{title} · {self.text('site_title', language)}", None, content)
 
     def data(self, language: str) -> dict:
         """What the shopping list adds up from, in one language (ADR 0008)."""
@@ -324,13 +363,14 @@ class Site:
         pages = {"index.html": self.start()}
         for language in self.c.languages:
             pages[f"{language}/index.html"] = self.index(language)
+            pages[f"{language}/{LIST_PAGE}"] = self.shopping_list(language)
             for slug in self.c.recipes:
                 pages[f"{language}/{slug}/index.html"] = self.recipe(language, slug)
         for rel, page in pages.items():
             (out / rel).parent.mkdir(parents=True, exist_ok=True)
             (out / rel).write_text(page, encoding="utf-8")
         for language in self.c.languages:
-            (out / language / "shopping-list.json").write_text(
+            (out / language / LIST_DATA).write_text(
                 json.dumps(self.data(language), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         if (root / STATIC).is_dir():
             shutil.copytree(root / STATIC, out / "static")

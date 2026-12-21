@@ -14,7 +14,7 @@
   - asks before an edit to an Accepted ADR that changes more than its Status line.
 - **After an edit:** checks the Markdown page you touched and shows any problem at once.
 - **Before stopping:**
-  - runs the full docs check, the recipe check and the tests when the tree differs from the last green run, and sends you back on failure;
+  - runs the full docs check, the recipe check, the tests and the Node tests when the tree differs from the last green run, and sends you back on failure;
   - after three blocked stops in a row it lets you stop with a warning, so it cannot loop.
 
 Fix the cause a hook names. Never route around a hook, and never edit `.claude/settings.json` to get past one.

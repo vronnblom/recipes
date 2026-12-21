@@ -60,11 +60,39 @@ You opened the site as a file. A link to a recipe is the address of its folder, 
 
 The Pages workflow builds and deploys on a push to `main`. Look at its latest run under Actions on GitHub. It deploys only when Pages is set to deploy from GitHub Actions, under Settings, Pages.
 
+## Shopping list
+
+### My list is gone
+
+The list is kept in the browser's local storage, on that device ([shopping list](../components/shopping-list.md#the-stored-list)). It is not on another device, in another browser or in a private window, and clearing the browser's data for the site removes it. Send yourself the link to move a list: [Use the shopping list](../guides/use-the-shopping-list.md#6-share-the-list).
+
+A preview on `localhost` and the published site keep separate lists.
+
+### The page says the list works only with scripts and storage
+
+The list is made in the browser, so it needs scripts. It is kept in the browser, so it needs storage for the site. A browser that blocks either shows this text, and no button that picks a recipe.
+
+### A link says its list can't be read
+
+The link was cut short on the way, or it was made by a newer version of the site than the one your browser has. Ask for the link again, and reload the page first. The list you already had is untouched. [The link](../components/shopping-list.md#the-link) says what a link holds.
+
+### An item I ticked off has come back unticked
+
+A tick lasts while a picked recipe uses the ingredient. Removing the last recipe that uses it drops the tick, and picking the recipe again starts it unticked.
+
+### The Node tests end with "Cannot find module", or run no test
+
+Node takes the test files, not their folder: `node --test tests/js/*.test.js`. Run it from the repository root, with Node 22 or later. Named a folder, Node fails with "Cannot find module". From another folder it finds no file and reports 0 tests.
+
 ## Claude Code hooks
 
 ### The Stop hook keeps sending me back
 
-It blocks while `docs_check.py --strict`, `recipe_check.py` or the tests fail. A docs warning blocks it too, as it fails CI. Run `/check` to see the whole output. It lets you stop after three blocked stops in a row, with a warning, even if you changed files in between. The count starts again when the checks pass or the user sends a new message.
+It blocks while `docs_check.py --strict`, `recipe_check.py`, the tests or the shopping list's Node tests fail. A docs warning blocks it too, as it fails CI. Run `/check` to see the whole output. It lets you stop after three blocked stops in a row, with a warning, even if you changed files in between. The count starts again when the checks pass or the user sends a new message.
+
+### The Stop hook says node is not installed
+
+The shopping list's tests need Node, and the hook can't run them without it. It tells you so and lets you stop. CI still runs them. Install Node 22 or later to run them yourself.
 
 ### The session start prints no tasks
 

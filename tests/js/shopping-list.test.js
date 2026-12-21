@@ -1,0 +1,341 @@
+// Tests of site/static/shopping-list.js, the module that adds up a shopping
+// list and reads and writes its stored form and its link (ADR 0008).
+// Run with Node's own test runner, which installs nothing:
+//     node --test tests/js/*.test.js
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+const list = require("../../site/static/shopping-list.js");
+
+// A data file as tools/build_site.py writes it, cut down. English shows dl
+// as ml here, as Russian does on the site.
+function data(changes) {
+  return Object.assign({
+    language: "en",
+    decimal_mark: ".",
+    sections: [{ id: "produce", name: "Fruit and vegetables" }, { id: "dairy", name: "Dairy" },
+               { id: "pantry", name: "Dry goods" }],
+    units: {
+      ml: { dimension: "volume", factor: 1, label: "ml" },
+      tsp: { dimension: "volume", factor: 5, label: "tsp" },
+      tbsp: { dimension: "volume", factor: 15, label: "tbsp" },
+      dl: { dimension: "volume", factor: 100, label: "dl" },
+      g: { dimension: "mass", factor: 1, label: "g" },
+      kg: { dimension: "mass", factor: 1000, label: "kg" },
+      pcs: { dimension: "count", factor: 1, label: "pcs" },
+    },
+    ingredients: {
+      milk: { name: "milk", section: "dairy", staple: false },
+      egg: { name: "eggs", section: "dairy", staple: false },
+      butter: { name: "butter", section: "dairy", staple: false },
+      flour: { name: "wheat flour", section: "pantry", staple: false },
+      onion: { name: "onion", section: "produce", staple: false },
+      jam: { name: "jam", section: "pantry", staple: false },
+      salt: { name: "salt", section: "pantry", staple: true },
+    },
+    recipes: {
+      pancakes: { title: "Pancakes", servings: 4, ingredients: [
+        { id: "flour", quantity: 2.5, unit: "dl" },
+        { id: "milk", quantity: 6, unit: "dl" },
+        { id: "egg", quantity: 3, unit: "pcs" },
+        { id: "butter", quantity: 2, unit: "tbsp" },
+        { id: "salt", quantity: 0.5, unit: "tsp" },
+        { id: "jam" },
+      ] },
+      soup: { title: "Onion soup", servings: 2, ingredients: [
+        { id: "onion", quantity: 4, unit: "pcs" },
+        { id: "milk", quantity: 2, unit: "dl" },
+        { id: "butter", quantity: 50, unit: "g" },
+        { id: "flour", quantity: 1, unit: "tbsp" },
+        { id: "salt", quantity: 1, unit: "tsp" },
+      ] },
+    },
+  }, changes);
+}
+
+function picked(...recipes) {
+  return recipes.reduce((state, [slug, servings]) => list.pick(state, slug, servings), list.empty());
+}
+
+// The items on the list as "name amount", by section.
+function shown(result) {
+  return result.sections.map((section) =>
+    [section.name, section.items.map((item) => (item.name + " " + item.amount).trim())]);
+}
+
+function item(result, id) {
+  for (const section of result.sections) {
+    for (const found of section.items) {
+      if (found.id === id) {
+        return found;
+      }
+    }
+  }
+  return null;
+}
+
+// Adding up ---------------------------------------------------------------------
+test("the same ingredient from two recipes appears once, with the amounts added", () => {
+  const result = list.addUp(data(), picked(["pancakes", 4], ["soup", 2]));
+  assert.equal(item(result, "milk").amount, "8 dl");
+  const milk = result.sections.flatMap((section) => section.items).filter((found) => found.id === "milk");
+  assert.equal(milk.length, 1);
+  assert.deepEqual(result.recipes, [{ slug: "pancakes", title: "Pancakes", servings: 4 },
+                                    { slug: "soup", title: "Onion soup", servings: 2 }]);
+});
+
+test("dl and tbsp add up, in the larger of the two units", () => {
+  // 2.5 dl and 1 tbsp are 265 ml.
+  const result = list.addUp(data(), picked(["pancakes", 4], ["soup", 2]));
+  assert.equal(item(result, "flour").amount, "2.65 dl");
+});
+
+test("tbsp and g stay apart: a quantity is never converted between two dimensions", () => {
+  // RF-20. The butter is 2 tbsp in one recipe and 50 g in the other.
+  const result = list.addUp(data(), picked(["pancakes", 4], ["soup", 2]));
+  assert.equal(item(result, "butter").amount, "2 tbsp + 50 g");
+});
+
+test("servings scale the amounts", () => {
+  const result = list.addUp(data(), picked(["pancakes", 6]));
+  assert.equal(item(result, "milk").amount, "9 dl");
+  assert.equal(item(result, "flour").amount, "3.75 dl");
+  assert.equal(item(result, "butter").amount, "3 tbsp");
+  // One recipe scaled and the other not, as D-5 asks.
+  const two = list.addUp(data(), picked(["pancakes", 8], ["soup", 2]));
+  assert.equal(item(two, "milk").amount, "14 dl");
+});
+
+test("the items come out grouped by store section, in the order of the shop", () => {
+  const result = list.addUp(data(), picked(["pancakes", 4], ["soup", 2]));
+  assert.deepEqual(shown(result), [
+    ["Fruit and vegetables", ["onion 4 pcs"]],
+    ["Dairy", ["butter 2 tbsp + 50 g", "eggs 3 pcs", "milk 8 dl"]],
+    ["Dry goods", ["jam", "wheat flour 2.65 dl"]],
+  ]);
+  // A section with nothing to buy is left out.
+  assert.deepEqual(shown(list.addUp(data(), picked(["soup", 2]))).map(([name]) => name),
+                   ["Fruit and vegetables", "Dairy", "Dry goods"]);
+  assert.deepEqual(shown(list.addUp(data(), list.empty())), []);
+});
+
+test("a staple is left off until the reader adds it", () => {
+  const state = picked(["pancakes", 4], ["soup", 2]);
+  const before = list.addUp(data(), state);
+  assert.equal(item(before, "salt"), null);
+  assert.deepEqual(before.off, [{ id: "salt", name: "salt", amount: "1.5 tsp", staple: true }]);
+  const after = list.addUp(data(), list.putOn(state, "salt"));
+  assert.equal(item(after, "salt").amount, "1.5 tsp");
+  assert.deepEqual(after.off, []);
+  // Removed again, it is back among what is left off.
+  const again = list.addUp(data(), list.remove(list.putOn(state, "salt"), "salt"));
+  assert.equal(item(again, "salt"), null);
+  assert.equal(again.off.length, 1);
+});
+
+test("an item the reader removes is left off, and can be put back", () => {
+  const state = list.remove(picked(["pancakes", 4]), "milk");
+  const result = list.addUp(data(), state);
+  assert.equal(item(result, "milk"), null);
+  assert.deepEqual(result.off.map((found) => [found.id, found.staple]), [["milk", false], ["salt", true]]);
+  assert.equal(item(list.addUp(data(), list.putOn(state, "milk")), "milk").amount, "6 dl");
+});
+
+test("an item can be ticked off, and stays on the list", () => {
+  const state = list.tick(picked(["pancakes", 4]), "egg", true);
+  const result = list.addUp(data(), state);
+  assert.equal(item(result, "egg").ticked, true);
+  assert.equal(item(result, "milk").ticked, false);
+  assert.equal(item(list.addUp(data(), list.tick(state, "egg", false)), "egg").ticked, false);
+});
+
+test("an ingredient with no quantity shows its name alone", () => {
+  // RF-15: the jam is served with the dish.
+  const result = list.addUp(data(), picked(["pancakes", 4]));
+  assert.equal(item(result, "jam").amount, "");
+});
+
+test("an amount is shown in the unit of the language, with its decimal mark", () => {
+  // RF-20 and RF-21: dl shown as ml, and a comma for the mark.
+  const shownAs = data({ decimal_mark: "," });
+  shownAs.units.dl.show_as = "ml";
+  const result = list.addUp(shownAs, picked(["pancakes", 4], ["soup", 2]));
+  assert.equal(item(result, "milk").amount, "800 ml");
+  assert.equal(item(result, "flour").amount, "265 ml");
+  assert.equal(item(list.addUp(data({ decimal_mark: "," }), picked(["pancakes", 6])), "flour").amount, "3,75 dl");
+});
+
+test("a count is rounded up to whole pieces", () => {
+  // Three eggs for four servings are 4.5 for six, and a shop sells whole eggs.
+  assert.equal(item(list.addUp(data(), picked(["pancakes", 6])), "egg").amount, "5 pcs");
+  assert.equal(item(list.addUp(data(), picked(["pancakes", 1])), "egg").amount, "1 pcs");
+  // A sum that is whole stays as it is, whatever the arithmetic leaves behind it.
+  const thirds = data();
+  thirds.recipes.soup.servings = 3;
+  thirds.recipes.soup.ingredients = [{ id: "onion", quantity: 1, unit: "pcs" }];
+  for (let servings = 1; servings <= 99; servings += 1) {
+    const whole = Math.ceil(servings / 3);
+    assert.equal(item(list.addUp(thirds, picked(["soup", servings])), "onion").amount, whole + " pcs", String(servings));
+  }
+});
+
+test("a number is written with at most two decimals and no trailing zero", () => {
+  // RF-21, as tools/build_site.py writes a number on a recipe page.
+  assert.equal(list.number(2.5, ","), "2,5");
+  assert.equal(list.number(2.5, "."), "2.5");
+  assert.equal(list.number(250, ","), "250");
+  assert.equal(list.number(1 / 3, ","), "0,33");
+  assert.equal(list.number(0.1 * 3 * 100, "."), "30");
+  assert.equal(list.number(1000, ","), "1000");
+});
+
+test("a recipe or an ingredient the site no longer has is skipped", () => {
+  const state = list.pick(picked(["pancakes", 4]), "gone", 2);
+  const less = data();
+  less.recipes.pancakes.ingredients.push({ id: "unknown", quantity: 1, unit: "dl" });
+  const result = list.addUp(less, state);
+  assert.deepEqual(result.recipes.map((recipe) => recipe.slug), ["pancakes"]);
+  assert.equal(item(result, "unknown"), null);
+});
+
+// Changing the list ----------------------------------------------------------------
+test("picking, changing the servings and dropping a recipe", () => {
+  let state = list.pick(list.empty(), "pancakes", 4);
+  assert.equal(list.servingsOf(state, "pancakes"), 4);
+  assert.equal(list.servingsOf(state, "soup"), null);
+  state = list.pick(state, "soup", 2);
+  // Picking a recipe again changes its servings and keeps its place.
+  state = list.pick(state, "pancakes", 8);
+  assert.deepEqual(state.recipes, [{ slug: "pancakes", servings: 8 }, { slug: "soup", servings: 2 }]);
+  state = list.drop(state, "pancakes");
+  assert.deepEqual(state.recipes, [{ slug: "soup", servings: 2 }]);
+  assert.equal(list.isEmpty(state), false);
+  assert.equal(list.isEmpty(list.drop(state, "soup")), true);
+});
+
+test("servings stay a whole number from 1 to the largest allowed", () => {
+  assert.equal(list.servingsOf(list.pick(list.empty(), "soup", 0), "soup"), 1);
+  assert.equal(list.servingsOf(list.pick(list.empty(), "soup", 2.4), "soup"), 2);
+  assert.equal(list.servingsOf(list.pick(list.empty(), "soup", 1000), "soup"), list.MAX_SERVINGS);
+  assert.deepEqual([0, 1, 2.4, 99, 100, NaN].map(list.wholeServings), [1, 1, 2, 99, 99, 1]);
+});
+
+test("a change returns a new list and leaves the old one as it was", () => {
+  const before = picked(["pancakes", 4]);
+  const copy = JSON.parse(JSON.stringify(before));
+  list.remove(list.tick(list.putOn(list.pick(before, "soup", 2), "salt"), "egg", true), "milk");
+  assert.deepEqual(before, copy);
+});
+
+test("tidying drops what the list no longer holds", () => {
+  let state = picked(["pancakes", 4], ["soup", 2], ["gone", 3]);
+  state = list.tick(list.remove(list.putOn(state, "salt"), "onion"), "egg", true);
+  state = list.putOn(state, "jam"); // not a staple, so there is nothing to remember
+  const tidy = list.tidy(list.drop(state, "soup"), data());
+  assert.deepEqual(tidy.recipes, [{ slug: "pancakes", servings: 4 }]);
+  // The onion was only in the soup. The salt and the eggs are in the pancakes too.
+  assert.deepEqual([tidy.staples, tidy.removed, tidy.ticked], [["salt"], [], ["egg"]]);
+  assert.equal(list.same(list.tidy(tidy, data()), tidy), true);
+});
+
+// The stored list --------------------------------------------------------------------
+test("the stored list carries its version and reads back the same", () => {
+  let state = picked(["pancakes", 6], ["soup", 2]);
+  state = list.tick(list.remove(list.putOn(state, "salt"), "milk"), "egg", true);
+  const text = list.stringify(state);
+  assert.equal(JSON.parse(text).v, list.VERSION);
+  assert.deepEqual(list.parse(text), state);
+  assert.deepEqual(JSON.parse(text), {
+    v: 1, recipes: [{ slug: "pancakes", servings: 6 }, { slug: "soup", servings: 2 }],
+    staples: ["salt"], removed: ["milk"], ticked: ["egg"],
+  });
+});
+
+test("a stored list that can't be read is an empty list", () => {
+  const cases = [null, "", "{", "[]", "7", '{"v":2,"recipes":[{"slug":"soup","servings":2}]}',
+                 '{"recipes":[{"slug":"soup","servings":2}]}', '{"v":1,"recipes":"soup"}'];
+  for (const text of cases) {
+    assert.deepEqual(list.parse(text), list.empty(), String(text));
+  }
+  // One bad entry does not lose the rest.
+  const text = '{"v":1,"recipes":[{"slug":"soup","servings":2},{"slug":"Not A Slug","servings":2},' +
+               '{"slug":"pancakes","servings":"many"},{"slug":"soup","servings":5}],"ticked":["egg",7,"egg","<b>"]}';
+  assert.deepEqual(list.parse(text), { v: 1, recipes: [{ slug: "soup", servings: 2 }], staples: [], removed: [],
+                                       ticked: ["egg"] });
+});
+
+// The link ---------------------------------------------------------------------------
+test("a link carries the whole list, with its version", () => {
+  let state = picked(["pancakes", 6], ["soup", 2]);
+  state = list.tick(list.remove(list.putOn(state, "salt"), "milk"), "egg", true);
+  const fragment = list.toFragment(state);
+  assert.equal(fragment, "list=1&r=pancakes.6,soup.2&s=salt&x=milk&t=egg");
+  assert.deepEqual(list.fromFragment("#" + fragment), { state });
+  assert.deepEqual(list.fromFragment(fragment), { state });
+  // What is empty is left out.
+  assert.equal(list.toFragment(picked(["soup", 2])), "list=1&r=soup.2");
+  assert.deepEqual(list.fromFragment("#list=1&r=soup.2"), { state: picked(["soup", 2]) });
+});
+
+test("a link survives what a messaging app does to it", () => {
+  // Commas and dots written as escapes.
+  assert.deepEqual(list.fromFragment("#list=1&r=pancakes%2E6%2Csoup.2&t=egg"),
+                   { state: list.tick(picked(["pancakes", 6], ["soup", 2]), "egg", true) });
+});
+
+test("a fragment that is not a list is left alone", () => {
+  for (const fragment of ["", "#", "#content", "#ingredients-heading", "#r=soup.2"]) {
+    assert.equal(list.fromFragment(fragment), null, fragment);
+  }
+});
+
+test("a link made by another version is refused, not misread", () => {
+  assert.deepEqual(list.fromFragment("#list=2&r=soup.2"), { error: "version" });
+  assert.deepEqual(list.fromFragment("#list=0&r=soup.2"), { error: "version" });
+  assert.deepEqual(list.fromFragment("#list=&r=soup.2"), { error: "version" });
+});
+
+test("a link that is cut short or changed is refused", () => {
+  const cases = ["#list=1&r=soup", "#list=1&r=soup.", "#list=1&r=soup.0", "#list=1&r=soup.2.5", "#list=1&r=Soup.2",
+                 "#list=1&r=soup.2,", "#list=1&r=soup.2&t=egg,,milk", "#list=1&r=soup.2&q=1", "#list=1&r=soup.2&r=soup.3",
+                 "#list=1&r=soup.2,soup.3", "#list=1&r=soup.2&t=<b>", "#list=1&r=soup.100", "#list=1&list=1&r=soup.2",
+                 "#list=1&r=soup.2&t=%"];
+  for (const fragment of cases) {
+    assert.deepEqual(list.fromFragment(fragment), { error: "format" }, fragment);
+  }
+  // A link to an empty list is a list all the same.
+  assert.deepEqual(list.fromFragment("#list=1"), { state: list.empty() });
+});
+
+test("two lists are the same whatever order their items were ticked in", () => {
+  const a = list.tick(list.tick(picked(["pancakes", 4]), "egg", true), "milk", true);
+  const b = list.tick(list.tick(picked(["pancakes", 4]), "milk", true), "egg", true);
+  assert.equal(list.same(a, b), true);
+  assert.equal(list.same(a, list.tick(a, "egg", false)), false);
+  assert.equal(list.same(a, list.pick(a, "pancakes", 5)), false);
+});
+
+// The list as text ---------------------------------------------------------------------
+test("the list as text names the recipes and what is left to buy, by section", () => {
+  let state = picked(["pancakes", 4], ["soup", 2]);
+  state = list.tick(list.remove(state, "jam"), "egg", true);
+  assert.equal(list.asText(data(), state, "Shopping list"), [
+    "Shopping list",
+    "Pancakes (4)",
+    "Onion soup (2)",
+    "",
+    "Fruit and vegetables",
+    "- Onion 4 pcs",
+    "",
+    "Dairy",
+    "- Butter 2 tbsp + 50 g",
+    "- Milk 8 dl",
+    "",
+    "Dry goods",
+    "- Wheat flour 2.65 dl",
+    "",
+  ].join("\n"));
+  assert.equal(list.asText(data(), list.empty(), "Shopping list"), "Shopping list\n");
+});

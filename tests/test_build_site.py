@@ -13,6 +13,7 @@ import io
 import json
 import re
 import shutil
+import subprocess
 import tomllib
 import unittest
 from html.parser import HTMLParser
@@ -29,6 +30,29 @@ TEXTS = "site/texts.toml"
 LANGUAGES = ("sv", "en")
 # The address ADR 0005 serves the site at. No link may leave its path.
 ADDRESS = "https://example.test/recipes/"
+NODE = shutil.which("node")
+# Adds up a built data file with the site's own script, as a reader's browser does.
+ADD_UP = """
+const list = require(process.argv[1]);
+const data = JSON.parse(require("fs").readFileSync(process.argv[2], "utf8"));
+const state = list.fromFragment(process.argv[3]).state;
+console.log(JSON.stringify(list.addUp(data, list.tidy(state, data))));
+"""
+
+
+def add_up(out: Path, language: str, fragment: str) -> dict:
+    """What the shopping list's script makes of a built data file and a shared link."""
+    proc = subprocess.run([NODE, "-e", ADD_UP, str(out / "static/shopping-list.js"),
+                           str(out / language / "shopping-list.json"), fragment],
+                          capture_output=True, text=True, encoding="utf-8")
+    if proc.returncode:
+        raise AssertionError(proc.stderr)
+    return json.loads(proc.stdout)
+
+
+def amounts(result: dict) -> dict[str, str]:
+    """Each item on an added-up list by its id, with its amount."""
+    return {item["id"]: item["amount"] for section in result["sections"] for item in section["items"]}
 
 
 def toml_texts(texts: dict[str, dict[str, str]], languages: tuple[str, ...]) -> str:
@@ -119,8 +143,8 @@ class BuildSiteTest(unittest.TestCase):
         files = sorted(p.relative_to(site.out).as_posix() for p in site.out.rglob("*") if p.is_file())
         self.assertEqual(files, sorted([
             build_site.MARKER, "index.html",
-            "sv/index.html", "sv/pannkakor/index.html", "sv/shopping-list.json",
-            "en/index.html", "en/pannkakor/index.html", "en/shopping-list.json",
+            "sv/index.html", "sv/pannkakor/index.html", "sv/shopping-list.html", "sv/shopping-list.json",
+            "en/index.html", "en/pannkakor/index.html", "en/shopping-list.html", "en/shopping-list.json",
             "photos/pannkakor/pannkakor.jpg",
             *(p.relative_to(ROOT / "site").as_posix() for p in (ROOT / "site/static").rglob("*") if p.is_file()),
         ]))
@@ -148,6 +172,10 @@ class BuildSiteTest(unittest.TestCase):
         self.assertEqual(index.link(hreflang="en")["href"], "../en/")
         # A link that changes the language says which one, so the script can remember it.
         self.assertEqual(recipe.link(hreflang="en")["data-language"], "en")
+        # The shopping list is one list in every language, so its switcher stays on it.
+        shopping = Page(site.page("sv/shopping-list.html"))
+        self.assertEqual(shopping.link(hreflang="en")["href"], "../en/shopping-list.html")
+        self.assertEqual(shopping.link(hreflang="sv")["aria-current"], "page")
 
     def test_the_start_page_offers_the_languages_in_their_order(self):
         site = self.built()
@@ -379,6 +407,79 @@ class BuildSiteTest(unittest.TestCase):
         self.assertNotIn("show_as", swedish["units"]["dl"])
         self.assertEqual(swedish["ingredients"]["milk"]["name"], "mjölk")
 
+    def test_the_data_file_is_what_the_shopping_list_script_reads(self):
+        # ADR 0008: the data file's shape, the build script and the script change together.
+        if not NODE:
+            self.skipTest("node is not installed")
+        site = self.built()
+        english = add_up(site.out, "en", "#list=1&r=pannkakor.8")
+        self.assertEqual(english["recipes"], [{"slug": "pannkakor", "title": "Pancakes", "servings": 8}])
+        # Twice the recipe's four servings, and dl shown as ml in English here (RF-20).
+        self.assertEqual(amounts(english), {"milk": "1200 ml", "wheat-flour": "500 ml"})
+        self.assertEqual([section["name"] for section in english["sections"]], ["Dairy", "Pantry"])
+        self.assertEqual(english["off"], [{"id": "salt", "name": "salt", "amount": "", "staple": True}])
+        swedish = add_up(site.out, "sv", "#list=1&r=pannkakor.4&s=salt")
+        self.assertEqual(amounts(swedish), {"milk": "6 dl", "wheat-flour": "2,5 dl", "salt": ""})
+
+    # The shopping list -------------------------------------------------------
+    def test_every_page_of_a_language_leads_to_the_shopping_list(self):
+        site = self.built()
+        for rel, href in (("en/index.html", "shopping-list.html"), ("en/pannkakor/index.html", "../shopping-list.html"),
+                          ("en/shopping-list.html", "shopping-list.html")):
+            page = Page(site.page(rel))
+            self.assertEqual(page.link(**{"class": "list-link"})["href"], href, rel)
+            # The script that adds up comes before the one that uses it.
+            scripts = [address.rsplit("/", 1)[-1] for tag, address, _ in page.links if tag == "script"]
+            self.assertEqual(scripts, ["language.js", "shopping-list.js", "shopping-list-page.js"], rel)
+        self.assertIn("Shopping list", Page(site.page("en/index.html")).text)
+        self.assertIn("Inköpslista", Page(site.page("sv/pannkakor/index.html")).text)
+        # The start page belongs to no language, and has no list.
+        self.assertNotIn("shopping-list", site.page("index.html"))
+
+    def test_a_recipe_can_be_picked_on_the_index_and_on_its_page(self):
+        site = self.built()
+        for rel in ("en/index.html", "en/pannkakor/index.html"):
+            page = Page(site.page(rel))
+            picks = [attrs for tag, attrs in page.tags if tag == "button" and "data-pick" in attrs]
+            self.assertEqual([(attrs["data-pick"], attrs["data-servings"]) for attrs in picks], [("pannkakor", "4")], rel)
+            # Without scripts there is no list, so the script is what shows the control.
+            boxes = [attrs for _, attrs in page.tags if "data-pick-box" in attrs]
+            self.assertEqual(["hidden" in attrs for attrs in boxes], [True], rel)
+            self.assertIn("Add to shopping list", page.text)
+            self.assertIn("Remove from shopping list", page.text)
+        # On its own page a recipe has a control for the servings too.
+        recipe = Page(site.page("en/pannkakor/index.html"))
+        steps = [attrs["data-step"] for tag, attrs in recipe.tags if tag == "button" and "data-step" in attrs]
+        self.assertEqual(steps, ["-1", "1"])
+        self.assertEqual([tag for tag, attrs in recipe.tags if "data-servings-shown" in attrs], ["output"])
+        self.assertEqual([tag for tag, attrs in Page(site.page("en/index.html")).tags if "data-step" in attrs], [])
+
+    def test_the_shopping_list_page_is_in_its_language(self):
+        site = self.built()
+        for language, title, words in (("sv", "Inköpslista · Recept", ("Att köpa", "Kopiera länken", "Töm listan")),
+                                       ("en", "Shopping list · Recipes", ("To buy", "Copy link", "Clear the list"))):
+            html = site.page(f"{language}/shopping-list.html")
+            page = Page(html)
+            self.assertIn(("html", {"lang": language}), page.tags)
+            self.assertIn(f"<title>{title}</title>", html)
+            for word in words:
+                self.assertIn(word, page.text)
+            # The page names its data file, which the build wrote beside it.
+            source = [attrs["data-list"] for _, attrs in page.tags if "data-list" in attrs]
+            self.assertEqual(source, ["shopping-list.json"])
+            self.assertTrue((site.out / language / source[0]).is_file())
+            # The link back to the recipes, for a list with nothing on it.
+            self.assertEqual(page.link(**{"class": "list-browse"})["href"], "./")
+
+    def test_a_text_of_the_shopping_list_is_escaped(self):
+        site = self.site
+        site.replace(TEXTS, 'en = "Copy link"', 'en = "Copy <b>link</b> & \\"more\\""')
+        site.replace(TEXTS, 'en = "Remove"', 'en = "Remove\\" onclick=\\"alert(1)"')
+        self.built()
+        html = site.page("en/shopping-list.html")
+        self.assertIn("Copy &lt;b&gt;link&lt;/b&gt; &amp; &quot;more&quot;", html)
+        self.assertNotIn('onclick="alert', html)
+
     # The output folder ------------------------------------------------------
     def test_a_rebuild_drops_the_page_of_a_recipe_that_is_gone(self):
         site = self.built()
@@ -406,7 +507,7 @@ class BuildSiteTest(unittest.TestCase):
 
     def test_output_is_summarised(self):
         code, output = self.site.build()
-        self.assertEqual((code, output), (0, "build_site: OK (5 page(s), 1 recipe(s), 2 language(s)) in _site/\n"))
+        self.assertEqual((code, output), (0, "build_site: OK (7 page(s), 1 recipe(s), 2 language(s)) in _site/\n"))
 
     def test_internal_error_exits_2(self):
         err = io.StringIO()
@@ -431,12 +532,30 @@ class RepositoryTest(unittest.TestCase):
         self.assertGreaterEqual(len(slugs), 3)
         for language in languages:
             self.assertTrue((tree.root / language / "index.html").is_file())
+            self.assertTrue((tree.root / language / "shopping-list.html").is_file())
             for slug in slugs:
                 self.assertTrue((tree.root / language / slug / "index.html").is_file(), f"{language}/{slug}")
         self.assertEqual(build_site.broken_links(tree.root), [])
         # RF-20 on the site's own catalogue: Russian shows dl as ml.
         self.assertIn("600 мл", Page((tree.root / "ru/pannkakor/index.html").read_text(encoding="utf-8")).text)
         self.assertIn("6 dl", Page((tree.root / "sv/pannkakor/index.html").read_text(encoding="utf-8")).text)
+
+    def test_the_repository_adds_up(self):
+        # Two of the site's own recipes, one at twice its servings, in a language that shows dl as ml.
+        if not NODE:
+            self.skipTest("node is not installed")
+        tree = Tree()
+        self.addCleanup(tree.close)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(build_site.main(["--root", str(ROOT), "--out", str(tree.root)]), 0)
+        russian = amounts(add_up(tree.root, "ru", "#list=1&r=artsoppa.6,lohikeitto.8"))
+        # Two onions in the pea soup, and one in the salmon soup for four.
+        self.assertEqual(russian["onion"], "4 шт.")
+        self.assertEqual(russian["whipping-cream"], "400 мл")
+        self.assertNotIn("salt", russian)
+        swedish = amounts(add_up(tree.root, "sv", "#list=1&r=artsoppa.6,lohikeitto.8&s=salt"))
+        self.assertEqual(swedish["whipping-cream"], "4 dl")
+        self.assertEqual(swedish["salt"], "4 tsk")
 
     def test_the_output_folder_is_ignored_and_is_what_pages_uploads(self):
         # ADR 0006: the output folder, .gitignore and the Pages workflow change together.

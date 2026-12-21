@@ -1,0 +1,150 @@
+<!-- last_reviewed: 2026-12-21; review_every: 180 -->
+# Shopping list
+
+The shopping list turns the recipes a reader picks into one list of items to buy ([ADR 0008](../adr/0008-the-shopping-list-lives-in-the-browser-with.md)). It runs in the reader's browser, from the data file the [build script](build-script.md#the-data-file) writes. The list is kept in that browser and leaves it only when the reader shares it. The scripts must never call a service on another host, and never put the list where a server sees it. [Use the shopping list](../guides/use-the-shopping-list.md) is the guide for readers.
+
+## How it works
+
+```text
+an index or a recipe page ──► the button picks the recipe ──► local storage, under recipes.list
+                                                                        │
+<language>/shopping-list.html ◄─────────────────────────────────────────┤
+        │                                                               │
+        ├─ fetches <language>/shopping-list.json, the data file         │
+        ├─ adds up the picked recipes: shopping-list.js                 │
+        └─ shows the list, and writes every change back ────────────────┘
+```
+
+Two scripts do the work, and every page of a language loads both:
+
+- **`shopping-list.js` is the list without the page.** It holds what a list is, how it adds up, and how it is stored, put in a link and written as text. It never touches the document or the browser's storage, so Node tests all of it.
+- **`shopping-list-page.js` is the part a reader sees.** It shows the buttons, keeps the count in the header, draws the list's page and reads and writes local storage. No test runs it.
+
+The page's words are not in the scripts. The build writes each [site text](build-script.md#the-sites-own-texts) into the page, and the repeated parts (a picked recipe, a store section, an item) as `<template>` elements. The script copies a template and fills in a name or an amount as text, never as markup.
+
+Without scripts, or with storage switched off, there is no list. The buttons stay hidden, and the list's page says why.
+
+## Adding up
+
+`addUp(data, state)` makes the list from the data file and the reader's choices:
+
+- **An ingredient appears once,** by its catalogue id, however many recipes use it.
+- **Servings scale a recipe.** Each quantity is multiplied by the servings the reader chose, divided by the recipe's own.
+- **Quantities add up within a dimension,** by the units' factors: 2.5 dl and 1 tbsp are 265 ml.
+- **They are never converted between two dimensions** (RF-20). Butter written as 2 tbsp in one recipe and 50 g in another is shown as `2 tbsp + 50 g`.
+- **A sum is shown in the unit the recipes wrote it in.** When they wrote it in two, it is shown in the larger: `2.65 dl`. Where the language shows that unit as another, it is converted, as on a recipe page (RF-20).
+- **A number is written as on a recipe page** (RF-21). `number()` in the script and in `tools/build_site.py` write the same.
+- **A count is rounded up to whole pieces.** Three eggs for four servings are five eggs for six.
+- **An ingredient with no quantity shows its name alone** (RF-15).
+- **A line shows the name first, then the amount** (RF-18).
+- **The items are grouped by store section,** in the order of `catalogue/sections.toml` (RF-4), and sorted by name inside a section.
+
+Two kinds of item are left off the list, and shown under it with a button that adds them:
+
+- a staple, until the reader adds it;
+- an item the reader removed.
+
+The list's page tidies the list before it draws it. It drops a recipe the site no longer has. It also drops a tick, a removal or an added staple for an ingredient that no picked recipe uses. So a tick does not come back with the next recipe that uses the ingredient.
+
+## The stored list
+
+The list is kept in the browser's local storage, under `recipes.list`, as JSON:
+
+| Key | Holds |
+|---|---|
+| `v` | The version of the format: `1` |
+| `recipes` | The picked recipes in the order they were picked, each with its `slug` and its `servings` |
+| `staples` | The ids of the staples the reader added |
+| `removed` | The ids of the items the reader removed |
+| `ticked` | The ids of the items the reader ticked off |
+
+```json
+{"v":1,"recipes":[{"slug":"artsoppa","servings":6},{"slug":"pannkakor","servings":4}],"staples":["salt"],"removed":["milk"],"ticked":["egg"]}
+```
+
+Servings are a whole number from 1 to 99. A slug and an id have the form the [recipe format](../reference/recipe-format.md#ids-and-texts) gives them, and an entry in any other form is dropped. Text that is not a list, and a list of another version, read as an empty list.
+
+The list holds no name and no amount. Those come from the data file each time, in the language of the page. So one list is the same list in every language, and a corrected recipe corrects the list.
+
+## The link
+
+A shared link is the address of the list's page with the list in its fragment:
+
+```text
+https://vronnblom.github.io/recipes/sv/shopping-list.html#list=1&r=artsoppa.6,pannkakor.4&s=salt&x=milk&t=egg
+```
+
+| Key | Holds |
+|---|---|
+| `list` | The version of the format: `1`. A fragment without it is not a list. |
+| `r` | The recipes, as `slug.servings`, joined by commas |
+| `s` | The staples the reader added, joined by commas |
+| `x` | The items the reader removed |
+| `t` | The items the reader ticked off |
+
+A key with nothing to hold is left out. The list is in the fragment because a browser never sends the fragment to the server.
+
+`fromFragment()` reads a link whole or not at all:
+
+- **Another version is refused.** The page says that the link can't be read, and the reader's own list stays.
+- **A link that is cut short or changed is refused** in the same way: a key the format does not have, a key that appears twice, an entry that is not in the form above.
+
+What opening a link does depends on the reader's own list:
+
+- **They have none, or the same one:** the link's list becomes theirs.
+- **They have another:** the page asks. They use the list from the link, or keep their own. Until they choose, the language switcher carries the link, so that choosing a language first does not lose it.
+
+Then the page takes the list out of its address. A link gives a copy: the two lists do not stay in step.
+
+## The list as text
+
+`asText()` writes the list for pasting into a message or a note. It names each recipe with its servings, then what is still to buy, by store section. It leaves out what is ticked off. Nothing reads the text back, so it carries no version.
+
+## Changing a format
+
+The stored list and the link each carry the version, `VERSION` in `shopping-list.js`.
+
+- **Raise it** when either changes shape: a key is added, removed or renamed, or what a value means changes.
+- **The new version reads the old one, or refuses it.** It never misreads it. A reader has lists in storage and links in old messages.
+- **A test holds each case.** `tests/js/shopping-list.test.js` reads a list and a link of the current version, and refuses another.
+- **A catalogue id and a slug never change** ([recipe format](../reference/recipe-format.md#ids-and-texts)). A list names both. One that names an id the site no longer has skips it.
+
+## Settings
+
+These are constants in `shopping-list.js`. No file sets them.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `VERSION` | `1` | The version of the stored list and of the link |
+| `STORAGE_KEY` | `recipes.list` | Where the list is kept in local storage. The start page's script keeps the language under `recipes.language`. |
+| `MAX_SERVINGS` | `99` | The most servings a recipe on the list may have |
+
+## Files
+
+| Path | What |
+|---|---|
+| `site/static/shopping-list.js` | The list without the page: adding up, the stored list, the link and the text |
+| `site/static/shopping-list-page.js` | The buttons, the count in the header and the list's page |
+| `site/templates/list.html` | The list's page, with its texts and its `<template>` elements |
+| `site/templates/pick.html` | The button that picks a recipe, on an index and on a recipe page |
+| `site/templates/stepper.html` | The control that sets a recipe's servings |
+| `tests/js/shopping-list.test.js` | The Node tests of `shopping-list.js` |
+| `tests/test_build_site.py` | The list's page as the build writes it, and the script run on the built data file |
+
+Run the Node tests from the repository root. They use Node's own test runner and install nothing:
+
+```bash
+node --test tests/js/*.test.js
+```
+
+## Pitfalls
+
+- **The data file and the script change together** (ADR 0008). `test_the_data_file_is_what_the_shopping_list_script_reads` adds up a built data file with the script, and fails when one moves without the other.
+- **No test runs `shopping-list-page.js`.** Check the list in a browser when you change it, a template or the stylesheet: [Preview the site](../guides/preview-the-site.md#5-check-the-shopping-list).
+- **The script and a template name the same attributes.** The script finds its parts by `data-` attributes, such as `data-pick` and `data-list-template`. Rename one in both places. A part the script can't find stops the script.
+- **A part that is `hidden` must stay out of sight.** The stylesheet has a rule for `[hidden]` that beats a class's `display`. Without it the buttons show before the script runs, and without scripts.
+- **The script makes two addresses the build can't check:** the data file's, which the page names in `data-list`, and a recipe's, which is its slug and a `/`. The [link check](build-script.md#links) reads only `href` and `src` in the built pages.
+- **Copying needs a page served over https, or from `localhost`.** Elsewhere the browser refuses, and the page shows the text to copy by hand.
+- **A new word on the list's page is a site text.** Add it to `site/texts.toml` and to `list.html`: the build fills every text whose key starts with `list_`. Never write a word in a script.
+- **The list is sorted by the browser's rules for the page's language,** not by letter code as the [index](build-script.md#pitfalls) is. So the two can order the same names differently.
+- **A sum in two units is rounded to two decimals of the larger.** 1 l and 1 tsp are shown as `1.01 l`. That is close enough to shop by, and not to cook by.

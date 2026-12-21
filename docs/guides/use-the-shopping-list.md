@@ -1,0 +1,52 @@
+# Use the shopping list
+
+Get one list of what to buy for the recipes you want to cook, tick it off in the shop, and send it to someone else. This guide is for a reader of the site. You need a browser with scripts switched on, and nothing else: no account and no app. How the list works inside is on the [shopping list](../components/shopping-list.md) page.
+
+## 1. Pick the recipes
+
+Open the site in your language. On the index, choose **Add to shopping list** on each recipe you want. The **Shopping list** link at the top shows how many recipes you have picked.
+
+You can also pick a recipe on its own page, under its title.
+
+## 2. Set the servings
+
+A recipe's own page has the buttons **−** and **+** beside the button that picks it. Set the servings you will cook, then add the recipe. A recipe you add from the index comes with the servings it is written for.
+
+You can change the servings later, on the list.
+
+## 3. Open the list
+
+Choose **Shopping list** at the top of any page. The page shows:
+
+1. **Recipes:** what you picked, each with its servings and a button that removes it.
+2. **To buy:** every ingredient once, with the amounts added up, grouped by store section in the order of a shop.
+3. **Left off the list:** what the recipes use and you are not asked to buy.
+
+An ingredient that two recipes measure in different ways shows both amounts, such as `2 tbsp + 50 g`. A count is rounded up to whole pieces.
+
+## 4. Add what you lack, and remove what you have
+
+Staples such as salt and water are left off the list at first. Choose **Add** beside a staple under **Left off the list** when you are out of it.
+
+Choose **×** beside an item you already have at home. It moves to **Left off the list**, where **Add** puts it back.
+
+## 5. Tick off what you buy
+
+In the shop, tap an item to tick it off. It stays on the list, crossed out, so you can untick it.
+
+The list is kept in your browser, on that device. It is still there when you close the page and come back, and you can read the whole site in another language without losing it. It is not there in another browser or on another device: see the next step. Clearing the browser's data for the site removes it.
+
+## 6. Share the list
+
+- **Copy link** copies a link that carries the whole list: the recipes, the servings and what is ticked off. Send it to someone, or to your own phone.
+- **Copy as text** copies the list as plain text, for a message or a note. It leaves out what is ticked off.
+
+Whoever opens the link gets a copy of the list in their own browser. The two lists do not stay in step: after a change, send the link again.
+
+When you open a link and already have a list of your own, the page asks which one you want. **Use the list from the link** replaces your own list. **Keep my own list** leaves it as it is.
+
+## 7. Start again
+
+**Clear the list** removes every recipe, after asking once. Removing the recipes one by one does the same.
+
+When something goes wrong, see [troubleshooting](../operations/troubleshooting.md#shopping-list).

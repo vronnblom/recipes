@@ -1,0 +1,368 @@
+// The shopping list on a page: the buttons that pick a recipe, the count in
+// the header and the list's own page. What a list is and how it adds up is
+// in shopping-list.js, which Node tests. Nothing tests this file but a
+// reader's browser, so it holds as little as it can.
+//
+// The list is kept in this browser's local storage and goes nowhere else
+// (ADR 0008). Every word on the page comes from the page itself, which the
+// build wrote: this script copies the page's <template> elements and fills
+// in names and amounts as text, never as markup.
+(function () {
+  "use strict";
+
+  var list = window.ShoppingList;
+  if (!list) {
+    return;
+  }
+
+  function each(selector, action, root) {
+    Array.prototype.forEach.call((root || document).querySelectorAll(selector), action);
+  }
+
+  function read() {
+    return list.parse(window.localStorage.getItem(list.STORAGE_KEY));
+  }
+
+  var state;
+  try {
+    // Storage can be switched off. Then there is no list: the buttons stay
+    // hidden, and the list's page keeps the text that says why.
+    window.localStorage.setItem("recipes.probe", "1");
+    window.localStorage.removeItem("recipes.probe");
+    state = read();
+  } catch (error) {
+    return;
+  }
+
+  var page = document.querySelector("[data-list]");
+  var data = null; // The data file, once the list's page has fetched it.
+  var linked = null; // A list from a link, while the reader decides about it.
+  var focusNext = null; // The control to focus after the list is drawn again.
+
+  function store(next) {
+    state = next;
+    try {
+      window.localStorage.setItem(list.STORAGE_KEY, list.stringify(state));
+    } catch (error) {
+      // Storage is full. The list still works until the page is left.
+    }
+  }
+
+  function change(next) {
+    store(next);
+    draw();
+  }
+
+  // Every page -----------------------------------------------------------------
+  function drawCount() {
+    each("[data-list-count]", function (count) {
+      count.textContent = String(state.recipes.length);
+      count.hidden = state.recipes.length === 0;
+    });
+  }
+
+  function drawPicks() {
+    each("[data-pick-box]", function (box) {
+      var servings = list.servingsOf(state, box.getAttribute("data-recipe"));
+      var picked = servings !== null;
+      each("[data-when]", function (label) {
+        label.hidden = (label.getAttribute("data-when") === "on") !== picked;
+      }, box);
+      box.classList.toggle("picked", picked);
+      if (picked) {
+        each("[data-servings-shown]", function (shown) {
+          shown.textContent = String(servings);
+        }, box);
+      }
+      box.hidden = false;
+    });
+  }
+
+  // The list's page --------------------------------------------------------------
+  function stamp(name) {
+    return document.querySelector('template[data-list-template="' + name + '"]').content.firstElementChild.cloneNode(true);
+  }
+
+  function part(root, name) {
+    return root.querySelector("[data-" + name + "]");
+  }
+
+  function notice(name, shown) {
+    part(page, 'notice="' + name + '"').hidden = !shown;
+  }
+
+  function fillItem(row, item) {
+    part(row, "name").textContent = item.name;
+    part(row, "amount").textContent = item.amount;
+  }
+
+  function drawList() {
+    // What the list no longer holds goes first, so a link carries none of it.
+    var tidy = list.tidy(state, data);
+    if (!list.same(tidy, state)) {
+      store(tidy);
+    }
+    var result = list.addUp(data, state);
+    var focused = focusNext || (document.activeElement && document.activeElement.getAttribute("data-key"));
+    var hadFocus = page.contains(document.activeElement);
+    focusNext = null;
+
+    var recipes = part(page, "list-recipes");
+    recipes.textContent = "";
+    result.recipes.forEach(function (recipe) {
+      var row = stamp("recipe");
+      row.setAttribute("data-recipe", recipe.slug);
+      var title = part(row, "title");
+      title.textContent = recipe.title;
+      // The recipe's page is a folder beside this page.
+      title.href = recipe.slug + "/";
+      part(row, "servings-shown").textContent = String(recipe.servings);
+      each("[data-step]", function (button) {
+        button.setAttribute("data-key", "step:" + button.getAttribute("data-step") + ":" + recipe.slug);
+      }, row);
+      part(row, 'action="drop"').setAttribute("data-key", "drop:" + recipe.slug);
+      recipes.appendChild(row);
+    });
+
+    var sections = part(page, "list-sections");
+    sections.textContent = "";
+    result.sections.forEach(function (section) {
+      var block = stamp("section");
+      part(block, "name").textContent = section.name;
+      section.items.forEach(function (item) {
+        var row = stamp("item");
+        row.setAttribute("data-id", item.id);
+        row.classList.toggle("ticked", item.ticked);
+        fillItem(row, item);
+        var box = part(row, "tick");
+        box.checked = item.ticked;
+        box.setAttribute("data-key", "tick:" + item.id);
+        var remove = part(row, 'action="remove"');
+        remove.setAttribute("aria-label", remove.getAttribute("data-label") + ": " + item.name);
+        remove.title = remove.getAttribute("data-label");
+        remove.setAttribute("data-key", "remove:" + item.id);
+        part(block, "items").appendChild(row);
+      });
+      sections.appendChild(block);
+    });
+
+    var off = part(page, "list-off-items");
+    off.textContent = "";
+    result.off.forEach(function (item) {
+      var row = stamp("off");
+      row.setAttribute("data-id", item.id);
+      fillItem(row, item);
+      part(row, 'action="put-on"').setAttribute("data-key", "put-on:" + item.id);
+      off.appendChild(row);
+    });
+
+    part(page, "list-empty").hidden = result.recipes.length > 0;
+    part(page, "list-items").hidden = result.sections.length === 0;
+    part(page, "list-off").hidden = result.off.length === 0;
+    part(page, "list-actions").hidden = result.recipes.length === 0;
+
+    // The list was drawn again from nothing, so the control the reader was
+    // on is a new element. Without this a keyboard would start from the top.
+    if (focused || hadFocus) {
+      var again = null;
+      each("[data-key]", function (control) {
+        if (control.getAttribute("data-key") === focused) {
+          again = control;
+        }
+      }, page);
+      // A control in a part that is now hidden can't take the focus.
+      (again && !again.closest("[hidden]") ? again : page).focus();
+    }
+  }
+
+  function draw() {
+    if (page && data) {
+      drawList(); // First, because it drops a recipe the site no longer has.
+    }
+    drawCount();
+    drawPicks();
+  }
+
+  // A link that carries a list (ADR 0008). It becomes the reader's list at
+  // once when they have none. When they have one, they choose: opening a
+  // link must not lose a list.
+  function forgetLink() {
+    linked = null;
+    notice("link", false);
+    each("a[data-language]", function (link) {
+      link.hash = "";
+    });
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+
+  function readLink() {
+    var found = list.fromFragment(window.location.hash);
+    if (!found) {
+      return;
+    }
+    notice("unreadable", Boolean(found.error));
+    if (found.error) {
+      return;
+    }
+    if (list.isEmpty(state) || list.same(state, found.state)) {
+      store(found.state);
+      forgetLink();
+      return;
+    }
+    linked = found.state;
+    notice("link", true);
+    // The other languages' pages get the link too, so that choosing a
+    // language before choosing a list does not lose the list.
+    each("a[data-language]", function (link) {
+      link.hash = window.location.hash;
+    });
+  }
+
+  function copy(text) {
+    var status = part(page, "list-status");
+    var manual = part(page, "list-manual");
+    function byHand() {
+      // The browser refused, as it does on a page that is not served over
+      // https. The reader gets the text to copy themselves.
+      status.textContent = status.getAttribute("data-manual");
+      manual.value = text;
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+    }
+    status.textContent = "";
+    manual.hidden = true;
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      byHand();
+      return;
+    }
+    navigator.clipboard.writeText(text).then(function () {
+      status.textContent = status.getAttribute("data-copied");
+    }, byHand);
+  }
+
+  function linkTo(shared) {
+    var url = new URL(window.location.href);
+    // In the fragment, which a browser never sends to the server.
+    url.hash = list.toFragment(shared);
+    return url.href;
+  }
+
+  var actions = {
+    "drop": function (target) {
+      change(list.drop(state, target.closest("[data-recipe]").getAttribute("data-recipe")));
+    },
+    "remove": function (target) {
+      var id = target.closest("[data-id]").getAttribute("data-id");
+      focusNext = "put-on:" + id;
+      change(list.remove(state, id));
+    },
+    "put-on": function (target) {
+      var id = target.closest("[data-id]").getAttribute("data-id");
+      focusNext = "tick:" + id;
+      change(list.putOn(state, id));
+    },
+    "use-link": function () {
+      var next = linked;
+      forgetLink();
+      change(next);
+    },
+    "keep-own": function () {
+      forgetLink();
+    },
+    "copy-link": function () {
+      copy(linkTo(state));
+    },
+    "copy-text": function () {
+      copy(list.asText(data, state, document.querySelector("h1").textContent));
+    },
+    "clear": function (target) {
+      if (window.confirm(target.getAttribute("data-confirm"))) {
+        change(list.empty());
+      }
+    },
+  };
+
+  // Clicks -----------------------------------------------------------------------
+  document.addEventListener("click", function (event) {
+    var target = event.target.closest ? event.target.closest("[data-pick], [data-step], [data-action]") : null;
+    if (!target) {
+      return;
+    }
+    if (target.hasAttribute("data-action")) {
+      if (data || target.closest("[data-notice]")) {
+        actions[target.getAttribute("data-action")](target);
+      }
+      return;
+    }
+    var holder = target.closest("[data-recipe]");
+    var slug = holder.getAttribute("data-recipe");
+    var shown = part(holder, "servings-shown");
+    if (target.hasAttribute("data-step")) {
+      var wanted = list.wholeServings(Number(shown.textContent) + Number(target.getAttribute("data-step")));
+      shown.textContent = String(wanted);
+      if (list.servingsOf(state, slug) !== null) {
+        change(list.pick(state, slug, wanted));
+      }
+      return;
+    }
+    if (list.servingsOf(state, slug) !== null) {
+      change(list.drop(state, slug));
+    } else {
+      // A recipe page has a control for the servings. A card on an index has not.
+      change(list.pick(state, slug, shown ? Number(shown.textContent) : Number(target.getAttribute("data-servings"))));
+    }
+  });
+
+  document.addEventListener("change", function (event) {
+    if (event.target.hasAttribute && event.target.hasAttribute("data-tick")) {
+      change(list.tick(state, event.target.closest("[data-id]").getAttribute("data-id"), event.target.checked));
+    }
+  });
+
+  // Another tab changed the list, or the reader came back to this page with
+  // the Back button, which shows the page as it was when they left it.
+  function reread() {
+    try {
+      state = read();
+    } catch (error) {
+      return;
+    }
+    draw();
+  }
+  window.addEventListener("storage", function (event) {
+    if (event.key === list.STORAGE_KEY || event.key === null) {
+      reread();
+    }
+  });
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) {
+      reread();
+    }
+  });
+
+  if (page) {
+    part(document, "list-unavailable").hidden = true;
+    page.hidden = false;
+    // So that the page can take the focus when the control that had it is gone.
+    page.tabIndex = -1;
+    readLink();
+    window.addEventListener("hashchange", function () {
+      readLink();
+      draw();
+    });
+    window.fetch(page.getAttribute("data-list")).then(function (response) {
+      if (!response.ok) {
+        throw new Error(String(response.status));
+      }
+      return response.json();
+    }).then(function (loaded) {
+      data = loaded;
+      draw();
+    }, function () {
+      // No connection, or no data file. A mistake in draw() is not caught here.
+      notice("failed", true);
+    });
+  }
+  draw();
+})();

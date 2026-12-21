@@ -14,8 +14,10 @@ ADR1 = "docs/adr/0001-record-architecture-decisions.md"
 
 
 class HookFixture(Fixture):
-    def hook(self, name: str, payload: dict) -> subprocess.CompletedProcess:
+    def hook(self, name: str, payload: dict, path: str | None = None) -> subprocess.CompletedProcess:
         env = dict(os.environ, CLAUDE_PROJECT_DIR=str(self.root))
+        if path is not None:
+            env["PATH"] = path
         return subprocess.run([sys.executable, str(self.root / ".claude/hooks" / name)],
                               input=json.dumps(payload), capture_output=True, text=True, env=env, cwd=self.root)
 
@@ -171,15 +173,17 @@ class StopCheckTest(unittest.TestCase):
             if name.endswith(".py"):
                 self.f.delete(f"tests/{name}")
         self.f.write("tests/test_ok.py", "import unittest\n\nclass T(unittest.TestCase):\n    def test_ok(self):\n        pass\n")
+        # The same for the shopping list's tests, which need Node. The cases that are about them put one back.
+        shutil.rmtree(self.f.path("tests/js"))
 
     def tearDown(self):
         self.f.close()
 
-    def stop(self, again: bool | None = None) -> dict:
+    def stop(self, again: bool | None = None, path: str | None = None) -> dict:
         payload = {"hook_event_name": "Stop"}
         if again is not None:
             payload["stop_hook_active"] = again
-        proc = self.f.hook("stop_check.py", payload)
+        proc = self.f.hook("stop_check.py", payload, path)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         return json.loads(proc.stdout) if proc.stdout.strip() else {}
 
@@ -223,6 +227,33 @@ class StopCheckTest(unittest.TestCase):
         self.assertEqual(out.get("decision"), "block", out)
         self.assertIn("$ tools/recipe_check.py", out["reason"])
         self.assertIn("recipes/notes.txt:1: only recipe folders belong in recipes/", out["reason"])
+
+    def test_a_failing_test_of_the_shopping_list_blocks(self):
+        if not shutil.which("node"):
+            self.skipTest("node is not installed")
+        self.f.write("tests/js/ok.test.js", 'require("node:test")("fine", () => {});\n')
+        self.assertEqual(self.stop(), {})
+        self.f.write("tests/js/broken.test.js", 'require("node:test")("broken", () => { throw new Error("planted"); });\n')
+        out = self.stop()
+        self.assertEqual(out.get("decision"), "block", out)
+        self.assertIn("$ node --test tests/js/broken.test.js tests/js/ok.test.js", out["reason"])
+        self.assertIn("planted", out["reason"])
+
+    def test_without_node_the_stop_goes_through_with_a_warning(self):
+        # The hook can't install Node. It says what did not run, and CI runs it.
+        self.f.write("tests/js/broken.test.js", 'require("node:test")("broken", () => { throw new Error("planted"); });\n')
+        tools = self.f.root.parent / "bin"
+        tools.mkdir()
+        (tools / "git").symlink_to(shutil.which("git"))
+        out = self.stop(path=str(tools))
+        self.assertNotIn("decision", out)
+        self.assertIn("node is not installed", out["systemMessage"])
+        # A failure elsewhere still blocks, and the warning comes with it.
+        self.f.append("docs/glossary.md", "\nSee [x](missing.md).\n")
+        out = self.stop(path=str(tools))
+        self.assertEqual(out.get("decision"), "block", out)
+        self.assertIn("link target does not exist", out["reason"])
+        self.assertIn("node is not installed", out["reason"])
 
     def test_warnings_block_as_in_ci(self):
         # The same --strict check as CI: a page overdue for review is a warning there.
