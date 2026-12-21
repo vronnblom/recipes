@@ -99,7 +99,7 @@ The units a recipe may use. The docs checker fails on a unit in `catalogue/units
 - **RF-9.** `recipes/` MUST hold only recipe folders. A recipe's folder MUST hold its `recipe.toml` and the photos that file lists, and nothing else. Anything else would be source material, which is never committed ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)).
 - **RF-10.** `original_language` MUST be a site language. `servings`, `active_minutes` and `total_minutes` MUST be whole numbers above zero. `active_minutes` MUST NOT be more than `total_minutes`.
 - **RF-11.** Each tag MUST be an id in `tags.toml`, and MUST NOT appear twice.
-- **RF-12.** `source` MUST have a `kind` from the table below, with the fields that kind needs and no others. A field MUST NOT be empty. `url` MUST be one web address that starts with `http://` or `https://`, with no space in it.
+- **RF-12.** `source` MUST have a `kind` from the table below, with the fields that kind needs and no others. A field MUST NOT be empty. `url` MUST be one web address that starts with `http://` or `https://` and names a host, with no space in it.
 
   | `kind` | For | Needs | May have |
   |---|---|---|---|
