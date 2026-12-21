@@ -33,6 +33,33 @@ It walks the folders under `recipes/` on the disk, so a file that git ignores co
 
 The id names the requirement the file breaks. Look it up in the [recipe format](../reference/recipe-format.md).
 
+## Build script
+
+### It ends with "nothing built"
+
+Each line above that one names a problem, and the output folder is as it was before.
+
+- A line that ends with an id such as `(RF-14)` is the recipe checker's. Fix the recipe file or the catalogue.
+- A line that starts with `site/texts.toml` names a site text that lacks a language, or a key the [build script](../components/build-script.md#the-sites-own-texts) does not know.
+- A line that starts with `site/templates/` names a template that is missing, or one with a `$name` the build script does not fill. Write `$$` for a dollar sign.
+- A line that starts with a page, such as `sv/index.html`, names a link in a template that would break on the published site. [Links](../components/build-script.md#links) says what a link may be.
+
+### It ends with "internal error"
+
+Exit code 2 means the build script itself failed, not your recipe. Report the bug with the message.
+
+### It says the folder holds files this script did not write
+
+The build empties its output folder first, so it refuses a folder it did not write itself. Name another folder with `--out`, or empty the folder yourself.
+
+### A link opens a list of files instead of a page
+
+You opened the site as a file. A link to a recipe is the address of its folder, and only a web server answers that with the page inside: [Preview the site](../guides/preview-the-site.md#2-serve-it).
+
+### The published site is not updated after a merge
+
+The Pages workflow builds and deploys on a push to `main`. Look at its latest run under Actions on GitHub. It deploys only when Pages is set to deploy from GitHub Actions, under Settings, Pages.
+
 ## Claude Code hooks
 
 ### The Stop hook keeps sending me back

@@ -15,3 +15,5 @@ Rules (from [ADR 0002](docs/adr/0002-documentation-system.md)):
 - The decisions for the recipe site, as ADRs 0005–0010. They are listed in the [ADR index](docs/adr/README.md#index).
 - The [recipe format](docs/reference/recipe-format.md), the catalogue of ingredients, store sections, units and tags, and `tools/recipe_check.py`, which refuses a recipe that breaks the format.
 - The first three recipes, in Swedish, Finnish, English and Russian: pea soup, thin pancakes and salmon soup.
+- The website: an index and a page per recipe in each language, with a language switcher that stays on the same recipe. `tools/build_site.py` builds it, and a push to `main` publishes it ([build-script](docs/components/build-script.md)).
+- A guide to [previewing the site](docs/guides/preview-the-site.md) on your own machine.

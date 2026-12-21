@@ -7,7 +7,7 @@
 
 ## Subject
 
-- **The area** is the part of the repository the commit changes: `docs`, `adr`, `tools`, `tests`, `claude`, `ci`, or `recipes` for a recipe or the ingredient catalogue. Add new areas here.
+- **The area** is the part of the repository the commit changes: `docs`, `adr`, `tools`, `tests`, `claude`, `ci`, `site` for the templates, the stylesheet, the scripts and the site's own texts, or `recipes` for a recipe or the ingredient catalogue. Add new areas here.
 - **The summary** is imperative and lower-case, with no full stop, in at most 72 characters. For example: `docs: add troubleshooting for stale anchors`.
 - **One subject per commit.** A commit with several fixes gets one `- ` bullet per fix in its body.
 

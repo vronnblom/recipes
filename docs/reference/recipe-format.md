@@ -33,7 +33,7 @@ recipes/<slug>/<photo>        the photos that recipe lists
 
 | Key | Holds |
 |---|---|
-| `languages` | The site languages, as a list of language codes |
+| `languages` | The site languages, as a list of language codes. The site offers them in this order, and the first is the one a reader gets whose browser asks for none of them. |
 | `photos.max_kb` | The largest photo a recipe may list, in kilobytes |
 
 - **RF-1.** `languages` MUST list at least one code. A code MUST be two or three lower-case letters, and MUST NOT appear twice.
@@ -120,6 +120,7 @@ The recipe checker can't check these. They bind whatever shows an ingredient to 
 - **RF-18.** An ingredient line MUST show the name first, then the quantity and the unit's label, then the note.
 - **RF-19.** A unit's label MUST be an abbreviation that reads the same after any number, such as `dl`. A label that changes with the number would need a second form.
 - **RF-20.** Where the unit has `show_as` for the language of the page, the line MUST show the quantity converted into that unit by the two factors. A quantity MUST NOT be converted between two dimensions.
+- **RF-21.** A quantity MUST be shown with the decimal mark of the page's language, a comma or a point: `2,5` in Swedish, `2.5` in English. It MUST be rounded to at most two decimals, and MUST NOT end in a zero after the decimal mark: `2,5`, not `2,50`. Each language's mark is the `decimal_mark` in the site's own texts, which the [build script](../components/build-script.md#the-sites-own-texts) reads.
 
 ## Versioning
 
@@ -133,7 +134,7 @@ The format carries no version number. Every file that uses it is in this reposit
   - a new optional key;
   - a new ingredient, store section or tag;
   - a new unit, with its row in the table above.
-- **A new site language** is one code in `languages` and one more entry in every text. The checker lists every text that lacks it.
+- **A new site language** is one code in `languages` and one more entry in every text. The checker lists every text that lacks it. The site's own texts need the entry too, and the [build script](../components/build-script.md#the-sites-own-texts) lists those.
 
 ## Examples
 

@@ -119,3 +119,10 @@ name = "unit"
 glob = "catalogue/units.toml"
 pattern = '^\[([\w-]+)\]'
 page = "docs/reference/recipe-format.md"
+
+# A site text the component page does not name is one nobody knows the use of.
+[[coverage]]
+name = "site text"
+glob = "site/texts.toml"
+pattern = '^\[(\w+)\]'
+page = "docs/components/build-script.md"
