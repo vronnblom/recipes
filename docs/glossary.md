@@ -13,12 +13,15 @@ The words this repository uses, and the words it avoids. Use a term exactly as i
 | ingredient catalogue | The list of every ingredient a recipe may name: its id, its name in each site language, its store section and whether it is a staple ([ADR 0007](adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). | — |
 | principle | A numbered rule (`P-1`…) in [principles.md](reference/principles.md). Code and docs cite it by its id. | — |
 | process record | A plan, log, review or audit. It records how work went, not what is true now. | — |
-| recipe file | The one TOML file that holds a recipe in every site language ([ADR 0007](adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). | — |
+| recipe file | The one TOML file that holds a recipe in every site language ([ADR 0007](adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). Its fields are in the [recipe format](reference/recipe-format.md). | — |
 | shopping list | The items to buy for the recipes a reader picked, added up in the browser ([ADR 0008](adr/0008-the-shopping-list-lives-in-the-browser-with.md)). | grocery list |
 | site language | A language the whole site is published in. Every text in a recipe file has an entry for each one. | — |
+| slug | The name of a recipe's folder, in lower-case ASCII. It is the recipe's address in every language. | — |
 | source material | The photo, scan, screenshot, note or page a recipe was made from. It is never committed ([ADR 0010](adr/0010-source-material-is-never-committed-web-recipes-are.md)). | — |
 | staple | An ingredient most kitchens already have, such as salt or water. It is left off the shopping list until the reader adds it. | — |
 | status table | The task table in [status.md](roadmap/status.md). It is the only place a task's status is written. | — |
 | store section | The part of a shop an ingredient is found in. The shopping list is grouped by it. | aisle |
+| tag | A label from a closed list in the catalogue, with a name in each site language. A tag filters the same recipes in every language. | — |
 | tier | How much process a piece of work gets: core, planned or staged ([ADR 0004](adr/0004-work-tiers.md)). | — |
+| unit | A measure from the closed list in the catalogue: its dimension (volume, mass or count), its size and its label in each site language. | — |
 | workstage | One reviewable part of a planned task. It has one session and one pull request. | — |

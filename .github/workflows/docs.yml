@@ -1,5 +1,6 @@
-# Docs checks on every push and pull request: the same commands as AGENTS.md
-# "Checks" and the Claude Code Stop hook (docs/components/docs-checker.md).
+# The checks on every push and pull request: the same commands as AGENTS.md
+# "Checks" and the Claude Code Stop hook (docs/components/docs-checker.md,
+# docs/components/recipe-checker.md).
 name: docs
 
 on:
@@ -30,5 +31,7 @@ jobs:
           fi
       - name: Docs check
         run: python3 tools/docs_check.py --strict
+      - name: Recipe check
+        run: python3 tools/recipe_check.py
       - name: Tests of the tools and hooks
         run: python3 -m unittest discover -s tests -v

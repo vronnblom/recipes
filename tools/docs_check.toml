@@ -83,6 +83,12 @@ cite = '\bDOD-(\d+)\b'
 define_file = "CONTRIBUTING.md"
 define = '^- \*\*DOD-(\d+)\b'
 
+[[ids]]
+name = "recipe format rule"
+cite = '\bRF-(\d+)\b'
+define_file = "docs/reference/recipe-format.md"
+define = '^- \*\*RF-(\d+)\.\*\*'
+
 # Everything of a kind must be named on the page that owns it.
 [[coverage]]
 name = "tool"
@@ -106,3 +112,10 @@ name = "checker setting"
 glob = "tools/docs_check.toml"
 pattern = '^\[+([\w.]+)\]+'
 page = "docs/components/docs-checker.md"
+
+# The unit list is closed (ADR 0007): a unit the contract does not name is not a unit.
+[[coverage]]
+name = "unit"
+glob = "catalogue/units.toml"
+pattern = '^\[([\w-]+)\]'
+page = "docs/reference/recipe-format.md"

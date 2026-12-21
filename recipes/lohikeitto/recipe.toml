@@ -1,0 +1,115 @@
+original_language = "fi"
+servings = 4
+active_minutes = 20
+total_minutes = 40
+tags = ["soup", "main", "fish"]
+
+[source]
+kind = "own"
+
+[title]
+sv = "Finsk laxsoppa"
+fi = "Lohikeitto"
+en = "Finnish salmon soup"
+ru = "Финский суп с лососем"
+
+[description]
+sv = "Krämig laxsoppa med potatis, morot och dill. Klar på under en timme."
+fi = "Kermainen lohikeitto perunoista, porkkanasta ja tillistä. Valmistuu alle tunnissa."
+en = "Creamy salmon soup with potatoes, carrot and dill. Ready in under an hour."
+ru = "Сливочный суп с лососем, картофелем, морковью и укропом. Готовится меньше часа."
+
+[[ingredients]]
+id = "butter"
+quantity = 2
+unit = "tbsp"
+
+[[ingredients]]
+id = "onion"
+quantity = 1
+unit = "pcs"
+
+[[ingredients]]
+id = "potato"
+quantity = 600
+unit = "g"
+
+[[ingredients]]
+id = "carrot"
+quantity = 2
+unit = "pcs"
+
+[[ingredients]]
+id = "water"
+quantity = 1
+unit = "l"
+
+[[ingredients]]
+id = "whole-allspice"
+quantity = 6
+unit = "pcs"
+
+[[ingredients]]
+id = "bay-leaf"
+quantity = 1
+unit = "pcs"
+
+[[ingredients]]
+id = "salt"
+quantity = 1.5
+unit = "tsp"
+
+[[ingredients]]
+id = "salmon-fillet"
+quantity = 400
+unit = "g"
+
+[ingredients.note]
+sv = "utan skinn"
+fi = "nahaton"
+en = "skinless"
+ru = "без кожи"
+
+[[ingredients]]
+id = "whipping-cream"
+quantity = 2
+unit = "dl"
+
+[[ingredients]]
+id = "fresh-dill"
+
+[ingredients.note]
+sv = "en liten knippa"
+fi = "pieni nippu"
+en = "a small bunch"
+ru = "небольшой пучок"
+
+[[steps]]
+sv = "Skala potatisen och morötterna. Skär potatisen i tärningar och morötterna i skivor. Skala och hacka löken."
+fi = "Kuori perunat ja porkkanat. Leikkaa perunat kuutioiksi ja porkkanat viipaleiksi. Kuori ja hienonna sipuli."
+en = "Peel the potatoes and the carrots. Cut the potatoes into cubes and the carrots into slices. Peel and chop the onion."
+ru = "Очистите картофель и морковь. Нарежьте картофель кубиками, а морковь кружочками. Очистите и нарежьте лук."
+
+[[steps]]
+sv = "Smält smöret i en stor gryta och fräs löken i några minuter tills den mjuknar. Låt den inte ta färg."
+fi = "Sulata voi isossa kattilassa ja kuullota sipulia muutama minuutti, kunnes se pehmenee. Älä anna sen ruskistua."
+en = "Melt the butter in a large pot and cook the onion gently for a few minutes until it softens. Do not let it brown."
+ru = "Растопите масло в большой кастрюле и обжаривайте лук несколько минут, пока он не станет мягким. Не давайте ему подрумяниться."
+
+[[steps]]
+sv = "Tillsätt vattnet, potatisen, morötterna, kryddpepparn, lagerbladet och saltet. Koka upp och låt sjuda i ungefär 15 minuter, tills potatisen är nästan mjuk."
+fi = "Lisää vesi, perunat, porkkanat, maustepippurit, laakerinlehti ja suola. Kuumenna kiehuvaksi ja keitä hiljalleen noin 15 minuuttia, kunnes perunat ovat lähes kypsiä."
+en = "Add the water, the potatoes, the carrots, the allspice, the bay leaf and the salt. Bring to the boil and simmer for about 15 minutes, until the potatoes are almost done."
+ru = "Добавьте воду, картофель, морковь, душистый перец, лавровый лист и соль. Доведите до кипения и варите на слабом огне около 15 минут, пока картофель не будет почти готов."
+
+[[steps]]
+sv = "Skär laxen i rejäla tärningar. Lägg laxen och grädden i soppan och låt den dra på svag värme i ungefär 5 minuter, tills laxen är genomkokt. Låt den inte koka kraftigt, så håller fisken ihop."
+fi = "Leikkaa lohi reiluiksi kuutioiksi. Lisää lohi ja kerma keittoon ja anna hautua miedolla lämmöllä noin 5 minuuttia, kunnes lohi on kypsää. Älä keitä kovaa, jotta kala ei hajoa."
+en = "Cut the salmon into large cubes. Add the salmon and the cream to the soup and let it simmer gently for about 5 minutes, until the salmon is cooked through. Do not boil it hard, or the fish falls apart."
+ru = "Нарежьте лосось крупными кубиками. Добавьте в суп лосось и сливки и томите на слабом огне около 5 минут, пока рыба не будет готова. Не давайте супу сильно кипеть, иначе рыба развалится."
+
+[[steps]]
+sv = "Hacka dillen och rör ner den i soppan. Smaka av med salt och servera med rågbröd."
+fi = "Hienonna tilli ja sekoita se keittoon. Tarkista suola ja tarjoa ruisleivän kanssa."
+en = "Chop the dill and stir it into the soup. Check the salt and serve with rye bread."
+ru = "Нарежьте укроп и добавьте его в суп. Проверьте на соль и подавайте с ржаным хлебом."

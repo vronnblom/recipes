@@ -1,0 +1,380 @@
+"""Tests of tools/recipe_check.py.
+
+Each case builds a small valid collection, plants one fault and expects the
+check's message. The collection has two site languages, not the site's own
+list, so a check that hard-codes the languages fails here. The repository's
+own recipes must pass too.
+"""
+from __future__ import annotations
+
+import contextlib
+import io
+import re
+import tomllib
+import unittest
+from unittest import mock
+
+from support import ROOT, Tree
+
+import recipe_check
+
+CONTRACT = "docs/reference/recipe-format.md"
+RECIPE = "recipes/pannkakor/recipe.toml"
+PHOTO = "recipes/pannkakor/pannkakor.jpg"
+INGREDIENTS = "catalogue/ingredients.toml"
+UNITS = "catalogue/units.toml"
+
+FILES = {
+    "site.toml": """\
+languages = ["sv", "en"]
+
+[photos]
+max_kb = 1
+""",
+    "catalogue/sections.toml": """\
+[dairy]
+name = { sv = "Mejeri", en = "Dairy" }
+
+[pantry]
+name = { sv = "Skafferi", en = "Pantry" }
+""",
+    "catalogue/tags.toml": """\
+[dessert]
+name = { sv = "Efterrätt", en = "Dessert" }
+""",
+    UNITS: """\
+[ml]
+dimension = "volume"
+factor = 1
+label = { sv = "ml", en = "ml" }
+
+[dl]
+dimension = "volume"
+factor = 100
+label = { sv = "dl", en = "dl" }
+show_as = { en = "ml" }
+
+[g]
+dimension = "mass"
+factor = 1
+label = { sv = "g", en = "g" }
+
+[pcs]
+dimension = "count"
+factor = 1
+label = { sv = "st", en = "pcs" }
+""",
+    INGREDIENTS: """\
+[milk]
+section = "dairy"
+name = { sv = "mjölk", en = "milk" }
+
+[wheat-flour]
+section = "pantry"
+name = { sv = "vetemjöl", en = "wheat flour" }
+
+[salt]
+section = "pantry"
+staple = true
+name = { sv = "salt", en = "salt" }
+""",
+    RECIPE: """\
+original_language = "sv"
+servings = 4
+active_minutes = 30
+total_minutes = 45
+tags = ["dessert"]
+photos = ["pannkakor.jpg"]
+
+[source]
+kind = "own"
+
+[title]
+sv = "Pannkakor"
+en = "Pancakes"
+
+[description]
+sv = "Tunna pannkakor."
+en = "Thin pancakes."
+
+[[ingredients]]
+id = "wheat-flour"
+quantity = 2.5
+unit = "dl"
+
+[[ingredients]]
+id = "milk"
+quantity = 6
+unit = "dl"
+
+[[ingredients]]
+id = "salt"
+
+[ingredients.note]
+sv = "en nypa"
+en = "a pinch"
+
+[[steps]]
+sv = "Vispa ihop."
+en = "Whisk together."
+
+[[steps]]
+sv = "Stek."
+en = "Fry."
+
+[[notes]]
+sv = "Servera med sylt."
+en = "Serve with jam."
+""",
+}
+
+
+class Collection(Tree):
+    """A small collection that passes the check."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        for rel, text in FILES.items():
+            self.write(rel, text)
+        self.path(PHOTO).write_bytes(b"x" * 512)
+
+    def check(self) -> tuple[int, str]:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = recipe_check.main(["--root", str(self.root)])
+        return code, out.getvalue()
+
+
+def source(text: str) -> callable:
+    return lambda c: c.replace(RECIPE, '[source]\nkind = "own"\n', text)
+
+
+# (name, mutation, expected message fragment)
+CASES = [
+    # The four rules the task names.
+    ("missing translation", lambda c: c.replace(RECIPE, 'en = "Whisk together."\n', ""),
+     f"{RECIPE}:36: step 1: no text for 'en' (RF-3)"),
+    ("unknown ingredient id", lambda c: c.replace(RECIPE, 'id = "milk"', 'id = "oat-milk"'),
+     "ingredient 2: 'oat-milk' is not in catalogue/ingredients.toml (RF-14)"),
+    ("unknown unit", lambda c: c.replace(RECIPE, 'unit = "dl"', 'unit = "cup"'),
+     f"{RECIPE}:19: ingredient 1: unit 'cup' is not in catalogue/units.toml (RF-15)"),
+    ("slug in upper case", lambda c: c.rename("recipes/pannkakor", "recipes/Pannkakor"),
+     "recipes/Pannkakor:1: the slug must be lower-case ASCII"),
+    ("slug outside ASCII", lambda c: c.rename("recipes/pannkakor", "recipes/plättar"),
+     "recipes/plättar:1: the slug must be lower-case ASCII"),
+    ("slug with an underscore", lambda c: c.rename("recipes/pannkakor", "recipes/tunna_pannkakor"),
+     "the slug must be lower-case ASCII"),
+    # Texts.
+    ("empty text", lambda c: c.replace(RECIPE, 'en = "Pancakes"', 'en = "  "'), "title: the text for 'en' is empty (RF-3)"),
+    ("text in a language the site lacks", lambda c: c.replace(RECIPE, 'en = "Pancakes"', 'en = "Pancakes"\nfi = "Letut"'),
+     "title: 'fi' is not a site language (RF-3)"),
+    ("text that is not a table", lambda c: c.replace(RECIPE, '[title]\nsv = "Pannkakor"\nen = "Pancakes"\n', "")
+     or c.replace(RECIPE, "servings = 4", 'servings = 4\ntitle = "Pannkakor"'), "title: must hold one text per site language (RF-3)"),
+    ("no title", lambda c: c.replace(RECIPE, '[title]\nsv = "Pannkakor"\nen = "Pancakes"\n', ""), "no title (RF-13)"),
+    ("note without a language", lambda c: c.replace(RECIPE, 'en = "a pinch"\n', ""), "ingredient 3: note: no text for 'en' (RF-3)"),
+    ("no steps", lambda c: c.write(RECIPE, c.read(RECIPE).split("[[steps]]")[0]), "no steps (RF-13)"),
+    ("notes that are not a list", lambda c: c.replace(RECIPE, '[[notes]]\nsv = "Servera med sylt."\nen = "Serve with jam."\n', "")
+     or c.replace(RECIPE, "servings = 4", 'servings = 4\nnotes = "Servera med sylt."'), "notes must be a list of texts (RF-13)"),
+    # Facts.
+    ("original language", lambda c: c.replace(RECIPE, 'original_language = "sv"', 'original_language = "fi"'),
+     "original_language 'fi' is not a site language (RF-10)"),
+    ("servings", lambda c: c.replace(RECIPE, "servings = 4", "servings = 0"), "servings must be a whole number above zero (RF-10)"),
+    ("servings left out", lambda c: c.replace(RECIPE, "servings = 4\n", ""), "servings must be a whole number above zero (RF-10)"),
+    ("time", lambda c: c.replace(RECIPE, "total_minutes = 45", "total_minutes = 45.5"), "total_minutes must be a whole number above zero (RF-10)"),
+    ("active time over the total", lambda c: c.replace(RECIPE, "active_minutes = 30", "active_minutes = 50"),
+     "active_minutes is more than total_minutes (RF-10)"),
+    ("unknown tag", lambda c: c.replace(RECIPE, 'tags = ["dessert"]', 'tags = ["dessert", "quick"]'), "tag 'quick' is not in catalogue/tags.toml (RF-11)"),
+    ("tag twice", lambda c: c.replace(RECIPE, 'tags = ["dessert"]', 'tags = ["dessert", "dessert"]'), "tag 'dessert' is listed twice (RF-11)"),
+    # The source.
+    ("no source", source(""), f"{RECIPE}:1: no source: a recipe of your own says kind = \"own\" (RF-12)"),
+    ("unknown kind of source", source('[source]\nkind = "magazine"\n'), "source: kind must be one of own, person, book, web (RF-12)"),
+    ("book without its author", source('[source]\nkind = "book"\ntitle = "Vår kokbok"\n'), "source: a book needs an author (RF-12)"),
+    ("web without a link", source('[source]\nkind = "web"\n'), "source: a web recipe needs a url (RF-12)"),
+    ("link that is not a web address", source('[source]\nkind = "web"\nurl = "example.com/pannkakor"\n'), "source: url must start with http:// or https:// (RF-12)"),
+    ("field the kind does not have", source('[source]\nkind = "own"\nurl = "https://example.com/"\n'), "source: unknown key 'url' (RF-17)"),
+    # Ingredients.
+    ("no ingredients", lambda c: c.write(RECIPE, c.read(RECIPE).split("[[ingredients]]")[0] + "[[steps]]" + c.read(RECIPE).split("[[steps]]", 1)[1]),
+     "no ingredients (RF-14)"),
+    ("ingredient without an id", lambda c: c.replace(RECIPE, 'id = "salt"\n', ""), "ingredient 3: no id (RF-14)"),
+    ("ingredient id that is not a text", lambda c: c.replace(RECIPE, 'id = "milk"', 'id = ["milk"]'), "is not in catalogue/ingredients.toml (RF-14)"),
+    ("ingredient named in free text", lambda c: c.replace(RECIPE, 'id = "salt"', 'id = "salt"\nname = "havssalt"'), "ingredient 3: unknown key 'name' (RF-17)"),
+    ("quantity that is not a number", lambda c: c.replace(RECIPE, "quantity = 6", 'quantity = "six"'), "ingredient 2: quantity must be a number above zero (RF-15)"),
+    ("quantity of zero", lambda c: c.replace(RECIPE, "quantity = 6", "quantity = 0"), "ingredient 2: quantity must be a number above zero (RF-15)"),
+    ("quantity that is true", lambda c: c.replace(RECIPE, "quantity = 6", "quantity = true"), "ingredient 2: quantity must be a number above zero (RF-15)"),
+    ("quantity without end", lambda c: c.replace(RECIPE, "quantity = 6", "quantity = inf"), "ingredient 2: quantity must be a number above zero (RF-15)"),
+    ("quantity without a unit", lambda c: c.replace(RECIPE, 'quantity = 6\nunit = "dl"', "quantity = 6"), "ingredient 2: quantity and unit go together (RF-15)"),
+    ("unit without a quantity", lambda c: c.replace(RECIPE, 'quantity = 6\nunit = "dl"', 'unit = "dl"'), "ingredient 2: quantity and unit go together (RF-15)"),
+    # Photos and the folder.
+    ("photo that is missing", lambda c: c.delete(PHOTO), "photo 'pannkakor.jpg' is not in the recipe's folder (RF-16)"),
+    ("photo over the limit", lambda c: c.path(PHOTO).write_bytes(b"x" * 2048), f"{PHOTO}:1: the photo is 2 kB; the limit in site.toml is 1 kB (RF-16)"),
+    ("photo of another type", lambda c: (c.rename(PHOTO, "recipes/pannkakor/pannkakor.pdf"), c.replace(RECIPE, "pannkakor.jpg", "pannkakor.pdf")),
+     "photo 'pannkakor.pdf' must be a .jpg, .jpeg, .png or .webp file (RF-16)"),
+    ("photo with a space in its name", lambda c: (c.rename(PHOTO, "recipes/pannkakor/Pannkakor med sylt.jpg"), c.replace(RECIPE, "pannkakor.jpg", "Pannkakor med sylt.jpg")),
+     "photo 'Pannkakor med sylt.jpg': the name must be lower-case ASCII"),
+    ("photo outside the folder", lambda c: c.replace(RECIPE, '"pannkakor.jpg"', '"../pannkakor.jpg"'), "must be the name of a file in the recipe's folder (RF-16)"),
+    ("photo listed twice", lambda c: c.replace(RECIPE, '["pannkakor.jpg"]', '["pannkakor.jpg", "pannkakor.jpg"]'), "photo 'pannkakor.jpg' is listed twice (RF-16)"),
+    ("file that is neither recipe nor photo", lambda c: c.path("recipes/pannkakor/scan.jpg").write_bytes(b"x"),
+     "recipes/pannkakor/scan.jpg:1: neither the recipe file nor one of its photos: source material is never committed (RF-9)"),
+    ("folder inside a recipe's folder", lambda c: c.write("recipes/pannkakor/original/note.txt", "x"),
+     "recipes/pannkakor/original:1: neither the recipe file nor one of its photos"),
+    ("file beside the recipe folders", lambda c: c.write("recipes/notes.txt", "x"), "recipes/notes.txt:1: only recipe folders belong in recipes/ (RF-9)"),
+    ("folder without a recipe file", lambda c: c.write("recipes/vafflor/vafflor.md", "x"), "recipes/vafflor:1: no recipe.toml (RF-9)"),
+    # The files themselves.
+    ("unknown key", lambda c: c.replace(RECIPE, "servings = 4", "servings = 4\ndifficulty = 2"), f"{RECIPE}:3: unknown key 'difficulty' (RF-17)"),
+    ("recipe that is not TOML", lambda c: c.replace(RECIPE, "servings = 4", "servings = "), f"{RECIPE}:2: not valid TOML"),
+    # The catalogue.
+    ("unknown store section", lambda c: c.replace(INGREDIENTS, 'section = "dairy"', 'section = "cheese-counter"'),
+     f"{INGREDIENTS}:1: milk: section 'cheese-counter' is not in catalogue/sections.toml (RF-5)"),
+    ("ingredient without a section", lambda c: c.replace(INGREDIENTS, 'section = "dairy"\n', ""), "milk: no section (RF-5)"),
+    ("catalogue name without a language", lambda c: c.replace(INGREDIENTS, ', en = "milk"', ""), "milk: name: no text for 'en' (RF-3)"),
+    ("staple that is not true or false", lambda c: c.replace(INGREDIENTS, "staple = true", 'staple = "yes"'),
+     f"{INGREDIENTS}:9: salt: staple must be true or false (RF-5)"),
+    ("catalogue id in upper case", lambda c: c.replace(INGREDIENTS, "[milk]", "[Milk]"), "the id 'Milk' must be lower-case ASCII"),
+    ("unknown key in the catalogue", lambda c: c.replace(INGREDIENTS, "staple = true", "staple = true\nbrand = 1"), "salt: unknown key 'brand' (RF-17)"),
+    ("section without a name", lambda c: c.replace("catalogue/sections.toml", ', en = "Dairy"', ""), "dairy: name: no text for 'en' (RF-3)"),
+    ("tag without a name", lambda c: c.replace("catalogue/tags.toml", 'name = { sv = "Efterrätt", en = "Dessert" }', ""), "dessert: no name (RF-4)"),
+    ("unit with an unknown dimension", lambda c: c.replace(UNITS, 'dimension = "mass"', 'dimension = "weight"'),
+     "g: dimension must be one of volume, mass, count (RF-6)"),
+    ("unit without a factor", lambda c: c.replace(UNITS, "factor = 100", "factor = 0"), "dl: factor must be a number above zero (RF-6)"),
+    ("unit without a label", lambda c: c.replace(UNITS, 'label = { sv = "g", en = "g" }\n', ""), "g: no label (RF-6)"),
+    ("shown as an unknown unit", lambda c: c.replace(UNITS, 'show_as = { en = "ml" }', 'show_as = { en = "cl" }'), "dl: show_as: 'cl' is not a unit (RF-7)"),
+    ("shown as a unit of another dimension", lambda c: c.replace(UNITS, 'show_as = { en = "ml" }', 'show_as = { en = "g" }'),
+     "dl: show_as: 'g' is not a unit of volume (RF-7)"),
+    ("shown as, for a language the site lacks", lambda c: c.replace(UNITS, 'show_as = { en = "ml" }', 'show_as = { ru = "ml" }'),
+     "dl: show_as: 'ru' is not a site language (RF-7)"),
+    ("catalogue file that is missing", lambda c: c.delete("catalogue/tags.toml"), "catalogue/tags.toml:1: the file is missing"),
+    # The settings.
+    ("no languages", lambda c: c.replace("site.toml", 'languages = ["sv", "en"]', "languages = []"), "site.toml:1: languages must list at least one language code (RF-1)"),
+    ("language that is not a code", lambda c: c.replace("site.toml", '"en"', '"English"'), "languages: 'English' is not a code of two or three lower-case letters (RF-1)"),
+    ("language listed twice", lambda c: c.replace("site.toml", '"en"', '"sv"'), "languages: 'sv' is listed twice (RF-1)"),
+    ("photo limit", lambda c: c.replace("site.toml", "max_kb = 1", "max_kb = -1"), "site.toml:4: photos.max_kb must be a whole number above zero (RF-16)"),
+    ("unknown setting", lambda c: c.append("site.toml", "\n[theme]\ncolour = 1\n"), "site.toml:6: unknown key 'theme' (RF-17)"),
+    ("settings file that is missing", lambda c: c.delete("site.toml"), "site.toml:1: the file is missing"),
+]
+
+
+class RecipeCheckTest(unittest.TestCase):
+    def test_repository_passes(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = recipe_check.main(["--root", str(ROOT)])
+        self.assertEqual(code, 0, out.getvalue())
+
+    def test_valid_collection_passes(self):
+        c = Collection()
+        try:
+            code, out = c.check()
+            self.assertEqual((code, out), (0, "recipe_check: OK (1 recipe(s), 3 ingredient(s))\n"))
+        finally:
+            c.close()
+
+    def test_planted_faults(self):
+        for name, mutate, expected in CASES:
+            with self.subTest(name):
+                c = Collection()
+                try:
+                    mutate(c)
+                    code, out = c.check()
+                    self.assertEqual(code, 1, out)
+                    self.assertIn(expected, out)
+                finally:
+                    c.close()
+
+    def test_a_recipe_without_the_optional_fields_passes(self):
+        c = Collection()
+        try:
+            c.delete(PHOTO)
+            text = c.read(RECIPE)
+            for line in ("active_minutes = 30\n", "total_minutes = 45\n", 'tags = ["dessert"]\n', 'photos = ["pannkakor.jpg"]\n',
+                         '[description]\nsv = "Tunna pannkakor."\nen = "Thin pancakes."\n', '[[notes]]\nsv = "Servera med sylt."\nen = "Serve with jam."\n'):
+                self.assertIn(line, text)
+                text = text.replace(line, "")
+            c.write(RECIPE, text)
+            code, out = c.check()
+            self.assertEqual(code, 0, out)
+        finally:
+            c.close()
+
+    def test_every_kind_of_source_passes(self):
+        for text in ('kind = "person"\n', 'kind = "person"\nname = "Mormor"\n', 'kind = "book"\ntitle = "Vår kokbok"\nauthor = "KF"\n',
+                     'kind = "web"\nurl = "https://example.com/pannkakor"\n', 'kind = "web"\nurl = "https://example.com/"\ntitle = "Example"\n'):
+            with self.subTest(text):
+                c = Collection()
+                try:
+                    source("[source]\n" + text)(c)
+                    code, out = c.check()
+                    self.assertEqual(code, 0, out)
+                finally:
+                    c.close()
+
+    def test_no_recipes_is_not_an_error(self):
+        c = Collection()
+        try:
+            c.delete(PHOTO)
+            c.delete(RECIPE)
+            c.path("recipes/pannkakor").rmdir()
+            c.path("recipes").rmdir()
+            code, out = c.check()
+            self.assertEqual((code, out), (0, "recipe_check: OK (0 recipe(s), 3 ingredient(s))\n"))
+        finally:
+            c.close()
+
+    def test_output_is_sorted_and_summarised(self):
+        c = Collection()
+        try:
+            c.replace(RECIPE, 'unit = "dl"', 'unit = "cup"')
+            c.replace(INGREDIENTS, 'section = "dairy"', 'section = "cheese-counter"')
+            c.write("recipes/notes.txt", "x")
+            code, out = c.check()
+            lines = out.strip().splitlines()
+            self.assertEqual(code, 1, out)
+            self.assertEqual(lines[:-1], sorted(lines[:-1]))
+            self.assertEqual(lines[-1], "recipe_check: 3 error(s)")
+        finally:
+            c.close()
+
+    def test_load_returns_what_the_files_hold(self):
+        # The build script reads the collection through load(), so that it
+        # builds only from what the check has seen.
+        c = Collection()
+        try:
+            collection, problems = recipe_check.load(c.root)
+            self.assertEqual(problems, [])
+            self.assertEqual(collection.languages, ["sv", "en"])
+            self.assertEqual(list(collection.sections), ["dairy", "pantry"])
+            self.assertEqual(collection.units["dl"]["factor"], 100)
+            self.assertTrue(collection.ingredients["salt"]["staple"])
+            self.assertEqual(collection.recipes["pannkakor"]["title"]["en"], "Pancakes")
+        finally:
+            c.close()
+
+    def test_the_examples_on_the_contract_page_are_true(self):
+        examples = re.findall(r"^```toml\n(.*?)^```", (ROOT / CONTRACT).read_text(encoding="utf-8"), re.S | re.M)
+        recipe, *entries = examples
+        t = Tree()
+        try:
+            for path in [ROOT / "site.toml", *sorted((ROOT / "catalogue").iterdir())]:
+                t.write(path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8"))
+            t.write("recipes/dillpotatis/recipe.toml", recipe)
+            t.path("recipes/dillpotatis/dillpotatis.jpg").write_bytes(b"x")
+            collection, problems = recipe_check.load(t.root)
+            self.assertEqual([p.render() for p in problems], [])
+            # The catalogue entries shown are the catalogue's own.
+            catalogue = collection.ingredients | collection.units
+            self.assertEqual(len(entries), 2)
+            for entry in entries:
+                for key, value in tomllib.loads(entry).items():
+                    self.assertEqual(value, catalogue[key], key)
+        finally:
+            t.close()
+
+    def test_internal_error_exits_2(self):
+        err = io.StringIO()
+        with mock.patch.object(recipe_check, "load", side_effect=RuntimeError("boom")), contextlib.redirect_stderr(err):
+            code = recipe_check.main(["--root", str(ROOT)])
+        self.assertEqual(code, 2)
+        self.assertIn("internal error", err.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

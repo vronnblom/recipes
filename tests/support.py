@@ -28,20 +28,15 @@ def next_number(folder: str, width: int) -> str:
     return f"{scaffold.next_number(ROOT / folder, width):0{width}d}"
 
 
-class Fixture:
-    """A copy of the repository in a temporary git work tree (no commits needed)."""
+class Tree:
+    """A temporary folder to build a repository in, with helpers to edit its files."""
 
     def __init__(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name) / "repo"
-        shutil.copytree(ROOT, self.root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
-        self.git("init", "-q", "-b", "main")
 
     def close(self) -> None:
         self._tmp.cleanup()
-
-    def git(self, *args: str) -> str:
-        return subprocess.run(["git", *args], cwd=self.root, capture_output=True, text=True, check=True).stdout
 
     def path(self, rel: str) -> Path:
         return self.root / rel
@@ -74,6 +69,18 @@ class Fixture:
 
     def rename(self, rel: str, new: str) -> None:
         self.path(rel).rename(self.path(new))
+
+
+class Fixture(Tree):
+    """A copy of the repository in a temporary git work tree (no commits needed)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        shutil.copytree(ROOT, self.root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        self.git("init", "-q", "-b", "main")
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(["git", *args], cwd=self.root, capture_output=True, text=True, check=True).stdout
 
     def check(self, *args: str) -> tuple[int, str]:
         out = io.StringIO()

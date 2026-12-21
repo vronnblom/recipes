@@ -1,0 +1,118 @@
+original_language = "sv"
+servings = 6
+active_minutes = 25
+total_minutes = 840
+tags = ["soup", "main", "meat"]
+
+[source]
+kind = "own"
+
+[title]
+sv = "Ärtsoppa"
+fi = "Ruotsalainen hernekeitto"
+en = "Swedish pea soup"
+ru = "Шведский гороховый суп"
+
+[description]
+sv = "Klassisk ärtsoppa på gula ärtor och rimmat fläsk, kokt länge på svag värme. Serveras med senap."
+fi = "Perinteinen ruotsalainen hernekeitto keltaisista herneistä ja suolatusta siankyljestä. Tarjotaan sinapin kanssa."
+en = "Classic Swedish pea soup of yellow peas and salted pork, simmered slowly. Served with mustard."
+ru = "Классический шведский гороховый суп из жёлтого гороха с солёной свининой, который долго томится на слабом огне. Подают с горчицей."
+
+[[ingredients]]
+id = "dried-yellow-peas"
+quantity = 500
+unit = "g"
+
+[[ingredients]]
+id = "water"
+quantity = 2
+unit = "l"
+
+[ingredients.note]
+sv = "och mer till blötläggningen"
+fi = "ja lisää liotukseen"
+en = "and more for soaking"
+ru = "и ещё для замачивания"
+
+[[ingredients]]
+id = "onion"
+quantity = 2
+unit = "pcs"
+
+[[ingredients]]
+id = "salt-pork"
+quantity = 400
+unit = "g"
+
+[[ingredients]]
+id = "dried-thyme"
+quantity = 1
+unit = "tsp"
+
+[[ingredients]]
+id = "dried-marjoram"
+quantity = 1
+unit = "tsp"
+
+[[ingredients]]
+id = "salt"
+quantity = 1
+unit = "tsp"
+
+[ingredients.note]
+sv = "eller efter smak"
+fi = "tai maun mukaan"
+en = "or to taste"
+ru = "или по вкусу"
+
+[[ingredients]]
+id = "mustard"
+
+[ingredients.note]
+sv = "till servering"
+fi = "tarjoiluun"
+en = "to serve"
+ru = "для подачи"
+
+[[steps]]
+sv = "Skölj ärtorna och lägg dem i blöt i rikligt med kallt vatten i minst 12 timmar."
+fi = "Huuhtele herneet ja liota niitä runsaassa kylmässä vedessä vähintään 12 tuntia."
+en = "Rinse the peas and soak them in plenty of cold water for at least 12 hours."
+ru = "Промойте горох и замочите его в большом количестве холодной воды не менее чем на 12 часов."
+
+[[steps]]
+sv = "Häll av blötläggningsvattnet. Lägg ärtorna i en stor gryta, häll på vattnet och koka upp. Skumma av ytan."
+fi = "Kaada liotusvesi pois. Laita herneet isoon kattilaan, lisää vesi ja kuumenna kiehuvaksi. Kuori vaahto pinnalta."
+en = "Pour off the soaking water. Put the peas in a large pot, add the water and bring to the boil. Skim the surface."
+ru = "Слейте воду, в которой замачивался горох. Переложите горох в большую кастрюлю, залейте водой и доведите до кипения. Снимите пену."
+
+[[steps]]
+sv = "Skala och hacka löken. Lägg löken och fläsket, i ett stycke, i grytan."
+fi = "Kuori ja hienonna sipulit. Lisää sipulit ja siankylki yhtenä palana kattilaan."
+en = "Peel and chop the onions. Add the onions and the pork, in one piece, to the pot."
+ru = "Очистите и нарежьте лук. Положите в кастрюлю лук и свинину целым куском."
+
+[[steps]]
+sv = "Låt soppan sjuda under lock i ungefär 1,5 timme, tills ärtorna är mjuka och börjar falla sönder. Rör om då och då, och späd med lite vatten om soppan blir för tjock."
+fi = "Anna keiton kiehua hiljalleen kannen alla noin 1,5 tuntia, kunnes herneet ovat pehmeitä ja alkavat hajota. Sekoita välillä ja lisää hieman vettä, jos keitto on liian paksua."
+en = "Let the soup simmer under a lid for about 1.5 hours, until the peas are soft and begin to fall apart. Stir now and then, and add a little water if the soup gets too thick."
+ru = "Варите суп под крышкой на слабом огне около 1,5 часа, пока горох не станет мягким и не начнёт развариваться. Время от времени помешивайте и добавьте немного воды, если суп получается слишком густым."
+
+[[steps]]
+sv = "Ta upp fläsket, skär det i tärningar och lägg tillbaka det i soppan."
+fi = "Nosta liha keitosta, leikkaa se kuutioiksi ja laita takaisin keittoon."
+en = "Take out the pork, cut it into cubes and put it back in the soup."
+ru = "Достаньте свинину, нарежьте её кубиками и верните в суп."
+
+[[steps]]
+sv = "Smaka av med timjan, mejram och salt. Fläsket är salt, så salta försiktigt. Servera med senap."
+fi = "Mausta timjamilla, meiramilla ja suolalla. Liha on suolaista, joten suolaa varovasti. Tarjoa sinapin kanssa."
+en = "Season with the thyme, the marjoram and the salt. The pork is salty, so salt with care. Serve with mustard."
+ru = "Приправьте тимьяном, майораном и солью. Свинина солёная, поэтому солите осторожно. Подавайте с горчицей."
+
+[[notes]]
+sv = "Soppan blir ännu godare dagen efter. Den tjocknar när den svalnar, så späd den med lite vatten när du värmer den."
+fi = "Keitto on vielä parempaa seuraavana päivänä. Se sakenee jäähtyessään, joten lisää hieman vettä, kun lämmität sitä."
+en = "The soup is even better the next day. It thickens as it cools, so add a little water when you reheat it."
+ru = "На следующий день суп становится ещё вкуснее. Остывая, он густеет, поэтому при разогреве добавьте немного воды."

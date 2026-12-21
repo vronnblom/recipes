@@ -1,0 +1,36 @@
+# The store sections, in the order a shop is walked through. The shopping
+# list is grouped by them, in this order. docs/reference/recipe-format.md
+# describes the fields.
+
+[produce]
+name = { sv = "Frukt och grönt", fi = "Hedelmät ja vihannekset", en = "Fruit and vegetables", ru = "Овощи и фрукты" }
+
+[bakery]
+name = { sv = "Bröd", fi = "Leipä", en = "Bread", ru = "Хлеб" }
+
+[meat]
+name = { sv = "Kött och chark", fi = "Liha ja leikkeleet", en = "Meat", ru = "Мясо" }
+
+[fish]
+name = { sv = "Fisk och skaldjur", fi = "Kala ja äyriäiset", en = "Fish and seafood", ru = "Рыба и морепродукты" }
+
+[dairy]
+name = { sv = "Mejeri och ägg", fi = "Maitotuotteet ja munat", en = "Dairy and eggs", ru = "Молочные продукты и яйца" }
+
+[frozen]
+name = { sv = "Fryst", fi = "Pakasteet", en = "Frozen", ru = "Замороженные продукты" }
+
+[pantry]
+name = { sv = "Skafferi", fi = "Kuivatuotteet", en = "Dry goods", ru = "Бакалея" }
+
+[spices]
+name = { sv = "Kryddor", fi = "Mausteet", en = "Spices", ru = "Специи" }
+
+[condiments]
+name = { sv = "Konserver och såser", fi = "Säilykkeet ja kastikkeet", en = "Tins, jars and sauces", ru = "Консервы и соусы" }
+
+[drinks]
+name = { sv = "Dryck", fi = "Juomat", en = "Drinks", ru = "Напитки" }
+
+[other]
+name = { sv = "Övrigt", fi = "Muut", en = "Other", ru = "Прочее" }

@@ -1,0 +1,11 @@
+# The settings of the recipe site. Each key is described in
+# docs/reference/recipe-format.md, and tools/recipe_check.py checks the file.
+
+# The site languages, by code. Every text in the catalogue and in a recipe
+# file has an entry for each one (ADR 0007).
+languages = ["sv", "fi", "en", "ru"]
+
+[photos]
+# The largest photo a recipe may carry, in kilobytes. The build copies a
+# photo as it is (ADR 0006), so it is resized before it is committed.
+max_kb = 400

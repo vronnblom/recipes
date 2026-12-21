@@ -1,4 +1,7 @@
 # LF everywhere: shell and Python scripts break on CRLF.
 * text=auto eol=lf
 *.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
 *.pdf binary
