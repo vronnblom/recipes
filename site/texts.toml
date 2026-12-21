@@ -124,3 +124,166 @@ sv = "{title} av {author}"
 fi = "{author}: {title}"
 en = "{title} by {author}"
 ru = "{author}, «{title}»"
+
+# The shopping list (ADR 0008). Its page is filled in by a script, and the
+# texts from here on are all the words that script shows. The templates hold
+# each one, so the script holds none.
+[list_title]
+sv = "Inköpslista"
+fi = "Ostoslista"
+en = "Shopping list"
+ru = "Список покупок"
+
+# The button that picks a recipe, on an index and on a recipe page, and what
+# it reads once the recipe is picked.
+[list_add]
+sv = "Lägg till i inköpslistan"
+fi = "Lisää ostoslistaan"
+en = "Add to shopping list"
+ru = "Добавить в список покупок"
+
+[list_drop]
+sv = "Ta bort från inköpslistan"
+fi = "Poista ostoslistasta"
+en = "Remove from shopping list"
+ru = "Убрать из списка покупок"
+
+# What a screen reader calls the two buttons beside the servings.
+[list_fewer]
+sv = "Färre portioner"
+fi = "Vähemmän annoksia"
+en = "Fewer servings"
+ru = "Меньше порций"
+
+[list_more]
+sv = "Fler portioner"
+fi = "Enemmän annoksia"
+en = "More servings"
+ru = "Больше порций"
+
+# What the list's page says until its script takes over.
+[list_unavailable]
+sv = "Inköpslistan fungerar bara om webbläsaren tillåter skript och lagring för den här webbplatsen."
+fi = "Ostoslista toimii vain, jos selain sallii tälle sivustolle skriptit ja tallennuksen."
+en = "The shopping list works only when the browser allows scripts and storage for this site."
+ru = "Список покупок работает, только если браузер разрешает этому сайту скрипты и хранение данных."
+
+[list_recipes]
+sv = "Recept"
+fi = "Reseptit"
+en = "Recipes"
+ru = "Рецепты"
+
+[list_empty]
+sv = "Du har inte valt några recept ännu."
+fi = "Et ole vielä valinnut reseptejä."
+en = "You have not picked any recipes yet."
+ru = "Вы пока не выбрали ни одного рецепта."
+
+# The link beside the text of an empty list, which leads to the index.
+[list_browse]
+sv = "Välj recept"
+fi = "Valitse reseptejä"
+en = "Pick recipes"
+ru = "Выбрать рецепты"
+
+[list_to_buy]
+sv = "Att köpa"
+fi = "Ostettavat"
+en = "To buy"
+ru = "Купить"
+
+# Beside a picked recipe, and what a screen reader calls the cross beside an item.
+[list_remove]
+sv = "Ta bort"
+fi = "Poista"
+en = "Remove"
+ru = "Убрать"
+
+# The staples that are not on the list, and what the reader removed.
+[list_off]
+sv = "Inte med på listan"
+fi = "Ei listalla"
+en = "Left off the list"
+ru = "Не в списке"
+
+[list_off_hint]
+sv = "Basvaror som salt lämnas utanför tills du lägger till dem. Här hamnar också det du tar bort."
+fi = "Perusaineet, kuten suola, jäävät pois listalta, kunnes lisäät ne. Tänne siirtyy myös se, minkä poistat."
+en = "Staples such as salt are left off until you add them. What you remove ends up here too."
+ru = "Базовые продукты, например соль, не попадают в список, пока вы их не добавите. Сюда же попадает то, что вы убрали."
+
+[list_put_on]
+sv = "Lägg till"
+fi = "Lisää"
+en = "Add"
+ru = "Добавить"
+
+[list_copy_link]
+sv = "Kopiera länken"
+fi = "Kopioi linkki"
+en = "Copy link"
+ru = "Скопировать ссылку"
+
+[list_copy_text]
+sv = "Kopiera som text"
+fi = "Kopioi tekstinä"
+en = "Copy as text"
+ru = "Скопировать как текст"
+
+[list_copied]
+sv = "Kopierat."
+fi = "Kopioitu."
+en = "Copied."
+ru = "Скопировано."
+
+# Shown with the text itself when the browser refuses to copy.
+[list_copy_manual]
+sv = "Det gick inte att kopiera. Markera texten och kopiera den själv."
+fi = "Kopiointi ei onnistunut. Valitse teksti ja kopioi se itse."
+en = "Copying did not work. Select the text and copy it yourself."
+ru = "Скопировать не удалось. Выделите текст и скопируйте его вручную."
+
+[list_clear]
+sv = "Töm listan"
+fi = "Tyhjennä lista"
+en = "Clear the list"
+ru = "Очистить список"
+
+# What the browser asks before the list is cleared.
+[list_clear_confirm]
+sv = "Vill du ta bort alla recept från inköpslistan?"
+fi = "Poistetaanko kaikki reseptit ostoslistasta?"
+en = "Remove every recipe from the shopping list?"
+ru = "Убрать все рецепты из списка покупок?"
+
+# A reader who has a list of their own opens a link that carries another.
+[list_link_found]
+sv = "Länken innehåller en inköpslista. Din egen lista finns kvar på den här enheten."
+fi = "Linkissä on ostoslista. Oma listasi on yhä tallessa tällä laitteella."
+en = "This link carries a shopping list. Your own list is still on this device."
+ru = "В ссылке есть список покупок. Ваш собственный список по-прежнему хранится на этом устройстве."
+
+[list_link_use]
+sv = "Använd listan från länken"
+fi = "Käytä linkin listaa"
+en = "Use the list from the link"
+ru = "Открыть список из ссылки"
+
+[list_link_keep]
+sv = "Behåll min egen lista"
+fi = "Pidä oma listani"
+en = "Keep my own list"
+ru = "Оставить мой список"
+
+[list_link_unreadable]
+sv = "Listan i länken går inte att läsa. Länken kan vara avklippt eller gjord med en nyare version av webbplatsen."
+fi = "Linkin listaa ei voi lukea. Linkki voi olla katkennut tai tehty sivuston uudemmalla versiolla."
+en = "The list in this link can't be read. The link may be cut short, or made by a newer version of the site."
+ru = "Список из ссылки не удаётся прочитать. Возможно, ссылка обрезана или создана в более новой версии сайта."
+
+[list_load_failed]
+sv = "Inköpslistan kunde inte laddas. Kontrollera anslutningen och ladda om sidan."
+fi = "Ostoslistaa ei voitu ladata. Tarkista yhteys ja lataa sivu uudelleen."
+en = "The shopping list could not be loaded. Check the connection and reload the page."
+ru = "Не удалось загрузить список покупок. Проверьте подключение и обновите страницу."

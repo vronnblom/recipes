@@ -8,3 +8,4 @@ Every item in [items/](README.md) has one row, in number order. The title and st
 | 002 | [Group the ingredients of a recipe under headings](items/002-group-the-ingredients-of-a-recipe-under-headings.md) | Open |
 | 003 | [Name a way to report a problem while the repository is private](items/003-name-a-way-to-report-a-problem-while.md) | Open |
 | 004 | [Give the site its own page for an address that does not exist](items/004-give-the-site-its-own-page-for-an.md) | Open |
+| 005 | [Scale the amounts on a recipe page with the servings](items/005-scale-the-amounts-on-a-recipe-page-with.md) | Open |

@@ -122,6 +122,8 @@ The recipe checker can't check these. They bind whatever shows an ingredient to 
 - **RF-20.** Where the unit has `show_as` for the language of the page, the line MUST show the quantity converted into that unit by the two factors. A quantity MUST NOT be converted between two dimensions.
 - **RF-21.** A quantity MUST be shown with the decimal mark of the page's language, a comma or a point: `2,5` in Swedish, `2.5` in English. It MUST be rounded to at most two decimals, and MUST NOT end in a zero after the decimal mark: `2,5`, not `2,50`. Each language's mark is the `decimal_mark` in the site's own texts, which the [build script](../components/build-script.md#the-sites-own-texts) reads.
 
+The shopping list shows the sum of several recipes' lines, so it follows these and differs in two ways: it shows no note, and it rounds a count up to whole pieces. The [shopping list](../components/shopping-list.md#adding-up) page says how it adds up.
+
 ## Versioning
 
 The format carries no version number. Every file that uses it is in this repository and changes in the same commit as the checker.

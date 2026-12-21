@@ -17,3 +17,4 @@ Rules (from [ADR 0002](docs/adr/0002-documentation-system.md)):
 - The first three recipes, in Swedish, Finnish, English and Russian: pea soup, thin pancakes and salmon soup.
 - The website: an index and a page per recipe in each language, with a language switcher that stays on the same recipe. `tools/build_site.py` builds it, and a push to `main` publishes it ([build-script](docs/components/build-script.md)).
 - A guide to [previewing the site](docs/guides/preview-the-site.md) on your own machine.
+- The shopping list: pick recipes, set their servings, and get one list grouped by store section, to tick off, share by link or copy as text. It is kept in your browser ([guide](docs/guides/use-the-shopping-list.md), [ADR 0008](docs/adr/0008-the-shopping-list-lives-in-the-browser-with.md)).

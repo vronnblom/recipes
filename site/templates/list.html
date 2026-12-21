@@ -1,0 +1,61 @@
+<h1>$list_title</h1>
+<p class="notice" data-list-unavailable>$list_unavailable</p>
+<div class="list" data-list="$data" hidden>
+<p class="notice" data-notice="failed" role="alert" hidden>$list_load_failed</p>
+<p class="notice" data-notice="unreadable" role="alert" hidden>$list_link_unreadable</p>
+<div class="notice" data-notice="link" hidden>
+<p>$list_link_found</p>
+<p class="buttons">
+<button type="button" data-action="use-link">$list_link_use</button>
+<button type="button" class="quiet" data-action="keep-own">$list_link_keep</button>
+</p>
+</div>
+<section class="list-recipes" aria-labelledby="list-recipes-heading">
+<h2 id="list-recipes-heading">$list_recipes</h2>
+<p class="empty" data-list-empty hidden>$list_empty <a class="list-browse" href="$home">$list_browse</a></p>
+<ul data-list-recipes></ul>
+</section>
+<section class="list-items" aria-labelledby="list-items-heading" data-list-items hidden>
+<h2 id="list-items-heading">$list_to_buy</h2>
+<div data-list-sections></div>
+</section>
+<section class="list-off" aria-labelledby="list-off-heading" data-list-off hidden>
+<h2 id="list-off-heading">$list_off</h2>
+<p class="hint">$list_off_hint</p>
+<ul data-list-off-items></ul>
+</section>
+<div class="list-actions" data-list-actions hidden>
+<p class="buttons">
+<button type="button" data-action="copy-link">$list_copy_link</button>
+<button type="button" data-action="copy-text">$list_copy_text</button>
+<button type="button" class="quiet" data-action="clear" data-confirm="$list_clear_confirm">$list_clear</button>
+</p>
+<p class="status" role="status" data-list-status data-copied="$list_copied" data-manual="$list_copy_manual"></p>
+<textarea class="manual" data-list-manual rows="6" readonly hidden aria-label="$list_copy_text"></textarea>
+</div>
+</div>
+<template data-list-template="recipe">
+<li>
+<a data-title></a>
+$stepper
+<button type="button" class="quiet" data-action="drop">$list_remove</button>
+</li>
+</template>
+<template data-list-template="section">
+<section class="list-section">
+<h3 data-name></h3>
+<ul data-items></ul>
+</section>
+</template>
+<template data-list-template="item">
+<li>
+<label><input type="checkbox" data-tick> <span class="ingredient-name" data-name></span> <span class="amount" data-amount></span></label>
+<button type="button" class="quiet" data-action="remove" data-label="$list_remove">×</button>
+</li>
+</template>
+<template data-list-template="off">
+<li>
+<span class="ingredient-name" data-name></span> <span class="amount" data-amount></span>
+<button type="button" class="quiet" data-action="put-on">$list_put_on</button>
+</li>
+</template>

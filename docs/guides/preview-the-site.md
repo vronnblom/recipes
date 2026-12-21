@@ -50,3 +50,18 @@ python3 -m http.server 8000 --directory /tmp/preview
 ```
 
 Then open `http://localhost:8000/recipes/`.
+
+## 5. Check the shopping list
+
+No test runs the script that shows the [shopping list](../components/shopping-list.md), so check it by hand when you change `site/static/shopping-list-page.js`, a template or the stylesheet. [Use the shopping list](use-the-shopping-list.md) says what each button does.
+
+1. On an index, pick a recipe. The link to the shopping list at the top shows 1.
+2. Open another recipe that shares an ingredient with the first. Raise its servings, and pick it.
+3. Open the shopping list. The shared ingredient appears once, with the amounts added. The items are grouped by store section. Salt and water are under what is left off.
+4. Add a staple, tick an item off, remove an item, and change the servings of a recipe.
+5. Reload the page. The list is as you left it.
+6. Copy the link, and open it in a private window or in another browser. The same list appears, and the address loses its `#list=` part.
+7. In that window, open the link of a different list, such as the address of the list's page with `#list=1&r=pannkakor.2` after it. The page asks which list you want.
+8. Choose another language in the language switcher. The list is the same, in that language.
+9. Open the list's page with `#list=2` after its address. The page says that the link can't be read.
+10. Switch scripts off and open the list's page. It says that the list needs scripts, and an index shows no button.

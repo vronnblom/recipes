@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-21; review_every: 180 -->
 # Build script
 
-`tools/build_site.py` turns the recipe files into the website: a start page, and for each site language an index and a page per recipe ([ADR 0006](../adr/0006-build-the-site-with-a-standard-library-python.md)). The Pages workflow runs it on every push to `main` and publishes what it writes ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)). It needs only Python 3.11 or later. It writes to the output folder, and to a temporary folder beside it that it removes. A build that fails leaves the output folder as it was, so half a site is never published.
+`tools/build_site.py` turns the recipe files into the website: a start page, and for each site language an index, a page per recipe and the [shopping list](shopping-list.md)'s page ([ADR 0006](../adr/0006-build-the-site-with-a-standard-library-python.md)). The Pages workflow runs it on every push to `main` and publishes what it writes ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)). It needs only Python 3.11 or later. It writes to the output folder, and to a temporary folder beside it that it removes. A build that fails leaves the output folder as it was, so half a site is never published.
 
 ## How it works
 
@@ -16,6 +16,7 @@ a new folder beside the output folder:
     index.html                       the start page
     <language>/index.html            the index of a language
     <language>/<slug>/index.html     a recipe in a language
+    <language>/shopping-list.html    the shopping list's page
     <language>/shopping-list.json    the shopping list's data file
     photos/<slug>/<photo>            each photo a recipe lists, copied as it is
     static/                          site/static/, copied as it is
@@ -37,9 +38,11 @@ python3 tools/build_site.py
 
 What a page shows:
 
-- **The same recipe has the same address in every language** but for the language's folder: `sv/artsoppa/` and `fi/artsoppa/` ([ADR 0007](../adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). The language switcher on a recipe leads to that recipe in each language. On an index it leads to the other indexes.
-- **An index** lists the recipes by title in its language, each with its main photo, its description, its total time and its tags.
-- **A recipe page** shows its main photo under the heading, and any other photo after the notes.
+- **The same recipe has the same address in every language** but for the language's folder: `sv/artsoppa/` and `fi/artsoppa/` ([ADR 0007](../adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). The language switcher on a recipe leads to that recipe in each language. On an index it leads to the other indexes, and on the shopping list's page to that page.
+- **Every page of a language** has a link to the shopping list in its header, and loads the list's two scripts.
+- **An index** lists the recipes by title in its language, each with its main photo, its description, its total time, its tags and the button that picks it for the shopping list.
+- **A recipe page** shows its main photo under the heading, and any other photo after the notes. Under its facts it has the same button, with a control for the servings.
+- **The shopping list's page** holds the list's texts and no list. The list's script draws the list in the reader's browser: [shopping list](shopping-list.md#how-it-works).
 - **An ingredient line** shows the name, then the amount, then the note, in the unit and with the decimal mark of the language. The rules are RF-18 to RF-21 in the [recipe format](../reference/recipe-format.md#how-an-ingredient-is-shown).
 - **A time** is shown in hours and minutes: 840 minutes is `14 h`.
 - **The source** stands at the end of every recipe page ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)). A web recipe links to its address, and the link's words are the source's `title`, or the host's name without one.
@@ -90,7 +93,7 @@ The site languages and their order come from `site.toml`, which the [recipe form
 | `language_switcher` | What a screen reader calls the language switcher |
 | `skip_to_content` | The link a keyboard reaches first, which jumps over the header |
 | `no_recipes` | An index with no recipe on it |
-| `servings`, `active_time`, `total_time` | The labels of a recipe's facts. The number follows the label, so no word changes its form with it. |
+| `servings`, `active_time`, `total_time` | The labels of a recipe's facts. The number follows the label, so no word changes its form with it. `servings` also labels the control for the servings, on a recipe page and on the shopping list's page. |
 | `hours_short`, `minutes_short` | The abbreviations after a time |
 | `decimal_mark` | How the language writes a number: `,` or `.` (RF-21) |
 | `ingredients`, `method`, `notes` | The headings on a recipe page |
@@ -99,12 +102,27 @@ The site languages and their order come from `site.toml`, which the [recipe form
 | `source_person` | The source of a recipe a person gave you. The build puts the name where `{name}` stands, and stops on an entry without it. |
 | `source_person_unnamed` | The same, when the recipe names no one |
 | `source_book` | The source of a recipe from a book, with `{title}` and `{author}` in the same way |
+| `list_title` | The link to the shopping list in the header, and the heading and the tab of the list's page |
+| `list_add`, `list_drop` | The button that picks a recipe, and what it reads once the recipe is picked |
+| `list_fewer`, `list_more` | What a screen reader calls the two buttons beside the servings |
+| `list_unavailable` | The list's page until its script takes over: without scripts or storage there is no list |
+| `list_recipes`, `list_to_buy`, `list_off` | The headings on the list's page: the picked recipes, the items, and what is left off |
+| `list_empty`, `list_browse` | A list with no recipe, and the link beside it that leads to the index |
+| `list_remove` | The button beside a picked recipe, and what a screen reader calls the cross beside an item |
+| `list_off_hint` | The sentence under the heading of what is left off |
+| `list_put_on` | The button that puts a staple or a removed item on the list |
+| `list_copy_link`, `list_copy_text` | The two buttons that share the list |
+| `list_copied`, `list_copy_manual` | What the page says after copying, and when the browser refused to copy |
+| `list_clear`, `list_clear_confirm` | The button that empties the list, and what the browser asks first |
+| `list_link_found`, `list_link_use`, `list_link_keep` | What a reader with a list of their own sees on opening a shared link, and the two choices |
+| `list_link_unreadable` | A shared link that can't be read |
+| `list_load_failed` | The data file could not be fetched |
 
 The docs checker fails on a key in `site/texts.toml` that this page does not name.
 
 ## The data file
 
-`<language>/shopping-list.json` holds what the shopping list adds up from, in that language ([ADR 0008](../adr/0008-the-shopping-list-lives-in-the-browser-with.md)). It changes together with the script that reads it.
+`<language>/shopping-list.json` holds what the shopping list adds up from, in that language ([ADR 0008](../adr/0008-the-shopping-list-lives-in-the-browser-with.md)). It changes together with the script that reads it, `site/static/shopping-list.js`. The [shopping list](shopping-list.md#adding-up) page says how the script adds it up.
 
 | Key | Holds |
 |---|---|
@@ -125,8 +143,10 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 | `site/templates/start.html` | The start page |
 | `site/templates/index.html`, `site/templates/card.html` | The index, and one recipe on it |
 | `site/templates/recipe.html` | A recipe page |
+| `site/templates/list.html`, `site/templates/pick.html`, `site/templates/stepper.html` | The shopping list's page, the button that picks a recipe, and the control for the servings ([shopping list](shopping-list.md#files)) |
 | `site/static/site.css` | The stylesheet |
 | `site/static/language.js` | The start page's script, which also remembers a chosen language |
+| `site/static/shopping-list.js`, `site/static/shopping-list-page.js` | The shopping list's scripts. The build copies them and never runs them. |
 | `_site/` | The output folder. Git ignores it. |
 | `.github/workflows/pages.yml` | The Pages workflow: it builds, uploads `_site/` and deploys |
 | `tests/test_build_site.py` | The build exercised on a small collection with two site languages, and on the repository's own recipes |
@@ -136,15 +156,16 @@ A template is filled by Python's `string.Template`: `$name` is a place the scrip
 ## Pitfalls
 
 - **A link that starts with `/` works on a preview and breaks on the published site,** which is served under `/recipes/`. The build fails on one, and `test_every_link_resolves_under_the_base_path` resolves every link under that path.
-- **A page beside the recipes needs a dot in its name.** A slug is any lower-case word, so a page at `<language>/list/` would take the address of a recipe called `list`. A slug can't hold a dot, so `<language>/shopping-list.json` is safe.
+- **A page beside the recipes needs a dot in its name.** A slug is any lower-case word, so a page at `<language>/list/` would take the address of a recipe called `list`. A slug can't hold a dot, so `<language>/shopping-list.html` and `<language>/shopping-list.json` are safe.
 - **A new site text needs three places:** `site/texts.toml`, `TEXT_KEYS` in the script, and the table above. The build names the first two when they disagree, and the docs checker the third.
 - **A `$` in a template starts a placeholder.** Write `$$` for a dollar sign. A placeholder the script does not fill stops the build.
 - **The output folder is emptied before each build.** The script leaves a `.build_site` file in a folder it wrote, and refuses to empty a folder without one. Never point `--out` at a folder you keep things in.
 - **A build that is killed leaves its temporary folder,** `_site.<letters>/`, beside the output folder. Git ignores it. Delete it.
-- **The link check reads only `href` and `src`.** It can't see what a script fetches, or what the stylesheet loads with `url()` or `@import`. Whether a page loads nothing from another host (ADR 0005) stays with review for those.
+- **The link check reads only `href` and `src`.** It can't see what a script fetches, or what the stylesheet loads with `url()` or `@import`. Whether a page loads nothing from another host (ADR 0005) stays with review for those. The shopping list's script fetches the data file and links to a recipe: [shopping list](shopping-list.md#pitfalls).
 - **The site's path, `/recipes/`, is written in four places:** the README, the [preview guide](../guides/preview-the-site.md#4-check-it-under-the-sites-path), `ADDRESS` in the tests and ADR 0005. No setting holds it, because no page needs it. Change them together when the address changes.
 - **The output folder, `.gitignore` and the Pages workflow name the same folder** (ADR 0006). `test_the_output_folder_is_ignored_and_is_what_pages_uploads` holds them together.
 - **The index sorts by letter code, not by a language's alphabet.** That puts å, ä and ö after z, as Swedish and Finnish do, but ä before å, and Russian ё after я.
 - **The tests use two site languages, not the site's four.** A build that names a language in the code passes on the repository and fails there.
 - **No test runs the start page's script.** It was checked by hand in a browser. Check it again when you change it: [Preview the site](../guides/preview-the-site.md#3-check-the-start-page).
+- **A template can hide a part with `hidden`,** for a script to show. The stylesheet's rule for `[hidden]` keeps it hidden whatever its class says.
 - **The build can't tell whether a page looks right.** Look at it in a browser before you merge a change to a template or the stylesheet.

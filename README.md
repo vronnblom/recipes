@@ -4,7 +4,7 @@ A collection of recipes, and the tools that turn it into a website: readable in 
 
 The site is at <https://vronnblom.github.io/recipes/>. Every push to `main` builds and publishes it. The recipes are in [recipes/](recipes), in the [recipe format](docs/reference/recipe-format.md).
 
-The shopping list and the `add-recipe` skill are not built yet. [status.md](docs/roadmap/status.md) shows how far the work has come, and the ADRs below say what the site will be.
+Pick recipes on the site and it adds up one [shopping list](docs/guides/use-the-shopping-list.md) for them, kept in your own browser. The `add-recipe` skill is not built yet. [status.md](docs/roadmap/status.md) shows how far the work has come, and the ADRs below say what the site will be.
 
 ## What is decided
 
@@ -22,6 +22,7 @@ The shopping list and the `add-recipe` skill are not built yet. [status.md](docs
 - [docs/README.md](docs/README.md) is the map of the documentation.
 - [docs/architecture.md](docs/architecture.md) says how the parts fit together, and what is not built yet.
 - [Preview the site](docs/guides/preview-the-site.md) says how to build the site and look at it on your own machine.
+- [Use the shopping list](docs/guides/use-the-shopping-list.md) is the guide for a reader of the site.
 - [CONTRIBUTING.md](CONTRIBUTING.md) holds the workflow and the Definition of Done.
 - [AGENTS.md](AGENTS.md) holds the rules for coding agents.
 
@@ -39,7 +40,11 @@ python3 tools/recipe_check.py
 python3 -m unittest discover -s tests
 ```
 
-All three need only Python 3.11 or later and git.
+```bash
+node --test tests/js/*.test.js
+```
+
+The first three need only Python 3.11 or later and git. The last one tests the shopping list's script, and needs Node 22 or later. None of them installs a package.
 
 ## Licence
 

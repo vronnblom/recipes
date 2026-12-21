@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Stop hook: run the full checks before Claude stops, when anything changed.
 
-Runs `tools/docs_check.py --strict`, `tools/recipe_check.py` and, when
-`tests/` exists, `python3 -m unittest discover -s tests`: the commands CI runs. It skips them when the tree
+Runs `tools/docs_check.py --strict`, `tools/recipe_check.py`, when `tests/`
+exists `python3 -m unittest discover -s tests`, and when `tests/js/` holds
+tests `node --test` on them: the commands CI runs. It skips them when the tree
 (tracked and untracked, not ignored) is the one that last passed. On failure
 it blocks the stop with the failing output. It blocks at most MAX_BLOCKS stops
 in a row, whether or not the tree changed in between, then lets the stop
 through with a warning, so it can never loop (ADR 0003). The count starts
 again when the checks pass or a new turn begins (`stop_hook_active` false).
+
+The shopping list's tests need Node (ADR 0008). Where Node is not installed
+the hook says that they did not run, and does not block for it: nothing in the
+tree can fix that, and CI runs them.
 
 State: claude-stop-check.json in the git directory, found with
 `git rev-parse --git-path` because in a worktree `.git` is a file.
@@ -17,6 +22,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -25,6 +31,8 @@ from hooklib import emit, project_root, read_input
 
 MAX_BLOCKS = 3
 TAIL_LINES = 60
+JS_TESTS = "tests/js/*.test.js"
+NO_NODE = "node is not installed, so the shopping list's tests in tests/js/ did not run. CI runs them."
 
 
 def tree_key(root: Path) -> str:
@@ -39,18 +47,28 @@ def tree_key(root: Path) -> str:
     return digest.hexdigest()
 
 
-def run_checks(root: Path) -> tuple[bool, str]:
-    commands = [[sys.executable, "tools/docs_check.py", "--strict"],
-                [sys.executable, "tools/recipe_check.py"]]
+def run_checks(root: Path) -> tuple[bool, str, str]:
+    """Whether the checks pass, the output of those that fail, and a note on one that could not run."""
+    # Each command with the words it is shown by, which leave out the interpreter's path.
+    commands = [("tools/docs_check.py --strict", [sys.executable, "tools/docs_check.py", "--strict"]),
+                ("tools/recipe_check.py", [sys.executable, "tools/recipe_check.py"])]
     if (root / "tests").is_dir():
-        commands.append([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"])
+        commands.append(("-m unittest discover -s tests -q", [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"]))
+    note = ""
+    js_tests = sorted(path.relative_to(root).as_posix() for path in root.glob(JS_TESTS))
+    node = shutil.which("node")
+    if js_tests and node:
+        # The spec reporter lists the failures again at the end, where the tail keeps them.
+        commands.append((f"node --test {' '.join(js_tests)}", [node, "--test", "--test-reporter=spec", *js_tests]))
+    elif js_tests:
+        note = NO_NODE
     output = []
-    for cmd in commands:
+    for shown, cmd in commands:
         proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
         if proc.returncode != 0:
             text = (proc.stdout + proc.stderr).strip().splitlines()
-            output.append(f"$ {' '.join(cmd[1:])}\n" + "\n".join(text[-TAIL_LINES:]))
-    return not output, "\n\n".join(output)
+            output.append(f"$ {shown}\n" + "\n".join(text[-TAIL_LINES:]))
+    return not output, "\n\n".join(output), note
 
 
 def state_path(root: Path) -> Path:
@@ -73,7 +91,7 @@ def main() -> int:
         state = {}
     if state.get("green") == key:
         return 0
-    ok, output = run_checks(root)
+    ok, output, note = run_checks(root)
     if ok:
         state = {"green": key}
     else:
@@ -88,7 +106,11 @@ def main() -> int:
     except OSError:
         pass
     if ok:
+        if note:
+            emit({"systemMessage": note})
         return 0
+    if note:
+        output += f"\n\n{note}"
     if state["blocks"] > MAX_BLOCKS:
         emit({"systemMessage": f"Checks still fail after {MAX_BLOCKS} attempts; stopping anyway. Run /check to see them."})
         return 0
