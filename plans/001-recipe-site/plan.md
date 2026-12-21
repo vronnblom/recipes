@@ -142,4 +142,16 @@ Proposed in this plan, and not asked one by one. Approving the plan settles them
 
 ## Amendments
 
-Changes to the plan after it was approved, dated, each with its reason. None yet.
+Changes to the plan after it was approved, dated, each with its reason.
+
+### 2026-12-21: Russian is a fourth site language
+
+- **Change:** the site languages are `sv`, `fi`, `en` and `ru` from the start. Where the Goal names Swedish, Finnish and English, read it with Russian added.
+  - WS 1: the settings file lists all four. The catalogue names, the unit labels, the tags and the three recipes carry Russian text.
+  - WS 2: the site's own texts and the built pages include Russian, under `ru/`.
+  - WS 5: the search finds Cyrillic text whatever its case.
+- **Reason:** the owner asked for it on 2026-12-21, before WS 1 began. ADR 0007 provides for a language being added through the settings and the texts, so no decision changes.
+- **What WS 1 settles because of it,** on the contract page:
+  - **How an ingredient line is worded.** Russian and Finnish change a noun's form after an amount ("200 г муки", "2 dl maitoa"). Either a line is written name first ("Мука — 200 г"), or the catalogue holds a second form of each name.
+  - **Unit labels are abbreviations,** which do not change with the number.
+  - **Whether Russian shows dl as ml.** A Russian recipe rarely uses dl.
