@@ -194,3 +194,60 @@ An addition to the WS 3 entry above, which was written before the merge.
   - **Conventions that only the skill states:** English ids, an id named for the piece, °C, and the fallback for `original_language`. The guide sends a person who adds a recipe by hand to the skill. If one of them should bind the checker, it belongs on the contract page.
   - **WS 5:** the search data has to hold the names of the ingredients the skill adds, in each language. The catalogue is where it gets them.
 - **Follow-ups:** backlog item 006, opened and closed here.
+
+## WS 5: Finding recipes, offline use and print (2026-12-21)
+
+- **PR:** [#9](https://github.com/vronnblom/recipes/pull/9)
+- **Landed:**
+  - **The search.** `site/static/search.js`, the module that decides which recipes a search and a choice of tags show, and `tests/js/search.test.js`. The Node tests were written first and failed on the missing module. `site/static/search-page.js` is the part a reader sees. The build writes the search above each index, and into each card what the recipe is found by.
+  - **Offline use.** `site/templates/sw.js`, the service worker, which the build fills in and writes as `sw.js` at the top of the site, and `site/static/offline.js`, which registers it. It keeps every page, data file and static file from the first visit, and a photo from when it is first seen.
+  - **Print.** An `@media print` part of the stylesheet, for a recipe and for the shopping list.
+  - **What a search engine reads.** Each page's own address and its address in each language, the recipe as schema.org data on a recipe page, and what a link shows where it is sent. `site.toml` has the site's `address` for these, as RF-22 on the contract page.
+  - The tests of the build were written first and failed: 14 new cases in `tests/test_build_site.py`, and seven planted faults and one case for the address in `tests/test_recipe_check.py`. 90 Python tests and 41 Node tests pass. `python3 tools/build_site.py` still prints `build_site: OK (21 page(s), 3 recipe(s), 4 language(s)) in _site/`.
+  - The docs: the component pages `search.md` and `offline.md`, the readers' guide `use-the-site.md`, and the build script's page, the shopping list's page, the recipe format, the preview guide, troubleshooting, the architecture page, the glossary, `AGENTS.md`, the README, SECURITY.md and the CHANGELOG. The architecture page lists no part of the site as not built.
+  - **CI passed on the pull request:** the `docs` workflow's [run 50823662039](https://github.com/vronnblom/recipes/actions/runs/50823662039).
+  - **D-8, checked by hand** in Chromium, on the built site served under `/recipes/`:
+    - **Swedish:** `soppa` shows the two soups and "Visade recept: 2". `artsoppa`, typed without ä, finds the pea soup. `GRÄDDE` finds the salmon soup by its cream, and `lök dill` finds it alone. `xyz` shows no card and the text that no recipe matches. **Visa alla** shows the three recipes again and empties the address.
+    - **Tags:** Soppa shows the two soups, and Soppa with Fisk the salmon soup alone, at `…/sv/#tags=soup,fish`.
+    - **Russian:** `СУП`, in capitals, shows the two soups. `горох`, `сливки` and `лук` each find a recipe by an ingredient, and `суп лосос` finds the salmon soup.
+    - **Finnish and English:** `keitto`, `HERNE`, `sipuli` and `maito`, and `soup`, `Pancakes`, `onion` and `cream salmon`, each show the right recipes. The Dessert tag shows the pancakes in both.
+  - **D-9, checked by hand** in the same way, with one recipe given a photo in a copy of the repository:
+    - **The first visit** to the bare address kept 32 files. The photo was kept when its recipe was opened.
+    - **Without a connection,** with the server stopped: the start page led to `en/`. The Swedish index opened, with its search working. So did the Russian salmon soup and the Finnish pea soup with `?utm_source=chat` after its address, neither of which had been opened before. The recipe with the photo showed its photo. The shopping list showed its six items, and a tick was still there after a reload.
+    - **Print:** a recipe shows no header, no language and no button, with the ingredients beside the method and each step's number in a ring. The shopping list prints its recipes and each item with its box. With the dark colours on, the paper is still black on white.
+  - **Also checked by hand:**
+    - Back from a recipe shows the index with its tags and its search, and the language switcher carries the tags to the Russian index;
+    - a tag on a recipe page opens the index with that tag chosen;
+    - an address with `<b>` among its tags and a script in its search shows the script as text in the box, and no card;
+    - the tag buttons work from the keyboard, and Enter in the box leaves the page where it is;
+    - without scripts an index shows every recipe and no search;
+    - at 390 pixels wide the Russian index does not scroll sideways;
+    - **an update:** a recipe's title was changed and the site built again. A page opened from the old copy, and reloaded once by itself with the new title and with its search still in the box. The next page did not reload. A photo that was replaced was fetched again, and the old one was no longer kept;
+    - an address that is no page of the site does not open without a connection;
+    - no page reported an error.
+- **Deviations:**
+  - **"By hand" was a script,** as in WS 3. The session drove Chromium with Playwright and read the screenshots and the printed pages. The scripts are not in the repository, and no browser test was added to CI. The preview guide has the same steps for a person, in two new parts.
+  - **Two new component pages,** `search.md` and `offline.md`. The plan names the build script's and the shopping list's pages. Each of the two parts has its own files, pitfalls and settings, and D-10 asks for a page for each new component.
+  - **A second readers' guide,** `use-the-site.md`. The plan says "the readers' guide", and the one there was is about the shopping list.
+  - **The search data is in the index, not in a file.** Each card carries its title, its ingredients' names and its tags. So the search fetches nothing and works at once, with or without a connection.
+  - **The search also takes the marks from a letter.** The amendment of 2026-12-21 asks for Cyrillic text to be found whatever its case. A reader on a keyboard without ä or ё finds a recipe too.
+  - **The search is kept in the address's fragment.** The plan does not say where. Back then shows the index as it was left, a search can be sent as a link, and nothing a reader types reaches the server.
+  - **A tag on a recipe page is a link to the filtered index.** The plan names the filter on the index only.
+  - **The photos are not fetched at the first visit.** ADR 0008 says the site works without a connection once it has been opened. Every page does. A photo does once it has been seen. Fetching every photo at the first visit would cost a phone tens of megabytes when the site has many recipes.
+  - **A page from an older copy reloads itself once.** Without that a reader, and the owner after a merge, would see the old site until the next page.
+  - **The `address` setting is optional.** The WS 2 note expected a setting. An optional key is not a breaking change of the recipe format, and without it the build leaves out what needs a full address. The site's own `site.toml` has it.
+  - **More than the plan's "recipe metadata":** the tags of the Open Graph kind, which a message app reads to show a link's title and photo, and `noindex` on the shopping list's page.
+  - **No sitemap.** A search engine finds each page through the links, and each page names its other languages.
+  - **The link check reads the head's addresses too.** A `canonical` or `alternate` address must be a page of the built tree under `address`.
+  - **Files beyond the plan's list:** `site.toml`, `site/texts.toml`, `tools/recipe_check.py` and `tests/test_recipe_check.py`, `tests/js/search.test.js`, `tests/test_hooks.py`, and the files that name the Node tests: the Stop hook, the `docs` workflow and `.claude/README.md`. The `add-recipe` skill did not change: it writes no setting.
+  - **No ADR.** Offline use carries out ADR 0008, and `address` is the one setting ADR 0005 lets a link be built from.
+- **Notes for the next workstage:**
+  - **This was the last workstage.** After the merge the status is In review, and `/review-task 1` is next.
+  - **D-7 is still not shown.** WS 4's pull request is merged, and its row stays In review until three recipes have come through `/add-recipe`: a photo, a text and a link. The review will find D-7 open if they have not.
+  - **After the merge, look at the published site:** `https://vronnblom.github.io/recipes/sw.js` answers, a second visit opens with the network switched off, and the `pages` workflow's run deployed. The worker needs https, which the published site has.
+  - **The recipe data was not run through a search engine's own checker.** The session could not reach one. The test holds its shape to schema.org's names.
+  - **No recipe has a photo yet.** The photo in print, in the copy and on a card was looked at with a stand-in picture.
+  - **The docs consistency reviewer reads the change** while this entry is written. What it finds is fixed in the same pull request, in a commit after this one.
+  - **`offline.js` is not on the start page.** That page sends the reader on at once, and the page it leads to registers the worker. The start page itself is in the copy.
+  - **A new file in the built site must be written before `Site.worker` runs.** `AGENTS.md` says so under Change together.
+- **Follow-ups:** backlog item 007, fetching one language at a time for offline use.
