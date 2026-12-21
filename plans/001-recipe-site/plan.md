@@ -155,3 +155,9 @@ Changes to the plan after it was approved, dated, each with its reason.
   - **How an ingredient line is worded.** Russian and Finnish change a noun's form after an amount ("200 г муки", "2 dl maitoa"). Either a line is written name first ("Мука — 200 г"), or the catalogue holds a second form of each name.
   - **Unit labels are abbreviations,** which do not change with the number.
   - **Whether Russian shows dl as ml.** A Russian recipe rarely uses dl.
+
+### 2026-12-21: The repository may stay private
+
+- **Change:** WS 2's "Before it starts" reads: the owner sets Pages to deploy from GitHub Actions. The repository may stay private. Where the Decisions table says "Public repository", read it with the addendum to ADR 0005.
+- **Reason:** the owner asked for it on 2026-12-21, during WS 1. The owner's GitHub plan publishes Pages from a private repository. The site and its address do not change, so D-4 stands.
+- **What does not change:** source material is never committed (ADR 0010). The owner confirmed that on the same day.

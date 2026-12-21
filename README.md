@@ -8,7 +8,7 @@ The site is not built yet. The recipes are in [recipes/](recipes), in the [recip
 
 | Question | Decision |
 |---|---|
-| Where the site lives | A public GitHub Pages site, built from this public repository ([ADR 0005](docs/adr/0005-publish-from-a-public-repository-to-a-public.md)) |
+| Where the site lives | A public GitHub Pages site, built from this repository, which may stay private ([ADR 0005](docs/adr/0005-publish-from-a-public-repository-to-a-public.md)) |
 | What builds it | A Python script that needs only the standard library ([ADR 0006](docs/adr/0006-build-the-site-with-a-standard-library-python.md)) |
 | How a recipe is stored | One file per recipe with every language in it, and ingredients named by catalogue id ([ADR 0007](docs/adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)) |
 | How the shopping list works | In the browser, with no server ([ADR 0008](docs/adr/0008-the-shopping-list-lives-in-the-browser-with.md)) |
@@ -40,4 +40,4 @@ All three need only Python 3.11 or later and git.
 
 ## Licence
 
-All rights reserved; see [LICENSE](LICENSE). The repository is public so that the site can be published. That grants no right to reuse it.
+All rights reserved; see [LICENSE](LICENSE). The site is public so that it can be read, and the repository may be public too. Neither grants a right to reuse it.

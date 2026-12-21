@@ -1,6 +1,6 @@
 # Agent instructions
 
-This repository holds its owner's recipes and builds the website they are read on: in Swedish, Finnish, English and Russian, with a shopping list for the recipes a reader picks. The repository and the site are public, so it must never hold source material or anything else that is not the owner's to publish ([ADR 0010](docs/adr/0010-source-material-is-never-committed-web-recipes-are.md)).
+This repository holds its owner's recipes and builds the website they are read on: in Swedish, Finnish, English and Russian, with a shopping list for the recipes a reader picks. The site is public, and the repository is treated as public whether or not it is private ([ADR 0005](docs/adr/0005-publish-from-a-public-repository-to-a-public.md)). So it must never hold source material or anything else that is not the owner's to publish ([ADR 0010](docs/adr/0010-source-material-is-never-committed-web-recipes-are.md)).
 
 This file holds the rules every coding agent follows. Claude Code reads it through [CLAUDE.md](CLAUDE.md); other agents read it directly. Facts live in [docs/](docs/README.md). This file points at them and never copies them: read the page you touch.
 

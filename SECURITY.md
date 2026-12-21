@@ -1,6 +1,6 @@
 # Security
 
-The repository and its website are public ([ADR 0005](docs/adr/0005-publish-from-a-public-repository-to-a-public.md)). Whatever is committed can be read by anyone, and stays in the history after it is deleted.
+The website is public. The repository may be private, and is treated as public all the same, so that it can be made public at any time ([ADR 0005](docs/adr/0005-publish-from-a-public-repository-to-a-public.md)). Treat whatever is committed as readable by anyone. It stays in the history after it is deleted.
 
 ## Reporting a problem
 
