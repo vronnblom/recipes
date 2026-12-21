@@ -339,6 +339,10 @@ test("a link that is cut short or changed is refused", () => {
   }
   // A link cut between two entries is a shorter list. Nothing in it shows that an entry is gone.
   assert.deepEqual(list.fromFragment("#list=1&r=soup.2,pancakes.4&t=egg".slice(0, 16)), { state: picked(["soup", 2]) });
+  // So is a link cut inside an entry, when what is left has the form of one.
+  assert.deepEqual(list.fromFragment("#list=1&r=soup.12".slice(0, 16)), { state: picked(["soup", 1]) });
+  assert.deepEqual(list.fromFragment("#list=1&r=soup.2&t=egg".slice(0, 21)), { state: list.tick(picked(["soup", 2]), "eg", true) });
+  assert.deepEqual(list.tidy(list.tick(picked(["soup", 2]), "eg", true), data()).ticked, []);
   // A link to an empty list is a list all the same.
   assert.deepEqual(list.fromFragment("#list=1"), { state: list.empty() });
 });

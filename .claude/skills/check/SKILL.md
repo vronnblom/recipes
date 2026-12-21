@@ -5,7 +5,7 @@ description: Run every check this repository has and explain any failure. Use be
 
 # Run the checks
 
-Read first: Checks in [AGENTS.md](../../../AGENTS.md#checks). It is the list of commands; this skill does not keep its own copy.
+Read first: Checks in [AGENTS.md](../../../AGENTS.md#checks). It is the home of the list of commands. Step 1 repeats them for the eye: where the two differ, AGENTS.md is right, and this file is corrected.
 
 ## Procedure
 

@@ -323,7 +323,9 @@
   // Reads a link's fragment. Returns null when it holds no list, { state }
   // when it holds one, and { error } when it holds one that can't be read:
   // "version" for a list of another version, "format" for one that is cut
-  // short or changed. A list is never half read.
+  // short or changed. A list is never half read: one entry that can't be
+  // read refuses the link. A cut that leaves entries of the right form
+  // reads as the list those entries make.
   function fromFragment(fragment) {
     var text = String(fragment || "").replace(/^#/, "");
     if (!/(^|&)list=/.test(text)) {

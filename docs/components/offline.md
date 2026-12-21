@@ -20,7 +20,7 @@ each request inside the site:
 
 - **The first visit fetches the whole site but its photos:** every page in every site language, each language's data file, and the static files. From then on a page opens from the copy, with or without a connection.
 - **A photo is kept when a page first shows it,** on a recipe's page or on an index. So the first visit does not fetch every photo, and a photo that was never shown is missing without a connection. The first page of the first visit is shown before there is a worker, so `offline.js` asks for that page's photos again once the worker has taken over.
-- **The copy has a version:** a hash of every file in it. The build writes the version into `sw.js`, so a changed site is a changed worker.
+- **The copy has a version:** a hash of every file in it and of the worker's template. The build writes the version into `sw.js`, so a changed site is a changed worker.
 - **A browser asks for `sw.js` when a page of the site opens.** When it has changed, the browser installs the new worker, which fetches the whole site again and then takes over at once.
 - **A page that was shown from the older copy reloads itself once** when the new worker takes over. A reader sees the site as it was for a moment, and then as it is. What they had typed in the search is in the address, and their list is in local storage, so neither is lost.
 - **Each photo has a hash of its own,** and is kept under its address and that hash. A photo that is replaced is fetched again, and the others stay.
@@ -47,7 +47,7 @@ The build fills these into `sw.js`. No file sets them.
 | Setting | Default | Meaning |
 |---|---|---|
 | `VERSION` | a hash of the files in `FILES` and of the worker's template | The version of the copy |
-| `FILES` | every file of the built site but the photos and `sw.js` | What the first visit fetches, relative to `sw.js` |
+| `FILES` | every file of the built site but the photos, `sw.js` and the build's `.build_site` file | What the first visit fetches, relative to `sw.js` |
 | `PHOTOS` | every photo, with a hash of what it holds | What is kept when it is first shown |
 
 ## Files
@@ -65,7 +65,7 @@ The build fills these into `sw.js`. No file sets them.
 - **The worker stands at the top of the site, not in `static/`.** A worker answers only for the folder it is in and the folders under it. So the build writes it, and it is not a static file.
 - **`FILES` must match the built tree.** A file that is listed and missing makes the install fail, and then nothing is kept. A file that is missing from the list needs a connection. `test_the_service_workers_file_list_matches_the_built_tree` compares the two.
 - **A page is listed by its folder's address,** `sv/artsoppa/`, because that is what a link names. A request for `sv/artsoppa/index.html`, or without the last `/`, is not in the copy and goes to the network.
-- **The version must change when a file does, and only then.** A version that stays the same leaves readers with the old site. One that changes with every build makes every reader fetch the site again after every merge. `test_the_service_worker_changes_when_the_site_does` holds both.
+- **The version must change when a file in `FILES` or the worker's template does, and only then.** A version that stays the same leaves readers with the old site. One that changes with every build makes every reader fetch the site again after every merge. `test_the_service_worker_changes_when_the_site_does` holds both.
 - **The first visit fetches every page of every language,** and a reader uses one. What is fetched grows with the recipes times the languages: backlog item 007.
 - **A request is matched without its query,** so a link that a message app added `?something` to still opens from the copy. A page must therefore never depend on a query.
 - **Nothing tests the worker or `offline.js` but a browser.** Check them when you change either, or `Site.worker`: [Preview the site](../guides/preview-the-site.md#7-check-offline-use-and-print).

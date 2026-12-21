@@ -201,6 +201,6 @@ A template is filled by Python's `string.Template`: `$name` is a place the scrip
 - **The output folder, `.gitignore` and the Pages workflow name the same folder** (ADR 0006). `test_the_output_folder_is_ignored_and_is_what_pages_uploads` holds them together.
 - **The index sorts by letter code, not by a language's alphabet.** That puts å, ä and ö after z, as Swedish and Finnish do, but ä before å, and Russian ё after я.
 - **The tests use two site languages, not the site's four.** A build that names a language in the code passes on the repository and fails there.
-- **No test runs the start page's script.** It was checked by hand in a browser. Check it again when you change it: [Preview the site](../guides/preview-the-site.md#3-check-the-start-page). The same holds for `search-page.js`, `offline.js` and the service worker, each with its own steps in that guide.
+- **No test runs the start page's script.** Check it by hand in a browser when you change it: [Preview the site](../guides/preview-the-site.md#3-check-the-start-page). The same holds for `search-page.js`, `offline.js` and the service worker, each with its own steps in that guide.
 - **A template can hide a part with `hidden`,** for a script to show. The stylesheet's rule for `[hidden]` keeps it hidden whatever its class says.
 - **The build can't tell whether a page looks right.** Look at it in a browser before you merge a change to a template or the stylesheet.
