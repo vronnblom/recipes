@@ -2,7 +2,7 @@
 
 - **Status row:** [status.md](../../docs/roadmap/status.md)
 - **Created:** 2026-12-19
-- **Approved:** not yet
+- **Approved:** 2026-12-21, by the merge of [#1](https://github.com/vronnblom/recipes/pull/1)
 
 Frozen once merged. After merge, only the Workstages rows and the Amendments section change.
 
