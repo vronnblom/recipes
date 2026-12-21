@@ -99,7 +99,7 @@ The units a recipe may use. The docs checker fails on a unit in `catalogue/units
 - **RF-9.** `recipes/` MUST hold only recipe folders. A recipe's folder MUST hold its `recipe.toml` and the photos that file lists, and nothing else. Anything else would be source material, which is never committed ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)).
 - **RF-10.** `original_language` MUST be a site language. `servings`, `active_minutes` and `total_minutes` MUST be whole numbers above zero. `active_minutes` MUST NOT be more than `total_minutes`.
 - **RF-11.** Each tag MUST be an id in `tags.toml`, and MUST NOT appear twice.
-- **RF-12.** `source` MUST have a `kind` from the table below, with the fields that kind needs and no others. A field MUST NOT be empty. `url` MUST be one web address that starts with `http://` or `https://`, with no space in it.
+- **RF-12.** `source` MUST have a `kind` from the table below, with the fields that kind needs and no others. A field MUST NOT be empty. `url` MUST be one web address that starts with `http://` or `https://` and names a host, with no space in it.
 
   | `kind` | For | Needs | May have |
   |---|---|---|---|
@@ -124,7 +124,7 @@ The recipe checker can't check these. They bind whatever shows an ingredient to 
 - **RF-20.** Where the unit has `show_as` for the language of the page, the line MUST show the quantity converted into that unit by the two factors. A quantity MUST NOT be converted between two dimensions.
 - **RF-21.** A quantity MUST be shown with the decimal mark of the page's language, a comma or a point: `2,5` in Swedish, `2.5` in English. It MUST be rounded to at most two decimals, and MUST NOT end in a zero after the decimal mark: `2,5`, not `2,50`. Each language's mark is the `decimal_mark` in the site's own texts, which the [build script](../components/build-script.md#the-sites-own-texts) reads.
 
-The shopping list shows the sum of several recipes' lines, so it follows these and differs in two ways: it shows no note, and it rounds a count up to whole pieces. The [shopping list](../components/shopping-list.md#adding-up) page says how it adds up.
+The shopping list shows the sum of several recipes' lines, so it follows these and differs in two ways: it shows no note, and it rounds a count up to whole pieces. The [shopping list](../components/shopping-list.md#adding-up) page says how it adds up, and which way it rounds a quantity that lies exactly between two.
 
 ## Versioning
 

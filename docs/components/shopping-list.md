@@ -86,11 +86,12 @@ A shared link is the address of the list's page with the list in its fragment:
 
 A key with nothing to hold is left out. The list is in the fragment because a browser never sends the fragment to the server.
 
-`fromFragment()` reads a link whole or not at all:
+`fromFragment()` reads a link whole or not at all. It never skips an entry it can't read:
 
 - **Another version is refused.** The page says that the link can't be read, and the reader's own list stays.
-- **A link that is changed, or cut in the middle of an entry, is refused** in the same way: a key the format does not have, a key that appears twice, an entry that is not in the form above.
+- **A link that no longer has the form above is refused** in the same way: a key the format does not have, a key that appears twice, an entry that is not a slug with its servings or an id. That is what most changes and most cuts leave.
 - **A link cut between two entries reads as a shorter list.** The format has no length and no checksum, so `fromFragment()` can't tell that an entry is missing.
+- **A cut inside an entry can leave another entry.** `artsoppa.12` cut to `artsoppa.1` is the soup for one, and `t=egg` cut to `t=eg` ticks an id that no ingredient has, which the page then drops.
 
 What opening a link does depends on the reader's own list:
 
@@ -119,7 +120,7 @@ These are constants in `shopping-list.js`. No file sets them.
 | Setting | Default | Meaning |
 |---|---|---|
 | `VERSION` | `1` | The version of the stored list and of the link |
-| `STORAGE_KEY` | `recipes.list` | Where the list is kept in local storage. The start page's script keeps the language under `recipes.language`. |
+| `STORAGE_KEY` | `recipes.list` | Where the list is kept in local storage. The start page's script keeps the language under `recipes.language`. The list's script writes `recipes.probe` and removes it at once, to learn whether storage works. |
 | `MAX_SERVINGS` | `99` | The most servings a recipe on the list may have |
 
 ## Files
@@ -146,6 +147,7 @@ node --test tests/js/*.test.js
 - **No test runs `shopping-list-page.js`.** Check the list in a browser when you change it, a template or the stylesheet: [Preview the site](../guides/preview-the-site.md#5-check-the-shopping-list).
 - **The script and a template name the same attributes.** The script finds its parts by `data-` attributes, such as `data-pick` and `data-list-template`. Rename one in both places. A part the script can't find stops the script.
 - **A part that is `hidden` must stay out of sight.** The stylesheet has a rule for `[hidden]` that beats a class's `display`. Without it the buttons show before the script runs, and without scripts.
+- **Look a slug or an id up with `own()`,** never as `table[key]`. A link can name any slug of the right form, and `constructor` is one: every object answers to that name with a function. Read as a recipe, it stops the list's page each time it opens. A Node test holds a link that names it.
 - **The script makes two addresses the build can't check:** the data file's, which the page names in `data-list`, and a recipe's, which is its slug and a `/`. The [link check](build-script.md#links) reads only `href` and `src` in the built pages.
 - **Copying needs a page served over https, or from `localhost`.** Elsewhere the browser refuses, and the page shows the text to copy by hand.
 - **A new word on the list's page is a site text.** It needs the [three places](build-script.md#pitfalls) every site text needs, and its `$name` in `list.html`. The build fills `list.html` with every text whose key starts with `list_`. Never write a word in a script.

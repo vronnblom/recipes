@@ -27,9 +27,10 @@ CATALOGUE = "catalogue"
 RECIPES = "recipes"
 RECIPE_FILE = "recipe.toml"
 
-ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+# \Z, not $: $ also matches before a new line at the end, and "soup\n" is no id.
+ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 ID_FORM = "must be lower-case ASCII: letters, digits and single hyphens"
-LANGUAGE_RE = re.compile(r"^[a-z]{2,3}$")
+LANGUAGE_RE = re.compile(r"^[a-z]{2,3}\Z")
 DIMENSIONS = ("volume", "mass", "count")
 PHOTO_TYPES = (".jpg", ".jpeg", ".png", ".webp")
 RECIPE_KEYS = {"original_language", "servings", "active_minutes", "total_minutes", "tags", "photos",
@@ -103,7 +104,20 @@ def is_number(value: object, whole: bool = False) -> bool:
     """A number above zero. TOML also has true, inf and nan, which are none."""
     if isinstance(value, bool) or not isinstance(value, int if whole else (int, float)):
         return False
-    return math.isfinite(value) and value > 0
+    try:
+        return math.isfinite(value) and value > 0
+    except OverflowError:  # a whole number too large for any page to show
+        return False
+
+
+def is_link(value: str) -> bool:
+    """The address of a web recipe (RF-12), which the build reads the host's name from."""
+    if not re.match(r"^https?://\S+\Z", value):
+        return False
+    try:
+        return bool(urlsplit(value).hostname)
+    except ValueError:  # such as an IPv6 address cut short
+        return False
 
 
 def is_address(value: object) -> bool:
@@ -148,6 +162,8 @@ class Checker:
             line = int(where.group(1)) if where else 1
             reason = str(exc)[:where.start()] if where else str(exc)
             self.error(rel, line, f"not valid TOML: {reason} (RF-17)")
+        except ValueError as exc:  # a number of more digits than Python reads
+            self.error(rel, 1, f"not valid TOML: {str(exc).split(':')[0]} (RF-17)")
         return None
 
     def unknown_keys(self, f: TomlFile, line: int | None, what: str, table: dict, known: set[str] | tuple[str, ...],
@@ -184,7 +200,7 @@ class Checker:
             self.error(f.rel, line, "languages must list at least one language code (RF-1)")
         for i, code in enumerate(languages if ok else []):
             if not isinstance(code, str) or not LANGUAGE_RE.match(code):
-                self.error(f.rel, line, f"languages: '{code}' is not a code of two or three lower-case letters (RF-1)")
+                self.error(f.rel, line, f"languages: {code!r} is not a code of two or three lower-case letters (RF-1)")
                 ok = False
             elif code in languages[:i]:
                 self.error(f.rel, line, f"languages: '{code}' is listed twice (RF-1)")
@@ -214,7 +230,7 @@ class Checker:
         for key, entry in (f.data if f else {}).items():
             line = f.key_line(key)
             if not ID_RE.match(key):
-                self.error(f.rel, line, f"the id '{key}' {ID_FORM} (RF-2)")
+                self.error(f.rel, line, f"the id {key!r} {ID_FORM} (RF-2)")
             if not isinstance(entry, dict):
                 self.error(f.rel, line, f"{key}: must be a table (RF-17)")
                 continue
@@ -366,7 +382,7 @@ class Checker:
                     self.error(f.rel, line, f"source: {name} needs {'an author' if key == 'author' else 'a ' + key} (RF-12)")
             elif not isinstance(value, str) or not value.strip():
                 self.error(f.rel, line, f"source: {key} is empty (RF-12)")
-            elif key == "url" and not re.match(r"^https?://\S+$", value):
+            elif key == "url" and not is_link(value):
                 self.error(f.rel, line, "source: url must be one web address that starts with http:// or https:// (RF-12)")
 
     def ingredients(self, f: TomlFile) -> None:

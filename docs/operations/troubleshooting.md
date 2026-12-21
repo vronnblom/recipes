@@ -146,7 +146,7 @@ The link was changed or cut short on the way, or it was made by a newer version 
 
 ### A shared list lacks a recipe or a tick
 
-The link was cut between two of its entries, and what was left still read as a list. A link has no way to show that. Ask for the link again, and copy the whole of it.
+The link was cut between two of its entries, or inside a name or a number, and what was left still read as a list. A link has no way to show that. Ask for the link again, and copy the whole of it.
 
 ### The page says the shopping list could not be loaded
 

@@ -50,6 +50,13 @@
     return Math.min(servings, MAX_SERVINGS);
   }
 
+  // What a table holds under a key of its own. A slug or an id is read from
+  // a link, and "constructor" has the form of one: every object answers to
+  // that name, so a plain table[key] would take a function for a recipe.
+  function own(table, key) {
+    return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : undefined;
+  }
+
   function without(ids, id) {
     return ids.filter(function (other) {
       return other !== id;
@@ -128,23 +135,23 @@
   // What the picked recipes need of each ingredient: the quantity in each
   // dimension, in that dimension's base unit, and the units it was written in.
   function totals(data, state) {
-    var byId = {};
+    var byId = Object.create(null);
     var order = [];
     state.recipes.forEach(function (entry) {
-      var recipe = data.recipes[entry.slug];
+      var recipe = own(data.recipes, entry.slug);
       if (!recipe) {
         return; // The recipe is no longer on the site.
       }
       var scale = entry.servings / recipe.servings;
       recipe.ingredients.forEach(function (line) {
-        if (!data.ingredients[line.id]) {
+        if (!own(data.ingredients, line.id)) {
           return;
         }
         if (!byId[line.id]) {
           byId[line.id] = [];
           order.push(line.id);
         }
-        var unit = data.units[line.unit];
+        var unit = own(data.units, line.unit);
         if (line.quantity === undefined || !unit) {
           return; // To taste, or to serve: the name alone (RF-15).
         }
@@ -179,7 +186,7 @@
     return sums.map(function (sum) {
       var unit = data.units[sum.unit];
       // The unit the language shows this one as, by the two factors (RF-20).
-      var shown = unit.show_as && data.units[unit.show_as] ? data.units[unit.show_as] : unit;
+      var shown = (unit.show_as && own(data.units, unit.show_as)) || unit;
       var quantity = sum.base / shown.factor;
       if (sum.dimension === "count") {
         // A shop sells whole pieces: 3.67 onions are 4. The small step back
@@ -195,11 +202,12 @@
   function addUp(data, state) {
     var recipes = [];
     state.recipes.forEach(function (entry) {
-      if (data.recipes[entry.slug]) {
-        recipes.push({ slug: entry.slug, title: data.recipes[entry.slug].title, servings: entry.servings });
+      var recipe = own(data.recipes, entry.slug);
+      if (recipe) {
+        recipes.push({ slug: entry.slug, title: recipe.title, servings: entry.servings });
       }
     });
-    var bySection = {};
+    var bySection = Object.create(null);
     var off = [];
     totals(data, state).forEach(function (total) {
       var ingredient = data.ingredients[total.id];
@@ -232,9 +240,9 @@
   function tidy(state, data) {
     var next = copy(state);
     next.recipes = next.recipes.filter(function (entry) {
-      return Boolean(data.recipes[entry.slug]);
+      return Boolean(own(data.recipes, entry.slug));
     });
-    var used = {};
+    var used = Object.create(null);
     totals(data, next).forEach(function (total) {
       used[total.id] = true;
     });
@@ -315,7 +323,9 @@
   // Reads a link's fragment. Returns null when it holds no list, { state }
   // when it holds one, and { error } when it holds one that can't be read:
   // "version" for a list of another version, "format" for one that is cut
-  // short or changed. A list is never half read.
+  // short or changed. A list is never half read: one entry that can't be
+  // read refuses the link. A cut that leaves entries of the right form
+  // reads as the list those entries make.
   function fromFragment(fragment) {
     var text = String(fragment || "").replace(/^#/, "");
     if (!/(^|&)list=/.test(text)) {

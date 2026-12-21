@@ -511,7 +511,8 @@ class Site:
         and a photo from when a page first shows it. The version is a hash of
         the files it keeps from the first visit and of its own template, so a
         changed site is a changed worker, and a browser fetches the site
-        again only then. A photo has a hash of its own.
+        again only then. A photo has a hash of its own, which changes this
+        file and not the version: backlog item 008 says what that costs.
         """
         files, photos = [], {}
         digest = hashlib.sha256(self.templates[WORKER].encode("utf-8"))
