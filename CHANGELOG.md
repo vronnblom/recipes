@@ -24,3 +24,7 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 - A search and a filter by tag on each language's first page: find a recipe by a word of its title or of an ingredient ([guide](docs/guides/use-the-site.md#2-find-a-recipe)).
 - The site works without a connection after the first visit, with the shopping list, and a recipe prints without the site around it ([guide](docs/guides/use-the-site.md#5-cook-without-a-connection)).
 - Each page names its other languages to a search engine, and a recipe page describes its recipe to one. A link to a recipe shows its title and photo where it is sent ([build-script](docs/components/build-script.md#what-a-search-engine-reads)).
+
+### Fixed
+
+- A shared link that names `constructor` as a recipe no longer stops the shopping list from opening, then and at every later visit ([shopping-list](docs/components/shopping-list.md#pitfalls)).

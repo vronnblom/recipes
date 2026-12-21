@@ -211,6 +211,27 @@ test("a recipe or an ingredient the site no longer has is skipped", () => {
   assert.equal(item(result, "unknown"), null);
 });
 
+test("a name every object answers to is not a recipe, and can be an id", () => {
+  // A link may name any slug of the right form, and "constructor" is one.
+  // The data file is an object, which answers to that name with a function:
+  // read as a recipe, it stopped the list's page for good.
+  const read = list.fromFragment("#list=1&r=constructor.4,pancakes.4&t=constructor");
+  const tidy = list.tidy(read.state, data());
+  assert.deepEqual(tidy.recipes, [{ slug: "pancakes", servings: 4 }]);
+  assert.deepEqual(tidy.ticked, []);
+  assert.deepEqual(list.addUp(data(), read.state).recipes.map((recipe) => recipe.slug), ["pancakes"]);
+  assert.match(list.asText(data(), read.state, "Shopping list"), /^Shopping list\nPancakes \(4\)\n/);
+  // The same name is a catalogue id of the right form too (RF-2).
+  const odd = data();
+  odd.sections.push({ id: "constructor", name: "Building" });
+  odd.ingredients.constructor = { name: "bricks", section: "constructor", staple: false };
+  odd.recipes.pancakes.ingredients.push({ id: "constructor", quantity: 2, unit: "pcs" }, { id: "valueOf", quantity: 1, unit: "dl" });
+  const result = list.addUp(odd, picked(["pancakes", 8]));
+  assert.equal(item(result, "constructor").amount, "4 pcs");
+  assert.equal(item(result, "valueOf"), null);
+  assert.deepEqual(list.tidy(list.tick(picked(["pancakes", 4]), "constructor", true), odd).ticked, ["constructor"]);
+});
+
 // Changing the list ----------------------------------------------------------------
 test("picking, changing the servings and dropping a recipe", () => {
   let state = list.pick(list.empty(), "pancakes", 4);
