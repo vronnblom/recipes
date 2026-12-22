@@ -34,6 +34,7 @@ ADDRESS = "https://example.test/recipes/"
 SETTINGS = "site.toml"
 WORKER = "sw.js"
 NOT_FOUND = "404.html"
+NOT_KEPT = "not-kept.html"
 NODE = shutil.which("node")
 # Numbers and how a page writes them, which the Node tests read too.
 NUMBERS = ROOT / "tests/numbers.json"
@@ -73,10 +74,10 @@ def scaled_from(html: str) -> list[tuple[float, str]]:
 
 
 def worker(out: Path) -> dict:
-    """What the build wrote into the service worker: its version, its files and its photos."""
+    """What the build wrote into the service worker: its version, its lists of files and its photos."""
     text = (out / WORKER).read_text(encoding="utf-8")
     return {name.lower(): json.loads(re.search(rf"^var {name} = (.*);$", text, re.M).group(1))
-            for name in ("VERSION", "FILES", "PHOTOS")}
+            for name in ("VERSION", "SHARED", "LANGUAGES", "PHOTOS")}
 
 
 def toml_texts(texts: dict[str, dict[str, str]], languages: tuple[str, ...]) -> str:
@@ -198,7 +199,7 @@ class BuildSiteTest(unittest.TestCase):
         site = self.built()
         files = sorted(p.relative_to(site.out).as_posix() for p in site.out.rglob("*") if p.is_file())
         self.assertEqual(files, sorted([
-            build_site.MARKER, "index.html", NOT_FOUND, WORKER,
+            build_site.MARKER, "index.html", NOT_FOUND, NOT_KEPT, WORKER,
             "sv/index.html", "sv/pannkakor/index.html", "sv/shopping-list.html", "sv/shopping-list.json",
             "en/index.html", "en/pannkakor/index.html", "en/shopping-list.html", "en/shopping-list.json",
             "photos/pannkakor/pannkakor.jpg",
@@ -343,7 +344,7 @@ class BuildSiteTest(unittest.TestCase):
         site.replace(SETTINGS, f'address = "{ADDRESS}"\n', "")
         self.built()
         self.assertFalse((site.out / NOT_FOUND).exists())
-        self.assertNotIn(NOT_FOUND, worker(site.out)["files"])
+        self.assertNotIn(NOT_FOUND, worker(site.out)["shared"])
 
     # Texts ------------------------------------------------------------------
     def test_a_text_is_escaped(self):
@@ -803,14 +804,22 @@ class BuildSiteTest(unittest.TestCase):
         pages = sorted(re.sub(r"(^|/)index\.html$", r"\1", rel) or "./" for rel in files
                        if rel not in (build_site.MARKER, WORKER) and not rel.startswith("photos/"))
         found = worker(site.out)
-        self.assertEqual(found["files"], pages)
-        self.assertIn("./", pages)
-        self.assertIn("sv/pannkakor/", pages)
-        self.assertIn("en/shopping-list.json", pages)
-        self.assertIn("static/shopping-list.js", pages)
+        self.assertEqual(list(found["languages"]), list(LANGUAGES))
+        # Every file is in exactly one list, so nothing is missing and nothing is fetched twice.
+        self.assertEqual(sorted([*found["shared"], *(rel for kept in found["languages"].values() for rel in kept)]), pages)
+        # A reader of one language fetches nothing of another.
+        for language, kept in found["languages"].items():
+            self.assertEqual([rel for rel in kept if not rel.startswith(f"{language}/")], [], language)
+            # The index, which the worker keeps last and tells a whole language by.
+            self.assertIn(f"{language}/", kept)
+            self.assertIn(f"{language}/pannkakor/", kept)
+            self.assertIn(f"{language}/shopping-list.json", kept)
+            self.assertEqual([rel for rel in found["shared"] if rel.startswith(f"{language}/")], [], language)
+        for rel in ("./", NOT_FOUND, NOT_KEPT, "static/shopping-list.js"):
+            self.assertIn(rel, found["shared"])
         # A photo is kept when a reader first sees it, so the first visit does not fetch them all.
         self.assertEqual(list(found["photos"]), ["photos/pannkakor/pannkakor.jpg"])
-        for address in [*found["files"], *found["photos"]]:
+        for address in [*pages, *found["photos"]]:
             file = site.out / address
             self.assertTrue((file / "index.html" if address.endswith("/") else file).is_file(), address)
 
@@ -830,9 +839,37 @@ class BuildSiteTest(unittest.TestCase):
         third = worker(site.out)
         self.assertEqual(third["version"], second["version"])
         self.assertNotEqual(third["photos"], second["photos"])
+        # One version stands for every list: the files of no language, and a text of one language only.
         site.replace("site/static/site.css", "color-scheme: light dark;", "color-scheme: light;")
         self.built()
-        self.assertNotEqual(worker(site.out)["version"], third["version"])
+        fourth = worker(site.out)
+        self.assertNotEqual(fourth["version"], third["version"])
+        site.replace(TEXTS, 'sv = "Gör så här"', 'sv = "Så här gör du"')
+        self.built()
+        self.assertNotEqual(worker(site.out)["version"], fourth["version"])
+
+    def test_the_notice_for_a_page_that_is_not_kept_speaks_every_language(self):
+        # Without an address too: the notice needs none, unlike the page for an address that does not exist.
+        self.site.replace(SETTINGS, f'address = "{ADDRESS}"\n', "")
+        site = self.built()
+        html = site.page(NOT_KEPT)
+        page = Page(html)
+        texts = tomllib.loads(site.read(TEXTS))
+        self.assertEqual([attrs["lang"] for tag, attrs in page.tags if tag == "p"], list(LANGUAGES))
+        for language in LANGUAGES:
+            self.assertIn(texts["site_title"][language], page.text)
+            self.assertIn(texts["not_kept"][language], page.text)
+            self.assertEqual(page.link(hreflang=language)["href"], f"{language}/")
+        # The reader chooses: language.js must not send them on.
+        self.assertEqual(page.all("data-languages"), [])
+        # It has an address of its own, where there is nothing for a search engine to find.
+        self.assertEqual(page.meta().get("robots"), "noindex")
+        self.assertIn(NOT_KEPT, worker(site.out)["shared"])
+        # The worker answers with it at any depth, and puts the site's address after
+        # this tag so that its relative links hold there.
+        self.assertEqual(html.count("<head>"), 1)
+        self.assertIn('"<head>"', site.page(WORKER))
+        self.assertIn(f'"{NOT_KEPT}"', site.page(WORKER).split("var PHOTOS", 1)[1])
 
     def test_every_page_of_a_language_registers_the_service_worker(self):
         site = self.built()
@@ -843,6 +880,8 @@ class BuildSiteTest(unittest.TestCase):
             # The worker serves the folder it is in, so it is at the top of the site.
             target = urlsplit(urljoin(urljoin(ADDRESS, rel), named[0]))
             self.assertEqual(target.path, f"/recipes/{WORKER}", rel)
+            # The worker keeps the language that the page tells it.
+            self.assertEqual(page.all("data-worker")[0]["data-language"], "en", rel)
         self.assertTrue((site.out / WORKER).is_file())
 
     def test_a_worker_template_that_is_missing_stops_the_build(self):
@@ -876,7 +915,7 @@ class BuildSiteTest(unittest.TestCase):
 
     def test_output_is_summarised(self):
         code, output = self.site.build()
-        self.assertEqual((code, output), (0, "build_site: OK (8 page(s), 1 recipe(s), 2 language(s)) in _site/\n"))
+        self.assertEqual((code, output), (0, "build_site: OK (9 page(s), 1 recipe(s), 2 language(s)) in _site/\n"))
 
     def test_internal_error_exits_2(self):
         err = io.StringIO()
@@ -921,9 +960,10 @@ class RepositoryTest(unittest.TestCase):
         page = Page((tree.root / "ru/pannkakor/index.html").read_text(encoding="utf-8"))
         self.assertEqual(page.head("canonical"), {None: settings["address"] + "ru/pannkakor/"})
         self.assertEqual(sorted(page.head("alternate")), sorted([*languages, "x-default"]))
-        # The worker keeps every page of every language.
-        kept = worker(tree.root)["files"]
+        # The worker has every page of every language, each in its language's list.
+        lists = worker(tree.root)["languages"]
         for language in languages:
+            kept = lists[language]
             for address in (f"{language}/", f"{language}/shopping-list.html", f"{language}/shopping-list.json",
                             *(f"{language}/{slug}/" for slug in slugs)):
                 self.assertIn(address, kept)

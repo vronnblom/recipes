@@ -35,8 +35,9 @@ The shopping list prints the same way, with a box to tick beside each item.
 
 ## 5. Cook without a connection
 
-The first time you open the site, your browser keeps a copy of it: every recipe in every language, and the shopping list. After that the site opens without a connection, on that device and in that browser.
+The first time you open the site, your browser keeps a copy of it in the language you read: every recipe, and the shopping list. After that the site opens in that language without a connection, on that device and in that browser.
 
+- **Another language is kept once you open a page of it with a connection.** Before a trip, open one page in each language you want with you, and leave it open for a moment. Without a connection, a page in any other language shows a notice that it is not kept, with links to the first page of each language.
 - **A photo is kept once a page has shown it to you.** A photo you have not seen yet is missing while you have no connection.
 - **A new recipe arrives the next time you open the site with a connection.** The page you are on shows the site as it was for a moment, and then reloads by itself.
 - **Clearing the browser's data for the site removes the copy.** The next visit with a connection keeps a new one.

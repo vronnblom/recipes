@@ -1,6 +1,6 @@
 # 0011. Keep every page offline from the first visit, and a photo once it is shown
 
-- **Status:** Accepted
+- **Status:** Superseded by [0014](0014-keep-one-language-at-a-time-offline-and.md)
 - **Date:** 2026-12-22
 - **Deciders:** the repository's owner
 - **Supersedes:** none

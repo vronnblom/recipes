@@ -1,4 +1,4 @@
-<!-- last_reviewed: 2026-12-21; review_every: 180 -->
+<!-- last_reviewed: 2026-12-22; review_every: 180 -->
 # Architecture
 
 How the parts of the repository fit together. The parts are the documentation system with its checks, the recipes with theirs, the `add-recipe` skill that writes a recipe, the build script that turns the recipes into the published site, and what runs in a reader's browser: the shopping list, the search and the service worker. [Not built yet](#not-built-yet) lists what is decided and has no code.
@@ -13,10 +13,10 @@ How the parts of the repository fit together. The parts are the documentation sy
 | Recipe files and the catalogue | Hold each recipe once, in every site language, with ingredients named by catalogue id. | [recipe-format](reference/recipe-format.md) |
 | The recipe checker | Refuses a setting, a catalogue entry or a recipe file that breaks the recipe format. | [recipe-checker](components/recipe-checker.md) |
 | The `add-recipe` skill | Turns a photo, typed text or a link into a recipe file, its catalogue entries and a pull request. It is a procedure a Claude Code session follows, not a tool. | [add-a-recipe](guides/add-a-recipe.md) |
-| The build script | Writes the site from the recipe files: a start page, a page for an address that does not exist, and an index, a page per recipe and the shopping list's page in each site language. | [build-script](components/build-script.md) |
+| The build script | Writes the site from the recipe files: a start page, a page for an address that does not exist, a notice for a page that is not kept offline, and an index, a page per recipe and the shopping list's page in each site language. | [build-script](components/build-script.md) |
 | The shopping list | Adds up the ingredients of the recipes a reader picks, in the browser, from the data file the build script writes. Also scales the amounts on a recipe page. | [shopping-list](components/shopping-list.md) |
 | The search | Finds a recipe on an index by a word of its title or of an ingredient, and by tag, in the browser. | [search](components/search.md) |
-| The service worker | Keeps a copy of the site in a reader's browser, so that it works without a connection after the first visit. | [offline](components/offline.md) |
+| The service worker | Keeps a copy of the site in a reader's browser, in the languages the reader has opened, so that these work without a connection. | [offline](components/offline.md) |
 | The Pages workflow | Runs the build script on every push to `main` and publishes the result with GitHub Pages. | [build-script](components/build-script.md#files) |
 | Agent files | Give every coding agent the rules and pointers it needs each session. | [ADR 0003](adr/0003-agent-instructions.md) |
 | Claude Code tooling | Runs the checkers at the right moments and guards against risky commands. | [.claude/README.md](../.claude/README.md) |
@@ -29,7 +29,7 @@ The tools in `tools/`:
 - `tools/recipe_check.py` checks the site settings, the catalogue and the recipe files.
 - `tools/build_site.py` builds the site into `_site/`. It reads the recipes through the recipe checker, and its own texts and templates from `site/`.
 
-The shopping list and the search are not tools: their scripts are in `site/static/`, and the build copies them into the site. The service worker is a template in `site/templates/`, which the build fills with the list of the site's files.
+The shopping list and the search are not tools: their scripts are in `site/static/`, and the build copies them into the site. The service worker is a template in `site/templates/`, which the build fills with the lists of the site's files.
 
 ## Data flow
 
@@ -81,12 +81,13 @@ reader's browser: picks ──► local storage ──► the list's page: data 
 
 Neither does what a reader searches for: the search compares it with the index in the browser, and keeps it in the address's fragment.
 
-After the first visit a page comes from the browser's own copy of the site:
+Once a language has been opened, its pages come from the browser's own copy of the site:
 
 ```text
-first visit ──► the service worker fetches every page, data file and static file ──► the copy
-later visits ─► a page from the copy, with or without a connection
-                     └─ the site changed: the worker fetches it again, and the page reloads once
+first page of a language ──► the service worker fetches all of that language ──► the copy
+later pages ───────────────► from the copy, with or without a connection
+                                 └─ the site changed: the worker fetches the languages it
+                                    holds again, and the page reloads once
 ```
 
 ## Repo layout

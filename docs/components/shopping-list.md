@@ -24,7 +24,7 @@ The page's words are not in the scripts. The build writes each [site text](build
 
 Without scripts, or with storage switched off, there is no list. The buttons and the control for the servings stay hidden, a recipe page keeps the recipe's own amounts, and the list's page says why.
 
-The list's page fetches the data file each time it opens. Once the site has been opened on the device, the service worker answers that from the copy it keeps, so the list works without a connection: [offline use](offline.md).
+The list's page fetches the data file each time it opens. Once a page of the language has been opened on the device, the service worker answers that from the copy it keeps, so the list works without a connection: [offline use](offline.md).
 
 ## Adding up
 

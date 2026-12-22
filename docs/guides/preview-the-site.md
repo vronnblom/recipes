@@ -96,13 +96,16 @@ No test runs the script that shows the [search](../components/search.md), so che
 
 ## 7. Check offline use and print
 
-No test runs the service worker or the script that registers it, so check them by hand when you change `site/templates/sw.js`, `site/static/offline.js` or `Site.worker` in the build script. [Offline use](../components/offline.md) says what the worker keeps. Start without a copy: use a private window, or clear the browser's data for `localhost:8000`. Some browsers refuse a service worker in a private window, and then only clearing the data works.
+No test runs the service worker or the script that registers it, so check them by hand when you change `site/templates/sw.js`, `site/static/offline.js`, `site/templates/not-kept.html` or `Site.worker` in the build script. [Offline use](../components/offline.md) says what the worker keeps. Start without a copy: use a private window, or clear the browser's data for `localhost:8000`. Some browsers refuse a service worker in a private window, and then only clearing the data works.
 
 1. Open `http://localhost:8000/`, pick a recipe for the shopping list, and open a recipe, one with a photo if the site has one.
 2. Stop the server with Ctrl+C. The site now has no connection.
-3. Open the start page, an index in another language, a recipe you have not opened, and the shopping list. Each opens, the search works, and the list shows its items.
+3. Open the start page, a recipe you have not opened, and the shopping list. Each opens in the language you read, the search works, and the list shows its items.
 4. Open the recipe with the photo again, if there is one. The photo shows. A photo that no page has shown yet is missing.
-5. Start the server again. Change a recipe's title, build, and reload a page. It shows the old title for a moment, then reloads by itself with the new one. It does not reload a second time.
+5. On a recipe, choose another language in the language switcher. The notice says in every site language that the page is not kept. Its link to the language you read leads to that index.
+6. Start the server again, go back to the notice and reload it. The recipe shows, in the other language. Wait a moment, stop the server, and open another recipe in that language. It opens.
+7. Start the server again. Change a recipe's title, build, and reload a page. It shows the old title for a moment, then reloads by itself with the new one. It does not reload a second time.
+8. Look at what the server printed since the build. It was asked for the pages of the two languages you opened, and for no page of another.
 
 Check the print stylesheet when you change the stylesheet or a recipe's template:
 

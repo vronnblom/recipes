@@ -1,20 +1,25 @@
 // The service worker of the recipe site. It keeps a copy of the site in the
 // browser, so that the recipes and the shopping list work without a
-// connection after the first visit (ADR 0008, ADR 0011). tools/build_site.py writes
-// this file at the top of the site and fills in the three values below: a
-// $$name is a place the build fills, as in a page template.
+// connection after the first visit, in each language the reader has opened a
+// page of (ADR 0008, ADR 0014). tools/build_site.py writes this file at the
+// top of the site and fills in the four values below: a $$name is a place the
+// build fills, as in a page template.
 //
 // It answers only for addresses inside the site, from the copy it keeps, and
 // it never asks another host for anything (ADR 0005). Nothing tests this
 // file but a browser: docs/guides/preview-the-site.md says how to check it.
 "use strict";
 
-// A hash of everything in FILES and of this file. A changed site is a changed
-// worker, which a browser installs as a new one, with a new copy.
+// A hash of everything in SHARED and LANGUAGES, and of this file. A changed
+// site is a changed worker, which a browser installs as a new one, with a new
+// copy.
 var VERSION = $version;
-// Every page, data file and static file of the site, relative to this file.
-// A page is named as a link names it: by its folder.
-var FILES = $files;
+// The static files and the pages that belong to no language, relative to this
+// file. A page is named as a link names it: by its folder.
+var SHARED = $shared;
+// Each language's pages and data file, by the language's code. A language is
+// kept from the first time a page of it is opened.
+var LANGUAGES = $languages;
 // Each photo, with a hash of what it holds. A photo is kept when a page
 // first shows it, so that the first visit does not fetch every photo.
 var PHOTOS = $photos;
@@ -22,19 +27,72 @@ var PHOTOS = $photos;
 // Every site on a host shares the host's caches, so the names start with
 // this site's own address.
 var PREFIX = "recipes:" + self.registration.scope + ":";
-var SITE = PREFIX + "site:" + VERSION;
+var SITES = PREFIX + "site:";
+var SITE = SITES + VERSION;
 var SEEN = PREFIX + "photos";
+// What a reader gets without a connection for a page that is not kept.
+var NOT_KEPT = "not-kept.html";
+
+function has(object, key) {
+  return Object.prototype.hasOwnProperty.call(object, key);
+}
 
 function photoKey(path) {
   return self.registration.scope + path + "?v=" + PHOTOS[path];
 }
 
-self.addEventListener("install", function (event) {
-  event.waitUntil(caches.open(SITE).then(function (cache) {
-    // Past the browser's own cache, which may still hold the site as it was.
-    return cache.addAll(FILES.map(function (file) {
-      return new Request(file, { cache: "reload" });
+function add(cache, files) {
+  // Past the browser's own cache, which may still hold the site as it was.
+  return cache.addAll(files.map(function (file) {
+    return new Request(file, { cache: "reload" });
+  }));
+}
+
+// A language's index is kept last, once every other file of the language is.
+// So a copy that has the index has the whole language, and one that was half
+// fetched counts as not kept.
+function indexPage(code) {
+  return code + "/";
+}
+
+function addLanguage(cache, code) {
+  return add(cache, LANGUAGES[code].filter(function (file) {
+    return file !== indexPage(code);
+  })).then(function () {
+    return add(cache, [indexPage(code)]);
+  });
+}
+
+// The languages that a copy of any version holds, of those the site has now.
+function keptLanguages() {
+  return caches.keys().then(function (names) {
+    return Promise.all(names.filter(function (name) {
+      return name.indexOf(SITES) === 0;
+    }).map(function (name) {
+      return caches.open(name);
     }));
+  }).then(function (copies) {
+    return Promise.all(Object.keys(LANGUAGES).map(function (code) {
+      return Promise.all(copies.map(function (cache) {
+        return cache.match(indexPage(code));
+      })).then(function (found) {
+        return found.some(Boolean) ? code : null;
+      });
+    }));
+  }).then(function (codes) {
+    return codes.filter(Boolean);
+  });
+}
+
+self.addEventListener("install", function (event) {
+  // The first visit has no copy, so it fetches no language here: the page
+  // says which one it is in once this worker has taken over.
+  event.waitUntil(keptLanguages().then(function (codes) {
+    return caches.open(SITE).then(function (cache) {
+      return Promise.all([add(cache, SHARED)].concat(codes.map(function (code) {
+        return addLanguage(cache, code);
+      })));
+    });
   }).then(function () {
     // The copy is whole, so it takes over from the old one at once.
     return self.skipWaiting();
@@ -65,6 +123,52 @@ self.addEventListener("activate", function (event) {
   }));
 });
 
+// The languages being fetched now, so that two pages do not fetch one twice.
+var fetching = {};
+
+function keep(code) {
+  if (!fetching[code]) {
+    fetching[code] = caches.open(SITE).then(function (cache) {
+      return cache.match(indexPage(code)).then(function (kept) {
+        // Asks for this file again first. When the site has changed, the
+        // files on the server are not this version's. The new worker then
+        // takes over, the page reloads, and tells that worker its language.
+        return kept || self.registration.update().then(function () {
+          if (!self.registration.installing && !self.registration.waiting) {
+            return addLanguage(cache, code);
+          }
+        });
+      });
+    }).catch(function () {
+      // No connection, or it was lost on the way. The next page of the language tries again.
+    }).then(function () {
+      delete fetching[code];
+    });
+  }
+  return fetching[code];
+}
+
+// offline.js sends { keep: <the page's language> } from every page.
+self.addEventListener("message", function (event) {
+  var code = event.data && event.data.keep;
+  if (has(LANGUAGES, code)) {
+    event.waitUntil(keep(code));
+  }
+});
+
+// The notice stands in for the page at the page's own address, so that a
+// reload with a connection shows the page. Its links are relative to the top
+// of the site, and the page can be at any depth, so it is told where that is.
+function notice(cache) {
+  return cache.match(NOT_KEPT).then(function (kept) {
+    return kept.text();
+  }).then(function (text) {
+    return new Response(text.replace("<head>", function (head) {
+      return head + '<base href="' + self.registration.scope + '">';
+    }), { headers: { "Content-Type": "text/html; charset=utf-8" } });
+  });
+}
+
 function photo(request, path) {
   var key = photoKey(path);
   return caches.open(SEEN).then(function (cache) {
@@ -87,14 +191,19 @@ self.addEventListener("fetch", function (event) {
     return;
   }
   var path = new URL(request.url).pathname.slice(new URL(scope).pathname.length);
-  if (Object.prototype.hasOwnProperty.call(PHOTOS, path)) {
+  if (has(PHOTOS, path)) {
     event.respondWith(photo(request, path));
     return;
   }
   event.respondWith(caches.open(SITE).then(function (cache) {
     // ignoreSearch, because a link that was passed on often has ?something added to it.
-    return cache.match(request, { ignoreSearch: true });
-  }).then(function (kept) {
-    return kept || fetch(request);
+    return cache.match(request, { ignoreSearch: true }).then(function (kept) {
+      return kept || fetch(request).catch(function (error) {
+        if (request.mode !== "navigate") {
+          throw error;
+        }
+        return notice(cache);
+      });
+    });
   }));
 });

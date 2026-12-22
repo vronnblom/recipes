@@ -29,6 +29,10 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 - A mistyped or outdated address on the site gets a page in every site language that leads back to the recipes ([build-script](docs/components/build-script.md#the-page-for-an-address-that-does-not-exist), backlog item 004).
 - Changing the servings on a recipe page changes the ingredients' amounts on that page, on paper too ([guide](docs/guides/use-the-site.md#6-cook-for-more-or-fewer), backlog item 005).
 
+### Changed
+
+- Your browser keeps the site for use without a connection in the languages you open, no longer in every language. A page it does not keep shows a notice that says so ([guide](docs/guides/use-the-site.md#5-cook-without-a-connection), [ADR 0014](docs/adr/0014-keep-one-language-at-a-time-offline-and.md)).
+
 ### Fixed
 
 - A shared link that names `constructor` as a recipe no longer stops the shopping list from opening, then and at every later visit ([shopping-list](docs/components/shopping-list.md#pitfalls)).

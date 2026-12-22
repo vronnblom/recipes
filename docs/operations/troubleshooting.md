@@ -1,4 +1,4 @@
-<!-- last_reviewed: 2026-12-21; review_every: 180 -->
+<!-- last_reviewed: 2026-12-22; review_every: 180 -->
 # Troubleshooting
 
 Each problem is a heading, written the way you would notice it. Add a heading when you meet a new one, under the part it belongs to.
@@ -106,7 +106,7 @@ The Pages workflow builds and deploys on a push to `main`. Look at its latest ru
 
 ### A page shows the site as it was, then reloads by itself
 
-The browser keeps a copy of the site, and shows a page from it before it asks for news ([offline use](../components/offline.md#how-it-works)). When the site has changed, the browser fetches it again and the page reloads once. After a merge, wait for the Pages workflow to finish first.
+The browser keeps a copy of the site, and shows a page from it before it asks for news ([offline use](../components/offline.md#how-it-works)). When the site has changed, the browser fetches it again, in the languages it keeps, and the page reloads once. After a merge, wait for the Pages workflow to finish first.
 
 ### The site still shows the old version
 
@@ -116,7 +116,9 @@ A preview on `localhost` behaves the same after a build. A private window starts
 
 ### A page does not open without a connection
 
-The browser keeps its copy at the first visit with a connection, so a device that has never opened the site has none. A private window keeps none between visits, and clearing the browser's data for the site removes it. An address that is not a page of the site is not in the copy either.
+A page that says it is not kept on this device is in a language you have not opened there with a connection. The browser keeps a language from the first time you open a page of it ([offline use](../components/offline.md#how-it-works)). Open one with a connection, and wait a moment. The links on the notice lead to each language, and the one you usually read opens. The site's own address can lead to the notice too, after you chose a language that is not kept: choose the one you usually read, and it is remembered instead. An address that is not a page of the site gets the same notice.
+
+The browser's own error means that there is no copy at all. The browser keeps its copy at the first visit with a connection, so a device that has never opened the site has none. A private window keeps none between visits, and clearing the browser's data for the site removes it.
 
 The copy needs scripts, and a browser that has service workers. Without them every page needs a connection.
 
@@ -162,7 +164,7 @@ The link was cut between two of its entries, or inside a name or a number, and w
 
 ### The page says the shopping list could not be loaded
 
-The list's page fetches its data file each time it opens. Without a connection the browser answers from the copy of the site it keeps, and this browser has none yet ([Use the site](../guides/use-the-site.md#5-cook-without-a-connection)). Your list is still in the browser. Reload the page when the connection is back.
+The list's page fetches its data file each time it opens. Without a connection the browser answers from the copy of the site it keeps, and this browser has none in this language yet ([Use the site](../guides/use-the-site.md#5-cook-without-a-connection)). Your list is still in the browser. Reload the page when the connection is back.
 
 ### The page says copying did not work
 

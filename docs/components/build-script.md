@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-22; review_every: 180 -->
 # Build script
 
-`tools/build_site.py` turns the recipe files into the website: a start page, and for each site language an index, a page per recipe and the [shopping list](shopping-list.md)'s page ([ADR 0006](../adr/0006-build-the-site-with-a-standard-library-python.md)). It also writes [the page for an address that does not exist](#the-page-for-an-address-that-does-not-exist), what the [search](search.md) finds a recipe by, and the service worker that keeps the site [in a reader's browser](offline.md). The Pages workflow runs it on every push to `main` and publishes what it writes ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)). It needs only Python 3.11 or later. It writes to the output folder, and to a temporary folder beside it that it removes. A build that fails leaves the output folder as it was, so half a site is never published.
+`tools/build_site.py` turns the recipe files into the website: a start page, and for each site language an index, a page per recipe and the [shopping list](shopping-list.md)'s page ([ADR 0006](../adr/0006-build-the-site-with-a-standard-library-python.md)). It also writes [the page for an address that does not exist](#the-page-for-an-address-that-does-not-exist), [the notice for a page that is not kept](#the-notice-for-a-page-that-is-not-kept), what the [search](search.md) finds a recipe by, and the service worker that keeps the site [in a reader's browser](offline.md). The Pages workflow runs it on every push to `main` and publishes what it writes ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)). It needs only Python 3.11 or later. It writes to the output folder, and to a temporary folder beside it that it removes. A build that fails leaves the output folder as it was, so half a site is never published.
 
 ## How it works
 
@@ -15,6 +15,7 @@ site/templates/ ─────► the page templates
 a new folder beside the output folder:
     index.html                       the start page
     404.html                         the page for an address that does not exist
+    not-kept.html                    the notice for a page that is not kept offline
     <language>/index.html            the index of a language
     <language>/<slug>/index.html     a recipe in a language
     <language>/shopping-list.html    the shopping list's page
@@ -46,6 +47,7 @@ What a page shows:
 - **A recipe page** shows its main photo under the heading, and any other photo after the notes. Under its facts it has the same button, with a control for the servings, which also sets the servings and the amounts [the page shows](shopping-list.md#the-servings-on-a-recipe-page). The build writes the recipe's own, and a page without scripts keeps them. Each of its tags is a link to the index, filtered by that tag.
 - **The shopping list's page** holds the list's texts and no list. The list's script draws the list in the reader's browser: [shopping list](shopping-list.md#how-it-works).
 - **The page for an address that does not exist** says in every site language that the page was not found, and links to each index: [below](#the-page-for-an-address-that-does-not-exist).
+- **The notice for a page that is not kept** says so in every site language, and links to each index: [below](#the-notice-for-a-page-that-is-not-kept).
 - **An ingredient line** shows the name, then the amount, then the note, in the unit and with the decimal mark of the language. The rules are RF-18 to RF-21 in the [recipe format](../reference/recipe-format.md#how-an-ingredient-is-shown).
 - **A group of ingredients** has its heading above its lines, as a list of its own under the section's heading (RF-23, RF-24). The groups show on the recipe page only: the recipe data, the search and the [data file](#the-data-file) hold the ingredients as one list.
 - **A time** is shown in hours and minutes: 840 minutes is `14 h`.
@@ -90,13 +92,19 @@ The unit's label and the no-break space stand outside the number, so the script 
 2. else the first language their browser asks for that is a site language;
 3. else the first site language in `site.toml`.
 
-A click on a language's link is a choice, on the start page, in the language switcher or on the page for an address that does not exist. It is kept in the browser's local storage, under `recipes.language`, and nowhere else. Opening a page in another language is not a choice. Without scripts the start page lists the languages as links.
+A click on a language's link is a choice, on the start page, in the language switcher, on the page for an address that does not exist or on the notice for a page that is not kept. It is kept in the browser's local storage, under `recipes.language`, and nowhere else. Opening a page in another language is not a choice. Without scripts the start page lists the languages as links.
 
 ## The page for an address that does not exist
 
 GitHub Pages answers with `404.html`, at the top of the site, for every address under the site's path that leads nowhere. The page belongs to no language, like the start page. It shows the site's name and the text `not_found` in every site language, and a link to each index. It loads `static/language.js` only to remember a language the reader chooses, and never sends the reader on by itself.
 
 When the settings have no `address`, the build writes no `404.html`, and the reader gets GitHub Pages' own page.
+
+## The notice for a page that is not kept
+
+Without a connection, the [service worker](offline.md#how-it-works) answers with `not-kept.html` for a page that the reader's browser does not keep. The notice belongs to no language. It shows the site's name and the text `not_kept` in every site language, and a link to each index. Like the page for an address that does not exist, it loads `static/language.js` only to remember a choice.
+
+Its links are relative to the top of the site, where the file is, so the build writes it with or without an `address`. The worker makes them hold [at any depth](offline.md#pitfalls).
 
 ## What a search engine reads
 
@@ -108,7 +116,7 @@ The head of a page holds what a program reads and a reader does not see. Its ful
 | `<link rel="alternate" hreflang="…">` | The same pages | The page's address in each site language. `x-default` is the page for a reader whose language the site lacks: the start page for the start page and an index, and the recipe in the first site language for a recipe. |
 | `<meta property="og:…">` | An index, a recipe page | What a link shows when it is sent in a message: the title, the description, the site's name, the address and, on a recipe, the main photo |
 | `<script type="application/ld+json">` | A recipe page | The recipe as schema.org's `Recipe`. It is written without `address` too, and then lacks its `url` and `image`. |
-| `<meta name="robots" content="noindex">` | The shopping list's page | Nothing to find: a reader's list is in their own browser |
+| `<meta name="robots" content="noindex">` | The shopping list's page, the notice for a page that is not kept | Nothing to find: a reader's list is in their own browser, and the notice is for a reader without a connection |
 
 The recipe data holds the title, the description, the servings, the total time, the tags' names, the steps, and each ingredient as a line of text in the order a page shows it (RF-18, RF-20, RF-21). It names the source as the page does ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)): a web recipe's address or a book as `isBasedOn`, and a person who is named as `author`.
 
@@ -135,12 +143,13 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 
 | Key | Where it is shown |
 |---|---|
-| `language_name` | The language's own name, in the language switcher, on the start page and on the page for an address that does not exist. The entry for `fi` is "Suomi", in every language. |
-| `site_title` | The header, the browser's tab and the heading of the index. The start page and the page for an address that does not exist show the entries of every site language. |
+| `language_name` | The language's own name, in the language switcher, on the start page, on the page for an address that does not exist and on the notice for a page that is not kept. The entry for `fi` is "Suomi", in every language. |
+| `site_title` | The header, the browser's tab and the heading of the index. The start page, the page for an address that does not exist and the notice for a page that is not kept show the entries of every site language. |
 | `language_switcher` | What a screen reader calls the language switcher |
 | `skip_to_content` | The link a keyboard reaches first, which jumps over the header |
 | `no_recipes` | An index with no recipe on it |
 | `not_found` | The page for an address that does not exist, which shows the entries of every site language |
+| `not_kept` | The notice for a page that is not kept, which shows the entries of every site language |
 | `servings`, `active_time`, `total_time` | The labels of a recipe's facts. The number follows the label, so no word changes its form with it. `servings` also labels the control for the servings, on a recipe page and on the shopping list's page. |
 | `hours_short`, `minutes_short` | The abbreviations after a time |
 | `decimal_mark` | How the language writes a number: `,` or `.` (RF-21) |
@@ -195,6 +204,7 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 | `site/templates/page.html` | The shell of every page in a language: the head, the header and the language switcher |
 | `site/templates/start.html` | The start page |
 | `site/templates/not-found.html` | The page for an address that does not exist, which the build writes as `404.html` |
+| `site/templates/not-kept.html` | The notice for a page that is not kept, which the service worker shows |
 | `site/templates/index.html`, `site/templates/card.html` | The index, and one recipe on it |
 | `site/templates/search.html` | The search on an index ([search](search.md#files)) |
 | `site/templates/sw.js` | The service worker. The build fills in its version and its lists of files, and writes it as `sw.js` at the top of the site ([offline use](offline.md#files)). |
@@ -221,12 +231,12 @@ A template is filled by Python's `string.Template`: `$name` is a place the scrip
 - **A `$` in a template starts a placeholder.** Write `$$` for a dollar sign. A placeholder the script does not fill stops the build.
 - **The output folder is emptied before each build.** The script leaves a `.build_site` file in a folder it wrote, and refuses to empty a folder without one. Never point `--out` at a folder you keep things in.
 - **A build that is killed leaves its temporary folder,** `_site.<letters>/`, beside the output folder. Git ignores it. Delete it.
-- **The link check reads only `href` and `src`.** It can't see what a script fetches, or what the stylesheet loads with `url()` or `@import`. Whether a page loads nothing from another host (ADR 0005) stays with review for those. The shopping list's script fetches the data file and links to a recipe: [shopping list](shopping-list.md#pitfalls). The address of the service worker is in a `data-worker` attribute, which `test_every_page_of_a_language_registers_the_service_worker` resolves instead.
+- **The link check reads only `href` and `src`.** It can't see what a script fetches, or what the stylesheet loads with `url()` or `@import`. Whether a page loads nothing from another host (ADR 0005) stays with review for those. The shopping list's script fetches the data file and links to a recipe: [shopping list](shopping-list.md#pitfalls). The notice's links are checked as they stand at the top of the site, and only a browser tests them deeper down. The address of the service worker is in a `data-worker` attribute, which `test_every_page_of_a_language_registers_the_service_worker` resolves instead.
 - **The site's address is written in other places beside `site.toml`:** the README, the [preview guide](../guides/preview-the-site.md#4-check-it-under-the-sites-path) and, as an example, the recipe format. The tests have another host and the same path, `/recipes/`, as this page has. Change them together when the address changes, with a new ADR that supersedes ADR 0005, which names the address. A wrong `address` misleads a search engine, and leaves `404.html` without its stylesheet and with links that lead away from the site. No other page depends on it.
 - **The link check does not read an `og:` tag or the recipe data.** Their addresses are in `content` and in a script. `test_a_recipe_page_describes_the_recipe_to_a_search_engine` holds them to the site's address.
 - **A printer leaves out a background,** so on paper nothing may be told by one. A step's number is white on the accent colour on a screen, and gets a ring in the `@media print` part of the stylesheet. Check a change to the stylesheet in the browser's print preview: [Preview the site](../guides/preview-the-site.md#7-check-offline-use-and-print).
 - **A page's head and its switcher name the other languages twice,** once with a full address and once with a relative one. `test_each_page_links_its_other_languages` and `test_the_language_switcher_stays_on_the_same_recipe` hold each.
-- **A file the build writes after the service worker is not kept for offline use.** `Site.worker` lists what is in the output folder when it runs, so it runs last. `test_the_service_workers_file_list_matches_the_built_tree` compares the list with the tree.
+- **A file the build writes after the service worker is not kept for offline use.** `Site.worker` lists what is in the output folder when it runs, so it runs last. `test_the_service_workers_file_list_matches_the_built_tree` compares its lists with the tree.
 - **A `$` in the service worker's template starts a placeholder too.** Write `$$`, in a comment as well.
 - **The output folder, `.gitignore` and the Pages workflow name the same folder** (ADR 0006). `test_the_output_folder_is_ignored_and_is_what_pages_uploads` holds them together.
 - **The index sorts by letter code, not by a language's alphabet.** That puts å, ä and ö after z, as Swedish and Finnish do, but ä before å, and Russian ё after я.
