@@ -1,6 +1,6 @@
 # Use the site
 
-Find a recipe, read it in your language, print it, and cook from it without a connection. This guide is for a reader of the site. You need a browser and nothing else: no account and no app. The shopping list has a guide of its own: [Use the shopping list](use-the-shopping-list.md).
+Find a recipe, read it in your language, print it, cook from it without a connection, and set the servings you cook for. This guide is for a reader of the site. You need a browser and nothing else: no account and no app. The shopping list has a guide of its own: [Use the shopping list](use-the-shopping-list.md).
 
 ## 1. Choose your language
 
@@ -29,7 +29,7 @@ The link opens in the language you sent it from. The other person can choose the
 
 ## 4. Print a recipe
 
-Open the recipe and print it from the browser's menu. The paper holds the recipe: its title, its description and facts, the main photo, the ingredients beside the method, the notes and the source. The top of the site, the buttons and any other photo are left out.
+Open the recipe and print it from the browser's menu. The paper holds the recipe: its title, its description and facts, the main photo, the ingredients beside the method, the notes and the source. The amounts are for [the servings you set](#6-cook-for-more-or-fewer). The top of the site, the buttons and any other photo are left out.
 
 The shopping list prints the same way, with a box to tick beside each item.
 
@@ -40,5 +40,16 @@ The first time you open the site, your browser keeps a copy of it: every recipe 
 - **A photo is kept once a page has shown it to you.** A photo you have not seen yet is missing while you have no connection.
 - **A new recipe arrives the next time you open the site with a connection.** The page you are on shows the site as it was for a moment, and then reloads by itself.
 - **Clearing the browser's data for the site removes the copy.** The next visit with a connection keeps a new one.
+
+## 6. Cook for more or fewer
+
+A recipe opens with the amounts for the servings it is written for. Choose **−** or **+** under its title, and the ingredients' amounts change with the servings. The servings above the buttons always say what the amounts are for.
+
+- **The method and the notes do not change.** When a step says "weigh out 125 g", that is for the servings the recipe is written for. Go by the list of ingredients.
+- **A baking tin and a time in the oven do not change either.** Twice the dough needs a larger tin or two.
+- **Pieces can come out as a part,** such as 1.5 eggs. The shopping list rounds them up to whole ones.
+- **A recipe on your shopping list opens at the servings you set there,** and a change on its page changes the list. Any other recipe opens at its own servings each time you go to it.
+
+The buttons need a browser that allows scripts and storage for the site.
 
 When something goes wrong, see [troubleshooting](../operations/troubleshooting.md#reading-the-site).

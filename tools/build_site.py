@@ -23,6 +23,7 @@ import hashlib
 import html
 import itertools
 import json
+import math
 import posixpath
 import re
 import shutil
@@ -30,6 +31,7 @@ import string
 import sys
 import tempfile
 import tomllib
+from fractions import Fraction
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -138,8 +140,14 @@ def link(target: str, folder: str) -> str:
 
 # Numbers ------------------------------------------------------------------------
 def number(value: float, mark: str) -> str:
-    """A quantity as a page shows it: at most two decimals, no trailing zeros (RF-21)."""
-    return f"{value:.2f}".rstrip("0").rstrip(".").replace(".", mark)
+    """A quantity as a page shows it: at most two decimals, no trailing zeros (RF-21).
+
+    number() in site/static/shopping-list.js writes the same, and a recipe
+    page shows both. So an exact tie goes up, 0.625 to 0.63, where Python's
+    own rounding would write 0.62. tests/numbers.json holds the two together.
+    """
+    hundredths = math.floor(Fraction(value) * 100 + Fraction(1, 2))
+    return f"{hundredths // 100}.{hundredths % 100:02d}".rstrip("0").rstrip(".").replace(".", mark)
 
 
 def iso_duration(minutes: int) -> str:
@@ -281,7 +289,7 @@ class Site:
             language_switcher=self.text("language_switcher", language))
 
     def stepper(self, language: str, servings: int | str) -> Html:
-        """The control that sets the servings of a recipe on the shopping list."""
+        """The control that sets the servings of a recipe, on its own page and on the shopping list."""
         return self.template("stepper", servings=servings, servings_label=self.text("servings", language),
                              list_fewer=self.text("list_fewer", language), list_more=self.text("list_more", language))
 
@@ -315,8 +323,9 @@ class Site:
         return render('<img src="$src" alt="$alt"$lazy>', src=link(f"{PHOTOS}/{slug}/{name}", folder), alt=alt,
                       lazy=Html(' loading="lazy"') if lazy else "")
 
-    def amount(self, item: dict, language: str) -> str | None:
-        """The quantity and the unit's label, in the unit the language shows it as (RF-20)."""
+    def amount(self, item: dict, language: str) -> tuple[float, str, str] | None:
+        """The quantity as it is, the quantity as written, and the unit's label, in
+        the unit the language shows it as (RF-20)."""
         if "quantity" not in item:
             return None
         quantity, unit = item["quantity"], self.c.units[item["unit"]]
@@ -324,15 +333,22 @@ class Site:
         if shown:
             quantity = quantity * unit["factor"] / self.c.units[shown]["factor"]
             unit = self.c.units[shown]
-        return f"{number(quantity, self.text('decimal_mark', language))}\u00a0{unit['label'][language]}"
+        return quantity, number(quantity, self.text("decimal_mark", language)), unit["label"][language]
 
     def ingredient(self, item: dict, language: str) -> Html:
-        """One ingredient line: the name first, then the amount, then the note (RF-18)."""
-        amount = self.amount(item, language)
+        """One ingredient line: the name first, then the amount, then the note (RF-18).
+
+        The number stands apart with the quantity it was rounded from, so that
+        shopping-list-page.js can write it again for other servings.
+        """
+        amount = ""
+        if shown := self.amount(item, language):
+            quantity, written, label = shown
+            amount = render(' <span class="amount"><span data-quantity="$quantity">$written</span>\u00a0$label</span>',
+                            quantity=quantity, written=written, label=label)
         return render(
             '<li><span class="ingredient-name">$name</span>$amount$note</li>',
-            name=self.c.ingredients[item["id"]]["name"][language],
-            amount=render(' <span class="amount">$amount</span>', amount=amount) if amount else "",
+            name=self.c.ingredients[item["id"]]["name"][language], amount=amount,
             note=render(' <span class="ingredient-note">$note</span>', note=item["note"][language]) if "note" in item else "")
 
     def ingredients(self, recipe: dict, language: str) -> Html:
@@ -351,9 +367,9 @@ class Site:
 
     def line(self, item: dict, language: str) -> str:
         """An ingredient line as plain text, in the order a page shows it (RF-18)."""
-        amount = self.amount(item, language)
-        text = self.c.ingredients[item["id"]]["name"][language] + (f" {amount}" if amount else "")
-        return (text + (f", {item['note'][language]}" if "note" in item else "")).replace("\u00a0", " ")
+        shown = self.amount(item, language)
+        text = self.c.ingredients[item["id"]]["name"][language] + (f" {shown[1]} {shown[2]}" if shown else "")
+        return text + (f", {item['note'][language]}" if "note" in item else "")
 
     def recipe_data(self, slug: str, language: str) -> Html:
         """The recipe as schema.org's Recipe, which a search engine reads beside the page."""
@@ -451,17 +467,19 @@ class Site:
         folder = f"{language}/{slug}"
         title = recipe["title"][language]
         description = recipe.get("description", {}).get(language)
-        facts = [("servings", str(recipe["servings"]))]
-        facts += [(key, self.time(recipe[fact], language))
+        # The servings follow the control for them, so the page's script has to find them.
+        facts = [("servings", recipe["servings"], Html(" data-servings-fact"))]
+        facts += [(key, self.time(recipe[fact], language), "")
                   for key, fact in (("active_time", "active_minutes"), ("total_time", "total_minutes")) if fact in recipe]
         photos = [self.photo(slug, name, folder, alt=title) for name in recipe.get("photos", [])]
         notes = [render("<li>$text</li>", text=note[language]) for note in recipe.get("notes", [])]
         content = self.template(
             "recipe", title=title, tags=self.tags(recipe, language, index=link(f"{language}/", folder)),
+            servings=recipe["servings"], decimal_mark=self.text("decimal_mark", language),
             pick=self.pick(slug, language, stepper=True),
             description=render('<p class="description">$text</p>', text=description) if description else "",
-            facts=join([render("<div><dt>$label</dt> <dd>$value</dd></div>", label=self.text(key, language), value=value)
-                        for key, value in facts]),
+            facts=join([render("<div><dt>$label</dt> <dd$hook>$value</dd></div>", label=self.text(key, language), value=value,
+                               hook=hook) for key, value, hook in facts]),
             photo=render('<figure class="photo">$photo</figure>', photo=photos[0]) if photos else "",
             ingredients_heading=self.text("ingredients", language),
             ingredients=self.ingredients(recipe, language),

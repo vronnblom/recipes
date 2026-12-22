@@ -1,4 +1,4 @@
-<!-- last_reviewed: 2026-12-21; review_every: 180 -->
+<!-- last_reviewed: 2026-12-22; review_every: 180 -->
 # Build script
 
 `tools/build_site.py` turns the recipe files into the website: a start page, and for each site language an index, a page per recipe and the [shopping list](shopping-list.md)'s page ([ADR 0006](../adr/0006-build-the-site-with-a-standard-library-python.md)). It also writes [the page for an address that does not exist](#the-page-for-an-address-that-does-not-exist), what the [search](search.md) finds a recipe by, and the service worker that keeps the site [in a reader's browser](offline.md). The Pages workflow runs it on every push to `main` and publishes what it writes ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)). It needs only Python 3.11 or later. It writes to the output folder, and to a temporary folder beside it that it removes. A build that fails leaves the output folder as it was, so half a site is never published.
@@ -43,7 +43,7 @@ What a page shows:
 - **The same recipe has the same address in every language** but for the language's folder: `sv/artsoppa/` and `fi/artsoppa/` ([ADR 0007](../adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). The language switcher on a recipe leads to that recipe in each language. On an index it leads to the other indexes, and on the shopping list's page to that page.
 - **Every page of a language** has a link to the shopping list in its header. It loads the script that remembers a chosen language, the list's two scripts, and the script that registers the [service worker](offline.md).
 - **An index** lists the recipes by title in its language, each with its main photo, its description, its total time, its tags and the button that picks it for the shopping list. Above them it has the [search](search.md): a box, and a button for each tag that a recipe carries. Each recipe's card holds what the search finds it by.
-- **A recipe page** shows its main photo under the heading, and any other photo after the notes. Under its facts it has the same button, with a control for the servings. Each of its tags is a link to the index, filtered by that tag.
+- **A recipe page** shows its main photo under the heading, and any other photo after the notes. Under its facts it has the same button, with a control for the servings, which also sets the servings and the amounts [the page shows](shopping-list.md#the-servings-on-a-recipe-page). The build writes the recipe's own, and a page without scripts keeps them. Each of its tags is a link to the index, filtered by that tag.
 - **The shopping list's page** holds the list's texts and no list. The list's script draws the list in the reader's browser: [shopping list](shopping-list.md#how-it-works).
 - **The page for an address that does not exist** says in every site language that the page was not found, and links to each index: [below](#the-page-for-an-address-that-does-not-exist).
 - **An ingredient line** shows the name, then the amount, then the note, in the unit and with the decimal mark of the language. The rules are RF-18 to RF-21 in the [recipe format](../reference/recipe-format.md#how-an-ingredient-is-shown).
@@ -68,6 +68,19 @@ The build checks every `href` and `src` of the pages it wrote, and fails on:
 - anything but a link (`<a>`) that points at another host, because a page loads nothing from one;
 - a `canonical` or `alternate` address that is not under `address`, or that names no page of the built tree;
 - anything in `404.html` that is not under `address`, or that names no file of the built tree. So a relative link is refused there.
+
+## What the script scales from
+
+A recipe page holds what the shopping list's script needs to write its amounts for other servings:
+
+| Attribute | On | Holds |
+|---|---|---|
+| `data-own-servings` | The recipe | The recipe's own servings |
+| `data-decimal-mark` | The recipe | The language's decimal mark |
+| `data-servings-fact` | The servings among the facts | Nothing: it marks the number that follows the control |
+| `data-quantity` | The number of an amount | The quantity in the unit the language shows it in (RF-20), not rounded, with a point whatever the language |
+
+The unit's label and the no-break space stand outside the number, so the script never writes them. An ingredient with no quantity carries nothing. The recipe data always holds the recipe's own servings and amounts.
 
 ## The start page
 
@@ -195,11 +208,13 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 | `_site/` | The output folder. Git ignores it. |
 | `.github/workflows/pages.yml` | The Pages workflow: it builds, uploads `_site/` and deploys |
 | `tests/test_build_site.py` | The build exercised on a small collection with two site languages, and on the repository's own recipes |
+| `tests/numbers.json` | Numbers and how a page writes them, which the Node tests read too |
 
 A template is filled by Python's `string.Template`: `$name` is a place the script fills. The script escapes every text it puts there, and builds the repeated parts (the lists of ingredients with their groups' headings, a step, a tag) itself. The service worker's template is filled the same way, with JSON.
 
 ## Pitfalls
 
+- **`number()` stands here and in `site/static/shopping-list.js`,** and a recipe page shows both. An exact tie goes up in each (RF-21), where Python's own rounding goes to the even digit. Add a case to `tests/numbers.json`, which the tests of both read.
 - **A link that starts with `/` works on a preview and breaks on the published site,** which is served under `/recipes/`. The build fails on one, and `test_every_link_resolves_under_the_base_path` resolves every link under that path.
 - **A page beside the recipes needs a dot in its name.** A slug is any lower-case word, so a page at `<language>/list/` would take the address of a recipe called `list`. A slug can't hold a dot, so `<language>/shopping-list.html` and `<language>/shopping-list.json` are safe.
 - **A new site text needs three places:** `site/texts.toml`, `TEXT_KEYS` in the script, and the table above. The build names the first two when they disagree, and the docs checker the third.

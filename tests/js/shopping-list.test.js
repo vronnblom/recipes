@@ -8,6 +8,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const list = require("../../site/static/shopping-list.js");
+// Numbers and how a page writes them. The build script's tests read the same table.
+const numbers = require("../numbers.json");
 
 // A data file as tools/build_site.py writes it, cut down. English shows dl
 // as ml here, as Russian does on the site.
@@ -182,15 +184,39 @@ test("a count is rounded up to whole pieces", () => {
 });
 
 test("a number is written with at most two decimals and no trailing zero", () => {
-  // RF-21, as tools/build_site.py writes a number on a recipe page.
-  assert.equal(list.number(2.5, ","), "2,5");
-  assert.equal(list.number(2.5, "."), "2.5");
-  assert.equal(list.number(250, ","), "250");
-  assert.equal(list.number(1 / 3, ","), "0,33");
-  assert.equal(list.number(0.1 * 3 * 100, "."), "30");
-  assert.equal(list.number(1000, ","), "1000");
-  // An exact tie goes up here. Python's rounding, which the build uses, writes 0.62.
-  assert.equal(list.number(0.625, "."), "0.63");
+  // RF-21. tests/test_build_site.py holds the build script to the same table.
+  assert.ok(numbers.some(({ value }) => value === 0.625), "the table holds an exact tie");
+  for (const { value, mark, text } of numbers) {
+    assert.equal(list.number(value, mark), text, String(value));
+  }
+});
+
+// A recipe page ------------------------------------------------------------------
+test("a scaled amount is written as the build writes an unscaled one", () => {
+  // RF-21: the language's decimal mark, at most two decimals, no trailing zero.
+  assert.equal(list.scaled(2.5, 4, 8, ","), "5");
+  assert.equal(list.scaled(2.5, 4, 6, ","), "3,75");
+  assert.equal(list.scaled(2.5, 4, 6, "."), "3.75");
+  assert.equal(list.scaled(250, 4, 5, ","), "312,5");
+  assert.equal(list.scaled(1, 6, 2, ","), "0,33");
+  assert.equal(list.scaled(1, 3, 99, ","), "33");
+  // An exact tie goes up, also where a step of the sum has no exact form: 49 / 6 has none.
+  assert.equal(list.scaled(1.25, 6, 3, "."), "0.63");
+  assert.equal(list.scaled(0.75, 6, 49, "."), "6.13");
+});
+
+test("a count is not rounded up on a recipe page", () => {
+  // Three eggs for four are one and a half for two. Only a shop needs whole ones.
+  assert.equal(list.scaled(3, 4, 2, ","), "1,5");
+  assert.equal(list.scaled(3, 4, 6, "."), "4.5");
+});
+
+test("scaled to the recipe's own servings, an amount is what the build wrote", () => {
+  for (const { value, mark, text } of numbers) {
+    for (let servings = 1; servings <= list.MAX_SERVINGS; servings += 1) {
+      assert.equal(list.scaled(value, servings, servings, mark), text, value + " for " + servings);
+    }
+  }
 });
 
 test("a small amount can vanish into a large one", () => {

@@ -14,7 +14,7 @@ How the parts of the repository fit together. The parts are the documentation sy
 | The recipe checker | Refuses a setting, a catalogue entry or a recipe file that breaks the recipe format. | [recipe-checker](components/recipe-checker.md) |
 | The `add-recipe` skill | Turns a photo, typed text or a link into a recipe file, its catalogue entries and a pull request. It is a procedure a Claude Code session follows, not a tool. | [add-a-recipe](guides/add-a-recipe.md) |
 | The build script | Writes the site from the recipe files: a start page, a page for an address that does not exist, and an index, a page per recipe and the shopping list's page in each site language. | [build-script](components/build-script.md) |
-| The shopping list | Adds up the ingredients of the recipes a reader picks, in the browser, from the data file the build script writes. | [shopping-list](components/shopping-list.md) |
+| The shopping list | Adds up the ingredients of the recipes a reader picks, in the browser, from the data file the build script writes. Also scales the amounts on a recipe page. | [shopping-list](components/shopping-list.md) |
 | The search | Finds a recipe on an index by a word of its title or of an ingredient, and by tag, in the browser. | [search](components/search.md) |
 | The service worker | Keeps a copy of the site in a reader's browser, so that it works without a connection after the first visit. | [offline](components/offline.md) |
 | The Pages workflow | Runs the build script on every push to `main` and publishes the result with GitHub Pages. | [build-script](components/build-script.md#files) |

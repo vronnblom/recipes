@@ -1,5 +1,6 @@
 // The shopping list on a page: the buttons that pick a recipe, the count in
-// the header and the list's own page. What a list is and how it adds up is
+// the header, the servings and the amounts on a recipe page, and the list's
+// own page. What a list is, how it adds up and how an amount is scaled is
 // in shopping-list.js, which Node tests. Nothing tests this file but a
 // reader's browser, so it holds as little as it can.
 //
@@ -61,6 +62,32 @@
     });
   }
 
+  // The amounts on a recipe page, and the servings among its facts, for the
+  // servings its stepper shows. The build wrote what they are scaled from.
+  function drawServings(servings) {
+    each("[data-own-servings]", function (recipe) {
+      var own = Number(recipe.getAttribute("data-own-servings"));
+      var mark = recipe.getAttribute("data-decimal-mark");
+      part(recipe, "servings-fact").textContent = String(servings);
+      each("[data-quantity]", function (amount) {
+        amount.textContent = list.scaled(Number(amount.getAttribute("data-quantity")), own, servings, mark);
+      }, recipe);
+      try {
+        // Kept with this visit to the page, because offline.js can reload it
+        // while the reader cooks (ADR 0011). A list keeps its own servings.
+        window.history.replaceState({ servings: servings }, "");
+      } catch (error) {
+        // Some browsers refuse many changes in a row. Only a reload would miss it.
+      }
+    });
+  }
+
+  // The servings a recipe page had before it was reloaded, or null.
+  function servingsBefore() {
+    var held = window.history.state;
+    return held && held.servings ? list.wholeServings(held.servings) : null;
+  }
+
   function drawPicks() {
     each("[data-pick-box]", function (box) {
       var servings = list.servingsOf(state, box.getAttribute("data-recipe"));
@@ -69,10 +96,12 @@
         label.hidden = (label.getAttribute("data-when") === "on") !== picked;
       }, box);
       box.classList.toggle("picked", picked);
-      if (picked) {
-        each("[data-servings-shown]", function (shown) {
-          shown.textContent = String(servings);
-        }, box);
+      // Only a recipe's own page has a stepper in the box. A card on an index has not.
+      var shown = part(box, "servings-shown");
+      var wanted = picked ? servings : servingsBefore();
+      if (shown && wanted !== null) {
+        shown.textContent = String(wanted);
+        drawServings(wanted);
       }
       box.hidden = false;
     });
@@ -303,6 +332,8 @@
       shown.textContent = String(wanted);
       if (list.servingsOf(state, slug) !== null) {
         change(list.pick(state, slug, wanted));
+      } else {
+        drawServings(wanted);
       }
       return;
     }

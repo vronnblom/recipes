@@ -136,6 +136,10 @@ The search needs scripts. Without them the index lists every recipe. An index wi
 
 The link carries a search: its address ends in `#tags=` or `#q=`. Choose **Show all**.
 
+### A step names another amount than the list of ingredients
+
+The servings were changed, and only the ingredients' amounts change with them. A step and a note keep the amounts of the servings the recipe is written for: [Use the site](../guides/use-the-site.md#6-cook-for-more-or-fewer).
+
 ## Shopping list
 
 ### My list is gone
@@ -146,7 +150,7 @@ A preview on `localhost` and the published site keep separate lists.
 
 ### The page says the list works only with scripts and storage
 
-The list is made in the browser, so it needs scripts. It is kept in the browser, so it needs storage for the site. A browser that blocks either shows this text, and no button that picks a recipe.
+The list is made in the browser, so it needs scripts. It is kept in the browser, so it needs storage for the site. A browser that blocks either shows this text, and no button that picks a recipe or changes its servings.
 
 ### A link says its list can't be read
 
