@@ -370,3 +370,265 @@ sv = "Inget recept matchar sökningen."
 fi = "Yksikään resepti ei vastaa hakua."
 en = "No recipe matches the search."
 ru = "По вашему запросу ничего не найдено."
+
+# The page of the ingredients' figures: what 100 g of each ingredient of the
+# catalogue holds, and the food tables the figures come from (ADR 0017). The
+# title is also the link to the page on an index. In these texts a number
+# keeps its unit beside it: \u00a0 is a space that no line breaks at.
+[nutrition_title]
+sv = "Ingrediensernas näringsvärden"
+fi = "Ainesten ravintoarvot"
+en = "Energy and nutrients of the ingredients"
+ru = "Пищевая ценность ингредиентов"
+
+[nutrition_intro]
+sv = "Här står vad 100\u00a0g av varje ingrediens i recepten innehåller: energi och näringsämnen. Värdena gäller ingrediensen som den är före tillagning, utan det som inte äts, till exempel skal."
+fi = "Tällä sivulla kerrotaan, paljonko energiaa ja ravintoaineita on 100\u00a0grammassa kutakin reseptien ainesta. Arvot koskevat ainesta sellaisenaan ennen kypsennystä, ilman syötäväksi kelpaamattomia osia, kuten kuoria."
+en = "What 100\u00a0g of each ingredient of the recipes holds: its energy and its nutrients. The figures are for the ingredient as it is before cooking, without what is not eaten of it, such as a shell or a skin."
+ru = "Здесь указано, что содержится в 100\u00a0г каждого ингредиента из рецептов: энергетическая ценность и питательные вещества. Данные относятся к продукту до приготовления, без несъедобных частей, например скорлупы или кожуры."
+
+# How the energy and the nutrients of a recipe are estimated from the figures,
+# and what the estimate leaves out (ADR 0018). The three texts are one
+# paragraph each. They say that it is an estimate, that cooking changes some
+# of the figures, and that it is not dietary advice: the page makes no other
+# claim from the figures.
+[nutrition_how]
+sv = "Så uppskattas näringsvärdet i ett recept"
+fi = "Näin reseptin ravintoarvot arvioidaan"
+en = "How the figures of a recipe are estimated"
+ru = "Как оценивается пищевая ценность рецепта"
+
+[nutrition_how_sum]
+sv = "Vad ett recept innehåller uppskattas utifrån värdena nedan. En mängd som anges i vikt räknas som den är. En mängd som anges i volym eller i antal räknas om till vikt: efter vad en deciliter av ingrediensen väger, eller vad den väger per styck. Alla ingrediensers värden läggs ihop, och summan delas med receptets antal portioner."
+fi = "Reseptin sisältö arvioidaan alla olevien arvojen perusteella. Painona annettu määrä lasketaan sellaisenaan. Tilavuutena tai kappaleina annettu määrä muutetaan painoksi sen mukaan, paljonko desilitra tai kappale ainesta painaa. Kaikkien ainesten arvot lasketaan yhteen, ja summa jaetaan reseptin annosmäärällä."
+en = "What a recipe holds is estimated from the figures below. An amount given by weight is counted as it is. An amount by volume or by the piece is turned into a weight by what a decilitre or a piece of the ingredient weighs. The figures of all the ingredients are added up, and the sum is divided by the recipe's servings."
+ru = "Пищевая ценность рецепта оценивается по данным, приведённым ниже. Количество, указанное по весу, берётся как есть. Количество, указанное по объёму или в штуках, пересчитывается в вес по тому, сколько весят 100\u00a0мл или одна штука ингредиента. Данные по всем ингредиентам складываются, и сумма делится на число порций рецепта."
+
+[nutrition_how_left_out]
+sv = "En ingrediens räknas inte med när receptet inte anger någon mängd för den, när den saknar värden eller när det inte finns någon uppgift om vad dess mått väger. Det som kan uteslutas, eller som är ett av flera alternativ att välja mellan, räknas inte heller med."
+fi = "Aines jää pois laskelmasta, kun reseptissä ei ole sille määrää, kun sille ei ole arvoja tai kun sen mitan painoa ei tiedetä. Mukaan ei lasketa myöskään ainesta, jonka voi jättää pois tai joka on yksi useista vaihtoehdoista."
+en = "An ingredient is left out of the sum when the recipe gives no amount for it, when it has no figures, or when no weight is known for the measure the recipe gives it in. An ingredient that may be left out, or that is one of several to choose from, is not counted either."
+ru = "Ингредиент не учитывается, если в рецепте для него не указано количество, если для него нет данных или если неизвестен вес той меры, в которой он указан. Не учитывается и то, что можно не класть или что выбирается из нескольких вариантов."
+
+[nutrition_how_estimate]
+sv = "Resultatet är en uppskattning. Tillagningen ändrar en del av värdena, och det är inte allt som hamnar i pannan som äts upp. Uppskattningen är inget kostråd."
+fi = "Tulos on arvio. Kypsennys muuttaa osaa arvoista, eikä kaikkea pannulle päätyvää syödä. Arvio ei ole ravitsemusneuvontaa."
+en = "The result is an estimate. Cooking changes some of the figures, and not everything that goes into a pan is eaten. It is not dietary advice."
+ru = "Результат — это оценка. При приготовлении часть показателей меняется, и не всё, что попало на сковороду, съедается. Это не рекомендация по питанию."
+
+# The credits of the food tables. A food table's own words follow these: its
+# name, the words it asks to be named by, its edition and its licence, from
+# catalogue/food-tables.toml. The text says that the figures were rounded and
+# worked out, as a licence that asks to be named also asks (ADR 0017).
+[nutrition_sources]
+sv = "Varifrån värdena kommer"
+fi = "Mistä arvot ovat peräisin"
+en = "Where the figures come from"
+ru = "Откуда взяты данные"
+
+[nutrition_sources_text]
+sv = "Värdena kommer från de här livsmedelstabellerna. De är tabellernas egna: en del är avrundade här, och en del är uträknade ur andra värden för samma livsmedel, till exempel salt ur natrium."
+fi = "Arvot ovat peräisin näistä elintarvikkeiden koostumustaulukoista. Ne ovat taulukoiden omia: osa on tässä pyöristetty, ja osa on laskettu saman elintarvikkeen muista arvoista, esimerkiksi suola natriumista."
+en = "The figures come from these food composition tables. They are the tables' own: some are rounded here, and some are worked out from other figures of the same food, such as salt from sodium."
+ru = "Данные взяты из этих таблиц химического состава продуктов. Это данные самих таблиц: некоторые здесь округлены, а некоторые рассчитаны по другим показателям того же продукта, например соль — по натрию."
+
+# The labels before a food table's edition and its licence.
+[nutrition_edition]
+sv = "Utgåva"
+fi = "Versio"
+en = "Edition"
+ru = "Издание"
+
+[nutrition_licence]
+sv = "Licens"
+fi = "Lisenssi"
+en = "Licence"
+ru = "Лицензия"
+
+# What stands above the figures of an ingredient.
+[nutrition_per_100g]
+sv = "Per 100\u00a0g"
+fi = "100\u00a0g:ssa"
+en = "Per 100\u00a0g"
+ru = "В 100\u00a0г"
+
+# The entry of an ingredient that has no figures in the catalogue.
+[nutrition_none]
+sv = "Inga värden för den här ingrediensen."
+fi = "Tälle ainekselle ei ole arvoja."
+en = "No figures for this ingredient."
+ru = "Для этого ингредиента нет данных."
+
+# Where an ingredient's figures come from. {table} is the food table's name,
+# and {id} is the food's id there.
+[nutrition_source]
+sv = "Källa: {table}, livsmedel {id}"
+fi = "Lähde: {table}, elintarvike {id}"
+en = "Source: {table}, food {id}"
+ru = "Источник: {table}, продукт {id}"
+
+# What a decilitre and a piece of an ingredient weigh. The weight follows the
+# words, so that no word changes its form with it. A Russian recipe rarely
+# uses the decilitre, so the Russian text names the same measure in millilitres.
+[nutrition_weight_dl]
+sv = "1\u00a0dl väger"
+fi = "1\u00a0dl painaa"
+en = "1\u00a0dl weighs"
+ru = "100\u00a0мл весят"
+
+[nutrition_weight_pcs]
+sv = "1\u00a0st väger"
+fi = "1\u00a0kpl painaa"
+en = "1\u00a0piece weighs"
+ru = "1\u00a0шт. весит"
+
+# Where a weight came from, in brackets after it: the ingredient's food
+# table, or the scale of the repository's owner (ADR 0017).
+[nutrition_from_table]
+sv = "enligt livsmedelstabellen"
+fi = "elintarviketaulukon mukaan"
+en = "from the food table"
+ru = "по таблице состава продуктов"
+
+[nutrition_from_scale]
+sv = "vägt i vårt kök"
+fi = "punnittu omassa keittiössä"
+en = "weighed in our kitchen"
+ru = "взвешено на нашей кухне"
+
+# The name of each figure (RF-30), as a food label names it. The two energies
+# share one name: a page shows them on one line. Saturated fat and sugars are
+# parts of the figure above them, and say so.
+[figure_energy]
+sv = "Energi"
+fi = "Energia"
+en = "Energy"
+ru = "Энергетическая ценность"
+
+[figure_fat]
+sv = "Fett"
+fi = "Rasva"
+en = "Fat"
+ru = "Жиры"
+
+[figure_saturated_fat]
+sv = "varav mättat fett"
+fi = "josta tyydyttynyttä"
+en = "of which saturates"
+ru = "в том числе насыщенные"
+
+[figure_carbohydrate]
+sv = "Kolhydrat"
+fi = "Hiilihydraatit"
+en = "Carbohydrate"
+ru = "Углеводы"
+
+[figure_sugars]
+sv = "varav sockerarter"
+fi = "josta sokereita"
+en = "of which sugars"
+ru = "в том числе сахара"
+
+[figure_fibre]
+sv = "Fiber"
+fi = "Ravintokuitu"
+en = "Fibre"
+ru = "Пищевые волокна"
+
+[figure_protein]
+sv = "Protein"
+fi = "Proteiini"
+en = "Protein"
+ru = "Белки"
+
+[figure_salt]
+sv = "Salt"
+fi = "Suola"
+en = "Salt"
+ru = "Соль"
+
+[figure_vitamin_a]
+sv = "Vitamin A"
+fi = "A-vitamiini"
+en = "Vitamin A"
+ru = "Витамин A"
+
+[figure_vitamin_d]
+sv = "Vitamin D"
+fi = "D-vitamiini"
+en = "Vitamin D"
+ru = "Витамин D"
+
+[figure_vitamin_b12]
+sv = "Vitamin B12"
+fi = "B12-vitamiini"
+en = "Vitamin B12"
+ru = "Витамин B12"
+
+[figure_vitamin_c]
+sv = "Vitamin C"
+fi = "C-vitamiini"
+en = "Vitamin C"
+ru = "Витамин C"
+
+[figure_folate]
+sv = "Folat"
+fi = "Folaatti"
+en = "Folate"
+ru = "Фолаты"
+
+[figure_calcium]
+sv = "Kalcium"
+fi = "Kalsium"
+en = "Calcium"
+ru = "Кальций"
+
+[figure_iron]
+sv = "Järn"
+fi = "Rauta"
+en = "Iron"
+ru = "Железо"
+
+[figure_potassium]
+sv = "Kalium"
+fi = "Kalium"
+en = "Potassium"
+ru = "Калий"
+
+# The units of the figures. Vitamin A is counted in retinol activity
+# equivalents, RAE.
+[unit_kj]
+sv = "kJ"
+fi = "kJ"
+en = "kJ"
+ru = "кДж"
+
+[unit_kcal]
+sv = "kcal"
+fi = "kcal"
+en = "kcal"
+ru = "ккал"
+
+[unit_g]
+sv = "g"
+fi = "g"
+en = "g"
+ru = "г"
+
+[unit_mg]
+sv = "mg"
+fi = "mg"
+en = "mg"
+ru = "мг"
+
+[unit_ug]
+sv = "µg"
+fi = "µg"
+en = "µg"
+ru = "мкг"
+
+[unit_ug_rae]
+sv = "µg RAE"
+fi = "µg RAE"
+en = "µg RAE"
+ru = "мкг РАЭ"

@@ -428,6 +428,12 @@ main {
   color: var(--muted);
 }
 
+/* Under the recipes: the link to the page of the ingredients' figures. */
+.more {
+  margin: 2.5rem 0 0;
+  font-size: 0.9375rem;
+}
+
 /* A recipe */
 
 .recipe-header {
@@ -624,6 +630,151 @@ main {
 
 .source a {
   overflow-wrap: anywhere;
+}
+
+/* The page of the ingredients' figures */
+
+.nutrition-how,
+.food-tables {
+  max-width: 44rem;
+  margin-top: 2.5rem;
+}
+
+.food-tables ul {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+}
+
+/* A food table's name, the words it asks to be named by, and its edition
+   and licence, each on a line of its own. */
+.food-table-name,
+.food-table-credit,
+.food-table-terms {
+  display: block;
+}
+
+.food-table-name {
+  width: fit-content;
+  font-weight: 600;
+}
+
+.food-table-terms {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.foods {
+  margin-top: 2.5rem;
+}
+
+/* The names of the ingredients, each a link to its entry. On a phone the
+   entries are a long way to scroll. */
+.food-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+
+/* One entry for each ingredient, with a line for each figure, as a food label
+   has. A table with a column for each figure fits neither a phone nor a
+   sheet of paper. */
+.food-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  list-style: none;
+}
+
+.food {
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  /* An entry that a link leads to stays clear of the top of the window. */
+  scroll-margin-top: 1rem;
+}
+
+/* The entry a reader came to by a link. The border tells it apart on paper too. */
+.food:target {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.food h3 {
+  margin: 0 0 0.25rem;
+  font-family: var(--title-font);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* What the figures are for: 100 g. */
+.figures-basis {
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.figures {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+/* The vitamins and the minerals, under a heavier rule. */
+.figures + .figures {
+  border-top: 1px solid var(--muted);
+}
+
+/* A figure is a line, like an ingredient of a recipe: the name, then the
+   number at the end of the line. No line sets the width of another, as a
+   column of a table would. Where the two do not fit, the number goes to a
+   line of its own: the Russian energy does on a phone. */
+.figures div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding-block: 0.3rem;
+  border-bottom: 1px solid var(--line);
+}
+
+/* The number keeps its unit beside it. */
+.figures dd {
+  margin: 0 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: end;
+  white-space: nowrap;
+}
+
+/* Saturated fat under fat, and sugars under carbohydrate, as on a food label. */
+.figure-part dt {
+  padding-left: 1rem;
+}
+
+.food-none,
+.food-source,
+.food-weight {
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.food-source + .food-weight,
+.food-weight + .food-weight {
+  margin-top: 0.15rem;
+}
+
+.food-weight .amount {
+  color: var(--ink);
 }
 
 /* Picking a recipe for the shopping list */
@@ -863,6 +1014,8 @@ main {
   .skip-link,
   .pick,
   .search,
+  .more,
+  .food-index,
   .more-photos,
   .notice,
   .list-off,
@@ -965,5 +1118,71 @@ main {
 
   .list section {
     margin-top: 0.75cm;
+  }
+
+  /* The ingredients' figures: nine entries on a sheet, three across, and
+     none of them cut in two. */
+  .nutrition-how,
+  .food-tables {
+    max-width: none;
+    margin-top: 0.75cm;
+  }
+
+  /* Paper can't follow a link, so a food table's address and its licence's
+     are written out. */
+  .food-tables a::after {
+    content: " (" attr(href) ")";
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+
+  /* The entries start a sheet of their own, under their heading. A grid
+     breaks between its rows, and would leave the heading behind. */
+  .foods {
+    margin-top: 0;
+    break-before: page;
+  }
+
+  .food-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.3cm;
+    margin-top: 0;
+  }
+
+  .food {
+    padding: 0.2cm 0.3cm;
+    break-inside: avoid;
+  }
+
+  .food h3 {
+    margin-bottom: 0.05cm;
+    font-size: 10pt;
+  }
+
+  .figures-basis {
+    margin-bottom: 0.05cm;
+    font-size: 7.5pt;
+  }
+
+  .figures {
+    font-size: 8pt;
+    line-height: 1.2;
+  }
+
+  .figures div {
+    padding-block: 0.03cm;
+  }
+
+  .food-none,
+  .food-source,
+  .food-weight {
+    margin-top: 0.1cm;
+    font-size: 7.5pt;
+    line-height: 1.25;
+  }
+
+  .food-source + .food-weight,
+  .food-weight + .food-weight {
+    margin-top: 0;
   }
 }

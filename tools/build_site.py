@@ -4,12 +4,13 @@
 Usage:
     python3 tools/build_site.py [--root DIR] [--out DIR]
 
-Writes a start page and, for each site language, an index, a page per recipe
-and the shopping list's page with its data file. It writes the notice a reader
-gets without a connection for a page their browser does not keep and, where the
-settings hold the site's address, the page for an address that does not exist. It
-copies the photos and the static files, and writes the service worker that
-keeps the site in a reader's browser. It stops, and writes nothing, on a recipe that fails
+Writes a start page and, for each site language, an index, a page per recipe,
+the shopping list's page with its data file and the page of the ingredients'
+figures. It writes the notice a reader gets without a connection for a page
+their browser does not keep and, where the settings hold the site's address,
+the page for an address that does not exist. It copies the photos and the
+static files, and writes the service worker that keeps the site in a reader's
+browser. It stops, and writes nothing, on a recipe that fails
 tools/recipe_check.py, on a site text that lacks a language and on a link
 that would break when the site is served under a path. The tool is described
 in docs/components/build-script.md.
@@ -24,6 +25,7 @@ import hashlib
 import html
 import itertools
 import json
+import math
 import posixpath
 import re
 import shutil
@@ -31,6 +33,7 @@ import string
 import sys
 import tempfile
 import tomllib
+from fractions import Fraction
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -44,7 +47,8 @@ STATIC = "site/static"
 # The build leaves this file in a folder it wrote, and empties no folder without it.
 MARKER = ".build_site"
 
-PAGE_TEMPLATES = ("page", "start", "not-found", "not-kept", "index", "search", "card", "recipe", "pick", "stepper", "list")
+PAGE_TEMPLATES = ("page", "start", "not-found", "not-kept", "index", "search", "card", "recipe", "pick", "stepper", "list",
+                  "nutrition", "food")
 # The service worker, which keeps the site for use without a connection
 # (ADR 0014). The build fills it in like a page and writes it at the top of
 # the site: a worker answers only for the folder it is in.
@@ -60,6 +64,25 @@ NOT_KEPT = "not-kept.html"
 # holds no dot (RF-8), so neither name can be a recipe's address.
 LIST_PAGE = "shopping-list.html"
 LIST_DATA = "shopping-list.json"
+# The page of the ingredients' figures, beside them, with a dot in its name for the same reason.
+NUTRITION_PAGE = "nutrition.html"
+# The figures of a food label, in its order, which a page shows first. The others
+# are the vitamins and the minerals. The list of figures itself is the recipe
+# format's (RF-30): recipe_check.FIGURES.
+LABEL_FIGURES = ("energy_kj", "energy_kcal", "fat", "saturated_fat", "carbohydrate", "sugars", "fibre", "protein", "salt")
+# The energy stands on one line of a page, in both of its units, each a whole number.
+ENERGY = ("energy_kj", "energy_kcal")
+# A figure that is part of another one, which a page shows above it, as a food label does.
+PART_OF = {"saturated_fat": "fat", "sugars": "carbohydrate"}
+# The site text for each unit a figure is given in.
+UNIT_TEXTS = {"kJ": "unit_kj", "kcal": "unit_kcal", "g": "unit_g", "mg": "unit_mg", "µg": "unit_ug", "µg RAE": "unit_ug_rae"}
+
+
+def figure_text(name: str) -> str:
+    """The site text that names a figure. The two energies share one."""
+    return "figure_energy" if name in ENERGY else f"figure_{name}"
+
+
 # The site's own texts, each with the placeholders it must hold.
 TEXT_KEYS: dict[str, tuple[str, ...]] = {
     "language_name": (), "site_title": (), "language_switcher": (), "skip_to_content": (), "no_recipes": (),
@@ -76,6 +99,16 @@ TEXT_KEYS: dict[str, tuple[str, ...]] = {
     "list_link_found": (), "list_link_use": (), "list_link_keep": (), "list_link_unreadable": (), "list_link_empty": (),
     "list_load_failed": (),
     "search_label": (), "search_tags": (), "search_shown": (), "search_reset": (), "search_none": (),
+    "nutrition_title": (), "nutrition_intro": (),
+    "nutrition_how": (), "nutrition_how_sum": (), "nutrition_how_left_out": (), "nutrition_how_estimate": (),
+    "nutrition_sources": (), "nutrition_sources_text": (), "nutrition_edition": (), "nutrition_licence": (),
+    "nutrition_per_100g": (), "nutrition_none": (), "nutrition_source": ("table", "id"),
+    # One text for each measure that has a weight, for each place a weight comes from, for each
+    # figure and for each unit: what the recipe format gains must have its words before a page shows it.
+    **{f"nutrition_weight_{measure}": () for measure in recipe_check.WEIGHTS},
+    **{f"nutrition_from_{origin}": () for origin in recipe_check.WEIGHED_BY},
+    **{figure_text(name): () for name in recipe_check.FIGURES},
+    **{UNIT_TEXTS[unit]: () for unit in recipe_check.FIGURES.values()},
 }
 # The site texts the shopping list's page shows, which its template names as they are.
 LIST_TEXTS = tuple(key for key in TEXT_KEYS if key.startswith("list_"))
@@ -154,6 +187,30 @@ def duration(minutes: int, hours_label: str, minutes_label: str) -> str:
     if rest or not hours:
         parts.append(f"{rest}\u00a0{minutes_label}")
     return " ".join(parts)
+
+
+# Figures ------------------------------------------------------------------------
+def figure(value: float, mark: str, whole: bool = False) -> str:
+    """A figure of energy or of a nutrient as a page shows it.
+
+    Energy is a whole number. Any other figure is a whole number from 10 up,
+    and has one decimal below 10, with no trailing zero. An exact tie goes
+    up, as in number(), where Python's own rounding goes to the even digit:
+    a script can then write the same, and tests/figures.json holds the
+    cases. A figure is not an amount a cook measures out, so a trace of a
+    nutrient is written as 0, where number() writes the smallest amount it
+    can.
+    """
+    tenths = math.floor(Fraction(value) * 10 + Fraction(1, 2))
+    # 9.96 is 10 with one decimal, and from 10 up a figure has none.
+    if whole or tenths >= 100:
+        return str(math.floor(Fraction(value) + Fraction(1, 2)))
+    return f"{tenths // 10}.{tenths % 10}".removesuffix(".0").replace(".", mark)
+
+
+def weight_of(weight: dict) -> float:
+    """What a measure of an ingredient weighs, in grams. A piece weighs what is eaten of it (RF-33)."""
+    return weight["g"] * weight["eaten"] / 100 if "eaten" in weight else weight["g"]
 
 
 # What the site is built from ------------------------------------------------------
@@ -487,7 +544,9 @@ class Site:
         recipes = (render('<ul class="cards">\n$cards\n</ul>', cards=join(cards)) if cards
                    else render('<p class="empty">$text</p>', text=self.text("no_recipes", language)))
         title = self.text("site_title", language)
-        content = self.template("index", site_title=title, recipes=recipes, search=self.search(language) if cards else "")
+        content = self.template("index", site_title=title, recipes=recipes, search=self.search(language) if cards else "",
+                                nutrition=link(f"{language}/{NUTRITION_PAGE}", language),
+                                nutrition_title=self.text("nutrition_title", language))
         # A reader whose language the site lacks is sent on by the start page.
         meta = self.named("", language, "") + self.shared("website", language, f"{language}/", title)
         return self.page(language, language, "", title, None, content, meta, ("search.js", "search-page.js") if cards else ())
@@ -540,6 +599,106 @@ class Site:
         meta = [Html('<meta name="robots" content="noindex">')]
         return self.page(language, language, LIST_PAGE, f"{title} · {self.text('site_title', language)}", None, content, meta)
 
+    # The ingredients' figures
+    def figures(self, figures: dict, language: str) -> Html:
+        """An ingredient's figures for 100 g of its food: the figures of a food label, then the
+        vitamins and the minerals, each in the recipe format's order (RF-30).
+
+        Each figure is a line of its own, with its name and then the number, as a food label
+        has it. So the name wraps where it must, and no line sets the width of another.
+        """
+        mark = self.text("decimal_mark", language)
+
+        def written(name: str) -> str:
+            # The unit stays beside its number, also where it is two words.
+            unit = self.text(UNIT_TEXTS[recipe_check.FIGURES[name]], language).replace(" ", "\u00a0")
+            return f"{figure(figures[name], mark, whole=name in ENERGY)}\u00a0{unit}"
+
+        rows: dict[bool, list[Html]] = {True: [], False: []}
+        for name in recipe_check.FIGURES:
+            if name in ENERGY[1:]:  # on the line of the first energy
+                continue
+            rows[name in LABEL_FIGURES].append(render(
+                "<div$part><dt>$name</dt> <dd>$value</dd></div>", name=self.text(figure_text(name), language),
+                part=Html(' class="figure-part"') if name in PART_OF else "",
+                value=" / ".join(written(energy) for energy in ENERGY) if name in ENERGY else written(name)))
+        return render('<p class="figures-basis">$basis</p>\n<dl class="figures">\n$label\n</dl>\n<dl class="figures">\n$others\n</dl>',
+                      basis=self.text("nutrition_per_100g", language), label=join(rows[True]), others=join(rows[False]))
+
+    def food(self, key: str, language: str) -> Html:
+        """One ingredient's entry on the page of the ingredients' figures: its figures, the food
+        they are the figures of, and what a decilitre and a piece of it weigh (ADR 0017)."""
+        ingredient = self.c.ingredients[key]
+        if "per_100g" in ingredient:
+            # RF-29: an ingredient that has figures names their food. The food table's name leads to its credit.
+            food = ingredient["food"]
+            table = render('<a href="#table-$id">$name</a>', id=food["table"], name=self.c.food_tables[food["table"]]["name"])
+            parts = [self.figures(ingredient["per_100g"], language),
+                     render('<p class="food-source">$text</p>',
+                            text=fill(self.text("nutrition_source", language), table=table, id=food["id"]))]
+        else:
+            parts = [render('<p class="food-none">$text</p>', text=self.text("nutrition_none", language))]
+        mark = self.text("decimal_mark", language)
+        # A weight is an amount, and is written as one. The weights stand in the order of the
+        # format's measures, whatever the order of the entry.
+        parts += [render('<p class="food-weight">$label <span class="amount">$weight\u00a0$unit</span> '
+                         '<span class="weight-from">($origin)</span></p>',
+                         label=self.text(f"nutrition_weight_{measure}", language),
+                         weight=recipe_check.number(weight_of(ingredient["weights"][measure]), mark),
+                         unit=self.text("unit_g", language),
+                         origin=self.text(f"nutrition_from_{ingredient['weights'][measure]['from']}", language))
+                  for measure in recipe_check.WEIGHTS if measure in ingredient.get("weights", {})]
+        return self.template("food", id=key, ingredient=ingredient["name"][language], parts=join(parts))
+
+    def credits(self, language: str) -> Html | str:
+        """The food tables that a figure of the catalogue comes from, each named by the words it
+        asks for, with its licence and a link to it (ADR 0017).
+
+        Only an <a> leads to a food table, so a page loads nothing from one
+        (ADR 0005). A food table that no figure comes from is not named: the
+        page then shows nothing of it.
+        """
+        used = {ingredient["food"]["table"] for ingredient in self.c.ingredients.values() if "food" in ingredient}
+        # In the order of the catalogue's file, which is the order the food tables are tried in.
+        tables = [render(
+            '<li class="food-table" id="table-$id">\n'
+            '<a class="food-table-name" href="$address" rel="noopener noreferrer">$name</a>\n'
+            '<span class="food-table-credit">$credit</span>\n'
+            '<span class="food-table-terms">$edition_label: $edition. $licence_label: '
+            '<a href="$licence_address" rel="noopener noreferrer">$licence</a>.</span>\n</li>',
+            id=key, edition_label=self.text("nutrition_edition", language), licence_label=self.text("nutrition_licence", language),
+            **{name: table[name] for name in ("address", "name", "credit", "edition", "licence_address", "licence")})
+            for key, table in self.c.food_tables.items() if key in used]
+        if not tables:
+            return ""
+        return render('<section class="food-tables" aria-labelledby="tables-heading">\n<h2 id="tables-heading">$heading</h2>\n'
+                      '<p>$text</p>\n<ul>\n$tables\n</ul>\n</section>', heading=self.text("nutrition_sources", language),
+                      text=self.text("nutrition_sources_text", language), tables=join(tables))
+
+    def nutrition(self, language: str) -> Html:
+        """The page of the ingredients' figures: what 100 g of each ingredient of the catalogue
+        holds, where the figures come from, and how a recipe's figures are estimated from them.
+
+        It shows no sum of a recipe. Its ingredients stand in the order of their names in the
+        language, as an index lists its recipes.
+        """
+        names = {key: ingredient["name"][language] for key, ingredient in self.c.ingredients.items()}
+        keys = sorted(names, key=lambda key: (names[key].casefold(), key))
+        title = self.text("nutrition_title", language)
+        intro = self.text("nutrition_intro", language)
+        content = self.template(
+            "nutrition", title=title, intro=intro, how_heading=self.text("nutrition_how", language),
+            **{key: self.text(f"nutrition_{key}", language) for key in ("how_sum", "how_left_out", "how_estimate")},
+            sources=self.credits(language), foods_heading=self.text("ingredients", language),
+            # An ingredient's id has the form of an id (RF-2), so it can be part of one.
+            index=join([render('<li><a class="ingredient-name" href="#ingredient-$id">$name</a></li>', id=key, name=names[key])
+                        for key in keys]),
+            foods=join([self.food(key, language) for key in keys]))
+        # The page has no address outside the languages, so the first site language stands for it, as for a recipe.
+        meta = [*self.named(NUTRITION_PAGE, language, f"{self.c.languages[0]}/{NUTRITION_PAGE}"),
+                *self.shared("article", language, f"{language}/{NUTRITION_PAGE}", title, intro)]
+        return self.page(language, language, NUTRITION_PAGE, f"{title} · {self.text('site_title', language)}", intro, content, meta)
+
     def data(self, language: str) -> dict:
         """What the shopping list adds up from, in one language (ADR 0008)."""
         c = self.c
@@ -572,6 +731,7 @@ class Site:
         for language in self.c.languages:
             pages[f"{language}/index.html"] = self.index(language)
             pages[f"{language}/{LIST_PAGE}"] = self.shopping_list(language)
+            pages[f"{language}/{NUTRITION_PAGE}"] = self.nutrition(language)
             for slug in self.c.recipes:
                 pages[f"{language}/{slug}/index.html"] = self.recipe(language, slug)
         for rel, page in pages.items():

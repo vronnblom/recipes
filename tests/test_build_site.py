@@ -23,7 +23,7 @@ from unittest import mock
 from urllib.parse import urljoin, urlsplit
 
 from support import ROOT, Tree
-from test_recipe_check import FILES, PHOTO, RECIPE, chosen, grouped
+from test_recipe_check import FILES, INGREDIENTS, PHOTO, RECIPE, TABLES, chosen, figured, grouped
 
 import build_site
 import recipe_check
@@ -37,9 +37,18 @@ SETTINGS = "site.toml"
 WORKER = "sw.js"
 NOT_FOUND = "404.html"
 NOT_KEPT = "not-kept.html"
+# The page of the ingredients' figures, in each language's folder.
+NUTRITION = "nutrition.html"
 NODE = shutil.which("node")
 # Numbers and how a page writes them, which the Node tests read too.
 NUMBERS = ROOT / "tests/numbers.json"
+# Figures of energy and of nutrients, and how a page writes them.
+FIGURES = ROOT / "tests/figures.json"
+# Figures for the small collection's flour, from the food table that its other figures do not come from.
+FLOUR = """\
+food = { table = "western", id = "20081" }
+per_100g = { energy_kj = 1523, energy_kcal = 364, fat = 1, saturated_fat = 0.2, carbohydrate = 76.3, sugars = 0.3, fibre = 2.7, protein = 10.3, salt = 0, vitamin_a = 0, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 0, folate = 26, calcium = 15, iron = 1.17, potassium = 107 }
+"""
 # Scales the amounts of recipe pages to each recipe's own servings, with the site's own script.
 SCALE = """
 const list = require(process.argv[1]);
@@ -73,6 +82,18 @@ def amounts(result: dict) -> dict[str, str]:
 def scaled_from(html: str) -> list[tuple[float, str]]:
     """Each number on a recipe page that the script scales: what it scales from, and what the build wrote."""
     return [(float(quantity), text) for quantity, text in re.findall(r'<span data-quantity="([^"]*)">([^<]*)</span>', html)]
+
+
+def entries(page: str) -> dict[str, str]:
+    """Each ingredient's entry on the page of the ingredients' figures, as it stands, by the ingredient's id and in the page's order."""
+    return {key: f"<li{rest}</li>"
+            for key, rest in re.findall(r'<li class="food" id="ingredient-([^"]+)"(.*?)</li>', page, re.S)}
+
+
+def floured(site: Tree) -> None:
+    """Give the small collection's flour its figures, from the second food table."""
+    name = 'name = { sv = "vetemjöl", en = "wheat flour" }\n'
+    site.replace(INGREDIENTS, name, name + FLOUR)
 
 
 def servings_notices(page: str) -> list[tuple[bool, str]]:
@@ -218,8 +239,8 @@ class BuildSiteTest(unittest.TestCase):
         files = sorted(p.relative_to(site.out).as_posix() for p in site.out.rglob("*") if p.is_file())
         self.assertEqual(files, sorted([
             build_site.MARKER, "index.html", NOT_FOUND, NOT_KEPT, WORKER,
-            "sv/index.html", "sv/pannkakor/index.html", "sv/shopping-list.html", "sv/shopping-list.json",
-            "en/index.html", "en/pannkakor/index.html", "en/shopping-list.html", "en/shopping-list.json",
+            "sv/index.html", "sv/pannkakor/index.html", "sv/shopping-list.html", "sv/shopping-list.json", "sv/nutrition.html",
+            "en/index.html", "en/pannkakor/index.html", "en/shopping-list.html", "en/shopping-list.json", "en/nutrition.html",
             "photos/pannkakor/pannkakor.jpg",
             *(p.relative_to(ROOT / "site").as_posix() for p in (ROOT / "site/static").rglob("*") if p.is_file()),
         ]))
@@ -420,6 +441,8 @@ class BuildSiteTest(unittest.TestCase):
              "source_person: the text for 'en' lacks {name}"),
             (lambda s: s.write(TEXTS, re.sub(r"(\nen = .*)\{servings\}", r"\g<1>4", s.read(TEXTS))), "servings_notice: the text for 'en' lacks {servings}"),
             (lambda s: s.replace(TEXTS, 'en = "."', 'en = ";"'), "decimal_mark: the text for 'en' must be , or ."),
+            # A figure the format gains needs its name on a page: the build asks for one text for each figure.
+            (lambda s: s.write(TEXTS, re.sub(r"\[figure_iron\]\n(?:\w+ = .*\n)+", "", s.read(TEXTS))), f"{TEXTS}:1: no text 'figure_iron'"),
             (lambda s: s.write(TEXTS, "[site_title\n"), f"{TEXTS}:1: not valid TOML"),
             (lambda s: s.delete(TEXTS), f"{TEXTS}:1: the file is missing"),
             (lambda s: s.delete("site/templates/recipe.html"), "site/templates/recipe.html:1: the file is missing"),
@@ -663,6 +686,235 @@ class BuildSiteTest(unittest.TestCase):
         self.assertIn("Efterrätt", Page(site.page("sv/pannkakor/index.html")).text)
         self.assertIn("Dessert", Page(site.page("en/index.html")).text)
 
+    # The ingredients' figures ---------------------------------------------------
+    def test_the_figures_page_is_in_its_language(self):
+        site = self.built()
+        for language, other, title, site_title in (("sv", "en", "Ingrediensernas näringsvärden", "Recept"),
+                                                   ("en", "sv", "Energy and nutrients of the ingredients", "Recipes")):
+            html = site.page(f"{language}/{NUTRITION}")
+            page = Page(html)
+            self.assertIn(("html", {"lang": language}), page.tags)
+            self.assertIn(f"<title>{title} · {site_title}</title>", html)
+            self.assertIn(f"<h1>{title}</h1>", html)
+            # The language switcher stays on the page.
+            self.assertEqual(page.link(hreflang=other)["href"], f"../{other}/{NUTRITION}")
+            self.assertEqual(page.link(hreflang=language)["aria-current"], "page")
+            # What a link to the page shows where it is sent on.
+            self.assertEqual((page.meta()["og:title"], page.meta()["og:url"]), (title, f"{ADDRESS}{language}/{NUTRITION}"))
+            # Each index leads to the page, by its title. The search lists recipes, and not this page.
+            index = Page(site.page(f"{language}/index.html"))
+            self.assertEqual(index.link(**{"class": "nutrition-link"})["href"], NUTRITION)
+            self.assertIn(title, index.text)
+            self.assertEqual([attrs["data-card"] for attrs in index.all("data-card")], ["pannkakor"])
+        # No other page has that link: a recipe page gets its own with the estimate.
+        self.assertEqual([attrs for attrs in Page(site.page("en/pannkakor/index.html")).all("class")
+                          if attrs["class"] == "nutrition-link"], [])
+
+    def test_the_figures_page_has_an_entry_for_every_ingredient(self):
+        site = self.site
+        figured(site)
+        self.built()
+        catalogue = tomllib.loads(site.read(INGREDIENTS))
+        # In the order of the names in the language, as an index lists its recipes by title.
+        for language, order in (("sv", ["milk", "salt", "wheat-flour", "egg"]), ("en", ["egg", "milk", "salt", "wheat-flour"])):
+            html = site.page(f"{language}/{NUTRITION}")
+            found = entries(html)
+            self.assertEqual(list(found), order, language)
+            self.assertEqual(sorted(found), sorted(catalogue), language)
+            page = Page(html)
+            for key in catalogue:
+                # The list above the entries leads to each one, by the ingredient's name.
+                self.assertEqual(page.link(href=f"#ingredient-{key}")["href"], f"#ingredient-{key}", language)
+                self.assertIn(catalogue[key]["name"][language], Page(found[key]).text, language)
+        # The figures as the catalogue holds them, in the order of a food label, each with its unit.
+        english = entries(site.page(f"en/{NUTRITION}"))
+        self.assertIn("milk Per 100 g Energy 264 kJ / 63 kcal Fat 3.5 g of which saturates 2.3 g Carbohydrate 4.5 g "
+                      "of which sugars 4.5 g Fibre 0 g Protein 3.4 g Salt 0.1 g Vitamin A 31 µg RAE Vitamin D 0 µg "
+                      "Vitamin B12 0.4 µg Vitamin C 0 mg Folate 5 µg Calcium 115 mg Iron 0 mg Potassium 157 mg",
+                      Page(english["milk"]).text)
+        # With the decimal mark of the language.
+        swedish = entries(site.page(f"sv/{NUTRITION}"))
+        self.assertIn("mjölk Per 100 g Energi 264 kJ / 63 kcal Fett 3,5 g varav mättat fett 2,3 g Kolhydrat 4,5 g "
+                      "varav sockerarter 4,5 g Fiber 0 g Protein 3,4 g Salt 0,1 g Vitamin A 31 µg RAE Vitamin D 0 µg "
+                      "Vitamin B12 0,4 µg Vitamin C 0 mg Folat 5 µg Kalcium 115 mg Järn 0 mg Kalium 157 mg",
+                      Page(swedish["milk"]).text)
+        # A figure from 10 up is a whole number: the egg's 10.7 g of fat.
+        self.assertIn("Energy 620 kJ / 149 kcal Fat 11 g of which saturates 3 g", Page(english["egg"]).text)
+        # One line for the energy and one for each other figure. A number keeps its unit beside it.
+        self.assertEqual(len(re.findall(r"<dt\b", english["milk"])), len(recipe_check.FIGURES) - 1)
+        self.assertIn("<div><dt>Fat</dt> <dd>3.5\u00a0g</dd></div>", english["milk"])
+        self.assertIn("<dd>31\u00a0µg\u00a0RAE</dd>", english["milk"])
+        # The entry names the food table and the food there, and leads to the food table's credit.
+        source = Page(english["milk"])
+        self.assertEqual(source.link(href="#table-nordic")["href"], "#table-nordic")
+        self.assertIn("Source: Nordic table", source.text)
+        self.assertIn("food 01.001", source.text)
+
+    def test_an_ingredient_without_figures_has_its_entry_and_says_so(self):
+        site = self.site
+        figured(site)
+        self.built()
+        for language, name, text in (("sv", "vetemjöl", "Inga värden för den här ingrediensen."),
+                                     ("en", "wheat flour", "No figures for this ingredient.")):
+            found = entries(site.page(f"{language}/{NUTRITION}"))
+            self.assertEqual(Page(found["wheat-flour"]).text, f"{name} {text}", language)
+            self.assertNotIn("<dl", found["wheat-flour"], language)
+            self.assertNotIn(text, Page(found["milk"]).text, language)
+        # A catalogue with no figures at all still has its page, with every entry and no food table.
+        plain = Site()
+        self.addCleanup(plain.close)
+        code, output = plain.build()
+        self.assertEqual(code, 0, output)
+        html = plain.page(f"en/{NUTRITION}")
+        self.assertEqual({key: "<dl" in entry for key, entry in entries(html).items()},
+                         {"milk": False, "salt": False, "wheat-flour": False})
+        page = Page(html)
+        self.assertNotIn("Where the figures come from", page.text)
+        self.assertEqual([address for tag, address, _ in page.links if tag == "a" and urlsplit(address).scheme], [])
+
+    def test_a_weight_is_shown_with_where_it_came_from(self):
+        site = self.site
+        figured(site)
+        self.built()
+        english = entries(site.page(f"en/{NUTRITION}"))
+        swedish = entries(site.page(f"sv/{NUTRITION}"))
+        self.assertIn("1 dl weighs 103 g (from the food table)", Page(english["milk"]).text)
+        self.assertIn("1 dl väger 103 g (enligt livsmedelstabellen)", Page(swedish["milk"]).text)
+        # A piece weighs what is eaten of it (RF-33): 88 % of the 63 g that the scale showed.
+        self.assertIn("1 piece weighs 55.44 g (weighed in our kitchen)", Page(english["egg"]).text)
+        self.assertIn("1 st väger 55,44 g (vägt i vårt kök)", Page(swedish["egg"]).text)
+        # An ingredient has only the weights the catalogue gives it.
+        self.assertNotIn("weighs", Page(english["salt"]).text)
+        self.assertNotIn("1 piece", Page(english["milk"]).text)
+        # A weight needs no figures: the owner may weigh an ingredient that no food table has.
+        site.replace(INGREDIENTS, 'name = { sv = "salt", en = "salt" }\n',
+                     'name = { sv = "salt", en = "salt" }\nweights = { dl = { g = 12.5, from = "scale" } }\n')
+        self.built()
+        self.assertEqual(Page(entries(site.page(f"en/{NUTRITION}"))["salt"]).text,
+                         "salt No figures for this ingredient. 1 dl weighs 12.5 g (weighed in our kitchen)")
+
+    def test_the_figures_page_credits_each_food_table_a_figure_comes_from(self):
+        # ADR 0017: each food table is named as it asks, with its licence and a link to it, while a figure of it is shown.
+        site = self.site
+        figured(site)
+        self.built()
+        nordic = {"https://example.test/nordic/", "https://example.test/by/"}
+        western = {"https://example.test/western/", "https://example.test/zero/"}
+        outside = lambda page: [address for tag, address, _ in page.links if tag == "a" and urlsplit(address).scheme]
+        credits = lambda html: re.findall(r'<li class="food-table" id="table-([^"]+)"', html)
+        for language, words in (("sv", ("Varifrån värdena kommer", "Utgåva: 2026", "Licens: CC BY 4.0")),
+                                ("en", ("Where the figures come from", "Edition: 2026", "Licence: CC BY 4.0"))):
+            html = site.page(f"{language}/{NUTRITION}")
+            page = Page(html)
+            self.assertEqual(credits(html), ["nordic"], language)
+            # The words the food table asks to be named by are its own, in every language.
+            self.assertIn("Nordic table 2026. Example Food Agency.", page.text, language)
+            for word in words:
+                self.assertIn(word, page.text, language)
+            self.assertEqual(page.link(href="https://example.test/nordic/")["rel"], "noopener noreferrer", language)
+            self.assertEqual(sorted(outside(page)), sorted(nordic), language)
+            # No figure comes from the other food table, so the page does not name it.
+            self.assertNotIn("Western table", page.text, language)
+            # The figures were rounded and worked out from the food tables' own, and the page says so.
+            self.assertIn(tomllib.loads(site.read(TEXTS))["nutrition_sources_text"][language], page.text, language)
+        # A figure from the second food table brings its credit, after the first: the order is the catalogue's.
+        floured(site)
+        self.built()
+        html = site.page(f"en/{NUTRITION}")
+        self.assertEqual(credits(html), ["nordic", "western"])
+        self.assertIn("Example Department of Agriculture. Western table.", Page(html).text)
+        self.assertEqual(sorted(outside(Page(html))), sorted(nordic | western))
+        self.assertEqual(Page(entries(html)["wheat-flour"]).link(href="#table-western")["href"], "#table-western")
+        # And a food table that the last figure has left loses it.
+        other = Site()
+        self.addCleanup(other.close)
+        floured(other)
+        code, output = other.build()
+        self.assertEqual(code, 0, output)
+        self.assertEqual(credits(other.page(f"en/{NUTRITION}")), ["western"])
+
+    def test_the_figures_page_is_kept_and_its_links_hold(self):
+        site = self.site
+        figured(site)
+        self.built()
+        outside = {"https://example.test/nordic/", "https://example.test/by/"}
+        kept = worker(site.out)["languages"]
+        for language in LANGUAGES:
+            # In its language's list, so a reader has it without a connection (ADR 0014).
+            self.assertIn(f"{language}/{NUTRITION}", kept[language])
+            address = urljoin(ADDRESS, f"{language}/{NUTRITION}")
+            page = Page(site.page(f"{language}/{NUTRITION}"))
+            ids = [attrs["id"] for _, attrs in page.tags if "id" in attrs]
+            self.assertEqual(len(ids), len(set(ids)), language)
+            seen = 0
+            for tag, link, _ in page.links:
+                if link in outside:
+                    # A link to a food table loads nothing from it (ADR 0005).
+                    self.assertEqual(tag, "a", link)
+                    continue
+                target = urlsplit(urljoin(address, link))
+                self.assertEqual(target.netloc, "example.test", f"{link} leaves the site")
+                self.assertTrue(target.path.startswith("/recipes/"), f"{link} leaves the base path")
+                rel = target.path.removeprefix("/recipes/")
+                self.assertTrue((site.out / (rel + "index.html" if rel.endswith("/") or not rel else rel)).is_file(), link)
+                # The build's link check reads no fragment, so a place on the page is held to an id here.
+                if link.startswith("#"):
+                    self.assertIn(link[1:], ids, language)
+                    seen += 1
+            # The link that jumps over the header, one link for each entry, and one from each entry that
+            # has figures to its food table.
+            self.assertEqual(seen, 1 + 4 + 2, language)
+        self.assertEqual(build_site.broken_links(site.out, ADDRESS), [])
+
+    def test_a_text_of_the_figures_page_is_escaped(self):
+        site = self.site
+        figured(site)
+        site.replace(INGREDIENTS, 'en = "milk"', 'en = "milk <i>"')
+        site.replace(INGREDIENTS, 'id = "01.001"', 'id = "01<b>&"')
+        site.replace(TABLES, 'credit = "Nordic table 2026. Example Food Agency."', 'credit = "Nordic <script>alert(1)</script> & Co."')
+        site.replace(TABLES, 'name = "Nordic table"', 'name = "Nordic \\"table\\""')
+        site.replace(TABLES, 'edition = "2026"', 'edition = "2026 $title ${x}"')
+        self.built()
+        html = site.page(f"en/{NUTRITION}")
+        self.assertIn("milk &lt;i&gt;", html)
+        self.assertIn("01&lt;b&gt;&amp;", html)
+        self.assertIn("Nordic &lt;script&gt;alert(1)&lt;/script&gt; &amp; Co.", html)
+        self.assertIn("Nordic &quot;table&quot;", html)
+        self.assertIn("2026 $title ${x}", html)
+        self.assertNotIn("<script>alert", html)
+        self.assertNotIn("<i>", html)
+
+    def test_a_figure_is_written_as_the_language_writes_it(self):
+        # Energy as a whole number. Any other figure as a whole number from 10 up, and with one decimal below 10.
+        # The cases are a table of their own, as those of a quantity are, so that a script can be held to them too.
+        cases = json.loads(FIGURES.read_text(encoding="utf-8"))
+        for row in cases:
+            self.assertEqual(build_site.figure(row["value"], row["mark"], row.get("whole", False)), row["text"], row)
+        values = [row["value"] for row in cases]
+        self.assertIn(0.25, values, "the table holds an exact tie")
+        self.assertIn(9.96, values, "the table holds a figure that is rounded up to 10")
+        self.assertIn(12.5, values, "the table holds an exact tie from 10 up")
+        self.assertTrue(any(row.get("whole") for row in cases), "the table holds an energy")
+        self.assertEqual({row["mark"] for row in cases}, {",", "."})
+
+    def test_every_figure_has_its_name_and_its_unit_among_the_site_texts(self):
+        # The list of figures is the recipe format's (RF-30). A figure it gains must have its words on a page.
+        for name, unit in recipe_check.FIGURES.items():
+            self.assertIn(build_site.figure_text(name), build_site.TEXT_KEYS, name)
+            self.assertIn(build_site.UNIT_TEXTS[unit], build_site.TEXT_KEYS, unit)
+        # The figures of a food label stand first, in the format's own order.
+        self.assertEqual(tuple(recipe_check.FIGURES)[:len(build_site.LABEL_FIGURES)], build_site.LABEL_FIGURES)
+        self.assertLess(len(build_site.LABEL_FIGURES), len(recipe_check.FIGURES))
+        for part, whole in build_site.PART_OF.items():
+            self.assertLess(list(recipe_check.FIGURES).index(whole), list(recipe_check.FIGURES).index(part))
+        # A weight has its words too: for each measure the format gives one, and for each place one comes from.
+        for key in (*(f"nutrition_weight_{measure}" for measure in recipe_check.WEIGHTS),
+                    *(f"nutrition_from_{origin}" for origin in recipe_check.WEIGHED_BY)):
+            self.assertIn(key, build_site.TEXT_KEYS)
+        # And the repository's own file has every one of them, in every site language: the build stops on a gap.
+        texts = tomllib.loads((ROOT / TEXTS).read_text(encoding="utf-8"))
+        self.assertEqual(sorted(texts), sorted(build_site.TEXT_KEYS))
+
     # The data file ----------------------------------------------------------
     def test_the_data_file_holds_what_the_shopping_list_adds_up(self):
         site = self.built()
@@ -737,7 +989,7 @@ class BuildSiteTest(unittest.TestCase):
     def test_every_page_of_a_language_leads_to_the_shopping_list(self):
         site = self.built()
         for rel, href in (("en/index.html", "shopping-list.html"), ("en/pannkakor/index.html", "../shopping-list.html"),
-                          ("en/shopping-list.html", "shopping-list.html")):
+                          ("en/shopping-list.html", "shopping-list.html"), (f"en/{NUTRITION}", "shopping-list.html")):
             page = Page(site.page(rel))
             self.assertEqual(page.link(**{"class": "list-link"})["href"], href, rel)
             # The script that adds up comes before the one that uses it, and so does the one that searches.
@@ -855,11 +1107,13 @@ class BuildSiteTest(unittest.TestCase):
     def test_each_page_links_its_other_languages(self):
         site = self.built()
         for rel, here, default in (("sv/pannkakor/index.html", "pannkakor/", "sv/pannkakor/"), ("en/pannkakor/index.html", "pannkakor/", "sv/pannkakor/"),
-                                   ("sv/index.html", "", ""), ("en/index.html", "", "")):
+                                   ("sv/index.html", "", ""), ("en/index.html", "", ""),
+                                   (f"sv/{NUTRITION}", NUTRITION, f"sv/{NUTRITION}"), (f"en/{NUTRITION}", NUTRITION, f"sv/{NUTRITION}")):
             page = Page(site.page(rel))
             language = rel.split("/")[0]
             self.assertEqual(page.head("canonical"), {None: f"{ADDRESS}{language}/{here}"}, rel)
             # A recipe has no page outside the languages, so the first site language stands for it.
+            # The same holds for the page of the ingredients' figures.
             self.assertEqual(page.head("alternate"), {"sv": f"{ADDRESS}sv/{here}", "en": f"{ADDRESS}en/{here}", "x-default": ADDRESS + default}, rel)
         start = Page(site.page("index.html"))
         self.assertEqual(start.head("canonical"), {None: ADDRESS})
@@ -928,7 +1182,7 @@ class BuildSiteTest(unittest.TestCase):
         site = self.site
         site.replace(SETTINGS, f'address = "{ADDRESS}"\n', "")
         self.built()
-        for rel in ("index.html", "en/index.html", "en/pannkakor/index.html"):
+        for rel in ("index.html", "en/index.html", "en/pannkakor/index.html", f"en/{NUTRITION}"):
             page = Page(site.page(rel))
             self.assertEqual((page.head("canonical"), page.head("alternate")), ({}, {}), rel)
             self.assertEqual([key for key in page.meta() if key.startswith("og:")], [], rel)
@@ -1029,7 +1283,7 @@ class BuildSiteTest(unittest.TestCase):
 
     def test_every_page_of_a_language_registers_the_service_worker(self):
         site = self.built()
-        for rel in ("en/index.html", "en/pannkakor/index.html", "en/shopping-list.html"):
+        for rel in ("en/index.html", "en/pannkakor/index.html", "en/shopping-list.html", f"en/{NUTRITION}"):
             page = Page(site.page(rel))
             named = [attrs["data-worker"] for attrs in page.all("data-worker")]
             self.assertEqual(len(named), 1, rel)
@@ -1071,7 +1325,7 @@ class BuildSiteTest(unittest.TestCase):
 
     def test_output_is_summarised(self):
         code, output = self.site.build()
-        self.assertEqual((code, output), (0, "build_site: OK (9 page(s), 1 recipe(s), 2 language(s)) in _site/\n"))
+        self.assertEqual((code, output), (0, "build_site: OK (11 page(s), 1 recipe(s), 2 language(s)) in _site/\n"))
 
     def test_internal_error_exits_2(self):
         err = io.StringIO()
@@ -1132,6 +1386,25 @@ class RepositoryTest(unittest.TestCase):
             for address in (f"{language}/", f"{language}/shopping-list.html", f"{language}/shopping-list.json",
                             *(f"{language}/{slug}/" for slug in slugs)):
                 self.assertIn(address, kept)
+        # The page of the ingredients' figures has an entry for each ingredient of the catalogue, with
+        # figures where the catalogue has them, and the credit of each food table a figure comes from.
+        tables = tomllib.loads((ROOT / "catalogue/food-tables.toml").read_text(encoding="utf-8"))
+        used = {entry["food"]["table"] for entry in catalogue.values() if "food" in entry}
+        self.assertTrue(used)
+        for language in languages:
+            html = (tree.root / language / NUTRITION).read_text(encoding="utf-8")
+            found = entries(html)
+            self.assertEqual(sorted(found), sorted(catalogue), language)
+            for key, entry in catalogue.items():
+                self.assertEqual("<dl" in found[key], "per_100g" in entry, f"{language}/{key}")
+            text = Page(html).text
+            for key, table in tables.items():
+                self.assertEqual(table["credit"] in text, key in used, f"{language}/{key}")
+            self.assertIn(f"{language}/{NUTRITION}", lists[language])
+        # The onion's 0.2 mg of iron, as each language writes it.
+        self.assertEqual(catalogue["onion"]["per_100g"]["iron"], 0.2)
+        self.assertIn("0,2 мг", Page(entries((tree.root / "ru" / NUTRITION).read_text(encoding="utf-8"))["onion"]).text)
+        self.assertIn("0.2 mg", Page(entries((tree.root / "en" / NUTRITION).read_text(encoding="utf-8"))["onion"]).text)
         # RF-20 on the site's own catalogue: Russian shows dl as ml.
         self.assertIn("600 мл", Page((tree.root / "ru/pannkakor/index.html").read_text(encoding="utf-8")).text)
         self.assertIn("6 dl", Page((tree.root / "sv/pannkakor/index.html").read_text(encoding="utf-8")).text)
