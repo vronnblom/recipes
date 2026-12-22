@@ -24,3 +24,4 @@ Every item in [items/](README.md) has one row, in number order. The title and st
 | 018 | [Scale the amounts written in a recipe's steps and notes](items/018-scale-the-amounts-written-in-a-recipe-s.md) | Done |
 | 019 | [Leave what is not eaten out of a recipe's nutrient sum](items/019-leave-what-is-not-eaten-out-of-a.md) | Open |
 | 020 | [Give an ingredient with alcohol its energy and nutrients](items/020-give-an-ingredient-with-alcohol-its-energy-and.md) | Open |
+| 021 | [Round a figure of the catalogue as the catalogue writes it](items/021-round-a-figure-of-the-catalogue-as-the.md) | Open |

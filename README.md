@@ -4,7 +4,7 @@ A collection of recipes, and the tools that turn it into a website: readable in 
 
 The site is at <https://vronnblom.github.io/recipes/>. Every push to `main` builds and publishes it. The recipes are in [recipes/](recipes), in the [recipe format](docs/reference/recipe-format.md).
 
-Pick recipes on the site and it adds up one [shopping list](docs/guides/use-the-shopping-list.md) for them, kept in your own browser. Each language's first page has a search and a filter by tag, a recipe prints without the site around it, and after the first visit the site works without a connection in the languages you have opened. A recipe shows an estimate of the energy and the nutrients of one serving, and a page in each language shows those of every ingredient ([Use the site](docs/guides/use-the-site.md)).
+Pick recipes on the site and it adds up one [shopping list](docs/guides/use-the-shopping-list.md) for them, kept in your own browser. Each language's first page has a search and a filter by tag, a recipe prints without the site around it, and after the first visit the site works without a connection in the languages you have opened. A recipe shows an estimate of the energy and the nutrients of one serving and of the whole recipe, and a page in each language shows those of every ingredient ([Use the site](docs/guides/use-the-site.md)).
 
 A recipe gets in through a Claude Code session: send a photo, typed text or a link to the `add-recipe` skill, and review the pull request it opens ([Add a recipe](docs/guides/add-a-recipe.md)). [status.md](docs/roadmap/status.md) shows how far the work has come, and the ADRs below say what was decided.
 
@@ -22,7 +22,7 @@ A recipe gets in through a Claude Code session: send a photo, typed text or a li
 | How a recipe gets in | Through the `add-recipe` skill and a pull request ([ADR 0009](docs/adr/0009-recipes-are-added-by-the-add-recipe-skill.md)) |
 | How a source's amount is written down | As the source's own metric figure, or in a unit of the same dimension; only US butter goes from a volume to grams, and a tin or a packet is written by the weight or volume it holds ([ADR 0015](docs/adr/0015-a-tin-or-a-packet-is-written-by.md)) |
 | Where the energy and the nutrients of an ingredient come from | Three food composition tables whose licences allow it, each named on the site; a weight of a decilitre or a piece serves the estimate only, and no amount is converted ([ADR 0017](docs/adr/0017-nutrient-figures-come-from-open-food-tables-a.md)). The site shows them for each ingredient ([nutrients](docs/components/nutrients.md)). |
-| What a recipe's sum of nutrients counts | What every cook needs and the catalogue can weigh, as an estimate that names what it leaves out and gives no dietary advice ([ADR 0018](docs/adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)). A recipe page shows it for one serving. |
+| What a recipe's sum of nutrients counts | What every cook needs and the catalogue can weigh, as an estimate that names what it leaves out and gives no dietary advice ([ADR 0018](docs/adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)). A recipe page shows it for one serving and for the whole recipe, at the servings a reader sets. |
 | What may be committed | Never the source material; a recipe from the web is rewritten and linked ([ADR 0010](docs/adr/0010-source-material-is-never-committed-web-recipes-are.md)) |
 
 ## Find your way

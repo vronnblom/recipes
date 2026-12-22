@@ -45,7 +45,7 @@ What a page shows:
 - **The same recipe has the same address in every language** but for the language's folder: `sv/artsoppa/` and `fi/artsoppa/` ([ADR 0007](../adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). The language switcher on a recipe leads to that recipe in each language. On an index it leads to the other indexes, and on the shopping list's page and on the page of the ingredients' figures to that page.
 - **Every page of a language** has a link to the shopping list in its header. It loads the script that remembers a chosen language, the list's two scripts, and the script that registers the [service worker](offline.md).
 - **An index** lists the recipes by title in its language, each with its main photo, its description, its total time, its tags and the button that picks it for the shopping list. Above them it has the [search](search.md): a box, and a button for each tag that a recipe carries. Each recipe's card holds what the search finds it by. Under them it has a link to the page of the ingredients' figures.
-- **A recipe page** shows its main photo under the heading, and any other photo after the notes. Under its facts it has the same button, with a control for the servings, which also sets the servings and the amounts [the page shows](shopping-list.md#the-servings-on-a-recipe-page). The build writes the recipe's own, and a page without scripts keeps them. Above the method it has a notice that the method and the notes are written for the recipe's own servings. The build writes it hidden, and the script shows it while the page's servings differ. Each of its tags is a link to the index, filtered by that tag. Under the recipe, above its source, it has the estimate of the energy and the nutrients of one serving, with the notice that says what the figures are: [nutrients](nutrients.md#the-estimate-on-a-recipe-page). A recipe with no line that can be counted has none.
+- **A recipe page** shows its main photo under the heading, and any other photo after the notes. Under its facts it has the same button, with a control for the servings, which also sets the servings and the amounts [the page shows](shopping-list.md#the-servings-on-a-recipe-page). The build writes the recipe's own, and a page without scripts keeps them. Above the method it has a notice that the method and the notes are written for the recipe's own servings. The build writes it hidden, and the script shows it while the page's servings differ. Each of its tags is a link to the index, filtered by that tag. Under the recipe, above its source, it has the estimate of the energy and the nutrients of one serving and of the whole recipe, with the notice that says what the figures are: [nutrients](nutrients.md#the-estimate-on-a-recipe-page). The whole recipe's figures follow the servings on the page, as the amounts do. A recipe with no line that can be counted has none.
 - **The shopping list's page** holds the list's texts and no list. The list's script draws the list in the reader's browser: [shopping list](shopping-list.md#how-it-works).
 - **The page of the ingredients' figures** shows what 100 g of each ingredient of the catalogue holds, and names the food tables the figures come from: [nutrients](nutrients.md#how-it-works). It shows no figure of a recipe: a recipe's own page has those.
 - **The page for an address that does not exist** says in every site language that the page was not found, and links to each index: [below](#the-page-for-an-address-that-does-not-exist).
@@ -77,7 +77,7 @@ The build checks every `href` and `src` of the pages it wrote, and fails on:
 
 ## What the script scales from
 
-A recipe page holds what the shopping list's script needs to write its amounts for other servings:
+A recipe page holds what the shopping list's script needs to write its amounts, and the whole recipe's figures in its [estimate](nutrients.md#the-whole-recipe-at-other-servings), for other servings:
 
 | Attribute | On | Holds |
 |---|---|---|
@@ -86,8 +86,10 @@ A recipe page holds what the shopping list's script needs to write its amounts f
 | `data-servings-fact` | The servings among the facts | Nothing: it marks the number that follows the control |
 | `data-servings-notice` | The notice above the method | Nothing: it marks what the script shows while the servings differ from the recipe's own. It is `hidden` as the build writes it. |
 | `data-quantity` | The number of an amount | The quantity in the unit the language shows it in (RF-20), not rounded, with a point whatever the language |
+| `data-figure` | Each number of the whole recipe in the estimate | The sum of the whole recipe at its own servings, not rounded, with a point whatever the language. It is a float that is written as the sum is ([nutrients](nutrients.md#pitfalls)). |
+| `data-whole-number` | The same element, for the energy's two numbers | Nothing: it marks a figure that is written as a whole number whatever its size |
 
-The unit's label and the no-break space stand outside the number, so the script never writes them. An ingredient with no quantity carries nothing, and neither does the estimate: its figures are for one serving, which the servings on the page do not change. The recipe data always holds the recipe's own servings and amounts.
+The unit's label and the no-break space stand outside the number, so the script never writes them. An ingredient with no quantity carries nothing, and neither do the estimate's figures for one serving, which the servings on the page do not change. All that the script reads of the estimate is inside the estimate's own element. The recipe data always holds the recipe's own servings and amounts.
 
 ## The start page
 
@@ -200,9 +202,10 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `nutrition_weight_dl`, `nutrition_weight_pcs` | The words before what a decilitre and a piece of an ingredient weigh. The weight follows them. The Russian entry names the decilitre as 100 ml. |
 | `nutrition_from_table`, `nutrition_from_scale` | Where a weight came from, in brackets after it: the ingredient's food table, or the owner's scale |
 | `estimate_title` | The heading above the [estimate](nutrients.md#the-estimate-on-a-recipe-page) on a recipe page |
-| `estimate_per_serving` | The heading of the column of figures: that they are for one serving |
+| `estimate_per_serving` | The heading of the first column of figures: that they are for one serving |
+| `estimate_whole_recipe` | The heading of the second column: that its figures are for the whole recipe. It names no number of servings, because the column follows the servings on the page. |
 | `estimate_more` | What a reader chooses to open the vitamins and the minerals, which are closed at first |
-| `estimate_notice` | The start of the notice under the figures: that they are an estimate for one serving, worked out from the raw ingredients, and that cooking changes some of them ([ADR 0018](../adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)) |
+| `estimate_notice` | The start of the notice under the figures: that they are an estimate, worked out from the raw ingredients, and that cooking changes some of them. It covers both columns, so it names neither ([ADR 0018](../adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)) |
 | `estimate_not_counted` | The ingredients that the estimate leaves out for lack of a quantity, of figures or of a weight, on a recipe that has one. The build puts their names where `{names}` stands, with a comma between them, and stops on an entry without it. |
 | `estimate_do_without` | That an optional ingredient and the alternatives of a choice are not counted. Only a recipe that has one of them shows it. |
 | `estimate_no_advice` | The notice's last sentence: that the estimate is not dietary advice |
@@ -259,7 +262,7 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 | `.github/workflows/pages.yml` | The Pages workflow: it builds, uploads `_site/` and deploys |
 | `tests/test_build_site.py` | The build exercised on a small collection with two site languages, and on the repository's own recipes |
 | `tests/numbers.json` | Numbers and how a page writes them, which the Node tests read too |
-| `tests/figures.json` | Figures of energy and of nutrients, and how a page writes them ([nutrients](nutrients.md#how-a-figure-is-written)) |
+| `tests/figures.json` | Figures of energy and of nutrients, and how a page writes them, which the Node tests read too ([nutrients](nutrients.md#how-a-figure-is-written)) |
 
 A template is filled by Python's `string.Template`: `$name` is a place the script fills. The script escapes every text it puts there, and builds the repeated parts (the lists of ingredients with their groups' headings and the box around a choice, a step, a tag, a line of an ingredient's figures, a row of a recipe's estimate, a food table's credit) itself. The service worker's template is filled the same way, with JSON.
 

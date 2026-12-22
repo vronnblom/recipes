@@ -49,6 +49,7 @@ A recipe opens with the amounts for the servings it is written for. Choose **−
 - **The method and the notes do not change.** When a step says "weigh out 125 g", that is for the servings the recipe is written for. The same holds for the small text under an ingredient, such as "up to 14". Go by the amounts in the list of ingredients.
 - **The page says so.** While the servings differ from the recipe's own, a notice above the method names the servings the recipe is written for. It is printed with the recipe.
 - **A baking tin and a time in the oven do not change either.** Twice the dough needs a larger tin or two.
+- **What the whole recipe holds changes too,** in the table of [energy and nutrients](#9-see-what-a-serving-holds) under the recipe.
 - **Pieces can come out as a part,** such as 1.5 eggs. The shopping list rounds them up to whole ones.
 - **A recipe on your shopping list opens at the servings you set there,** and a change on its page changes the list. Any other recipe opens at its own servings each time you go to it.
 
@@ -79,12 +80,13 @@ The page prints, and opens without a connection, like the rest of the site.
 
 ## 9. See what a serving holds
 
-Under a recipe, a table shows the energy and the nutrients of one serving: the energy in kilojoules and kilocalories, fat with its saturated part, carbohydrate with its sugars, fibre, protein and salt. Choose **Vitamins and minerals** under it to see eight more figures.
+Under a recipe, a table shows the energy and the nutrients of one serving, and beside them those of the whole recipe: the energy in kilojoules and kilocalories, fat with its saturated part, carbohydrate with its sugars, fibre, protein and salt. Choose **Vitamins and minerals** under it to see eight more figures. On a phone the two numbers of a figure stand under its name.
 
 - **The figures are an estimate.** They are added up from the ingredients as they are before cooking, by [what 100 g of each holds](#8-look-up-what-an-ingredient-holds). Cooking changes some of them, and not everything that goes into a pan is eaten.
 - **"Not counted" names what the estimate leaves out.** An ingredient is left out when the recipe gives no amount for it, such as salt to taste, when it has no figures, or when nothing says what its spoon or its piece weighs. The figures are too low by what those ingredients hold.
 - **What you may leave out or choose between is not counted either,** and the text under the table says so on a recipe that has such ingredients. The focaccia's figures are for the bread without a topping.
-- **The figures are for one serving of the recipe as it is written.** They stay the same when you [set other servings](#6-cook-for-more-or-fewer): a serving holds the same, however many you cook.
+- **The first column is for one serving of the recipe as it is written.** It stays the same when you [set other servings](#6-cook-for-more-or-fewer): a serving holds the same, however many you cook.
+- **The second column is for the whole recipe, at the servings the page shows.** Set other servings, and it changes with the amounts. Without scripts it is for the servings the recipe is written for.
 - **A recipe with nothing to add up shows no table.**
 - **The link at the end of the text under the table** leads to how the figures are worked out, and to where they come from.
 

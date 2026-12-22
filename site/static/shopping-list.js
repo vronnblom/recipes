@@ -1,7 +1,7 @@
 // The shopping list, without the page: what a list is, how its amounts are
 // added up from the data file the build writes, and how it is stored, put in
 // a link and written as text (ADR 0008), and how an amount on a recipe page
-// is scaled. Nothing here touches the document
+// and a figure of its estimate are scaled. Nothing here touches the document
 // or the browser's storage, so Node can test all of it: tests/js/.
 // shopping-list-page.js is the part that shows the list and listens to clicks.
 //
@@ -169,6 +169,28 @@
     // For its own servings the quantity is left alone, so the page keeps what
     // the build wrote. The product comes first, because 49 / 6 has no exact form.
     return number(isScaled(own, servings) ? quantity * servings / own : quantity, mark);
+  }
+
+  // A figure of energy or of a nutrient as a recipe page shows it: energy as
+  // a whole number, any other figure as a whole number from 10 up, and with
+  // one decimal below 10. figure() in tools/build_site.py writes the same for
+  // the build, and a recipe page shows both. tests/figures.json holds the two
+  // together. A trace is 0: a figure is not an amount a cook measures out.
+  function figure(value, mark, whole) {
+    // toFixed() rounds the number the float holds, and an exact tie goes up,
+    // as the build's does. 9.96 is 10 with one decimal, and has none then.
+    var text = value.toFixed(1);
+    if (whole || Number(text) >= 10) {
+      return value.toFixed(0);
+    }
+    return text.replace(/\.0$/, "").replace(".", mark);
+  }
+
+  // A figure of the whole recipe, for other servings than the recipe's own.
+  // The figures for one serving are never scaled: a serving holds the same.
+  function scaledFigure(value, own, servings, mark, whole) {
+    // As scaled(): at its own servings the page keeps what the build wrote.
+    return figure(isScaled(own, servings) ? value * servings / own : value, mark, whole);
   }
 
   // Adds a line's quantity to the sums of its ingredient: one sum for each
@@ -515,6 +537,8 @@
     number: number,
     isScaled: isScaled,
     scaled: scaled,
+    figure: figure,
+    scaledFigure: scaledFigure,
     addUp: addUp,
     tidy: tidy,
     stringify: stringify,

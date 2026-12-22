@@ -632,9 +632,9 @@ main {
   overflow-wrap: anywhere;
 }
 
-/* The estimate of what one serving of a recipe holds, with the notice that
-   says what the figures are. It makes no claim from a figure: no colour on a
-   number, and no bar (ADR 0018). */
+/* The estimate of what one serving of a recipe holds and what the whole
+   recipe holds, with the notice that says what the figures are. It makes no
+   claim from a figure: no colour on a number, and no bar (ADR 0018). */
 
 .estimate {
   max-width: 44rem;
@@ -650,7 +650,7 @@ main {
 .estimate-figures,
 .estimate-more {
   width: 100%;
-  max-width: 26rem;
+  max-width: 32rem;
 }
 
 .estimate-figures {
@@ -673,9 +673,10 @@ main {
 }
 
 /* A number keeps its unit beside it. The energy's two numbers may part
-   where they do not fit on a line: the Russian ones do on a phone. */
+   where they do not fit on a line, as they do on a phone. */
 .estimate-figures td,
 .estimate-figures thead th {
+  padding-left: 0.75rem;
   text-align: end;
 }
 
@@ -729,6 +730,47 @@ main {
 /* What the figures leave out is as plain to read as the figures. */
 .estimate-notice .estimate-left-out {
   color: var(--ink);
+}
+
+/* On a phone: a name and two numbers do not fit on a line in every language,
+   and a table can't put the numbers under the name. So each row is a grid
+   here: the name on a line of its own, and its two numbers under it, each
+   under the heading of its column. The Russian table needs some 410 pixels
+   of window before it fits as a table, and more when a reader sets many
+   servings. The markup names the role of every part, because some browsers
+   forget what a table is when its rows are laid out as something else. */
+@media (max-width: 29.9375rem) {
+  .estimate {
+    padding: 1rem;
+  }
+
+  .estimate-figures,
+  .estimate-figures thead,
+  .estimate-figures tbody {
+    display: block;
+  }
+
+  .estimate-figures tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 0.75rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .estimate-figures th,
+  .estimate-figures td {
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .estimate-figures thead td {
+    display: none;
+  }
+
+  .estimate-figures tbody th {
+    grid-column: 1 / -1;
+  }
 }
 
 /* The page of the ingredients' figures */

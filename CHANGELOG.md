@@ -34,6 +34,7 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 - The catalogue can hold the energy and the nutrients of an ingredient, from a named food table, and what a decilitre and a piece of it weigh. The recipe check refuses figures that can't be true together, and the `add-recipe` skill looks them up for a new ingredient ([recipe format](docs/reference/recipe-format.md#figures), [guide](docs/guides/add-a-recipe.md#look-up-an-ingredients-figures)).
 - A page in each language shows what 100 g of every ingredient holds: its energy, the figures of a food label and eight vitamins and minerals, with the food table each comes from. A link under the recipes leads to it ([guide](docs/guides/use-the-site.md#8-look-up-what-an-ingredient-holds), [ADR 0017](docs/adr/0017-nutrient-figures-come-from-open-food-tables-a.md)).
 - A recipe page shows an estimate of the energy and the nutrients of one serving, with eight vitamins and minerals to open. It says what it does not count, and is no dietary advice ([guide](docs/guides/use-the-site.md#9-see-what-a-serving-holds), [ADR 0018](docs/adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)).
+- The estimate also shows what the whole recipe holds, and follows the servings you set on the page ([guide](docs/guides/use-the-site.md#9-see-what-a-serving-holds)).
 
 ### Changed
 

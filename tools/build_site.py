@@ -108,7 +108,7 @@ TEXT_KEYS: dict[str, tuple[str, ...]] = {
     "nutrition_how": (), "nutrition_how_sum": (), "nutrition_how_left_out": (), "nutrition_how_estimate": (),
     "nutrition_sources": (), "nutrition_sources_text": (), "nutrition_edition": (), "nutrition_licence": (),
     "nutrition_per_100g": (), "nutrition_none": (), "nutrition_source": ("table", "id"),
-    "estimate_title": (), "estimate_per_serving": (), "estimate_more": (),
+    "estimate_title": (), "estimate_per_serving": (), "estimate_whole_recipe": (), "estimate_more": (),
     "estimate_notice": (), "estimate_not_counted": ("names",), "estimate_do_without": (), "estimate_no_advice": (),
     "estimate_how": (),
     # One text for each measure that has a weight, for each place a weight comes from, for each
@@ -203,11 +203,14 @@ def figure(value: float, mark: str, whole: bool = False) -> str:
 
     Energy is a whole number. Any other figure is a whole number from 10 up,
     and has one decimal below 10, with no trailing zero. An exact tie goes
-    up, as in number(), where Python's own rounding goes to the even digit:
-    a script can then write the same, and tests/figures.json holds the
-    cases. A figure is not an amount a cook measures out, so a trace of a
-    nutrient is written as 0, where number() writes the smallest amount it
-    can.
+    up, as in number(), where Python's own rounding goes to the even digit.
+    figure() in site/static/shopping-list.js writes the same for the figures
+    a recipe page scales, and tests/figures.json holds the two together. A
+    figure is not an amount a cook measures out, so a trace of a nutrient is
+    written as 0, where number() writes the smallest amount it can.
+
+    A float is rounded as the number it holds, which is seldom the number
+    it was written as: 1.45 holds a little less, and is written 1.4.
     """
     tenths = math.floor(Fraction(value) * 10 + Fraction(1, 2))
     # 9.96 is 10 with one decimal, and from 10 up a figure has none.
@@ -224,6 +227,24 @@ def exact(value: float) -> Fraction:
     not as the floats happen to fall.
     """
     return Fraction(str(value))
+
+
+def scales_from(value: Fraction, whole: bool) -> float:
+    """The float that a script scales a figure of the whole recipe from: the sum, as a float that is
+    written as the sum is.
+
+    The nearest float is seldom the sum itself. Where the sum ends exactly
+    on a tie, the float may lie on the other side of it: 1.45 g is written
+    1.5, and the float nearest to it holds less and is written 1.4. The
+    next float on the sum's side is then taken, so that the script writes
+    for the recipe's own servings what the build wrote. It differs from the
+    sum by less than any figure shows.
+    """
+    near = float(value)
+    for found in (near, math.nextafter(near, math.inf), math.nextafter(near, -math.inf)):
+        if figure(found, ".", whole) == figure(value, ".", whole):
+            return found
+    raise ValueError(f"no float beside {near} is written as {value} is")  # No sum gets here: a float beside a tie lies on its side.
 
 
 def weight_of(weight: dict) -> Fraction:
@@ -627,20 +648,33 @@ class Site:
         return self.page(language, language, LIST_PAGE, f"{title} · {self.text('site_title', language)}", None, content, meta)
 
     # The ingredients' figures
-    def figure_lines(self, line: str, figures: dict, language: str) -> dict[bool, list[Html]]:
+    def figure_lines(self, line: str, figures: dict, language: str, scaled: dict | None = None) -> dict[bool, list[Html]]:
         """A line for each figure, in the recipe format's order (RF-30): those of a food label under
         True, and the vitamins and the minerals under False.
 
         `line` is the markup of one line, with a place for the figure's name, for its number
         with the unit, and for the class of a figure that is part of the one above it. The
         energy is one line, in both of its units.
+
+        `scaled` is a second set of figures, which shopping-list-page.js writes again for other
+        servings. Each of its numbers stands apart, with what it is scaled from and whether it
+        is written whole whatever its size, and `line` has a second place, for these.
         """
         mark = self.text("decimal_mark", language)
 
-        def written(name: str) -> str:
+        def written(name: str, values: dict) -> Html:
+            whole = name in ENERGY
+            number = esc(figure(values[name], mark, whole))
+            if values is scaled:
+                number = render('<span data-figure="$value"$whole>$number</span>', value=scales_from(values[name], whole),
+                                whole=Html(" data-whole-number") if whole else "", number=number)
             # The unit stays beside its number, also where it is two words.
-            unit = self.text(UNIT_TEXTS[recipe_check.FIGURES[name]], language).replace(" ", "\u00a0")
-            return f"{figure(figures[name], mark, whole=name in ENERGY)}\u00a0{unit}"
+            return render("$number\u00a0$unit", number=number,
+                          unit=self.text(UNIT_TEXTS[recipe_check.FIGURES[name]], language).replace(" ", "\u00a0"))
+
+        def cell(name: str, values: dict | None) -> Html | str:
+            # Where the energy's two numbers do not fit on a line, the stroke stays with the first.
+            return Html("\u00a0/ ".join(written(shown, values) for shown in (ENERGY if name in ENERGY else (name,)))) if values else ""
 
         rows: dict[bool, list[Html]] = {True: [], False: []}
         for name in recipe_check.FIGURES:
@@ -649,7 +683,7 @@ class Site:
             rows[name in LABEL_FIGURES].append(render(
                 line, name=self.text(figure_text(name), language),
                 part=Html(' class="figure-part"') if name in PART_OF else "",
-                value=" / ".join(written(energy) for energy in ENERGY) if name in ENERGY else written(name)))
+                value=cell(name, figures), scaled=cell(name, scaled)))
         return rows
 
     def figures(self, figures: dict, language: str) -> Html:
@@ -782,7 +816,8 @@ class Site:
         return Sum(total if counted else None, list(left_out), do_without)
 
     def estimate(self, recipe: dict, language: str, folder: str) -> Html | str:
-        """What one serving of a recipe holds, with the notice that says what the figures are (ADR 0018).
+        """What one serving of a recipe holds and what the whole recipe holds, with the notice that
+        says what the figures are (ADR 0018).
 
         The figures of a food label are a table, and the vitamins and the
         minerals a second one that is closed until a reader opens it. The
@@ -791,13 +826,21 @@ class Site:
         leads to the page that says how the figures are worked out, where
         the food tables are credited (ADR 0017). A recipe with no counted
         line gets nothing at all.
+
+        The whole recipe is written for the recipe's own servings, with what
+        shopping-list-page.js scales each figure from when a reader sets
+        other servings. One serving holds the same at any servings, so its
+        figures carry nothing for a script.
         """
         total = self.sum(recipe)
         if total.figures is None:
             return ""
         # By the recipe's own servings, whatever servings a reader sets on the page.
         serving = {name: value / recipe["servings"] for name, value in total.figures.items()}
-        rows = self.figure_lines('<tr$part><th scope="row">$name</th> <td>$value</td></tr>', serving, language)
+        # Each part names its role: on a narrow screen the stylesheet lays a row out as something
+        # else than a table's row, and some browsers then forget what the table is.
+        rows = self.figure_lines('<tr$part role="row"><th scope="row" role="rowheader">$name</th> <td role="cell">$value</td> '
+                                 '<td role="cell">$scaled</td></tr>', serving, language, scaled=total.figures)
         left_out = []
         if total.left_out:
             names = ", ".join(self.c.ingredients[key]["name"][language] for key in total.left_out)
@@ -806,6 +849,7 @@ class Site:
             left_out.append(esc(self.text("estimate_do_without", language)))
         return self.template(
             "estimate", heading=self.text("estimate_title", language), per_serving=self.text("estimate_per_serving", language),
+            whole_recipe=self.text("estimate_whole_recipe", language),
             label=join(rows[True]), more=self.text("estimate_more", language), others=join(rows[False]),
             notice=self.text("estimate_notice", language),
             left_out=render('<p class="estimate-left-out">$text</p>', text=Html(" ".join(left_out))) if left_out else "",

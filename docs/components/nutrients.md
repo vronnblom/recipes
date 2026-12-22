@@ -3,16 +3,14 @@
 
 The site shows the energy and the nutrients of food in two places:
 
-- **A recipe page** shows an estimate of what one serving holds, with a notice that says what the figures are and what they leave out ([ADR 0018](../adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)).
+- **A recipe page** shows an estimate of what one serving holds and of what the whole recipe holds, with a notice that says what the figures are and what they leave out ([ADR 0018](../adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)).
 - **The page of the ingredients' figures,** in each site language, shows what 100 g of each ingredient holds. The figures are the catalogue's, which takes them from food tables ([ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md)).
 
-The [build script](build-script.md) writes both whole. A page loads the scripts that every page of a language loads, and none of them writes or changes a figure. Three rules hold wherever a figure is shown:
+The [build script](build-script.md) writes both whole. One script changes a figure: on a recipe page, the shopping list's script writes the whole recipe's figures again for the servings a reader sets ([below](#the-whole-recipe-at-other-servings)). Three rules hold wherever a figure is shown:
 
 - **No figure of a food table without that food table's credit,** on the page or a link away (ADR 0017).
 - **No figures of a recipe without the notice** (ADR 0018).
 - **No claim from a figure:** no share of a daily intake, no word such as "healthy", and no colour on a number (ADR 0018).
-
-The figures of the whole recipe, for the servings a reader sets, are [not built yet](../architecture.md#not-built-yet).
 
 ## How it works
 
@@ -21,6 +19,7 @@ catalogue/ingredients.toml ──┐
 catalogue/food-tables.toml ──┴─► recipe_check.load ──┬─► Site.nutrition ───────────► <language>/nutrition.html
 recipes/<slug>/recipe.toml ────► recipe_check.load ──┴─► Site.sum ─► Site.estimate ─► <language>/<slug>/index.html
 site/texts.toml ───────────────► the name and the unit of each figure, and the notice's words
+                                 shopping-list-page.js ─► the whole recipe's figures, at other servings
 ```
 
 The page of the ingredients' figures has three parts, in this order:
@@ -41,7 +40,7 @@ Each index has a link to the page, under its recipes. The [search](search.md) do
 
 ## The estimate on a recipe page
 
-`Site.sum` adds up what a recipe holds, and `Site.estimate` writes it for one serving. The estimate stands under the recipe, above its source.
+`Site.sum` adds up what a recipe holds, and `Site.estimate` writes it for one serving and for the whole recipe. The estimate stands under the recipe, above its source.
 
 A line of the recipe is counted when all of these hold (ADR 0018):
 
@@ -58,15 +57,17 @@ A line of the recipe is counted when all of these hold (ADR 0018):
 | A volume | Its millilitres / 100 × the weight of a decilitre | 2 tbsp of a butter that weighs 90 g a decilitre: 30 / 100 × 90 = 27 g |
 | A count | Its pieces × the weight of a piece, which is of what is eaten of it (RF-33) | 3 eggs of 55 g: 165 g |
 
-- **A counted line gives its weight / 100 × each figure** of its ingredient, and the sum is divided by the recipe's own servings.
+- **A counted line gives its weight / 100 × each figure** of its ingredient. The sum is what the whole recipe holds, and the sum divided by the recipe's own servings is what one serving holds.
 - **A staple is counted,** and a counted line is counted whole, whether or not all of it is eaten.
 - **The sum is worked out in fractions,** from the numbers as the files write them (`exact()`). It is the sum a person works out on paper: no float decides which way a tie is rounded.
 - **No weight of a line is shown.** The weight serves the estimate, and every amount on the page stays as the recipe writes it (ADR 0017).
 
 What the page shows, as `site/templates/estimate.html` lays it out:
 
-- **The figures of a food label,** as a table, in a label's order: the energy on one line in kilojoules and in kilocalories, saturated fat under fat, and sugars under carbohydrate. The column's heading says that it is for one serving.
-- **The vitamins and the minerals,** as a second table that is closed until a reader opens it. It is a `<details>` element, so it needs no script.
+- **The figures of a food label,** as a table, in a label's order: the energy in kilojoules and in kilocalories, saturated fat under fat, and sugars under carbohydrate.
+- **Two columns of numbers,** each with a heading that says what it is for: one serving, and the whole recipe.
+- **The vitamins and the minerals,** as a second table with the same two columns, which is closed until a reader opens it. It is a `<details>` element, so it needs no script.
+- **On a phone,** a window under 30rem wide, each figure's name on a line of its own, and its two numbers under it. A name and two numbers do not fit on one line there in every language.
 - **The notice,** under them.
 - **Nothing at all for a recipe with no counted line:** no heading, no figures and no notice.
 
@@ -83,9 +84,19 @@ The link leads to the page of the ingredients' figures: to how the figures are w
 
 The estimate is on the recipe's own page only. The recipe data, the search, and the shopping list with its data file hold no figure of a recipe (ADR 0018). On paper a recipe is printed without its estimate: with it, a recipe that fits one sheet needs a second.
 
+### The whole recipe at other servings
+
+The build writes the whole recipe's figures for the recipe's own servings, and a page without scripts keeps them. When a reader sets other servings with the [control on the page](shopping-list.md#the-servings-on-a-recipe-page), the shopping list's script writes them again:
+
+- **Each number of the whole recipe stands in an element of its own,** with the sum it is scaled from: [What the script scales from](build-script.md#what-the-script-scales-from).
+- **`scaledFigure()` in `site/static/shopping-list.js` writes the number** for the servings the page shows: the sum × the servings / the recipe's own servings, written as [a figure is](#how-a-figure-is-written).
+- **For the recipe's own servings the number is what the build wrote.** `scales_from()` in the build gives the script a float that is written as the sum is.
+- **The figures for one serving are never written again.** A serving holds the same at any servings, and those figures carry nothing for a script.
+- **Nothing is stored for it.** The page's servings are kept as [the shopping list's page](shopping-list.md#the-servings-on-a-recipe-page) says, and the figures follow them.
+
 ## How a figure is written
 
-`figure()` in `tools/build_site.py` writes a figure of energy or of a nutrient, on both pages:
+`figure()` in `tools/build_site.py` writes a figure of energy or of a nutrient, on both pages. `figure()` in `site/static/shopping-list.js` writes the same for the whole recipe's figures at other servings:
 
 | The figure | Is written | Such as |
 |---|---|---|
@@ -98,9 +109,10 @@ The estimate is on the recipe's own page only. The recipe data, the search, and 
 - **A figure that rounds to 10 has no decimal:** `9.96` is `10`.
 - **A trace is `0`:** `0.04` is `0`. A figure is not an amount that a cook measures out, so it is not written as the smallest amount there is, as [a quantity is](build-script.md#pitfalls).
 - **The catalogue keeps a figure as its food table rounds it.** Only a page rounds further.
-- **The number and its unit stand together:** the space between them is one that no line breaks at.
+- **A float is rounded as the number it holds,** in both functions. That is seldom the number it was written as: the float `1.45` holds a little less than 1.45, and is `1.4`. The build's sums are fractions, which hold what they say.
+- **The number and its unit stand together:** the space between them is one that no line breaks at. The energy's two numbers may part, and the stroke between them stays with the first.
 
-`tests/figures.json` holds the cases, and `test_a_figure_is_written_as_the_language_writes_it` reads them.
+`tests/figures.json` holds the cases. `test_a_figure_is_written_as_the_language_writes_it` reads them for the build, and `a figure is written as the build writes it` in `tests/js/shopping-list.test.js` for the script.
 
 A weight is not a figure. It is written by `number()`, as a quantity is, with at most two decimals (RF-21).
 
@@ -124,16 +136,19 @@ Neither page has a setting of its own. What they show comes from these:
 
 | Path | What |
 |---|---|
-| `tools/build_site.py` | `Site.nutrition`, `Site.food`, `Site.figures` and `Site.credits` write the page of the ingredients' figures, and `Site.sum`, `Site.grams` and `Site.estimate` a recipe's estimate. `Site.figure_lines` writes the lines of figures for both, `figure()` one figure, `weight_of()` gives the weight of a measure, and `exact()` reads a number as it is written. |
+| `tools/build_site.py` | `Site.nutrition`, `Site.food`, `Site.figures` and `Site.credits` write the page of the ingredients' figures, and `Site.sum`, `Site.grams` and `Site.estimate` a recipe's estimate. `Site.figure_lines` writes the lines of figures for both, `figure()` one figure, `scales_from()` gives what a script scales a figure from, `weight_of()` gives the weight of a measure, and `exact()` reads a number as it is written. |
+| `site/static/shopping-list.js` | `figure()` and `scaledFigure()`, which write a figure of the whole recipe for other servings |
+| `site/static/shopping-list-page.js` | Writes the whole recipe's figures again when the page's servings change |
 | `site/templates/estimate.html` | The estimate on a recipe page, with its notice |
 | `site/templates/recipe.html` | Where the estimate stands on a recipe page |
 | `site/templates/nutrition.html` | The page of the ingredients' figures |
 | `site/templates/food.html` | One ingredient's entry |
 | `site/templates/index.html` | The link to the page, under an index's recipes |
 | `site/texts.toml` | The words: `estimate_…` for a recipe page, `nutrition_…` for the page of the ingredients' figures, `figure_…` and `unit_…` for both, and `ingredients` for the heading above the entries |
-| `site/static/site.css` | How both look on a screen, how the page of the ingredients' figures looks on paper, and the rule that leaves the estimate off paper |
-| `tests/figures.json` | Figures and how a page writes them |
-| `tests/test_build_site.py` | The estimate of a small recipe, worked out by hand, with what it leaves out and its notice. The page of the ingredients' figures with its entries, credits and links, and the cases of how a figure is written. |
+| `site/static/site.css` | How both look on a screen, how the estimate is laid out on a phone, how the page of the ingredients' figures looks on paper, and the rule that leaves the estimate off paper |
+| `tests/figures.json` | Figures and how a page writes them, for the tests of the build and of the script |
+| `tests/test_build_site.py` | The estimate of a small recipe, worked out by hand for one serving and for the whole recipe, with what it leaves out, its notice and what the script scales from. The page of the ingredients' figures with its entries, credits and links, and the cases of how a figure is written. |
+| `tests/js/shopping-list.test.js` | The same cases for the script's `figure()`, and a figure at other servings |
 
 ## Pitfalls
 
@@ -142,7 +157,12 @@ Neither page has a setting of its own. What they show comes from these:
 - **A line a cook may do without is not named.** The notice would otherwise put olive oil among what `focaccia` does not count, for its toppings, while the dough's olive oil is counted.
 - **An ingredient can be named though one of its lines is counted.** A recipe with salt by the teaspoon in one line, and salt to taste in another, names the salt.
 - **A recipe with no line that can be counted has no estimate,** and may be published so (ADR 0018). The repository's tests hold the notice to the recipes that have one, and ask only that the same recipes have one in every language.
-- **"For one serving" is by the recipe's own servings.** The servings a reader sets on the page change the amounts, and never these figures. Dividing by the reader's servings would change what one serving holds (ADR 0018).
+- **"For one serving" is by the recipe's own servings.** The servings a reader sets on the page change the amounts and the whole recipe's figures, and never these. Dividing by the reader's servings would change what one serving holds (ADR 0018).
+- **`figure()` stands in `tools/build_site.py` and in `site/static/shopping-list.js`,** and a recipe page shows both. Each rounds the number a float holds, and an exact tie goes up. Change them together, and add a case to `tests/figures.json`, which the tests of both read.
+- **What the script scales from is not always the float nearest to the sum.** A sum that ends exactly on a tie may have its nearest float on the other side of it: 1.45 g is written `1.5`, and the float `1.45` as `1.4`. `scales_from()` then takes the next float, so that opening a page changes no figure on it. `test_the_script_writes_for_the_recipes_own_servings_what_the_build_wrote` holds the case, and `test_the_script_writes_the_repositorys_figures_as_the_build_did` runs the script on every figure of the repository's recipes.
+- **A figure at other servings can be a last digit off the build's.** The script scales a float, and a build of the recipe at those servings would add up fractions. The two differ only where the scaled sum ends on a tie.
+- **No test runs `shopping-list-page.js`.** Check in a browser that the whole recipe follows the servings and that one serving stays: [Preview the site](../guides/preview-the-site.md#9-check-a-recipes-estimate).
+- **The estimate's table names the role of each part,** with `role` on the table, its rows and its cells. On a phone the stylesheet lays a row out as a grid, and some browsers then forget that it is a table's row. Keep the roles when you change the template or the row in `Site.estimate`.
 - **A new weight or new figures in the catalogue change the estimates of the recipes.** That is what they are for. The tests work their sums out on a small collection of their own, so they hold when the catalogue changes.
 - **The estimate needs the link to the credits.** The page of the ingredients' figures names the food tables, and the notice's link is what puts them a link away (ADR 0017). `test_the_estimate_says_what_it_is_and_what_it_leaves_out` holds the link.
 - **The estimate is left off paper by one rule of the stylesheet.** If a recipe on paper is to show its figures, the notice must print with them, and the closed table prints closed.
@@ -152,7 +172,7 @@ Neither page has a setting of its own. What they show comes from these:
 - **A link to a food table must stay an `<a>`.** A page loads nothing from another host ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)). The build's link check refuses anything else that names one.
 - **A figure the format gains needs its words first.** `TEXT_KEYS` asks for a site text that names each figure in `FIGURES`, where the two energies share one, and for one for each unit. So the build stops on a figure with no name. A unit that is new also needs its line in `UNIT_TEXTS`. `test_every_figure_has_its_name_and_its_unit_among_the_site_texts` holds both, and holds `LABEL_FIGURES` to the format's order.
 - **"Of which" needs the line above it.** The texts `figure_saturated_fat` and `figure_sugars` name a part, and make sense only under fat and under carbohydrate. `PART_OF` says which is under which, and the same test holds each part below its whole.
-- **`figure()` is not `number()`.** A quantity is never written as `0`, and has up to two decimals. A figure has one decimal at most, and a trace of a nutrient is `0`. Add a case to `tests/figures.json` when you change `figure()`.
+- **`figure()` is not `number()`.** A quantity is never written as `0`, and has up to two decimals. A figure has one decimal at most, and a trace of a nutrient is `0`. Add a case to `tests/figures.json` when you change either `figure()`.
 - **The page of the ingredients' figures has no table with a column for each figure.** Seventeen figures across fit neither a phone nor a sheet of paper. So each ingredient is an entry of its own, with a line for each figure, and no line sets the width of another. Where a name and its number do not fit on a line, the number goes to a line of its own: the Russian energy does on a phone.
 - **A weight is shown, and converts nothing.** The page of the ingredients' figures says what a decilitre and a piece weigh, so that a reader can see what an estimate goes by. No amount of a recipe is shown in grams by it, on any page: ADR 0017 rules that out, and no check would see it.
 - **The Russian weight of a decilitre is for 100 ml.** A Russian page shows `dl` as `ml` (`show_as` in `catalogue/units.toml`), so the site text `nutrition_weight_dl` names the same measure in millilitres. The text and the catalogue do not follow each other: change them together.
@@ -160,4 +180,4 @@ Neither page has a setting of its own. What they show comes from these:
 - **An entry's id starts with `ingredient-`, and a credit's with `table-`.** An ingredient may be called `content`, which is the id of the page's main part.
 - **The link check reads no fragment.** A link to `#ingredient-…` or `#table-…` that names no id opens the page and goes nowhere. `test_the_figures_page_is_kept_and_its_links_hold` holds each one to an id on the page.
 - **The entries are sorted by letter code, not by a language's alphabet,** as an index sorts its recipes ([build script](build-script.md#pitfalls)).
-- **No test can tell how either looks.** Look at the page of the ingredients' figures and at a recipe's estimate in a browser, on a narrow screen and in the print preview, when you change their templates or the stylesheet. [Preview the site](../guides/preview-the-site.md#8-check-the-ingredients-figures) has the steps for the page, and for [the estimate](../guides/preview-the-site.md#9-check-a-recipes-estimate).
+- **No test can tell how either looks.** Look at the page of the ingredients' figures and at a recipe's estimate in a browser, on a narrow screen and in the print preview, when you change their templates or the stylesheet. The estimate has two layouts, one on each side of 30rem. [Preview the site](../guides/preview-the-site.md#8-check-the-ingredients-figures) has the steps for the page, and for [the estimate](../guides/preview-the-site.md#9-check-a-recipes-estimate).

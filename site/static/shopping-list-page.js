@@ -1,8 +1,9 @@
 // The shopping list on a page: the buttons that pick a recipe, the count in
-// the header, the servings and the amounts on a recipe page, and the list's
-// own page. What a list is, how it adds up and how an amount is scaled is
-// in shopping-list.js, which Node tests. Nothing tests this file but a
-// reader's browser, so it holds as little as it can.
+// the header, the servings, the amounts and the whole recipe's figures on a
+// recipe page, and the list's own page. What a list is, how it adds up and
+// how an amount or a figure is scaled is in shopping-list.js, which Node
+// tests. Nothing tests this file but a reader's browser, so it holds as
+// little as it can.
 //
 // The list is kept in this browser's local storage and goes nowhere else
 // (ADR 0008). Every word on the page comes from the page itself, which the
@@ -63,9 +64,11 @@
     });
   }
 
-  // The amounts on a recipe page, and the servings among its facts, for the
-  // servings its stepper shows. The build wrote what they are scaled from.
-  // The steps and the notes are not scaled, and a notice says so meanwhile.
+  // The amounts on a recipe page, the servings among its facts, and what its
+  // estimate says the whole recipe holds, for the servings its stepper shows.
+  // The build wrote what they are scaled from. The steps and the notes are
+  // not scaled, and a notice says so meanwhile. Neither are the figures for
+  // one serving: a serving holds the same.
   function drawServings(servings) {
     each("[data-own-servings]", function (recipe) {
       var own = Number(recipe.getAttribute("data-own-servings"));
@@ -74,6 +77,10 @@
       part(recipe, "servings-notice").hidden = !list.isScaled(own, servings);
       each("[data-quantity]", function (amount) {
         amount.textContent = list.scaled(Number(amount.getAttribute("data-quantity")), own, servings, mark);
+      }, recipe);
+      each("[data-figure]", function (figure) {
+        figure.textContent = list.scaledFigure(Number(figure.getAttribute("data-figure")), own, servings, mark,
+          figure.hasAttribute("data-whole-number"));
       }, recipe);
       try {
         // Kept with this visit to the page, because offline.js can reload it

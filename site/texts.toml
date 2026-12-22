@@ -508,12 +508,20 @@ fi = "Ravintoarvot"
 en = "Energy and nutrients"
 ru = "Пищевая ценность"
 
-# What stands above the column of figures.
+# What stands above each column of figures. One serving holds the same
+# whatever servings a reader sets. The whole recipe is for the servings the
+# page shows, so its heading names no number of them.
 [estimate_per_serving]
 sv = "Per portion"
 fi = "Annosta kohti"
 en = "Per serving"
 ru = "На порцию"
+
+[estimate_whole_recipe]
+sv = "Hela receptet"
+fi = "Koko resepti"
+en = "Whole recipe"
+ru = "На весь рецепт"
 
 # What a reader opens to see the vitamins and the minerals.
 [estimate_more]
@@ -523,10 +531,10 @@ en = "Vitamins and minerals"
 ru = "Витамины и минеральные вещества"
 
 [estimate_notice]
-sv = "En uppskattning för en portion, beräknad på ingredienserna före tillagning. Tillagningen ändrar en del av värdena."
-fi = "Arvio yhtä annosta kohti, laskettu kypsentämättömistä aineksista. Kypsennys muuttaa osaa arvoista."
-en = "An estimate for one serving, worked out from the raw ingredients. Cooking changes some of the figures."
-ru = "Оценка на одну порцию, рассчитанная по сырым продуктам. При приготовлении часть показателей меняется."
+sv = "En uppskattning, beräknad på ingredienserna före tillagning. Tillagningen ändrar en del av värdena."
+fi = "Arvio, laskettu kypsentämättömistä aineksista. Kypsennys muuttaa osaa arvoista."
+en = "An estimate, worked out from the raw ingredients. Cooking changes some of the figures."
+ru = "Оценка, рассчитанная по сырым продуктам. При приготовлении часть показателей меняется."
 
 # {names} is the names of the recipe's ingredients that the estimate leaves
 # out for lack of an amount, of figures or of a weight, with a comma between
