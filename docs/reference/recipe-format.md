@@ -402,13 +402,12 @@ unit = "pcs"
 group = "tomato-topping"
 ```
 
-A catalogue entry for an ingredient, one for an ingredient with its figures and its weights, and one for a unit:
+A catalogue entry for an ingredient that has no figures, one for an ingredient with its figures and its weights, and one for a unit:
 
 ```toml
-[salt]
+[whole-allspice]
 section = "spices"
-staple = true
-name = { sv = "salt", fi = "suola", en = "salt", ru = "соль" }
+name = { sv = "hel kryddpeppar", fi = "kokonainen maustepippuri", en = "whole allspice", ru = "душистый перец горошком" }
 ```
 
 ```toml

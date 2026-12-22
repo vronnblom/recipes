@@ -129,7 +129,11 @@ Then run the recipe check. It refuses figures that can't be true together (RF-31
 An ingredient needs a weight only for a measure that a recipe of the repository gives it in: `dl` where a recipe measures it by volume, in any unit of volume, and `pcs` where a recipe counts it. An ingredient that recipes only weigh needs none.
 
 1. **Take the weight from the ingredient's food table, where it gives one,** and write `from = "table"`.
-   - **Matvaretabellen** gives the weight of a decilitre and of a piece for most foods. Take the decilitre, never its spoon: every spoon follows from the decilitre. Its piece is of what is eaten, so the weight has no `eaten`.
+   - **Matvaretabellen** gives the weight of a decilitre and of a piece for most foods.
+     - Take the decilitre, never the spoon beside it: every spoon follows from the decilitre.
+     - Where it gives a teaspoon and no decilitre, as for a dried herb, the decilitre is 20 of its teaspoons, which hold 5 ml. Never work a decilitre out from its tablespoon, which does not hold the same for every food.
+     - Its piece is of what is eaten, so the weight has no `eaten`. Take the measure that is the catalogue's piece: for a garlic clove its clove, not its whole bulb.
+     - Where it weighs a piece in several sizes, take the size the recipes ask for. Where they name none and it has no middle size, the owner weighs the piece.
    - **Livsmedelsdatabasen** gives none.
    - **FoodData Central** gives US measures. Work the decilitre out from the largest measure of volume it gives: a US cup is the 2.37 dl that the skill converts a recipe's cup by, a US tablespoon is 14.8 ml and a US teaspoon 4.93 ml. Round to a whole gram, or to one decimal under 10 g. For a piece, read the words beside the weight. Where they say that the weight is without the shell or the skin, or the food has neither, the weight has no `eaten`. Where they do not say, the weight is not this table's to give: the owner weighs the piece. Its file does not say how much of a food is eaten.
 2. **Otherwise the owner weighs it.** Ask for the weight of the measure, and wait, or list it in the pull request as still to weigh. The owner's weight is written with `from = "scale"`. A piece the owner weighed whole, such as an onion in its skin, gets `eaten`: the percent of the food that is eaten, where the ingredient's food table gives it. Where the table gives none, the owner weighs the piece as it is eaten.

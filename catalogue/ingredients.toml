@@ -28,73 +28,123 @@ food = { table = "matvaretabellen", id = "06.042" }
 per_100g = { energy_kj = 124, energy_kcal = 30, fat = 0, saturated_fat = 0, carbohydrate = 4.4, sugars = 4.4, fibre = 4, protein = 1, salt = 0, vitamin_a = 0, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 3, folate = 30, calcium = 19, iron = 0.2, potassium = 185 }
 weights = { dl = { g = 55, from = "table" }, pcs = { g = 160, from = "table" } }
 
+# The food table weighs a small, a medium and a large potato. This is its
+# medium one, which a recipe means when it counts potatoes and names no size.
 [potato]
 section = "produce"
 name = { sv = "potatis", fi = "perunat", en = "potatoes", ru = "картофель" }
+food = { table = "matvaretabellen", id = "06.004" }
+per_100g = { energy_kj = 340, energy_kcal = 80, fat = 0.1, saturated_fat = 0, carbohydrate = 17.1, sugars = 1.7, fibre = 2, protein = 1.9, salt = 0, vitamin_a = 0, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 13, folate = 22, calcium = 9, iron = 0.7, potassium = 522 }
+weights = { pcs = { g = 55, from = "table" } }
 
 [carrot]
 section = "produce"
 name = { sv = "morot", fi = "porkkana", en = "carrot", ru = "морковь" }
+food = { table = "matvaretabellen", id = "06.036" }
+per_100g = { energy_kj = 107, energy_kcal = 25, fat = 0, saturated_fat = 0, carbohydrate = 5.3, sugars = 5.3, fibre = 2, protein = 0, salt = 0, vitamin_a = 474, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 1, folate = 27, calcium = 30, iron = 0.2, potassium = 233 }
+weights = { pcs = { g = 80, from = "table" } }
 
 [fresh-dill]
 section = "produce"
 name = { sv = "färsk dill", fi = "tuore tilli", en = "fresh dill", ru = "свежий укроп" }
+food = { table = "matvaretabellen", id = "06.120" }
+per_100g = { energy_kj = 200, energy_kcal = 48, fat = 1.1, saturated_fat = 0.1, carbohydrate = 4.9, sugars = 4.9, fibre = 2, protein = 3.5, salt = 0.1, vitamin_a = 499, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 70, folate = 116, calcium = 202, iron = 5.5, potassium = 647 }
+weights = { dl = { g = 12, from = "table" } }
 
+# The piece is the food table's clove, not its whole bulb.
 [garlic-clove]
 section = "produce"
 name = { sv = "vitlöksklyfta", fi = "valkosipulinkynsi", en = "garlic clove", ru = "зубчик чеснока" }
+food = { table = "matvaretabellen", id = "06.038" }
+per_100g = { energy_kj = 450, energy_kcal = 106, fat = 0.6, saturated_fat = 0.1, carbohydrate = 16.3, sugars = 1.6, fibre = 2, protein = 7.9, salt = 0, vitamin_a = 0, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 17, folate = 5, calcium = 19, iron = 1.9, potassium = 620 }
+weights = { pcs = { g = 3, from = "table" } }
 
 [tomato]
 section = "produce"
 name = { sv = "tomat", fi = "tomaatti", en = "tomato", ru = "помидор" }
+food = { table = "matvaretabellen", id = "06.754" }
+per_100g = { energy_kj = 52, energy_kcal = 12, fat = 0, saturated_fat = 0, carbohydrate = 2.1, sugars = 2.1, fibre = 1, protein = 0.4, salt = 0, vitamin_a = 35, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 15, folate = 15, calcium = 11, iron = 0.2, potassium = 257 }
+weights = { pcs = { g = 95, from = "table" } }
 
+# Matvaretabellen has no red onion.
 [red-onion]
 section = "produce"
 name = { sv = "rödlök", fi = "punasipuli", en = "red onion", ru = "красный лук" }
+food = { table = "livsmedelsdatabasen", id = "4947" }
+per_100g = { energy_kj = 193, energy_kcal = 46, fat = 0.1, saturated_fat = 0, carbohydrate = 9, sugars = 4.5, fibre = 2, protein = 1.2, salt = 0, vitamin_a = 0, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 9.2, folate = 27.9, calcium = 26, iron = 0.2, potassium = 200 }
 
 [fresh-rosemary]
 section = "produce"
 name = { sv = "färsk rosmarin", fi = "tuore rosmariini", en = "fresh rosemary", ru = "свежий розмарин" }
+food = { table = "matvaretabellen", id = "06.168" }
+per_100g = { energy_kj = 498, energy_kcal = 121, fat = 5.9, saturated_fat = 2.8, carbohydrate = 6.6, sugars = 5, fibre = 14, protein = 3.3, salt = 0.1, vitamin_a = 146, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 22, folate = 109, calcium = 317, iron = 6.7, potassium = 668 }
+weights = { dl = { g = 20, from = "table" } }
 
 [cherry-tomato]
 section = "produce"
 name = { sv = "körsbärstomat", fi = "kirsikkatomaatti", en = "cherry tomato", ru = "помидор черри" }
+food = { table = "matvaretabellen", id = "06.752" }
+per_100g = { energy_kj = 71, energy_kcal = 17, fat = 0.2, saturated_fat = 0, carbohydrate = 2.5, sugars = 2.5, fibre = 1, protein = 0.6, salt = 0, vitamin_a = 51, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 26, folate = 20, calcium = 11, iron = 0.4, potassium = 336 }
+weights = { pcs = { g = 15, from = "table" } }
 
 [leek]
 section = "produce"
 name = { sv = "purjolök", fi = "purjo", en = "leek", ru = "лук-порей" }
+food = { table = "matvaretabellen", id = "06.284" }
+per_100g = { energy_kj = 120, energy_kcal = 29, fat = 0, saturated_fat = 0, carbohydrate = 3.8, sugars = 3.8, fibre = 4, protein = 1.5, salt = 0, vitamin_a = 20, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 8, folate = 74, calcium = 37, iron = 1.8, potassium = 295 }
+weights = { dl = { g = 45, from = "table" }, pcs = { g = 210, from = "table" } }
 
 # Meat and fish
 
+# Matvaretabellen has the pork belly fresh, not salted.
 [salt-pork]
 section = "meat"
 name = { sv = "rimmat sidfläsk", fi = "suolattu siankylki", en = "salted pork belly", ru = "солёная свиная грудинка" }
+food = { table = "livsmedelsdatabasen", id = "991" }
+per_100g = { energy_kj = 1477, energy_kcal = 353, fat = 34.6, saturated_fat = 14.9, carbohydrate = 0, sugars = 0, fibre = 0, protein = 11.6, salt = 3, vitamin_a = 9, vitamin_d = 0.48, vitamin_b12 = 0.4, vitamin_c = 0, folate = 1.5, calcium = 5, iron = 0.5, potassium = 190 }
 
 [minced-meat]
 section = "meat"
 name = { sv = "malet kött", fi = "jauheliha", en = "minced meat", ru = "мясной фарш" }
+food = { table = "matvaretabellen", id = "03.397" }
+per_100g = { energy_kj = 819, energy_kcal = 197, fat = 13.2, saturated_fat = 6.4, carbohydrate = 0, sugars = 0, fibre = 0, protein = 19.4, salt = 0.2, vitamin_a = 22, vitamin_d = 0.2, vitamin_b12 = 2.9, vitamin_c = 0, folate = 4, calcium = 7, iron = 2.1, potassium = 287 }
 
+# Matvaretabellen's pepperoni has no figure for vitamin C, and
+# Livsmedelsdatabasen has no pepperoni.
 [pepperoni]
 section = "meat"
 name = { sv = "pepperonikorv", fi = "pepperonimakkara", en = "pepperoni sausage", ru = "колбаса пепперони" }
+food = { table = "fooddata-central", id = "174575" }
+per_100g = { energy_kj = 2110, energy_kcal = 504, fat = 46.3, saturated_fat = 17.7, carbohydrate = 1.2, sugars = 0, fibre = 0, protein = 19.2, salt = 4, vitamin_a = 0, vitamin_d = 1.3, vitamin_b12 = 1.3, vitamin_c = 0, folate = 5, calcium = 19, iron = 1.33, potassium = 274 }
 
 [salmon-fillet]
 section = "fish"
 name = { sv = "laxfilé", fi = "lohifilee", en = "salmon fillet", ru = "филе лосося" }
+food = { table = "matvaretabellen", id = "04.220" }
+per_100g = { energy_kj = 927, energy_kcal = 223, fat = 15.9, saturated_fat = 2.3, carbohydrate = 0, sugars = 0, fibre = 0, protein = 19.9, salt = 0.1, vitamin_a = 26, vitamin_d = 7, vitamin_b12 = 5.3, vitamin_c = 0, folate = 7, calcium = 7, iron = 0.3, potassium = 451 }
 
 # Dairy and eggs
 
 [milk]
 section = "dairy"
 name = { sv = "mjölk", fi = "maito", en = "milk", ru = "молоко" }
+food = { table = "matvaretabellen", id = "01.291" }
+per_100g = { energy_kj = 181, energy_kcal = 43, fat = 1.2, saturated_fat = 0.8, carbohydrate = 4.5, sugars = 4.5, fibre = 0, protein = 3.5, salt = 0.1, vitamin_a = 10, vitamin_d = 0.2, vitamin_b12 = 0.6, vitamin_c = 0, folate = 3, calcium = 132, iron = 0, potassium = 173 }
+weights = { dl = { g = 100, from = "table" } }
 
 [butter]
 section = "dairy"
 name = { sv = "smör", fi = "voi", en = "butter", ru = "сливочное масло" }
+food = { table = "matvaretabellen", id = "08.005" }
+per_100g = { energy_kj = 3060, energy_kcal = 744, fat = 82, saturated_fat = 52, carbohydrate = 0.5, sugars = 0.5, fibre = 0, protein = 1, salt = 1.1, vitamin_a = 781, vitamin_d = 10, vitamin_b12 = 0.1, vitamin_c = 0, folate = 0, calcium = 17, iron = 0.1, potassium = 32 }
+weights = { dl = { g = 90, from = "table" } }
 
 [whipping-cream]
 section = "dairy"
 name = { sv = "vispgrädde", fi = "kuohukerma", en = "whipping cream", ru = "жирные сливки" }
+food = { table = "matvaretabellen", id = "01.015" }
+per_100g = { energy_kj = 1452, energy_kcal = 353, fat = 37, saturated_fat = 23.4, carbohydrate = 2.9, sugars = 2.9, fibre = 0, protein = 2, salt = 0.1, vitamin_a = 352, vitamin_d = 0, vitamin_b12 = 0.4, vitamin_c = 0, folate = 0, calcium = 76, iron = 0, potassium = 0 }
+weights = { dl = { g = 100, from = "table" } }
 
 [egg]
 section = "dairy"
@@ -106,32 +156,54 @@ weights = { dl = { g = 100, from = "table" }, pcs = { g = 55, from = "table" } }
 [creme-fraiche]
 section = "dairy"
 name = { sv = "crème fraiche", fi = "ranskankerma", en = "crème fraîche", ru = "крем-фреш" }
+food = { table = "matvaretabellen", id = "01.089" }
+per_100g = { energy_kj = 1378, energy_kcal = 335, fat = 35, saturated_fat = 22.2, carbohydrate = 2.9, sugars = 2.9, fibre = 0, protein = 2, salt = 0.1, vitamin_a = 505, vitamin_d = 0.2, vitamin_b12 = 0.2, vitamin_c = 0, folate = 4, calcium = 80, iron = 0, potassium = 97 }
+weights = { dl = { g = 100, from = "table" } }
 
 [grated-cheese]
 section = "dairy"
 name = { sv = "riven ost", fi = "juustoraaste", en = "grated cheese", ru = "тёртый сыр" }
+food = { table = "matvaretabellen", id = "01.219" }
+per_100g = { energy_kj = 1255, energy_kcal = 301, fat = 20, saturated_fat = 12.7, carbohydrate = 0.3, sugars = 0.3, fibre = 0, protein = 30, salt = 1.1, vitamin_a = 277, vitamin_d = 0, vitamin_b12 = 2.5, vitamin_c = 0, folate = 35, calcium = 900, iron = 0.2, potassium = 82 }
+weights = { dl = { g = 40, from = "table" } }
 
+# Matvaretabellen has no plain processed cheese.
 [processed-cheese]
 section = "dairy"
 name = { sv = "smältost", fi = "sulatejuusto", en = "processed cheese", ru = "плавленый сыр" }
+food = { table = "livsmedelsdatabasen", id = "85" }
+per_100g = { energy_kj = 1031, energy_kcal = 246, fat = 20.8, saturated_fat = 13.2, carbohydrate = 0, sugars = 0.1, fibre = 0, protein = 15.4, salt = 3, vitamin_a = 104.6, vitamin_d = 0, vitamin_b12 = 0.65, vitamin_c = 0.6, folate = 18.7, calcium = 440, iron = 0.1, potassium = 120 }
 
 # Dry goods
 
 [dried-yellow-peas]
 section = "pantry"
 name = { sv = "torkade gula ärtor", fi = "kuivatut keltaiset herneet", en = "dried yellow peas", ru = "сушёный жёлтый горох" }
+food = { table = "matvaretabellen", id = "06.029" }
+per_100g = { energy_kj = 1410, energy_kcal = 334, fat = 2.4, saturated_fat = 0.4, carbohydrate = 50, sugars = 2.4, fibre = 13, protein = 21.6, salt = 0.1, vitamin_a = 20, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 0, folate = 33, calcium = 61, iron = 4.7, potassium = 990 }
+weights = { dl = { g = 80, from = "table" } }
 
 [wheat-flour]
 section = "pantry"
 name = { sv = "vetemjöl", fi = "vehnäjauhot", en = "wheat flour", ru = "пшеничная мука" }
+food = { table = "matvaretabellen", id = "05.010" }
+per_100g = { energy_kj = 1452, energy_kcal = 343, fat = 1.4, saturated_fat = 0.2, carbohydrate = 68.1, sugars = 0.3, fibre = 5, protein = 12.1, salt = 0, vitamin_a = 0, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 2, folate = 16, calcium = 21, iron = 1.2, potassium = 188 }
+weights = { dl = { g = 55, from = "table" } }
 
 [baking-powder]
 section = "pantry"
 name = { sv = "bakpulver", fi = "leivinjauhe", en = "baking powder", ru = "разрыхлитель" }
+food = { table = "matvaretabellen", id = "12.018" }
+per_100g = { energy_kj = 731, energy_kcal = 172, fat = 0, saturated_fat = 0, carbohydrate = 37.8, sugars = 0, fibre = 0, protein = 5.2, salt = 29.5, vitamin_a = 0, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 0, folate = 0, calcium = 1130, iron = 0, potassium = 49 }
+weights = { dl = { g = 120, from = "table" } }
 
+# Matvaretabellen has one sifted wheat flour, which wheat-flour has too.
 [bread-flour]
 section = "pantry"
 name = { sv = "vetemjöl special", fi = "vahva vehnäjauho", en = "bread flour", ru = "хлебопекарная пшеничная мука" }
+food = { table = "matvaretabellen", id = "05.010" }
+per_100g = { energy_kj = 1452, energy_kcal = 343, fat = 1.4, saturated_fat = 0.2, carbohydrate = 68.1, sugars = 0.3, fibre = 5, protein = 12.1, salt = 0, vitamin_a = 0, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 2, folate = 16, calcium = 21, iron = 1.2, potassium = 188 }
+weights = { dl = { g = 55, from = "table" } }
 
 [sugar]
 section = "pantry"
@@ -140,9 +212,12 @@ food = { table = "matvaretabellen", id = "09.002" }
 per_100g = { energy_kj = 1700, energy_kcal = 400, fat = 0, saturated_fat = 0, carbohydrate = 100, sugars = 100, fibre = 0, protein = 0, salt = 0, vitamin_a = 0, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 0, folate = 0, calcium = 0, iron = 0, potassium = 2 }
 weights = { dl = { g = 90, from = "table" } }
 
+# The food table weighs a packet of it, and no measure of volume.
 [instant-yeast]
 section = "pantry"
 name = { sv = "torrjäst", fi = "kuivahiiva", en = "instant dried yeast", ru = "быстродействующие сухие дрожжи" }
+food = { table = "matvaretabellen", id = "12.009" }
+per_100g = { energy_kj = 1426, energy_kcal = 341, fat = 7.6, saturated_fat = 1, carbohydrate = 14.3, sugars = 0, fibre = 27, protein = 40.4, salt = 0.1, vitamin_a = 0, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 0, folate = 2340, calcium = 30, iron = 2.2, potassium = 955 }
 
 # Spices
 
@@ -150,15 +225,25 @@ name = { sv = "torrjäst", fi = "kuivahiiva", en = "instant dried yeast", ru = "
 section = "spices"
 staple = true
 name = { sv = "salt", fi = "suola", en = "salt", ru = "соль" }
+food = { table = "matvaretabellen", id = "12.022" }
+per_100g = { energy_kj = 0, energy_kcal = 0, fat = 0, saturated_fat = 0, carbohydrate = 0, sugars = 0, fibre = 0, protein = 0, salt = 98.3, vitamin_a = 0, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 0, folate = 0, calcium = 10, iron = 0.3, potassium = 89 }
+weights = { dl = { g = 130, from = "table" } }
 
 [dried-thyme]
 section = "spices"
 name = { sv = "torkad timjan", fi = "kuivattu timjami", en = "dried thyme", ru = "сушёный тимьян" }
+food = { table = "matvaretabellen", id = "06.172" }
+per_100g = { energy_kj = 1183, energy_kcal = 285, fat = 7.4, saturated_fat = 2.7, carbohydrate = 26.9, sugars = 1.7, fibre = 37, protein = 9.1, salt = 0.1, vitamin_a = 189, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 50, folate = 274, calcium = 1890, iron = 123.6, potassium = 814 }
+weights = { dl = { g = 20, from = "table" } }
 
 [dried-marjoram]
 section = "spices"
 name = { sv = "torkad mejram", fi = "kuivattu meirami", en = "dried marjoram", ru = "сушёный майоран" }
+food = { table = "matvaretabellen", id = "06.186" }
+per_100g = { energy_kj = 1143, energy_kcal = 276, fat = 7, saturated_fat = 0.5, carbohydrate = 20.3, sugars = 4.1, fibre = 40, protein = 12.7, salt = 0.2, vitamin_a = 401, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 51, folate = 274, calcium = 1990, iron = 82.7, potassium = 1522 }
 
+# No figures: no food table has allspice with every figure. FoodData
+# Central's has no sugars.
 [whole-allspice]
 section = "spices"
 name = { sv = "hel kryddpeppar", fi = "kokonainen maustepippuri", en = "whole allspice", ru = "душистый перец горошком" }
@@ -166,35 +251,58 @@ name = { sv = "hel kryddpeppar", fi = "kokonainen maustepippuri", en = "whole al
 [bay-leaf]
 section = "spices"
 name = { sv = "lagerblad", fi = "laakerinlehti", en = "bay leaf", ru = "лавровый лист" }
+food = { table = "matvaretabellen", id = "06.177" }
+per_100g = { energy_kj = 1477, energy_kcal = 353, fat = 8.4, saturated_fat = 2.3, carbohydrate = 48.6, sugars = 48.6, fibre = 26, protein = 7.6, salt = 0.1, vitamin_a = 309, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 0, folate = 0, calcium = 830, iron = 43, potassium = 530 }
 
 [taco-seasoning-packet]
 section = "spices"
 name = { sv = "tacokrydda, påse", fi = "tacomausteseos, pussi", en = "taco seasoning, packet", ru = "приправа для тако, пакетик" }
+food = { table = "matvaretabellen", id = "10.134" }
+per_100g = { energy_kj = 951, energy_kcal = 226, fat = 3.5, saturated_fat = 0.4, carbohydrate = 36.7, sugars = 23.8, fibre = 12, protein = 5.9, salt = 20.3, vitamin_a = 121, vitamin_d = 0, vitamin_b12 = 0.3, vitamin_c = 0, folate = 68, calcium = 230, iron = 11.4, potassium = 675 }
+weights = { pcs = { g = 35, from = "table" } }
 
+# No weight of a decilitre: the food table's is of fine sea salt, and flakes
+# weigh less.
 [sea-salt-flakes]
 section = "spices"
 name = { sv = "flingsalt", fi = "sormisuola", en = "sea salt flakes", ru = "морская соль хлопьями" }
+food = { table = "matvaretabellen", id = "12.026" }
+per_100g = { energy_kj = 0, energy_kcal = 0, fat = 0, saturated_fat = 0, carbohydrate = 0, sugars = 0, fibre = 0, protein = 0, salt = 94, vitamin_a = 0, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 0, folate = 0, calcium = 51, iron = 3, potassium = 56 }
 
 [dried-oregano]
 section = "spices"
 name = { sv = "torkad oregano", fi = "kuivattu oregano", en = "dried oregano", ru = "сушёный орегано" }
+food = { table = "matvaretabellen", id = "06.163" }
+per_100g = { energy_kj = 1019, energy_kcal = 246, fat = 4.3, saturated_fat = 1.6, carbohydrate = 21.6, sugars = 4.1, fibre = 43, protein = 9, salt = 0.1, vitamin_a = 84, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 2, folate = 237, calcium = 1597, iron = 36.8, potassium = 1260 }
+weights = { dl = { g = 20, from = "table" } }
 
+# Matvaretabellen's stock powder has no figure for folate.
 [vegetable-stock-cube]
 section = "spices"
 name = { sv = "grönsaksbuljongtärning", fi = "kasvisliemikuutio", en = "vegetable stock cube", ru = "кубик овощного бульона" }
+food = { table = "livsmedelsdatabasen", id = "535" }
+per_100g = { energy_kj = 997, energy_kcal = 238, fat = 8.8, saturated_fat = 4.4, carbohydrate = 24.6, sugars = 12, fibre = 0, protein = 14.9, salt = 42.6, vitamin_a = 235.9, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 1.1, folate = 188.7, calcium = 38, iron = 1.6, potassium = 1347 }
 
 [white-pepper]
 section = "spices"
 name = { sv = "vitpeppar", fi = "valkopippuri", en = "white pepper", ru = "белый перец" }
+food = { table = "matvaretabellen", id = "06.166" }
+per_100g = { energy_kj = 1186, energy_kcal = 283, fat = 2.1, saturated_fat = 0.6, carbohydrate = 42.4, sugars = 0.7, fibre = 26, protein = 10.4, salt = 0, vitamin_a = 0, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 21, folate = 10, calcium = 265, iron = 14.3, potassium = 73 }
 
 [chili-powder]
 section = "spices"
 name = { sv = "chilipulver", fi = "chilijauhe", en = "chili powder", ru = "молотый чили" }
+food = { table = "matvaretabellen", id = "06.152" }
+per_100g = { energy_kj = 1289, energy_kcal = 312, fat = 14.3, saturated_fat = 2.5, carbohydrate = 14.9, sugars = 7.2, fibre = 35, protein = 13.5, salt = 7.2, vitamin_a = 1250, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 1, folate = 28, calcium = 330, iron = 17.3, potassium = 1950 }
+weights = { dl = { g = 60, from = "table" } }
 
 [black-pepper]
 section = "spices"
 name = { sv = "svartpeppar", fi = "mustapippuri", en = "black pepper", ru = "чёрный перец" }
+food = { table = "matvaretabellen", id = "12.111" }
+per_100g = { energy_kj = 1159, energy_kcal = 277, fat = 3.3, saturated_fat = 1.4, carbohydrate = 38.7, sugars = 0.6, fibre = 25, protein = 10.4, salt = 0.1, vitamin_a = 26, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 0, folate = 17, calcium = 443, iron = 9.7, potassium = 1329 }
 
+# No figures: no food table has the blend.
 [italian-salad-seasoning]
 section = "spices"
 name = { sv = "italiensk salladskrydda", fi = "italialainen salaattimauste", en = "Italian salad seasoning", ru = "итальянская приправа для салата" }
@@ -204,34 +312,59 @@ name = { sv = "italiensk salladskrydda", fi = "italialainen salaattimauste", en 
 [mustard]
 section = "condiments"
 name = { sv = "senap", fi = "sinappi", en = "mustard", ru = "горчица" }
+food = { table = "matvaretabellen", id = "12.008" }
+per_100g = { energy_kj = 662, energy_kcal = 158, fat = 6.4, saturated_fat = 0.3, carbohydrate = 18.5, sugars = 14.5, fibre = 2, protein = 5.7, salt = 1.9, vitamin_a = 0, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 0, folate = 0, calcium = 95, iron = 1.8, potassium = 165 }
+weights = { dl = { g = 100, from = "table" } }
 
 [jam]
 section = "condiments"
 name = { sv = "sylt", fi = "hillo", en = "jam", ru = "варенье" }
+food = { table = "matvaretabellen", id = "06.762" }
+per_100g = { energy_kj = 742, energy_kcal = 175, fat = 0.1, saturated_fat = 0, carbohydrate = 42.4, sugars = 42.4, fibre = 1, protein = 0.3, salt = 0, vitamin_a = 1, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 12, folate = 9, calcium = 7, iron = 0.1, potassium = 65 }
+weights = { dl = { g = 115, from = "table" } }
 
 [mayonnaise]
 section = "condiments"
 name = { sv = "majonnäs", fi = "majoneesi", en = "mayonnaise", ru = "майонез" }
+food = { table = "matvaretabellen", id = "08.009" }
+per_100g = { energy_kj = 2900, energy_kcal = 705, fat = 77, saturated_fat = 5, carbohydrate = 2, sugars = 2, fibre = 0, protein = 1, salt = 0.6, vitamin_a = 25, vitamin_d = 0.6, vitamin_b12 = 0.3, vitamin_c = 0, folate = 7, calcium = 7, iron = 0.3, potassium = 7 }
+weights = { dl = { g = 95, from = "table" } }
 
 [olive-oil]
 section = "condiments"
 name = { sv = "olivolja", fi = "oliiviöljy", en = "olive oil", ru = "оливковое масло" }
+food = { table = "matvaretabellen", id = "08.019" }
+per_100g = { energy_kj = 3666, energy_kcal = 892, fat = 99, saturated_fat = 14, carbohydrate = 0, sugars = 0, fibre = 0, protein = 0.2, salt = 0, vitamin_a = 0, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 0, folate = 0, calcium = 0, iron = 0, potassium = 0 }
+weights = { dl = { g = 90, from = "table" } }
 
+# No weight of a piece: the food table weighs a small and a large olive.
 [kalamata-olive]
 section = "condiments"
 name = { sv = "kalamataoliv", fi = "kalamataoliivi", en = "kalamata olive", ru = "маслина каламата" }
+food = { table = "matvaretabellen", id = "06.611" }
+per_100g = { energy_kj = 1432, energy_kcal = 348, fat = 36, saturated_fat = 5, carbohydrate = 1.8, sugars = 1.8, fibre = 4, protein = 2.2, salt = 8.3, vitamin_a = 3, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 0, folate = 10, calcium = 61, iron = 1.6, potassium = 55 }
+weights = { dl = { g = 50, from = "table" } }
 
 [tomato-puree]
 section = "condiments"
 name = { sv = "tomatpuré", fi = "tomaattipyree", en = "tomato purée", ru = "томатная паста" }
+food = { table = "matvaretabellen", id = "06.080" }
+per_100g = { energy_kj = 354, energy_kcal = 84, fat = 0.2, saturated_fat = 0, carbohydrate = 14.5, sugars = 14.5, fibre = 2, protein = 4.8, salt = 1, vitamin_a = 146, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 45, folate = 39, calcium = 45, iron = 4.5, potassium = 1257 }
+weights = { dl = { g = 100, from = "table" } }
 
 [crushed-tomatoes]
 section = "condiments"
 name = { sv = "krossade tomater", fi = "tomaattimurska", en = "crushed tomatoes", ru = "измельчённые томаты" }
+food = { table = "matvaretabellen", id = "06.081" }
+per_100g = { energy_kj = 99, energy_kcal = 24, fat = 0.2, saturated_fat = 0, carbohydrate = 4, sugars = 4, fibre = 1, protein = 0.8, salt = 0, vitamin_a = 29, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 17, folate = 30, calcium = 13, iron = 0.5, potassium = 300 }
+weights = { dl = { g = 100, from = "table" } }
 
 [baked-beans]
 section = "condiments"
 name = { sv = "vita bönor i tomatsås", fi = "valkoiset pavut tomaattikastikkeessa", en = "baked beans in tomato sauce", ru = "белая фасоль в томатном соусе" }
+food = { table = "matvaretabellen", id = "06.024" }
+per_100g = { energy_kj = 265, energy_kcal = 63, fat = 1.4, saturated_fat = 0.2, carbohydrate = 6, sugars = 3.6, fibre = 6, protein = 3.7, salt = 0.6, vitamin_a = 4, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 1, folate = 11, calcium = 41, iron = 1.3, potassium = 245 }
+weights = { dl = { g = 110, from = "table" } }
 
 # Other
 
@@ -239,3 +372,6 @@ name = { sv = "vita bönor i tomatsås", fi = "valkoiset pavut tomaattikastikkee
 section = "other"
 staple = true
 name = { sv = "vatten", fi = "vesi", en = "water", ru = "вода" }
+food = { table = "matvaretabellen", id = "13.033" }
+per_100g = { energy_kj = 0, energy_kcal = 0, fat = 0, saturated_fat = 0, carbohydrate = 0, sugars = 0, fibre = 0, protein = 0, salt = 0, vitamin_a = 0, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 0, folate = 0, calcium = 0, iron = 0, potassium = 0 }
+weights = { dl = { g = 100, from = "table" } }
