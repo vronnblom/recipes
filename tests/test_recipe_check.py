@@ -238,6 +238,13 @@ CASES = [
     ("quantity without end", lambda c: c.replace(RECIPE, "quantity = 6", "quantity = inf"), "ingredient 2: quantity must be a number above zero (RF-15)"),
     ("quantity beyond any number a page can show", lambda c: c.replace(RECIPE, "quantity = 6", "quantity = " + "9" * 400),
      "ingredient 2: quantity must be a number above zero (RF-15)"),
+    # Two decimals hold nothing under 0.005 (RF-21), in the unit as written and in the one a language shows.
+    ("quantity a page would show as 0", lambda c: c.replace(RECIPE, "quantity = 6", "quantity = 0.004"),
+     f"{RECIPE}:24: ingredient 2: quantity 0.004 dl is too small: a page would show it as 0 (RF-15)"),
+    ("quantity a language would show as 0 in its own unit",
+     lambda c: (c.replace(UNITS, 'label = { sv = "ml", en = "ml" }', 'label = { sv = "ml", en = "ml" }\nshow_as = { en = "dl" }'),
+                c.replace(RECIPE, 'quantity = 6\nunit = "dl"', 'quantity = 0.4\nunit = "ml"')),
+     f"{RECIPE}:24: ingredient 2: quantity 0.4 ml is too small: a page in 'en' would show it as 0 dl (RF-15)"),
     ("quantity without a unit", lambda c: c.replace(RECIPE, 'quantity = 6\nunit = "dl"', "quantity = 6"), "ingredient 2: quantity and unit go together (RF-15)"),
     ("unit without a quantity", lambda c: c.replace(RECIPE, 'quantity = 6\nunit = "dl"', 'unit = "dl"'), "ingredient 2: quantity and unit go together (RF-15)"),
     # Groups of ingredients.
@@ -352,6 +359,27 @@ class RecipeCheckTest(unittest.TestCase):
                     self.assertIn(expected, out)
                 finally:
                     c.close()
+
+    def test_a_quantity_just_large_enough_to_show_passes(self):
+        # 0.005 is the smallest that two decimals do not round to 0 (RF-21): a page writes it as 0.01.
+        for unit, quantity in (("dl", "0.005"), ("g", "0.005"), ("pcs", "0.01")):
+            with self.subTest(unit):
+                c = Collection()
+                try:
+                    c.replace(RECIPE, 'quantity = 6\nunit = "dl"', f'quantity = {quantity}\nunit = "{unit}"')
+                    code, out = c.check()
+                    self.assertEqual(code, 0, out)
+                finally:
+                    c.close()
+        # Shown in a larger unit, the quantity must be large enough there too.
+        c = Collection()
+        try:
+            c.replace(UNITS, 'label = { sv = "ml", en = "ml" }', 'label = { sv = "ml", en = "ml" }\nshow_as = { en = "dl" }')
+            c.replace(RECIPE, 'quantity = 6\nunit = "dl"', 'quantity = 0.5\nunit = "ml"')
+            code, out = c.check()
+            self.assertEqual(code, 0, out)
+        finally:
+            c.close()
 
     def test_a_recipe_with_two_groups_passes(self):
         c = Collection()

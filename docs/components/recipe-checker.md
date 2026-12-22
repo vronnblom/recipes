@@ -47,11 +47,12 @@ The checker reads the site languages, the site's address and the photo limit fro
 
 | Path | What |
 |---|---|
-| `tools/recipe_check.py` | The checker |
+| `tools/recipe_check.py` | The checker, and how a page writes a quantity: `number()`, `hundredths()` and `shown_as()` |
 | `site.toml` | The settings it reads |
 | `catalogue/` | The store sections, tags, units and ingredients |
 | `recipes/` | One folder per recipe |
 | `tests/test_recipe_check.py` | Each rule exercised with one planted fault in a small collection, and the examples on the contract page checked against the repository's catalogue |
+| `tests/numbers.json`, `tests/test_build_site.py` | Numbers and how a page writes them, and the test that holds `number()` to them |
 
 ## Pitfalls
 
@@ -61,4 +62,6 @@ The checker reads the site languages, the site's address and the photo limit fro
 - **A folder whose recipe file is missing or is not valid TOML is not searched for other files.** The photos it lists are unknown until the file can be read. Fix the file, and the check then names every file that does not belong.
 - **A new rule needs its id on the contract page.** The docs checker fails on an `RF-n` in the code that the page does not define.
 - **The tests use two site languages, not the site's four.** A check that names a language in the code passes on the repository and fails there.
+- **How a page writes a quantity stands here, for the build script too.** `number()` writes it, `hundredths()` rounds it, and `shown_as()` converts it into the unit a language shows (RF-20, RF-21). The check refuses a quantity that they would show as `0` (RF-15), so it must round as a page does. A second copy of the rounding in the build script could let through a quantity that a page then shows as `0`.
+- **A quantity is judged in each unit a language shows it in.** 0.4 ml passes as it is written, and fails where a language shows `ml` as `dl`: it would be `0 dl` there. The message names the language and the unit.
 - **An entry nobody uses is not a problem.** The checker does not report an ingredient, a tag or a unit that no recipe names.

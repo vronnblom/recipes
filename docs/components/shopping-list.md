@@ -35,7 +35,8 @@ The list's page fetches the data file each time it opens. Once a page of the lan
 - **Quantities add up within a dimension,** by the units' factors: 2.5 dl and 1 tbsp are 265 ml.
 - **They are never converted between two dimensions** (RF-20). Butter written as 2 tbsp in one recipe and 50 g in another is shown as `2 tbsp + 50 g`.
 - **A sum is shown in the unit the recipes wrote it in.** When they wrote it in two, it is shown in the larger: `2.65 dl`. Where the language shows that unit as another, it is converted, as on a recipe page (RF-20).
-- **A number is written as on a recipe page** (RF-21), by `number()` in the script and in `tools/build_site.py`. The two must write the same text, because a recipe page shows both. `tests/numbers.json` is one table of numbers and their texts, and the tests of each read it.
+- **A number is written as on a recipe page** (RF-21), by `number()` in the script and in `tools/recipe_check.py`, which the build script uses. The two must write the same text, because a recipe page shows both. `tests/numbers.json` is one table of numbers and their texts, and the tests of each read it.
+- **An amount above zero is never written as `0`.** A recipe scaled far down still needs a little of each ingredient, so a sum under 0.005 is written as `0.01`, the smallest amount two decimals hold (RF-21).
 - **A count is rounded up to whole pieces.** Three eggs for four servings are five eggs for six.
 - **An ingredient with no quantity shows its name alone** (RF-15).
 - **A line shows the name first, then the amount** (RF-18). It shows no note and no group: a note such as "for frying" and a group such as a crust belong to one recipe, and the line is the sum of several.
@@ -61,6 +62,7 @@ A recipe page has a control for the servings, the stepper, beside the button tha
 - **A count is not rounded up,** as it is on the list. Three eggs for four are `1.5` for two: half an egg matters to a cook.
 - **An amount keeps its unit.** Three times 4 tsp is `12 tsp`, not `4 tbsp`.
 - **For the recipe's own servings** the amount is what the build wrote.
+- **An amount scaled far down is `0.01`, never `0`.** 0.1 tsp for 24 servings is `0.01 tsp` for one.
 
 ## The stored list
 
@@ -174,5 +176,5 @@ node --test tests/js/*.test.js
 - **A new word on the list's page is a site text.** It needs the [three places](build-script.md#pitfalls) every site text needs, and its `$name` in `list.html`. The build fills `list.html` with every text whose key starts with `list_`. Never write a word in a script.
 - **The list is sorted by the browser's rules for the page's language,** not by letter code as the [index](build-script.md#pitfalls) is. So the two can order the same names differently.
 - **A sum in two units is rounded to two decimals of the larger.** 1 l and 1 tsp are shown as `1 l`, and the teaspoon is gone. That is close enough to shop by, and not to cook by.
-- **An amount scaled far down can be shown as `0`,** on the list and on a recipe page: 0.1 tsp for 24 servings is `0 tsp` for one. Two decimals hold nothing under 0.005 (RF-21). No recipe on the site gets there, and backlog item 009 is about it.
+- **`0.01` can stand for less.** Two decimals hold nothing under 0.005, and an amount scaled below that is written as `0.01`, on the list and on a recipe page (RF-21). The page then shows more than the recipe needs, and never nothing. Both `number()` functions write it, and `tests/numbers.json` holds the case for the two. No recipe on the site gets there at any servings a reader can set.
 - **Only the ingredients' amounts are scaled.** A step or a note is a text, so an amount in it stays that of the recipe's own servings. Backlog item 018 is about it.

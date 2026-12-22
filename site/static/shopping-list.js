@@ -127,10 +127,16 @@
 
   // Adding up ------------------------------------------------------------------
   // A quantity as a page shows it: at most two decimals, no trailing zeros
-  // (RF-21). number() in tools/build_site.py writes the same, and a recipe
-  // page shows both. tests/numbers.json holds the two together.
+  // (RF-21). number() in tools/recipe_check.py writes the same for the build,
+  // and a recipe page shows both. tests/numbers.json holds the two together.
   function number(value, mark) {
-    return value.toFixed(2).replace(/\.?0+$/, "").replace(".", mark);
+    var text = value.toFixed(2);
+    if (value > 0 && Number(text) === 0) {
+      // A recipe scaled far down still needs a little of this. A page never
+      // says 0 of it: it writes the smallest amount two decimals hold.
+      text = "0.01";
+    }
+    return text.replace(/\.?0+$/, "").replace(".", mark);
   }
 
   // A quantity on a recipe page, for other servings than the recipe's own.

@@ -25,6 +25,7 @@ from support import ROOT, Tree
 from test_recipe_check import FILES, PHOTO, RECIPE, grouped
 
 import build_site
+import recipe_check
 
 TEXTS = "site/texts.toml"
 LANGUAGES = ("sv", "en")
@@ -501,7 +502,7 @@ class BuildSiteTest(unittest.TestCase):
         numbers = json.loads(NUMBERS.read_text(encoding="utf-8"))
         self.assertIn(0.625, [row["value"] for row in numbers], "the table holds an exact tie")
         for row in numbers:
-            self.assertEqual(build_site.number(row["value"], row["mark"]), row["text"], row["value"])
+            self.assertEqual(recipe_check.number(row["value"], row["mark"]), row["text"], row["value"])
         site = self.site
         site.replace(RECIPE, 'id = "milk"\nquantity = 6\nunit = "dl"', 'id = "milk"\nquantity = 1.5\nunit = "g"')
         self.built()
