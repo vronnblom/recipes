@@ -143,7 +143,7 @@ No test can tell how the [estimate](../components/nutrients.md#the-estimate-on-a
 2. Read the notice against the recipe. It names each ingredient that has no amount, no figures or no weight for its measure. A recipe with an optional ingredient or a choice, such as `focaccia`, has the sentence that those are not counted.
 3. Choose **Vitamins and minerals**. Eight more figures open under the table.
 4. Choose **+** beside the servings. The amounts change, and the figures do not: they are for one serving.
-5. Choose the link under the notice. It leads to the page of the ingredients' figures, in the same language.
+5. Choose the link at the end of the notice. It leads to the page of the ingredients' figures, in the same language.
 6. Make the window 320 pixels wide, or choose a small phone in the browser's developer tools. The table is no wider than the window, in every site language. In Russian the energy's two numbers stand on two lines.
 7. Open the print preview. The estimate and its notice are left out, and the recipe has as many sheets as it had.
 8. Switch scripts off and reload. The figures and the notice are there all the same.

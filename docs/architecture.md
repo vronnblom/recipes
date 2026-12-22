@@ -14,7 +14,7 @@ How the parts of the repository fit together. The parts are the documentation sy
 | The recipe checker | Refuses a setting, a catalogue entry or a recipe file that breaks the recipe format. | [recipe-checker](components/recipe-checker.md) |
 | The `add-recipe` skill | Turns a photo, typed text or a link into a recipe file, its catalogue entries and a pull request. It is a procedure a Claude Code session follows, not a tool. | [add-a-recipe](guides/add-a-recipe.md) |
 | The build script | Writes the site from the recipe files: a start page, a page for an address that does not exist, a notice for a page that is not kept offline, and an index, a page per recipe, the shopping list's page and the page of the ingredients' figures in each site language. A recipe page has an estimate of the energy and the nutrients of one serving. | [build-script](components/build-script.md) |
-| The nutrients | An estimate on each recipe page of what one serving holds, with a notice that names what it leaves out. A page in each site language that shows the energy and the nutrients of 100 g of each ingredient, with the food table they come from and its credit. The build script writes both from the catalogue. | [nutrients](components/nutrients.md) |
+| The nutrients | An estimate on each recipe page of what one serving holds, with a notice that names what it leaves out. A page in each site language shows the energy and the nutrients of 100 g of each ingredient, with the food table they come from and its credit. | [nutrients](components/nutrients.md) |
 | The shopping list | Adds up the ingredients of the recipes a reader picks, in the browser, from the data file the build script writes. Also scales the amounts on a recipe page. | [shopping-list](components/shopping-list.md) |
 | The search | Finds a recipe on an index by a word of its title or of an ingredient, and by tag, in the browser. | [search](components/search.md) |
 | The service worker | Keeps a copy of the site in a reader's browser, in the languages the reader has opened, so that these work without a connection. | [offline](components/offline.md) |
@@ -122,6 +122,6 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 
 Each part gets its row under Components when it exists.
 
-- The energy and the nutrients of the whole recipe, for the servings a reader sets on its page ([ADR 0018](adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)). A recipe page shows the [estimate](components/nutrients.md#the-estimate-on-a-recipe-page) for one serving only. [status.md](roadmap/status.md) has the task.
+- The energy and the nutrients of the whole recipe, for the servings a reader sets on its page. A recipe page shows the [estimate](components/nutrients.md#the-estimate-on-a-recipe-page) for one serving only. [status.md](roadmap/status.md) has the task.
 - A generator for indexes. The ADR and backlog indexes are written by hand, through `scaffold.py`, and the checker holds them to the files.
 - A check that a page's words match the code. That stays with review.

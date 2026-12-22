@@ -70,18 +70,18 @@ What the page shows, as `site/templates/estimate.html` lays it out:
 - **The notice,** under them.
 - **Nothing at all for a recipe with no counted line:** no heading, no figures and no notice.
 
-The notice has up to four parts, in this order:
+The notice has up to four parts, in this order. The [build script](build-script.md#the-sites-own-texts)'s page says what each site text holds:
 
-| Site text | Says | Shown |
-|---|---|---|
-| `estimate_notice` | That the figures are an estimate for one serving, worked out from the raw ingredients, and that cooking changes some of them | Always |
-| `estimate_not_counted` | The name of each ingredient with a line that is left out for lack of a quantity, of figures or of a weight. Each is named once, in the recipe's order. | When there is one |
-| `estimate_do_without` | That what a cook may leave out or chooses between is not counted. It names none of those lines. | When the recipe has an optional line or a choice |
-| `estimate_no_advice`, `estimate_how` | That this is not dietary advice, and the link to the page of the ingredients' figures | Always |
+| Site text | Shown |
+|---|---|
+| `estimate_notice` | Always |
+| `estimate_not_counted` | When a line is left out for lack of a quantity, of figures or of a weight. It names that line's ingredient, each one once, in the recipe's order. |
+| `estimate_do_without` | When the recipe has an optional line or a choice. It names none of those lines. |
+| `estimate_no_advice`, then `estimate_how` | Always. The second is the link that ends the notice. |
 
-The link leads to how the figures are worked out, and to the credits of the food tables.
+The link leads to the page of the ingredients' figures: to how the figures are worked out, and to the credits of the food tables.
 
-The estimate is on the recipe's own page and nowhere else. An index, the shopping list, its data file and the recipe data hold no figure of a recipe (ADR 0018). On paper a recipe is printed without its estimate: with it, a recipe that fits one sheet needs a second.
+The estimate is on the recipe's own page only. The recipe data, the search, and the shopping list with its data file hold no figure of a recipe (ADR 0018). On paper a recipe is printed without its estimate: with it, a recipe that fits one sheet needs a second.
 
 ## How a figure is written
 
@@ -124,7 +124,7 @@ Neither page has a setting of its own. What they show comes from these:
 
 | Path | What |
 |---|---|
-| `tools/build_site.py` | `Site.nutrition` writes the page of the ingredients' figures, `Site.food` an entry, `Site.figures` its lines, and `Site.credits` the food tables. `Site.sum` adds up a recipe, `Site.grams` weighs a line, and `Site.estimate` writes the estimate. `figure()` writes a figure, and `weight_of()` gives the weight of a measure. |
+| `tools/build_site.py` | `Site.nutrition`, `Site.food`, `Site.figures` and `Site.credits` write the page of the ingredients' figures, and `Site.sum`, `Site.grams` and `Site.estimate` a recipe's estimate. `Site.figure_lines` writes the lines of figures for both, `figure()` one figure, `weight_of()` gives the weight of a measure, and `exact()` reads a number as it is written. |
 | `site/templates/estimate.html` | The estimate on a recipe page, with its notice |
 | `site/templates/recipe.html` | Where the estimate stands on a recipe page |
 | `site/templates/nutrition.html` | The page of the ingredients' figures |
@@ -133,14 +133,15 @@ Neither page has a setting of its own. What they show comes from these:
 | `site/texts.toml` | The words: `estimate_…` for a recipe page, `nutrition_…` for the page of the ingredients' figures, `figure_…` and `unit_…` for both, and `ingredients` for the heading above the entries |
 | `site/static/site.css` | How both look on a screen, how the page of the ingredients' figures looks on paper, and the rule that leaves the estimate off paper |
 | `tests/figures.json` | Figures and how a page writes them |
-| `tests/test_build_site.py` | The estimate of a small recipe, worked out by hand, with what it leaves out and its notice. The page of the ingredients' figures in each language, its entries, its credits and its links. The cases of how a figure is written. |
+| `tests/test_build_site.py` | The estimate of a small recipe, worked out by hand, with what it leaves out and its notice. The page of the ingredients' figures with its entries, credits and links, and the cases of how a figure is written. |
 
 ## Pitfalls
 
-- **The figures and the notice are one template.** `estimate.html` holds both, so a page can't get the one without the other. A new place that shows a recipe's figures needs the notice too, and ADR 0018 keeps them off an index, the data file and the recipe data.
+- **The figures and the notice are one template.** `estimate.html` holds both, so a page can't get the one without the other. A new place that shows a recipe's figures needs the notice too, and ADR 0018 keeps them out of the recipe data, the search and the shopping list.
 - **A line that is left out must be named, or covered by a sentence.** `Site.sum` gives every line that is not counted either to `left_out`, which the notice names, or to `do_without`, which it has a sentence for. A new reason to leave a line out needs its words in the notice (ADR 0018).
 - **A line a cook may do without is not named.** The notice would otherwise put olive oil among what `focaccia` does not count, for its toppings, while the dough's olive oil is counted.
 - **An ingredient can be named though one of its lines is counted.** A recipe with salt by the teaspoon in one line, and salt to taste in another, names the salt.
+- **A recipe with no line that can be counted has no estimate,** and may be published so (ADR 0018). The repository's tests hold the notice to the recipes that have one, and ask only that the same recipes have one in every language.
 - **"For one serving" is by the recipe's own servings.** The servings a reader sets on the page change the amounts, and never these figures. Dividing by the reader's servings would change what one serving holds (ADR 0018).
 - **A new weight or new figures in the catalogue change the estimates of the recipes.** That is what they are for. The tests work their sums out on a small collection of their own, so they hold when the catalogue changes.
 - **The estimate needs the link to the credits.** The page of the ingredients' figures names the food tables, and the notice's link is what puts them a link away (ADR 0017). `test_the_estimate_says_what_it_is_and_what_it_leaves_out` holds the link.
@@ -159,4 +160,4 @@ Neither page has a setting of its own. What they show comes from these:
 - **An entry's id starts with `ingredient-`, and a credit's with `table-`.** An ingredient may be called `content`, which is the id of the page's main part.
 - **The link check reads no fragment.** A link to `#ingredient-…` or `#table-…` that names no id opens the page and goes nowhere. `test_the_figures_page_is_kept_and_its_links_hold` holds each one to an id on the page.
 - **The entries are sorted by letter code, not by a language's alphabet,** as an index sorts its recipes ([build script](build-script.md#pitfalls)).
-- **No test can tell how either looks.** Look at the page of the ingredients' figures and at a recipe's estimate in a browser, on a narrow screen and in the print preview, when you change their templates or the stylesheet: [Preview the site](../guides/preview-the-site.md#8-check-the-ingredients-figures).
+- **No test can tell how either looks.** Look at the page of the ingredients' figures and at a recipe's estimate in a browser, on a narrow screen and in the print preview, when you change their templates or the stylesheet. [Preview the site](../guides/preview-the-site.md#8-check-the-ingredients-figures) has the steps for the page, and for [the estimate](../guides/preview-the-site.md#9-check-a-recipes-estimate).

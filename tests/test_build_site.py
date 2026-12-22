@@ -997,7 +997,7 @@ class BuildSiteTest(unittest.TestCase):
             # A number keeps its unit beside it, and a part stands under its whole.
             self.assertIn("<td>121\u00a0µg\u00a0RAE</td>", section, language)
             self.assertEqual(len(re.findall(r'<tr class="figure-part">', section)), 2, language)
-            # The build writes every figure: nothing here is a script's to write (WS 5 has the whole recipe).
+            # The build writes every figure: nothing here is a script's to write.
             self.assertEqual(Page(section).all("data-quantity"), [], language)
             # The estimate stands after the recipe itself, and before its source.
             self.assertLess(html.index('class="method"'), html.index('class="estimate"'), language)
@@ -1151,7 +1151,7 @@ class BuildSiteTest(unittest.TestCase):
                 self.assertNotIn(NUTRITION, [address.rsplit("/", 1)[-1] for _, address, _ in Page(html).links], language)
 
     def test_only_a_recipe_page_shows_an_estimate(self):
-        # ADR 0018: the figures stay on the recipe's own page, where the notice is.
+        # ADR 0018: no figures of a recipe without the notice, and none in what a program reads.
         site = self.site
         figured(site)
         site.append(RECIPE, '\n[[ingredients]]\nid = "egg"\nquantity = 3\nunit = "pcs"\n')
@@ -1687,13 +1687,19 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual(catalogue["onion"]["per_100g"]["iron"], 0.2)
         self.assertIn("0,2 мг", Page(entries((tree.root / "ru" / NUTRITION).read_text(encoding="utf-8"))["onion"]).text)
         self.assertIn("0.2 mg", Page(entries((tree.root / "en" / NUTRITION).read_text(encoding="utf-8"))["onion"]).text)
-        # Every recipe page has its estimate, and no estimate stands without its notice (ADR 0018): what it is,
-        # that it is no dietary advice, and the link to how it is worked out, where the food tables' credits are.
+        # No estimate stands without its notice (ADR 0018): what it is, that it is no dietary advice, and the
+        # link to how it is worked out, where the food tables' credits are. A recipe with no line that can be
+        # counted has no estimate, and may be published so: the same recipes have one in every language.
         texts = tomllib.loads((ROOT / TEXTS).read_text(encoding="utf-8"))
         for key in ("estimate_notice", "estimate_no_advice", "estimate_how", "estimate_do_without"):
             self.assertEqual(len(set(texts[key].values())), len(languages), key)
+        with_estimate = {language: [slug for slug in slugs
+                                    if estimate((tree.root / language / slug / "index.html").read_text(encoding="utf-8"))]
+                         for language in languages}
+        self.assertIn("pannkakor", with_estimate[languages[0]])
         for language in languages:
-            for slug in slugs:
+            self.assertEqual(with_estimate[language], with_estimate[languages[0]], language)
+            for slug in with_estimate[language]:
                 html = (tree.root / language / slug / "index.html").read_text(encoding="utf-8")
                 self.assertEqual(len(estimated(html)), len(recipe_check.FIGURES) - 1, f"{language}/{slug}")
                 said = said_under(html)
@@ -1803,6 +1809,7 @@ class RepositoryTest(unittest.TestCase):
             self.assertEqual(build_site.main(["--root", str(bare.root), "--out", str(out.path("without"))]), 0)
         languages = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))["languages"]
         slugs = sorted(p.name for p in (ROOT / "recipes").iterdir())
+        estimates = 0
         for language in languages:
             for name in ("shopping-list.json", "shopping-list.html", "index.html"):
                 self.assertEqual(out.read(f"with/{language}/{name}"), out.read(f"without/{language}/{name}"), f"{language}/{name}")
@@ -1813,7 +1820,11 @@ class RepositoryTest(unittest.TestCase):
                 # Every amount as before, and everything else on the page too: only the estimate is new.
                 self.assertEqual(scaled_from(with_figures), scaled_from(without), page)
                 self.assertIsNone(estimate(without), page)
-                self.assertEqual(with_figures.replace(estimate(with_figures) + "\n", ""), without, page)
+                # A recipe with no line that can be counted has no estimate, and its page is the same both ways.
+                section = estimate(with_figures)
+                self.assertEqual(with_figures.replace(section + "\n", "") if section else with_figures, without, page)
+                estimates += bool(section)
+        self.assertGreater(estimates, 0)
 
     def test_the_output_folder_is_ignored_and_is_what_pages_uploads(self):
         # ADR 0006: the output folder, .gitignore and the Pages workflow change together.

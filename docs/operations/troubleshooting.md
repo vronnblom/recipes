@@ -186,7 +186,7 @@ Its entry on the page of the ingredients' figures says that it has no figures. T
 
 ### A recipe's figures leave an ingredient out
 
-The text under the figures names it after "Not counted". The recipe gives no amount for it, the catalogue has no figures for it, or nothing says what its spoon or its piece weighs: [Use the site](../guides/use-the-site.md#9-see-what-a-serving-holds). An ingredient gets its figures and its weights as [Add a recipe](../guides/add-a-recipe.md#look-up-an-ingredients-figures) says, and the recipe's figures then count it.
+The text under the figures names it after "Not counted". The recipe gives no amount for it, the catalogue has no figures for it, or nothing says what its spoon or its piece weighs: [Use the site](../guides/use-the-site.md#9-see-what-a-serving-holds). An ingredient that you may leave out, or that is one of several to choose from, is not named: one sentence there says that such ingredients are not counted. An ingredient gets its figures and its weights as [Add a recipe](../guides/add-a-recipe.md#look-up-an-ingredients-figures) says, and the recipe's figures then count it.
 
 ### A recipe shows no energy or nutrients
 

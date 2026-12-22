@@ -79,14 +79,14 @@ The page prints, and opens without a connection, like the rest of the site.
 
 ## 9. See what a serving holds
 
-Under a recipe, a table shows the energy and the nutrients of one serving: the energy in kilojoules and kilocalories, fat, carbohydrate, fibre, protein and salt. Choose **Vitamins and minerals** under it to see eight more figures.
+Under a recipe, a table shows the energy and the nutrients of one serving: the energy in kilojoules and kilocalories, fat with its saturated part, carbohydrate with its sugars, fibre, protein and salt. Choose **Vitamins and minerals** under it to see eight more figures.
 
 - **The figures are an estimate.** They are added up from the ingredients as they are before cooking, by [what 100 g of each holds](#8-look-up-what-an-ingredient-holds). Cooking changes some of them, and not everything that goes into a pan is eaten.
 - **"Not counted" names what the estimate leaves out.** An ingredient is left out when the recipe gives no amount for it, such as salt to taste, when it has no figures, or when nothing says what its spoon or its piece weighs. The figures are too low by what those ingredients hold.
 - **What you may leave out or choose between is not counted either,** and the text under the table says so on a recipe that has such ingredients. The focaccia's figures are for the bread without a topping.
 - **The figures are for one serving of the recipe as it is written.** They stay the same when you [set other servings](#6-cook-for-more-or-fewer): a serving holds the same, however many you cook.
 - **A recipe with nothing to add up shows no table.**
-- **The link under the table** leads to how the figures are worked out, and to where they come from.
+- **The link at the end of the text under the table** leads to how the figures are worked out, and to where they come from.
 
 The figures are no dietary advice. They are not printed with the recipe.
 

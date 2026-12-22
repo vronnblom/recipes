@@ -203,10 +203,10 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `estimate_per_serving` | The heading of the column of figures: that they are for one serving |
 | `estimate_more` | What a reader chooses to open the vitamins and the minerals, which are closed at first |
 | `estimate_notice` | The start of the notice under the figures: that they are an estimate for one serving, worked out from the raw ingredients, and that cooking changes some of them ([ADR 0018](../adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)) |
-| `estimate_not_counted` | The ingredients that the estimate leaves out for lack of a quantity, of figures or of a weight. The build puts their names where `{names}` stands, with a comma between them, and stops on an entry without it. The sentence is left out when there is none. |
+| `estimate_not_counted` | The ingredients that the estimate leaves out for lack of a quantity, of figures or of a weight, on a recipe that has one. The build puts their names where `{names}` stands, with a comma between them, and stops on an entry without it. |
 | `estimate_do_without` | That an optional ingredient and the alternatives of a choice are not counted. Only a recipe that has one of them shows it. |
-| `estimate_no_advice` | The end of the notice: that the estimate is not dietary advice |
-| `estimate_how` | The link after the notice, to the page of the ingredients' figures, which says how the figures are worked out |
+| `estimate_no_advice` | The notice's last sentence: that the estimate is not dietary advice |
+| `estimate_how` | The link that ends the notice, to the page of the ingredients' figures, which says how the figures are worked out |
 | `figure_energy` | The name of the energy, which a page shows on one line in both units. The `figure_…` and `unit_…` texts serve the page of the ingredients' figures and a recipe's estimate alike. |
 | `figure_fat`, `figure_carbohydrate`, `figure_fibre`, `figure_protein`, `figure_salt` | The names of the figures of a food label |
 | `figure_saturated_fat`, `figure_sugars` | The names of the two figures that are part of another. Each says so, and stands under fat or under carbohydrate. |

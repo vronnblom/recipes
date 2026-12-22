@@ -459,9 +459,10 @@ class Site:
         return join(parts)
 
     def left_off(self, recipe: dict, item: dict) -> bool:
-        """Whether the shopping list leaves an ingredient line off until the reader adds
-        the ingredient: the cook may leave it out (RF-25), or its group is one of
-        several to choose from (RF-26). ADR 0016 decided it."""
+        """Whether a cook may do without an ingredient line: the cook may leave it out
+        (RF-25), or its group is one of several to choose from (RF-26). The shopping
+        list leaves such a line off until the reader adds the ingredient (ADR 0016),
+        and a recipe's estimate does not count it (ADR 0018): one rule for both."""
         return bool(item.get("optional")) or "one_of" in recipe.get("groups", {}).get(item.get("group"), {})
 
     def line(self, item: dict, language: str) -> str:

@@ -45,7 +45,7 @@ The list's page fetches the data file each time it opens. Once a page of the lan
 Three kinds of item are left off the list, and shown under it with their amount and a button that adds them:
 
 - a staple, until the reader adds it (ADR 0008);
-- a line that a recipe says the cook may do without, until the reader adds its ingredient ([ADR 0016](../adr/0016-the-shopping-list-leaves-off-what-a-cook.md)). That is an optional ingredient (RF-25) and an ingredient in a group that is one of several to choose from (RF-26). The data file marks such a line with [`off`](build-script.md#the-data-file);
+- a line that a recipe says the cook may do without, until the reader adds its ingredient ([ADR 0016](../adr/0016-the-shopping-list-leaves-off-what-a-cook.md)). That is an optional ingredient (RF-25) and an ingredient in a group that is one of several to choose from (RF-26). The data file marks such a line with [`off`](build-script.md#the-data-file). A recipe's [estimate](nutrients.md#the-estimate-on-a-recipe-page) leaves the same lines out;
 - an item the reader removed.
 
 What is left off, and what the button does:
@@ -73,7 +73,7 @@ A recipe page has a control for the servings, the stepper, beside the button tha
 - **For the recipe's own servings** the amount is what the build wrote.
 - **An amount scaled far down is `0.01`, never `0`.** 0.1 tsp for 24 servings is `0.01 tsp` for one.
 
-Nothing else on the page is scaled. The [estimate](nutrients.md#the-estimate-on-a-recipe-page) of what one serving holds is for one serving at any servings. A step, a note of the recipe and a note on an ingredient are texts (RF-13), and keep the amounts they were written with: at twice its servings, `focaccia` lists 250 g of potato, and its first step still says to weigh out 125 g. So the page has a notice above the method, the site text `servings_notice`. It says that only the ingredients' amounts are changed, and names the recipe's own servings.
+Nothing else on the page is scaled. The estimate of what one serving holds is for one serving at any servings. A step, a note of the recipe and a note on an ingredient are texts (RF-13), and keep the amounts they were written with: at twice its servings, `focaccia` lists 250 g of potato, and its first step still says to weigh out 125 g. So the page has a notice above the method, the site text `servings_notice`. It says that only the ingredients' amounts are changed, and names the recipe's own servings.
 
 - **The notice shows while the servings differ from the recipe's own,** and at no other time. `isScaled()` decides it, and `scaled()` goes by the same answer, so the notice is there whenever an amount has changed.
 - **The build writes it hidden.** Without scripts the page keeps the recipe's own amounts, and has nothing to say.
