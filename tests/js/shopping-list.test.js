@@ -125,7 +125,7 @@ test("servings scale the amounts", () => {
   assert.equal(item(result, "milk").amount, "9 dl");
   assert.equal(item(result, "flour").amount, "3.75 dl");
   assert.equal(item(result, "butter").amount, "3 tbsp");
-  // One recipe scaled and the other not, as D-5 asks.
+  // One recipe scaled and the other not.
   const two = list.addUp(data(), picked(["pancakes", 8], ["soup", 2]));
   assert.equal(item(two, "milk").amount, "14 dl");
 });

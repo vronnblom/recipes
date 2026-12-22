@@ -75,9 +75,9 @@ A recipe page has a control for the servings, the stepper, beside the button tha
 
 `scaledFigure()` writes each figure of the whole recipe in the page's [estimate](nutrients.md#the-whole-recipe-at-other-servings) the same way, as a figure is written and not as an amount: a trace is `0` there.
 
-Nothing else on the page is scaled. The estimate's figures for one serving are the same at any servings. A step, a note of the recipe and a note on an ingredient are texts (RF-13), and keep the amounts they were written with: at twice its servings, `focaccia` lists 250 g of potato, and its first step still says to weigh out 125 g. So the page has a notice above the method, the site text `servings_notice`. It says that only the ingredients' amounts are changed, and names the recipe's own servings.
+Nothing else on the page is scaled. The estimate's figures for one serving are the same at any servings. A step, a note of the recipe and a note on an ingredient are texts (RF-13), and keep the amounts they were written with: at twice its servings, `focaccia` lists 250 g of potato, and its first step still says to weigh out 125 g. So the page has a notice above the method, the site text `servings_notice`. It says that the ingredients' amounts are changed and that an amount in such a text is not, and names the recipe's own servings.
 
-- **The notice shows while the servings differ from the recipe's own,** and at no other time. `isScaled()` decides it, and `scaled()` goes by the same answer, so the notice is there whenever an amount has changed.
+- **The notice shows while the servings differ from the recipe's own,** and at no other time. `isScaled()` decides it, and `scaled()` and `scaledFigure()` go by the same answer, so the notice is there whenever an amount has changed.
 - **The build writes it hidden.** Without scripts the page keeps the recipe's own amounts, and has nothing to say.
 - **A scaled recipe is printed with it.**
 
@@ -207,4 +207,4 @@ node --test tests/js/*.test.js
 - **The cross relies on a tidy list.** `remove()` takes back an addition before it removes anything. An addition that adds nothing would make the first press of the cross seem to do nothing, so `tidy()` drops such an addition, and the page tidies the list before each time it draws it.
 - **A page with the old script reads a list of version 2 as empty.** That is a page that was open when the site changed. It reloads by itself when the new [service worker](offline.md#how-it-works) takes over, so the two meet only for that moment. A recipe picked on such a page in that moment starts a new list.
 - **A list of version 1 looks different once read.** A line that a recipe now leaves off was on that list, and is under it now. Its tick is kept, and shows again when the reader adds the ingredient.
-- **Only the ingredients' amounts are scaled.** A step or a note is a text, so an amount in it stays that of the recipe's own servings. Backlog item 018 is about it.
+- **A step and a note are not scaled.** Each is a text, so an amount in it stays that of the recipe's own servings. Backlog item 018 is about it.

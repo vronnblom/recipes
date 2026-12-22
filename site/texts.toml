@@ -60,13 +60,15 @@ ru = "Порций"
 
 # What a recipe page says while its amounts are for other servings than the
 # recipe's own: a step, a note and a remark on an ingredient are texts, and
-# keep the amounts they were written with. {servings} is the recipe's own
-# servings, and stands last so that no word changes its form with it.
+# keep the amounts they were written with. It does not say that the amounts
+# alone are recalculated: the whole recipe's figures in the estimate are too.
+# {servings} is the recipe's own servings, and stands last so that no word
+# changes its form with it.
 [servings_notice]
-sv = "Bara mängderna i ingredienslistan räknas om. En mängd som står i beskrivningen, i tipsen eller i en kommentar till en ingrediens gäller fortfarande receptets ursprungliga antal portioner: {servings}."
-fi = "Vain ainesluettelon määrät lasketaan uudelleen. Valmistusohjeessa, vinkeissä tai aineksen huomautuksessa mainittu määrä on yhä reseptin alkuperäisen annosmäärän mukainen: {servings}."
-en = "Only the amounts in the ingredient list are recalculated. An amount written in the method, in the notes or in a remark on an ingredient is still for the recipe's original number of servings: {servings}."
-ru = "Пересчитываются только количества в списке ингредиентов. Количество, указанное в описании приготовления, в советах или в примечании к ингредиенту, по-прежнему рассчитано на исходное число порций: {servings}."
+sv = "Mängderna i ingredienslistan räknas om. En mängd som står i beskrivningen, i tipsen eller i en kommentar till en ingrediens gäller fortfarande receptets ursprungliga antal portioner: {servings}."
+fi = "Ainesluettelon määrät lasketaan uudelleen. Valmistusohjeessa, vinkeissä tai aineksen huomautuksessa mainittu määrä on yhä reseptin alkuperäisen annosmäärän mukainen: {servings}."
+en = "The amounts in the ingredient list are recalculated. An amount written in the method, in the notes or in a remark on an ingredient is still for the recipe's original number of servings: {servings}."
+ru = "Количества в списке ингредиентов пересчитываются. Количество, указанное в описании приготовления, в советах или в примечании к ингредиенту, по-прежнему рассчитано на исходное число порций: {servings}."
 
 [active_time]
 sv = "Arbetstid"
@@ -496,7 +498,8 @@ fi = "punnittu omassa keittiössä"
 en = "weighed in our kitchen"
 ru = "взвешено на нашей кухне"
 
-# The estimate on a recipe page: what one serving holds (ADR 0018). The
+# The estimate on a recipe page: what one serving and the whole recipe hold
+# (ADR 0018). The
 # figures never stand without the notice: estimate_notice, estimate_no_advice
 # and the link estimate_how on every recipe, and the two texts between them
 # where a recipe leaves something out. They are short, because every recipe

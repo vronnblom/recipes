@@ -157,8 +157,9 @@
   }
 
   // Whether a recipe page shows other servings than the recipe's own. Then its
-  // amounts are scaled, and its steps and notes are not: they are texts, with
-  // the amounts they were written with. The page says so by this answer.
+  // amounts and the whole recipe's figures are scaled, and its steps and notes
+  // are not: they are texts, with the amounts they were written with. The
+  // page says so by this answer.
   function isScaled(own, servings) {
     return servings !== own;
   }

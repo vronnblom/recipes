@@ -5,7 +5,7 @@ Usage:
     python3 tools/build_site.py [--root DIR] [--out DIR]
 
 Writes a start page and, for each site language, an index, a page per recipe
-with the estimate of what a serving holds, the shopping list's page with its
+with the estimate of what a serving and the whole recipe hold, the shopping list's page with its
 data file and the page of the ingredients' figures. It writes the notice a reader gets without a connection for a page
 their browser does not keep and, where the settings hold the site's address,
 the page for an address that does not exist. It copies the photos and the

@@ -1,6 +1,6 @@
 # Use the site
 
-Find a recipe, read it in your language, print it, cook from it without a connection, set the servings you cook for, see what a serving holds, and look up what an ingredient holds. This guide is for a reader of the site. You need a browser and nothing else: no account and no app. The shopping list has a guide of its own: [Use the shopping list](use-the-shopping-list.md).
+Find a recipe, read it in your language, print it, cook from it without a connection, set the servings you cook for, see what a serving and the whole recipe hold, and look up what an ingredient holds. This guide is for a reader of the site. You need a browser and nothing else: no account and no app. The shopping list has a guide of its own: [Use the shopping list](use-the-shopping-list.md).
 
 ## 1. Choose your language
 

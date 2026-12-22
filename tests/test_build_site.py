@@ -928,7 +928,7 @@ class BuildSiteTest(unittest.TestCase):
 
     def test_a_figure_is_written_as_the_language_writes_it(self):
         # Energy as a whole number. Any other figure as a whole number from 10 up, and with one decimal below 10.
-        # The cases are a table of their own, as those of a quantity are, so that a script can be held to them too.
+        # The cases are a table of their own, as those of a quantity are, and tests/js/ holds the script's figure() to the same table.
         cases = json.loads(FIGURES.read_text(encoding="utf-8"))
         for row in cases:
             self.assertEqual(build_site.figure(row["value"], row["mark"], row.get("whole", False)), row["text"], row)
@@ -1006,7 +1006,7 @@ class BuildSiteTest(unittest.TestCase):
             html = site.page(f"{language}/pannkakor/index.html")
             section = estimate(html)
             self.assertIn(f'<h2 id="estimate-heading">{heading}</h2>', section, language)
-            # The figures of a food label are a table, with what its column is for.
+            # The figures of a food label are a table, with what each column is for.
             tables = re.findall(r"<table\b.*?</table>", section, re.S)
             self.assertEqual([len(re.findall(r"<tr\b", table)) for table in tables], [1 + 8, 1 + 8], language)
             for table in tables:
