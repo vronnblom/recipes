@@ -2,7 +2,7 @@
 
 - **Status row:** [status.md](../../docs/roadmap/status.md)
 - **Created:** 2026-12-22
-- **Approved:** not yet
+- **Approved:** 2026-12-22, by the merge of [#27](https://github.com/vronnblom/recipes/pull/27)
 
 Frozen once merged. After merge, only the Workstages rows and the Amendments section change.
 
@@ -67,7 +67,7 @@ Each workstage is one pull request that leaves the site publishable. No page sho
 
 | WS | Title | Status | PR |
 |---|---|---|---|
-| 1 | The catalogue's fields for figures, tables and weights, and the recipe check | Not started | — |
+| 1 | The catalogue's fields for figures, tables and weights, and the recipe check | In review | [#28](https://github.com/vronnblom/recipes/pull/28) |
 | 2 | The figures and the weights of every ingredient | Not started | — |
 | 3 | The page of the ingredients' figures | Not started | — |
 | 4 | The estimate for one serving on a recipe page | Not started | — |
