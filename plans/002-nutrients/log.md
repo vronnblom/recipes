@@ -174,3 +174,84 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
   - **On paper** the entries start a sheet of their own (`.foods` in the `@media print` part). Whether a recipe on paper keeps its figures is WS 4's to settle with the owner.
   - **The six measures of WS 2 are still the owner's to weigh.** The page shows a weight as soon as the catalogue has it.
 - **Follow-ups:** none.
+
+## WS 4: The estimate for one serving on a recipe page (2026-12-22)
+
+- **PR:** [#31](https://github.com/vronnblom/recipes/pull/31)
+- **Landed:**
+  - **The sum,** in `tools/build_site.py`. `Site.sum` counts the lines that ADR 0018 counts, and gives the ingredients of every other line either to a list that the notice names, or to the one sentence for what a cook may do without. `Site.grams` weighs a line: a mass as it is written, a volume by the weight of a decilitre and the unit's factor, a count by the weight of a piece.
+  - **The estimate on a recipe page,** which `Site.estimate` writes from `site/templates/estimate.html`. It stands under the recipe, above its source:
+    - the figures of a food label for one serving, as a table;
+    - the eight vitamins and minerals in a second table, closed until a reader opens it;
+    - the notice, and the link to the page of the ingredients' figures.
+  - **A recipe with no counted line shows nothing:** no heading, no figures and no notice.
+  - **Eight site texts** in four languages, `estimate_…`, which the pull request lists for the owner to read.
+  - **D-5, D-6 and D-8 hold.** The tests were written first: 11 new tests in `tests/test_build_site.py` and two changed, and 11 of 141 failed before the build wrote the estimate. The checks now run 142 tests and 60 Node tests, all green.
+    - The sum of the pancakes with three eggs is worked out by hand in a comment, figure by figure, and found on the page in both languages.
+    - Each kind of line that is left out has its case: no quantity, no figures, no weight for the measure, an optional line and a choice.
+    - The repository is built with and without the catalogue's figures. The data file, the indexes and the recipe data are the same, and a recipe page differs by its estimate only.
+  - **What each recipe's estimate says,** read on the seven built pages in English:
+    - `artsoppa`: 2228 kJ / 530 kcal. Not counted: dried marjoram, mustard;
+    - `chili-con-carne`: 1539 kJ / 369 kcal. Not counted: salt, black pepper, and the sentence for its two optional lines;
+    - `focaccia`: 1181 kJ / 282 kcal. Not counted: instant dried yeast, sea salt flakes, and the sentence for its three toppings;
+    - `lohikeitto`: 2462 kJ / 592 kcal. Not counted: whole allspice, bay leaf, fresh dill;
+    - `pannkakor`: 1233 kJ / 294 kcal. Not counted: jam;
+    - `purjolokssoppa`: 715 kJ / 170 kcal. Not counted: water, vegetable stock cube, salt, white pepper;
+    - `tacopaj`: 3371 kJ / 811 kcal. Not counted: salt, red onion, pepperoni sausage.
+
+    The seven lists are those that WS 2's script worked out apart from the build. A second script outside the repository, in floats, gave the same energy for three of the recipes.
+  - **Checked by hand,** in Chromium, by script, with screenshots that the session read:
+    - the estimate of each of the seven recipes in English, 560 pixels wide;
+    - all 28 recipe pages at 320 pixels wide, with the closed table open: no element is wider than the window. The Russian energy stands on two lines;
+    - 1280 pixels wide in English, with the whole page, and a dark colour scheme in Swedish;
+    - with the scripts running: the servings control changes the amounts and not the estimate, the closed table opens, and the link leads to the page of the ingredients' figures with its three credits;
+    - without scripts the estimate is the same, and without a connection the page and the link open from the browser's copy;
+    - the print preview of all 28 pages: no estimate, and each recipe has the sheets it had.
+  - **Docs:** the component page `docs/components/nutrients.md`, and the pages the PR lists.
+- **Deviations:**
+  - **On paper the estimate is left out, and the owner has not settled it yet.** The plan has the session settle it with the owner in a browser. The session measured both: kept on paper, also set small, the estimate moves five of the seven recipes from one sheet to two. It built the one it recommends, and the pull request asks the owner. The other choice is one rule of the stylesheet, and the notice then has to print with the figures.
+  - **Where the estimate stands** is the session's choice: under the recipe, after the notes and any further photo, and above the source. The plan does not say.
+  - **The notice is three paragraphs:** what the figures are, what they leave out, and that they are no dietary advice, with the link. The sentence for what a cook may do without stands after the names.
+  - **The words of that sentence are the session's,** in every language: "Optional ingredients, and those you choose between, are not counted." The plan says what it says, and not its words. It does not lean on the sentence before it, because a recipe may have it alone.
+  - **A line a cook may do without is never named,** also where it has no quantity or no figures. The plan settled that for an optional line and a choice. The sentence covers it.
+  - **An ingredient is named though another of its lines is counted,** and each ingredient is named once. `purjolokssoppa` names water, which has figures and a weight: its line has no quantity.
+  - **The sum is worked out in fractions,** from each number as its file writes it (`exact()`). A float would make `1.2 × 10.3` something else than 12.36, and a figure that ends on a tie could round either way. `weight_of()` gives a fraction now, and the page of the ingredients' figures writes the same weights as before.
+  - **`MEASURES` in the build says which measure weighs a volume and a count, and how large it is.** The format gives a weight for `dl` and `pcs`, and a test holds the two to the catalogue's units of those names.
+  - **The site texts start with `estimate_`,** and not with `nutrition_`, which are the texts of the page of the ingredients' figures.
+  - **The three paragraphs on the page of the ingredients' figures are unchanged.** WS 3's notes allow them to name the recipe page. They are true as they stand, and the owner has read them.
+  - **One row of the plan's tests is met by more than it asks:** every recipe page of the repository has an estimate today, so the test holds every one of them to the notice.
+  - **Files beyond the plan's list:** `site/templates/estimate.html`, and among the docs `docs/architecture.md`, `README.md`, `docs/glossary.md` (the term estimate), `docs/operations/troubleshooting.md`, `docs/guides/preview-the-site.md`, `docs/components/shopping-list.md` and `docs/components/README.md`.
+  - **No ADR.** ADR 0017 and ADR 0018 decided what was built.
+  - **WS 3 merged as #30,** so its row is Done.
+  - **The `docs-consistency-reviewer` read the change.** Its findings that held were fixed in the same pull request:
+    - the repository's tests asked every recipe for an estimate, while ADR 0018 lets a recipe be published with no counted line. They now hold the notice to the recipes that have one, and the component page has the pitfall;
+    - troubleshooting and the CHANGELOG said that the notice names every ingredient it does not count. A line a cook may do without is not named;
+    - three pages cited ADR 0018 for "the recipe's own page". The ADR keeps the figures out of the recipe data, the search and the shopping list, and the pages say that now;
+    - `Site.left_off` serves the estimate too: its docstring, the shopping list's page and the Change together list say so;
+    - four pages put the link in four places. It ends the notice;
+    - the component page said again what each text of the notice holds, which the build script's page owns. It keeps the order and when each is shown;
+    - a comment in the tests named WS 5, which no durable file may (P-5);
+    - smaller ones: the guides' index, the reader's guide on saturated fat and sugars, four table cells of three sentences, and the glossary's row, which leaves the verb free for the servings that the skill estimates.
+  - **A finding left as it is:** the item under "Not built yet" no longer cites ADR 0018, which decides nothing of the whole recipe. The status page has the task.
+- **Notes for the next workstage:**
+  - **What WS 5 can reuse** in `tools/build_site.py`:
+    - `Site.sum(recipe).figures` is the sum of the whole recipe at its own servings, as fractions by the figure's name. `Site.estimate` divides it by the servings;
+    - `Site.figure_lines(line, figures, language)` writes one number in each row, from one set of figures. A second column needs both sets in a row;
+    - `figure()` writes a figure, and `tests/figures.json` holds its cases for the script to share.
+  - **The energy is two numbers in one cell,** `2462 kJ / 592 kcal`, with nothing around either. The script needs each number in an element of its own, with what it scales from, as an amount has `data-quantity`.
+  - **What the script scales from is a fraction in the build.** Write it as a float. For the recipe's own servings the script must write what the build wrote, as `scaled()` does for an amount.
+  - **Put what the script reads inside the estimate's section.** `test_the_figures_change_nothing_but_the_estimate` and `test_the_repositorys_figures_change_no_amount_and_nothing_a_program_reads` take the section out of a page and compare the rest with a build that has no figures. An attribute on the recipe's own element would fail both.
+  - **The helpers in `tests/test_build_site.py`:** `estimate(page)` gives the section, `estimated(page)` each figure by its name, and `said_under(page)` the words of the notice. `estimated` reads a row with one number, so a second column changes it.
+  - **A second column on a phone:** the table is at most 26rem wide, and at 320 pixels the Russian energy already stands on two lines in one column. Look at it there first.
+  - **The vitamins and the minerals are a table of their own,** inside `<details>`, with a head row of its own. A second column goes into both.
+  - **New site texts:** the heading of the second column, and the first sentence of the notice, which the plan changes to "An estimate". Each needs its row on the build script's page, or the docs checker's tests fail.
+  - **Print:** `.estimate` is in the list that the `@media print` part hides. If the owner keeps the estimate on paper, a recipe at other servings must print its whole-recipe figures as it shows them. If not, WS 5's check of the print has nothing of the estimate to look at.
+  - **Sentences that stop being true in WS 5,** each saying that the estimate is for one serving only or does not follow the servings:
+    - "not built yet" in the opening of `docs/components/nutrients.md`, and the item under "Not built yet" in `docs/architecture.md`;
+    - "A recipe page shows it for one serving" in the README's "What is decided";
+    - "They stay the same when you set other servings" in section 9 of `docs/guides/use-the-site.md`, and step 4 of section 9 of the preview guide;
+    - "and neither does the estimate" under "What the script scales from" on the build script's page, and the sentence on the estimate in `docs/components/shopping-list.md`;
+    - the pitfall on "for one serving" in `docs/components/nutrients.md` stays true: the column for one serving never changes.
+  - **The six measures of WS 2 are still the owner's to weigh.** A weight changes the estimates and the lists of what is not counted, and no test names either for a recipe of the repository.
+  - **A recipe may have no estimate.** `test_the_repository_builds` takes the recipes that have one from the built pages. Do not ask every recipe for one.
+- **Follow-ups:** none. Whether a printed recipe keeps its estimate is the owner's to answer in the pull request.

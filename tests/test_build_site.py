@@ -23,7 +23,7 @@ from unittest import mock
 from urllib.parse import urljoin, urlsplit
 
 from support import ROOT, Tree
-from test_recipe_check import FILES, INGREDIENTS, PHOTO, RECIPE, TABLES, chosen, figured, grouped
+from test_recipe_check import FILES, INGREDIENTS, MILK, PHOTO, RECIPE, TABLES, chosen, figured, grouped
 
 import build_site
 import recipe_check
@@ -94,6 +94,26 @@ def floured(site: Tree) -> None:
     """Give the small collection's flour its figures, from the second food table."""
     name = 'name = { sv = "vetemjöl", en = "wheat flour" }\n'
     site.replace(INGREDIENTS, name, name + FLOUR)
+
+
+def estimate(page: str) -> str | None:
+    """The estimate of a recipe's energy and nutrients on its page, as it stands, or None where the page has none."""
+    found = re.findall(r'<section class="estimate".*?</section>', page, re.S)
+    if len(found) > 1:
+        raise AssertionError(f"{len(found)} estimates on one page")
+    return found[0] if found else None
+
+
+def estimated(page: str) -> dict[str, str]:
+    """Each figure of a recipe page's estimate by its name, as the page writes it for one serving."""
+    rows = re.findall(r'<tr[^>]*><th scope="row">([^<]*)</th>\s*<td>([^<]*)</td></tr>', estimate(page) or "")
+    return {html.unescape(name): html.unescape(value).replace("\u00a0", " ") for name, value in rows}
+
+
+def said_under(page: str) -> str:
+    """The words under a recipe page's estimate: what it is, what it leaves out, and the link to how it is worked out."""
+    found = re.search(r'<div class="estimate-notice">.*?</div>', estimate(page) or "", re.S)
+    return Page(found.group(0)).text if found else ""
 
 
 def servings_notices(page: str) -> list[tuple[bool, str]]:
@@ -706,9 +726,8 @@ class BuildSiteTest(unittest.TestCase):
             self.assertEqual(index.link(**{"class": "nutrition-link"})["href"], NUTRITION)
             self.assertIn(title, index.text)
             self.assertEqual([attrs["data-card"] for attrs in index.all("data-card")], ["pannkakor"])
-        # No other page has that link: the page is found from an index.
-        self.assertEqual([attrs for attrs in Page(site.page("en/pannkakor/index.html")).all("class")
-                          if attrs["class"] == "nutrition-link"], [])
+        # A recipe page with no estimate does not lead to the page: it is found from an index.
+        self.assertNotIn(NUTRITION, [address.rsplit("/", 1)[-1] for _, address, _ in Page(site.page("en/pannkakor/index.html")).links])
 
     def test_the_figures_page_has_an_entry_for_every_ingredient(self):
         site = self.site
@@ -914,6 +933,269 @@ class BuildSiteTest(unittest.TestCase):
         # And the repository's own file has every one of them, in every site language: the build stops on a gap.
         texts = tomllib.loads((ROOT / TEXTS).read_text(encoding="utf-8"))
         self.assertEqual(sorted(texts), sorted(build_site.TEXT_KEYS))
+
+    # The estimate of a recipe ---------------------------------------------------
+    def test_a_recipe_page_shows_the_estimate_for_one_serving(self):
+        # ADR 0018. The pancakes for four, with three eggs in them:
+        #   wheat flour  2.5 dl   no figures in this catalogue          not counted
+        #   milk         6 dl     6 × 103 g                             = 618 g
+        #   salt         a pinch  no quantity                           not counted
+        #   eggs         3 pcs    3 × 63 g, of which 88 % is eaten      = 166.32 g
+        # Each figure is 6.18 × the milk's for 100 g + 1.6632 × the egg's, divided by the four servings:
+        #   energy        (6.18 × 264 + 1.6632 × 620) / 4 = 2662.704 / 4 = 665.676    666 kJ
+        #                 (6.18 × 63  + 1.6632 × 149) / 4 = 637.1568 / 4 = 159.2892   159 kcal
+        #   fat           (6.18 × 3.5 + 1.6632 × 10.7) / 4 = 39.42624 / 4 = 9.85656   9.9 g
+        #   saturated fat (6.18 × 2.3 + 1.6632 × 3) / 4 = 19.2036 / 4 = 4.8009        4.8 g
+        #   carbohydrate  (6.18 × 4.5 + 1.6632 × 0.3) / 4 = 28.30896 / 4 = 7.07724    7.1 g
+        #   sugars        the same                                                    7.1 g
+        #   fibre         0                                                           0 g
+        #   protein       (6.18 × 3.4 + 1.6632 × 13) / 4 = 42.6336 / 4 = 10.6584      11 g
+        #   salt          (6.18 × 0.1 + 1.6632 × 0.4) / 4 = 1.28328 / 4 = 0.32082     0.3 g
+        #   vitamin A     (6.18 × 31 + 1.6632 × 175) / 4 = 482.64 / 4 = 120.66        121 µg RAE
+        #   vitamin D     (1.6632 × 2.5) / 4 = 4.158 / 4 = 1.0395                     1 µg
+        #   vitamin B12   (6.18 × 0.4 + 1.6632 × 1.3) / 4 = 4.63416 / 4 = 1.15854     1.2 µg
+        #   vitamin C     0                                                           0 mg
+        #   folate        (6.18 × 5 + 1.6632 × 68) / 4 = 143.9976 / 4 = 35.9994       36 µg
+        #   calcium       (6.18 × 115 + 1.6632 × 55) / 4 = 802.176 / 4 = 200.544      201 mg
+        #   iron          (1.6632 × 2) / 4 = 3.3264 / 4 = 0.8316                      0.8 mg
+        #   potassium     (6.18 × 157 + 1.6632 × 140) / 4 = 1203.108 / 4 = 300.777    301 mg
+        site = self.site
+        figured(site)
+        site.append(RECIPE, '\n[[ingredients]]\nid = "egg"\nquantity = 3\nunit = "pcs"\n')
+        self.built()
+        english = site.page("en/pannkakor/index.html")
+        self.assertEqual(estimated(english), {
+            "Energy": "666 kJ / 159 kcal", "Fat": "9.9 g", "of which saturates": "4.8 g", "Carbohydrate": "7.1 g",
+            "of which sugars": "7.1 g", "Fibre": "0 g", "Protein": "11 g", "Salt": "0.3 g",
+            "Vitamin A": "121 µg RAE", "Vitamin D": "1 µg", "Vitamin B12": "1.2 µg", "Vitamin C": "0 mg", "Folate": "36 µg",
+            "Calcium": "201 mg", "Iron": "0.8 mg", "Potassium": "301 mg"})
+        # In the order of a food label, and with the decimal mark of the language.
+        self.assertEqual(list(estimated(english))[:8], ["Energy", "Fat", "of which saturates", "Carbohydrate", "of which sugars",
+                                                        "Fibre", "Protein", "Salt"])
+        swedish = site.page("sv/pannkakor/index.html")
+        self.assertEqual(estimated(swedish), {
+            "Energi": "666 kJ / 159 kcal", "Fett": "9,9 g", "varav mättat fett": "4,8 g", "Kolhydrat": "7,1 g",
+            "varav sockerarter": "7,1 g", "Fiber": "0 g", "Protein": "11 g", "Salt": "0,3 g",
+            "Vitamin A": "121 µg RAE", "Vitamin D": "1 µg", "Vitamin B12": "1,2 µg", "Vitamin C": "0 mg", "Folat": "36 µg",
+            "Kalcium": "201 mg", "Järn": "0,8 mg", "Kalium": "301 mg"})
+        for language, heading, column, more in (("sv", "Näringsvärde", "Per portion", "Vitaminer och mineraler"),
+                                                ("en", "Energy and nutrients", "Per serving", "Vitamins and minerals")):
+            html = site.page(f"{language}/pannkakor/index.html")
+            section = estimate(html)
+            self.assertIn(f'<h2 id="estimate-heading">{heading}</h2>', section, language)
+            # The figures of a food label are a table, with what its column is for.
+            tables = re.findall(r"<table\b.*?</table>", section, re.S)
+            self.assertEqual([len(re.findall(r"<tr\b", table)) for table in tables], [1 + 8, 1 + 8], language)
+            for table in tables:
+                self.assertIn(f'<th scope="col">{column}</th>', table, language)
+            # The vitamins and the minerals stand under them, closed until a reader opens them.
+            closed, = re.findall(r"<details\b([^>]*)>(.*?)</details>", section, re.S)
+            self.assertNotIn("open", closed[0].split(), language)
+            self.assertIn(f"<summary>{more}</summary>", closed[1], language)
+            self.assertNotIn(tables[0], closed[1], language)
+            self.assertIn(tables[1], closed[1], language)
+            # A number keeps its unit beside it, and a part stands under its whole.
+            self.assertIn("<td>121\u00a0µg\u00a0RAE</td>", section, language)
+            self.assertEqual(len(re.findall(r'<tr class="figure-part">', section)), 2, language)
+            # The build writes every figure: nothing here is a script's to write.
+            self.assertEqual(Page(section).all("data-quantity"), [], language)
+            # The estimate stands after the recipe itself, and before its source.
+            self.assertLess(html.index('class="method"'), html.index('class="estimate"'), language)
+            self.assertLess(html.index('class="estimate"'), html.index('class="source"'), language)
+        # No amount of the recipe is shown in grams by it (ADR 0017).
+        self.assertIn("eggs 3 pcs", Page(english).text)
+        self.assertNotIn("618", english)
+        self.assertNotIn("166", english)
+
+    def test_the_estimate_says_what_it_is_and_what_it_leaves_out(self):
+        # ADR 0018: no figures of a recipe without the notice, which names what is not counted.
+        site = self.site
+        figured(site)
+        site.append(RECIPE, '\n[[ingredients]]\nid = "egg"\nquantity = 3\nunit = "pcs"\n')
+        self.built()
+        # The flour has no figures and the salt has no quantity: each is named, in the order of the recipe.
+        self.assertEqual(said_under(site.page("en/pannkakor/index.html")),
+                         "An estimate for one serving, worked out from the raw ingredients. Cooking changes some of the figures. "
+                         "Not counted: wheat flour, salt. This is not dietary advice. How the figures are worked out")
+        texts = tomllib.loads(site.read(TEXTS))
+        for language, names in (("sv", "vetemjöl, salt"), ("en", "wheat flour, salt")):
+            html = site.page(f"{language}/pannkakor/index.html")
+            said = said_under(html)
+            for key in ("estimate_notice", "estimate_no_advice", "estimate_how"):
+                self.assertIn(texts[key][language], said, f"{language}: {key}")
+            self.assertIn(texts["estimate_not_counted"][language].replace("{names}", names), said, language)
+            # The recipe has no optional line and no choice, so the notice has no sentence for them.
+            self.assertNotIn(texts["estimate_do_without"][language], said, language)
+            # The link leads to the page that says how the figures are worked out, where the food tables' credits are (ADR 0017).
+            page = Page(estimate(html))
+            self.assertEqual([address for _, address, _ in page.links], [f"../{NUTRITION}"], language)
+            self.assertEqual(page.link(href=f"../{NUTRITION}")["class"], "estimate-how", language)
+        self.assertEqual(len({texts["estimate_notice"][language] for language in LANGUAGES}), len(LANGUAGES))
+        self.assertEqual(build_site.broken_links(site.out, ADDRESS), [])
+        # An ingredient is named once, however many of its lines are left out.
+        site.append(RECIPE, '\n[[ingredients]]\nid = "salt"\n')
+        self.built()
+        self.assertIn("Not counted: wheat flour, salt. This", said_under(site.page("en/pannkakor/index.html")))
+
+    def test_a_text_of_the_estimate_is_escaped(self):
+        site = self.site
+        figured(site)
+        site.replace(INGREDIENTS, 'name = { sv = "salt", en = "salt" }', 'name = { sv = "salt", en = "salt <b>&</b>" }')
+        site.replace(TEXTS, 'en = "How the figures are worked out"', 'en = "How <i>the</i> figures \\" onclick=\\"alert(1)"')
+        site.replace(TEXTS, 'en = "Not counted: {names}."', 'en = "Not <u>counted</u>: {names}."')
+        self.built()
+        section = estimate(site.page("en/pannkakor/index.html"))
+        self.assertIn("Not &lt;u&gt;counted&lt;/u&gt;: wheat flour, salt &lt;b&gt;&amp;&lt;/b&gt;.", section)
+        self.assertIn("How &lt;i&gt;the&lt;/i&gt; figures &quot; onclick=&quot;alert(1)", section)
+        for markup in ("<b>", "<i>", "<u>", 'onclick="'):
+            self.assertNotIn(markup, section)
+
+    def test_a_line_that_nothing_weighs_is_left_out_of_the_estimate_and_named(self):
+        # ADR 0018: a quantity that is no mass needs the ingredient's weight for its measure (ADR 0017).
+        site = self.site
+        figured(site)
+        floured(site)
+        # The flour has figures now, and no weight of a decilitre. The milk has that weight, and none of a piece.
+        site.append(RECIPE, '\n[[ingredients]]\nid = "milk"\nquantity = 2\nunit = "pcs"\n')
+        self.built()
+        html = site.page("en/pannkakor/index.html")
+        # The six decilitres of milk alone: 6 × 103 g = 618 g, so (6.18 × 264) / 4 = 407.88 kJ and (6.18 × 63) / 4 = 97.335 kcal.
+        self.assertEqual(estimated(html)["Energy"], "408 kJ / 97 kcal")
+        # (6.18 × 3.4) / 4 = 5.253 g of protein.
+        self.assertEqual(estimated(html)["Protein"], "5.3 g")
+        # The milk is named for its line by the piece, the last of the recipe, though its other line is counted.
+        self.assertIn("Not counted: wheat flour, salt, milk.", said_under(html))
+
+    def test_a_line_by_weight_and_a_staple_are_counted(self):
+        # ADR 0018: a quantity that is a mass is counted as it is written, and a staple is counted as any other ingredient.
+        site = self.site
+        figured(site)
+        floured(site)
+        site.replace(RECIPE, 'id = "wheat-flour"\nquantity = 2.5\nunit = "dl"', 'id = "wheat-flour"\nquantity = 120\nunit = "g"')
+        site.replace(RECIPE, 'id = "milk"\nquantity = 6\nunit = "dl"', 'id = "milk"\nquantity = 50\nunit = "ml"')
+        site.replace(INGREDIENTS, '[milk]\nsection = "dairy"\n', '[milk]\nsection = "dairy"\nstaple = true\n')
+        self.built()
+        html = site.page("en/pannkakor/index.html")
+        # The flour is 120 g, with no weight of a measure. The milk is 50 ml: half a decilitre of 103 g is 51.5 g,
+        # by the unit's factor.
+        #   energy        (1.2 × 1523 + 0.515 × 264) / 4 = 1963.56 / 4 = 490.89     491 kJ
+        #                 (1.2 × 364 + 0.515 × 63) / 4 = 469.245 / 4 = 117.31125    117 kcal
+        #   fat           (1.2 × 1 + 0.515 × 3.5) / 4 = 3.0025 / 4 = 0.750625       0.8 g
+        #   carbohydrate  (1.2 × 76.3 + 0.515 × 4.5) / 4 = 93.8775 / 4 = 23.469375  23 g
+        #   protein       (1.2 × 10.3 + 0.515 × 3.4) / 4 = 14.111 / 4 = 3.52775     3.5 g
+        #   iron          (1.2 × 1.17 + 0) / 4 = 1.404 / 4 = 0.351                  0.4 mg
+        found = estimated(html)
+        self.assertEqual({name: found[name] for name in ("Energy", "Fat", "Carbohydrate", "Protein", "Iron")},
+                         {"Energy": "491 kJ / 117 kcal", "Fat": "0.8 g", "Carbohydrate": "23 g", "Protein": "3.5 g", "Iron": "0.4 mg"})
+        self.assertIn("Not counted: salt.", said_under(html))
+        # The figures are for the recipe's own servings: half as many servings hold twice as much each.
+        site.replace(RECIPE, "servings = 4", "servings = 2")
+        self.built()
+        # 1963.56 / 2 = 981.78 kJ, and 469.245 / 2 = 234.6225 kcal.
+        self.assertEqual(estimated(site.page("en/pannkakor/index.html"))["Energy"], "982 kJ / 235 kcal")
+
+    def test_what_a_cook_may_do_without_is_left_out_of_the_estimate(self):
+        # ADR 0018: an optional line and the alternatives of a choice are not counted, as the shopping list
+        # leaves them off (ADR 0016). The notice says so in one sentence, and names none of them.
+        site = self.site
+        figured(site)
+        floured(site)
+        chosen(site)
+        site.replace(RECIPE, 'quantity = 2.5\nunit = "dl"', 'quantity = 120\nunit = "g"')
+        self.built()
+        texts = tomllib.loads(site.read(TEXTS))
+        self.assertNotEqual(texts["estimate_do_without"]["sv"], texts["estimate_do_without"]["en"])
+        for language in LANGUAGES:
+            html = site.page(f"{language}/pannkakor/index.html")
+            # The flour alone, in the group every cook needs: (1.2 × 1523) / 4 = 456.9 kJ and (1.2 × 364) / 4 = 109.2 kcal.
+            # The milk is one alternative of the choice, and has figures and a weight: it is not counted.
+            self.assertEqual(list(estimated(html).values())[0], "457 kJ / 109 kcal", language)
+            said = said_under(html)
+            self.assertIn(texts["estimate_do_without"][language], said, language)
+            # The salt is optional and in the other alternative. Nothing is named, so the notice has no list.
+            self.assertNotIn(texts["estimate_not_counted"][language].split("{names}")[0].strip(), said, language)
+            self.assertEqual(said, " ".join(texts[key][language] for key in
+                                            ("estimate_notice", "estimate_do_without", "estimate_no_advice", "estimate_how")), language)
+        # An optional line outside any choice is left out too.
+        other = Site()
+        self.addCleanup(other.close)
+        figured(other)
+        other.replace(RECIPE, 'id = "milk"', 'id = "milk"\noptional = true')
+        other.append(RECIPE, '\n[[ingredients]]\nid = "egg"\nquantity = 3\nunit = "pcs"\n')
+        code, output = other.build()
+        self.assertEqual(code, 0, output)
+        html = other.page("en/pannkakor/index.html")
+        # The three eggs alone: (1.6632 × 620) / 4 = 257.796 kJ and (1.6632 × 149) / 4 = 61.9542 kcal.
+        self.assertEqual(estimated(html)["Energy"], "258 kJ / 62 kcal")
+        self.assertEqual(said_under(html), "An estimate for one serving, worked out from the raw ingredients. Cooking changes some of the "
+                                       "figures. Not counted: wheat flour, salt. " + texts["estimate_do_without"]["en"]
+                                       + " This is not dietary advice. How the figures are worked out")
+
+    def test_a_recipe_with_no_counted_line_shows_no_figures(self):
+        # ADR 0018. A catalogue with no figures, and one whose only figures are of a line a cook may do without.
+        plain = self.built()
+        choice = Site()
+        self.addCleanup(choice.close)
+        figured(choice)
+        chosen(choice)
+        code, output = choice.build()
+        self.assertEqual(code, 0, output)
+        texts = tomllib.loads(plain.read(TEXTS))
+        for site in (plain, choice):
+            for language in LANGUAGES:
+                html = site.page(f"{language}/pannkakor/index.html")
+                self.assertIsNone(estimate(html), language)
+                # No heading, no notice and no link without the figures.
+                for key in ("estimate_title", "estimate_notice", "estimate_no_advice", "estimate_how"):
+                    self.assertNotIn(texts[key][language], Page(html).text, f"{language}: {key}")
+                self.assertNotIn(NUTRITION, [address.rsplit("/", 1)[-1] for _, address, _ in Page(html).links], language)
+
+    def test_only_a_recipe_page_shows_an_estimate(self):
+        # ADR 0018: no figures of a recipe without the notice, and none in what a program reads.
+        site = self.site
+        figured(site)
+        site.append(RECIPE, '\n[[ingredients]]\nid = "egg"\nquantity = 3\nunit = "pcs"\n')
+        self.built()
+        self.assertIsNotNone(estimate(site.page("en/pannkakor/index.html")))
+        for rel in ("index.html", "en/index.html", "en/shopping-list.html", f"en/{NUTRITION}", NOT_FOUND, NOT_KEPT):
+            self.assertIsNone(estimate(site.page(rel)), rel)
+            self.assertNotIn("666", site.page(rel), rel)
+        self.assertNotIn("666", site.page("en/shopping-list.json"))
+        # The recipe data that a search engine reads holds no figure: the notice could not travel with it.
+        data = Page(site.page("en/pannkakor/index.html")).recipe_data()
+        self.assertNotIn("nutrition", data)
+        self.assertNotIn("666", json.dumps(data))
+
+    def test_the_figures_change_nothing_but_the_estimate(self):
+        # ADR 0017: a weight converts no amount. ADR 0018: the recipe data, the search and the shopping list use no figure.
+        site = self.built()
+        rels = [path.relative_to(site.out).as_posix() for path in site.out.rglob("*")
+                if path.is_file() and path.name not in (NUTRITION, WORKER)]
+        plain = {rel: (site.out / rel).read_bytes() for rel in rels}
+        self.assertIn("en/shopping-list.json", plain)
+        # The same ingredients, two of them with figures and one of those with a weight. A new ingredient
+        # would be a new entry of the data file.
+        name = 'name = { sv = "mjölk", en = "milk" }\n'
+        site.replace(INGREDIENTS, name, name + MILK)
+        floured(site)
+        self.built()
+        for rel in rels:
+            found = (site.out / rel).read_bytes()
+            if rel.endswith("/pannkakor/index.html"):
+                # The recipe page is as it was, but for the estimate.
+                section = estimate(found.decode("utf-8"))
+                self.assertIsNotNone(section, rel)
+                found = found.decode("utf-8").replace(section + "\n", "").encode("utf-8")
+            self.assertEqual(found, plain[rel], rel)
+
+    def test_a_measure_is_as_large_as_the_unit_of_its_name(self):
+        # A weight is of one decilitre or of one piece (RF-32), and a line's weight follows by its unit's factor.
+        units = tomllib.loads((ROOT / "catalogue/units.toml").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(measure for measure, _ in build_site.MEASURES.values()), sorted(recipe_check.WEIGHTS))
+        for dimension, (measure, size) in build_site.MEASURES.items():
+            self.assertEqual((units[measure]["dimension"], units[measure]["factor"]), (dimension, size), measure)
+        # Every dimension but mass needs one: a mass is counted as it is written.
+        self.assertEqual(sorted([*build_site.MEASURES, "mass"]), sorted(recipe_check.DIMENSIONS))
 
     # The data file ----------------------------------------------------------
     def test_the_data_file_holds_what_the_shopping_list_adds_up(self):
@@ -1405,6 +1687,34 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual(catalogue["onion"]["per_100g"]["iron"], 0.2)
         self.assertIn("0,2 мг", Page(entries((tree.root / "ru" / NUTRITION).read_text(encoding="utf-8"))["onion"]).text)
         self.assertIn("0.2 mg", Page(entries((tree.root / "en" / NUTRITION).read_text(encoding="utf-8"))["onion"]).text)
+        # No estimate stands without its notice (ADR 0018): what it is, that it is no dietary advice, and the
+        # link to how it is worked out, where the food tables' credits are. A recipe with no line that can be
+        # counted has no estimate, and may be published so: the same recipes have one in every language.
+        texts = tomllib.loads((ROOT / TEXTS).read_text(encoding="utf-8"))
+        for key in ("estimate_notice", "estimate_no_advice", "estimate_how", "estimate_do_without"):
+            self.assertEqual(len(set(texts[key].values())), len(languages), key)
+        with_estimate = {language: [slug for slug in slugs
+                                    if estimate((tree.root / language / slug / "index.html").read_text(encoding="utf-8"))]
+                         for language in languages}
+        self.assertIn("pannkakor", with_estimate[languages[0]])
+        for language in languages:
+            self.assertEqual(with_estimate[language], with_estimate[languages[0]], language)
+            for slug in with_estimate[language]:
+                html = (tree.root / language / slug / "index.html").read_text(encoding="utf-8")
+                self.assertEqual(len(estimated(html)), len(recipe_check.FIGURES) - 1, f"{language}/{slug}")
+                said = said_under(html)
+                for key in ("estimate_notice", "estimate_no_advice", "estimate_how"):
+                    self.assertIn(texts[key][language], said, f"{language}/{slug}: {key}")
+                self.assertEqual([address for _, address, _ in Page(estimate(html)).links], [f"../{NUTRITION}"], f"{language}/{slug}")
+            # No other page shows figures of a recipe.
+            for rel in ("index.html", "shopping-list.html"):
+                self.assertIsNone(estimate((tree.root / language / rel).read_text(encoding="utf-8")), f"{language}/{rel}")
+        # The focaccia has a choice, and its notice says that a choice is not counted. It names no topping:
+        # garlic is in a topping only, and the dough's yeast has no weight of a teaspoon.
+        said = said_under((tree.root / "en/focaccia/index.html").read_text(encoding="utf-8"))
+        self.assertIn(texts["estimate_do_without"]["en"], said)
+        self.assertNotIn(catalogue["garlic-clove"]["name"]["en"], said)
+        self.assertNotIn(texts["estimate_do_without"]["en"], said_under((tree.root / "en/pannkakor/index.html").read_text(encoding="utf-8")))
         # RF-20 on the site's own catalogue: Russian shows dl as ml.
         self.assertIn("600 мл", Page((tree.root / "ru/pannkakor/index.html").read_text(encoding="utf-8")).text)
         self.assertIn("6 dl", Page((tree.root / "sv/pannkakor/index.html").read_text(encoding="utf-8")).text)
@@ -1475,6 +1785,46 @@ class RepositoryTest(unittest.TestCase):
                               capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(json.loads(proc.stdout), written)
+
+    def test_the_repositorys_figures_change_no_amount_and_nothing_a_program_reads(self):
+        # ADR 0017: no amount is converted. ADR 0018: the recipe data and the shopping list hold no figure.
+        # So the site built from a catalogue with no figures and no weights differs in its estimates only.
+        bare = Tree()
+        self.addCleanup(bare.close)
+        for name in ("site.toml", "catalogue", "recipes", "site"):
+            copy = shutil.copytree if (ROOT / name).is_dir() else shutil.copyfile
+            bare.root.mkdir(parents=True, exist_ok=True)
+            copy(ROOT / name, bare.path(name))
+        rel = "catalogue/ingredients.toml"
+        bare.write(rel, re.sub(r"^(?:food|per_100g|weights) = .*\n", "", bare.read(rel), flags=re.M))
+        stripped = tomllib.loads(bare.read(rel))
+        whole = tomllib.loads((ROOT / rel).read_text(encoding="utf-8"))
+        self.assertEqual(list(stripped), list(whole))
+        self.assertEqual([key for key, entry in stripped.items() if {"food", "per_100g", "weights"} & set(entry)], [])
+        self.assertTrue(any("per_100g" in entry for entry in whole.values()))
+        out = Tree()
+        self.addCleanup(out.close)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(build_site.main(["--root", str(ROOT), "--out", str(out.path("with"))]), 0)
+            self.assertEqual(build_site.main(["--root", str(bare.root), "--out", str(out.path("without"))]), 0)
+        languages = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))["languages"]
+        slugs = sorted(p.name for p in (ROOT / "recipes").iterdir())
+        estimates = 0
+        for language in languages:
+            for name in ("shopping-list.json", "shopping-list.html", "index.html"):
+                self.assertEqual(out.read(f"with/{language}/{name}"), out.read(f"without/{language}/{name}"), f"{language}/{name}")
+            for slug in slugs:
+                page = f"{language}/{slug}/index.html"
+                with_figures, without = out.read(f"with/{page}"), out.read(f"without/{page}")
+                self.assertEqual(Page(with_figures).recipe_data(), Page(without).recipe_data(), page)
+                # Every amount as before, and everything else on the page too: only the estimate is new.
+                self.assertEqual(scaled_from(with_figures), scaled_from(without), page)
+                self.assertIsNone(estimate(without), page)
+                # A recipe with no line that can be counted has no estimate, and its page is the same both ways.
+                section = estimate(with_figures)
+                self.assertEqual(with_figures.replace(section + "\n", "") if section else with_figures, without, page)
+                estimates += bool(section)
+        self.assertGreater(estimates, 0)
 
     def test_the_output_folder_is_ignored_and_is_what_pages_uploads(self):
         # ADR 0006: the output folder, .gitignore and the Pages workflow change together.

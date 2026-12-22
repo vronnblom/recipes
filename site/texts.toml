@@ -496,6 +496,68 @@ fi = "punnittu omassa keittiössä"
 en = "weighed in our kitchen"
 ru = "взвешено на нашей кухне"
 
+# The estimate on a recipe page: what one serving holds (ADR 0018). The
+# figures never stand without the notice: estimate_notice, estimate_no_advice
+# and the link estimate_how on every recipe, and the two texts between them
+# where a recipe leaves something out. They are short, because every recipe
+# page carries them: the page of the ingredients' figures says the same at
+# length, and the link leads to it.
+[estimate_title]
+sv = "Näringsvärde"
+fi = "Ravintoarvot"
+en = "Energy and nutrients"
+ru = "Пищевая ценность"
+
+# What stands above the column of figures.
+[estimate_per_serving]
+sv = "Per portion"
+fi = "Annosta kohti"
+en = "Per serving"
+ru = "На порцию"
+
+# What a reader opens to see the vitamins and the minerals.
+[estimate_more]
+sv = "Vitaminer och mineraler"
+fi = "Vitamiinit ja kivennäisaineet"
+en = "Vitamins and minerals"
+ru = "Витамины и минеральные вещества"
+
+[estimate_notice]
+sv = "En uppskattning för en portion, beräknad på ingredienserna före tillagning. Tillagningen ändrar en del av värdena."
+fi = "Arvio yhtä annosta kohti, laskettu kypsentämättömistä aineksista. Kypsennys muuttaa osaa arvoista."
+en = "An estimate for one serving, worked out from the raw ingredients. Cooking changes some of the figures."
+ru = "Оценка на одну порцию, рассчитанная по сырым продуктам. При приготовлении часть показателей меняется."
+
+# {names} is the names of the recipe's ingredients that the estimate leaves
+# out for lack of an amount, of figures or of a weight, with a comma between
+# them. They stand last, so that no word changes its form with them.
+[estimate_not_counted]
+sv = "Inte medräknat: {names}."
+fi = "Ei mukana laskelmassa: {names}."
+en = "Not counted: {names}."
+ru = "Не учтено: {names}."
+
+# Only on a recipe that has an optional ingredient or a choice. It may stand
+# with or without the sentence above, so it does not lean on it.
+[estimate_do_without]
+sv = "Det som kan uteslutas, eller som är ett av flera alternativ, är inte medräknat."
+fi = "Mukana eivät ole ainekset, jotka voi jättää pois tai jotka ovat yksi useista vaihtoehdoista."
+en = "Optional ingredients, and those you choose between, are not counted."
+ru = "То, что можно не класть или что выбирается из нескольких вариантов, не учитывается."
+
+[estimate_no_advice]
+sv = "Detta är inget kostråd."
+fi = "Tämä ei ole ravitsemusneuvontaa."
+en = "This is not dietary advice."
+ru = "Это не рекомендация по питанию."
+
+# The link to the page of the ingredients' figures.
+[estimate_how]
+sv = "Så räknas värdena ut"
+fi = "Näin arvot lasketaan"
+en = "How the figures are worked out"
+ru = "Как рассчитываются показатели"
+
 # The name of each figure (RF-30), as a food label names it. The two energies
 # share one name: a page shows them on one line. Saturated fat and sugars are
 # parts of the figure above them, and say so.
