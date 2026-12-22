@@ -14,10 +14,11 @@
 # the food table and the food's id there, and what a decilitre and a piece
 # of it weigh (ADR 0017). The figures are the food tables' own, not the
 # repository owner's: catalogue/food-tables.toml names each table and its
-# licence. A figure is as the table rounds it, and all of an entry's figures
-# come from one food. A weight is from that table or from the owner's
-# scale, never from memory, and serves the estimate of the nutrients only:
-# no amount of a recipe is converted by it.
+# licence. A figure is as the table rounds it, or worked out from that
+# food's other figures, and all of an entry's figures come from one food.
+# A weight is from that table or from the owner's scale, never from memory,
+# and serves the estimate of the nutrients only: no amount of a recipe is
+# converted by it.
 
 # Fruit and vegetables
 
@@ -29,7 +30,7 @@ per_100g = { energy_kj = 124, energy_kcal = 30, fat = 0, saturated_fat = 0, carb
 weights = { dl = { g = 55, from = "table" }, pcs = { g = 160, from = "table" } }
 
 # The food table weighs a small, a medium and a large potato. This is its
-# medium one, which a recipe means when it counts potatoes and names no size.
+# medium one, the size the recipes that count potatoes ask for.
 [potato]
 section = "produce"
 name = { sv = "potatis", fi = "perunat", en = "potatoes", ru = "картофель" }
