@@ -37,4 +37,7 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 
 - A replaced photo no longer makes your browser fetch every page it keeps again and reload the page you are reading ([offline](docs/components/offline.md#how-it-works), backlog item 008).
 - A photo on the first page you open is kept for use without a connection when it loads slowly too ([offline](docs/components/offline.md#how-it-works), backlog item 011).
+- The search box shows its whole label on a phone: the label stands above the box, no longer inside it, where it was cut short ([search](docs/components/search.md#pitfalls), backlog item 012).
+- A shared link whose list is empty, or whose recipes are all gone from the site, no longer asks you to give up your own list for it. The page says that the link carries no list ([shopping-list](docs/components/shopping-list.md#the-link), backlog item 010).
+- An ingredient a recipe needs is never shown as `0`, however far down you scale the recipe: the page and the shopping list show `0.01` at the least. The recipe check refuses a quantity too small to show (RF-15 and RF-21 in the [recipe format](docs/reference/recipe-format.md), backlog item 009).
 - A shared link that names `constructor` as a recipe no longer stops the shopping list from opening, then and at every later visit ([shopping-list](docs/components/shopping-list.md#pitfalls)).

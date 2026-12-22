@@ -33,6 +33,10 @@ It walks the folders under `recipes/` on the disk, so a file that git ignores co
 
 The id names the requirement the file breaks. Look it up in the [recipe format](../reference/recipe-format.md).
 
+### It says a quantity is too small
+
+A page shows a quantity with at most two decimals, so one under 0.005 would be shown as `0` (RF-15). Write the quantity in a smaller unit: 0.004 dl is 0.4 ml. When the message names a language, that language shows the unit as a larger one, and the quantity is too small there.
+
 ### It says an ingredient is not in the catalogue
 
 A recipe names an ingredient by its id, and the id has to be in `catalogue/ingredients.toml` (RF-14). Look for the ingredient there under another id first: yellow onion is `onion`. If it is not there, add it, with its name in every site language and its store section.
@@ -159,6 +163,10 @@ The list is made in the browser, so it needs scripts. It is kept in the browser,
 ### A link says its list can't be read
 
 The link was changed or cut short on the way, or it was made by a newer version of the site than the one your browser has. Ask for the link again, and reload the page first. The list you already had is untouched. [The link](../components/shopping-list.md#the-link) says what a link holds.
+
+### A link says it carries no shopping list
+
+The link names no recipe that is on the site: every recipe on its list has been taken off the site, or the list was empty when the link was made. The list you already had is untouched. Ask for a new link.
 
 ### A shared list lacks a recipe or a tick
 

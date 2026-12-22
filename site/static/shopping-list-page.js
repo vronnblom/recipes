@@ -37,6 +37,7 @@
 
   var page = document.querySelector("[data-list]");
   var data = null; // The data file, once the list's page has fetched it.
+  var waiting = null; // A list from a link, until the data file says which of its recipes the site has.
   var linked = null; // A list from a link, while the reader decides about it.
   var focusNext = null; // The control to focus after the list is drawn again.
 
@@ -212,15 +213,22 @@
     drawPicks();
   }
 
-  // A link that carries a list (ADR 0008). It becomes the reader's list at
-  // once when they have none. When they have one, they choose: opening a
-  // link must not lose a list.
+  // A link that carries a list (ADR 0008). It becomes the reader's list when
+  // they have none, or the same one. When they have another, they choose:
+  // opening a link must not lose a list. A link that names no recipe the
+  // site has changes nothing.
+  // The other languages' pages get the link too while it is undecided, so
+  // that choosing a language first does not lose the list.
+  function carry(fragment) {
+    each("a[data-language]", function (link) {
+      link.hash = fragment;
+    });
+  }
+
   function forgetLink() {
     linked = null;
     notice("link", false);
-    each("a[data-language]", function (link) {
-      link.hash = "";
-    });
+    carry("");
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
   }
 
@@ -229,22 +237,36 @@
     if (!found) {
       return;
     }
+    // A link read while another is undecided takes its place.
+    linked = null;
+    notice("link", false);
+    notice("empty", false);
     notice("unreadable", Boolean(found.error));
-    if (found.error) {
+    waiting = found.error ? null : found.state;
+    carry(waiting ? window.location.hash : "");
+    answerLink();
+  }
+
+  // Whether the link holds a recipe the site still has is known only from
+  // the data file, so the link waits for it. list.linkAnswer() decides.
+  function answerLink() {
+    if (!waiting || !data) {
       return;
     }
-    if (list.isEmpty(state) || list.same(state, found.state)) {
-      store(found.state);
+    var found = waiting;
+    var answer = list.linkAnswer(data, state, found);
+    waiting = null;
+    if (answer === "empty") {
+      // Like a link that can't be read: the reader's list stays, and so does the address.
+      notice("empty", true);
+      carry("");
+    } else if (answer === "take") {
+      store(found);
       forgetLink();
-      return;
+    } else {
+      linked = found;
+      notice("link", true);
     }
-    linked = found.state;
-    notice("link", true);
-    // The other languages' pages get the link too, so that choosing a
-    // language before choosing a list does not lose the list.
-    each("a[data-language]", function (link) {
-      link.hash = window.location.hash;
-    });
   }
 
   function copy(text) {
@@ -389,6 +411,7 @@
       return response.json();
     }).then(function (loaded) {
       data = loaded;
+      answerLink(); // Before the list is drawn, because the link's list can become the reader's.
       draw();
     }, function () {
       // No connection, or no data file. A mistake in draw() is not caught here.

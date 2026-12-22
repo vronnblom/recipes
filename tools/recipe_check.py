@@ -19,6 +19,7 @@ import re
 import sys
 import tomllib
 from dataclasses import dataclass, field
+from fractions import Fraction
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -108,6 +109,37 @@ def is_number(value: object, whole: bool = False) -> bool:
         return math.isfinite(value) and value > 0
     except OverflowError:  # a whole number too large for any page to show
         return False
+
+
+# How a page writes a quantity. The build script shows a quantity with these,
+# and the check refuses one they would show as 0, so the rounding stands once.
+def hundredths(value: float) -> int:
+    """A quantity in hundredths, rounded as a page rounds it: an exact tie goes up (RF-21)."""
+    return math.floor(Fraction(value) * 100 + Fraction(1, 2))
+
+
+def number(value: float, mark: str) -> str:
+    """A quantity as a page shows it: at most two decimals, no trailing zeros (RF-21).
+
+    number() in site/static/shopping-list.js writes the same, and a recipe
+    page shows both. So an exact tie goes up, 0.625 to 0.63, where Python's
+    own rounding would write 0.62. An amount above zero is never written as
+    0: a recipe scaled far down still needs a little of it, so it is written
+    as the smallest amount two decimals hold. tests/numbers.json holds the
+    two functions together.
+    """
+    shown = hundredths(value)
+    if value > 0 and not shown:
+        shown = 1
+    return f"{shown // 100}.{shown % 100:02d}".rstrip("0").rstrip(".").replace(".", mark)
+
+
+def shown_as(units: dict, quantity: float, unit: str, language: str) -> tuple[float, str]:
+    """The quantity in the unit the language shows it in, and that unit's id (RF-20)."""
+    other = units[unit].get("show_as", {}).get(language)
+    if not other:
+        return quantity, unit
+    return quantity * units[unit]["factor"] / units[other]["factor"], other
 
 
 def is_link(value: str) -> bool:
@@ -407,6 +439,32 @@ class Checker:
                 self.texts(f, line, f"{what}: heading", group["heading"])
         return found
 
+    def large_enough(self, f: TomlFile, line: int, what: str, quantity: float, unit: str) -> None:
+        """A quantity must not be shown as 0, in its own unit or in one a language shows it in (RF-15)."""
+        if not hundredths(quantity):
+            self.error(f.rel, line, f"{what}: quantity {quantity} {unit} is too small: a page would show it as 0 (RF-15)")
+            return
+        for language in self.c.languages:
+            other = self.shows(unit, language)
+            if not other:
+                continue
+            shown = shown_as(self.c.units, quantity, unit, language)[0]
+            # A quantity too large for a number is not too small, and has no hundredths.
+            if math.isfinite(shown) and not hundredths(shown):
+                self.error(f.rel, line, f"{what}: quantity {quantity} {unit} is too small: "
+                                        f"a page in '{language}' would show it as 0 {other} (RF-15)")
+
+    def shows(self, unit: str, language: str) -> str | None:
+        """The other unit a language shows this one in, where the catalogue gives the two their sizes.
+
+        A fault in the catalogue has its own message (RF-6, RF-7), and no quantity is judged by it.
+        """
+        show_as = self.c.units[unit].get("show_as")
+        other = show_as.get(language) if isinstance(show_as, dict) else None
+        if not known(other, self.c.units) or other == unit:
+            return None
+        return other if is_number(self.c.units[unit].get("factor")) and is_number(self.c.units[other].get("factor")) else None
+
     def ingredients(self, f: TomlFile, groups: dict[str, int]) -> None:
         items = f.data.get("ingredients")
         if not isinstance(items, list) or not items:
@@ -435,6 +493,8 @@ class Checker:
                 self.error(f.rel, line, f"{what}: quantity must be a number above zero (RF-15)")
             if "unit" in item and not known(item["unit"], self.c.units):
                 self.error(f.rel, line, f"{what}: unit '{item['unit']}' is not in {CATALOGUE}/units.toml (RF-15)")
+            elif "unit" in item and is_number(item.get("quantity")):
+                self.large_enough(f, line, what, item["quantity"], item["unit"])
             if "note" in item:
                 self.texts(f, line, f"{what}: note", item["note"])
             group = item.get("group")

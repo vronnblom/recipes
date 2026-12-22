@@ -35,7 +35,8 @@ The list's page fetches the data file each time it opens. Once a page of the lan
 - **Quantities add up within a dimension,** by the units' factors: 2.5 dl and 1 tbsp are 265 ml.
 - **They are never converted between two dimensions** (RF-20). Butter written as 2 tbsp in one recipe and 50 g in another is shown as `2 tbsp + 50 g`.
 - **A sum is shown in the unit the recipes wrote it in.** When they wrote it in two, it is shown in the larger: `2.65 dl`. Where the language shows that unit as another, it is converted, as on a recipe page (RF-20).
-- **A number is written as on a recipe page** (RF-21), by `number()` in the script and in `tools/build_site.py`. The two must write the same text, because a recipe page shows both. `tests/numbers.json` is one table of numbers and their texts, and the tests of each read it.
+- **A number is written as on a recipe page** (RF-21), by `number()` in the script and in `tools/recipe_check.py`, which the build script uses. The two must write the same text, because a recipe page shows both. `tests/numbers.json` is one table of numbers and their texts, and the tests of each read it.
+- **An amount above zero is never written as `0`.** A recipe scaled far down still needs a little of each ingredient, so a sum under 0.005 is written as `0.01`, the smallest amount two decimals hold (RF-21).
 - **A count is rounded up to whole pieces.** Three eggs for four servings are five eggs for six.
 - **An ingredient with no quantity shows its name alone** (RF-15).
 - **A line shows the name first, then the amount** (RF-18). It shows no note and no group: a note such as "for frying" and a group such as a crust belong to one recipe, and the line is the sum of several.
@@ -61,6 +62,7 @@ A recipe page has a control for the servings, the stepper, beside the button tha
 - **A count is not rounded up,** as it is on the list. Three eggs for four are `1.5` for two: half an egg matters to a cook.
 - **An amount keeps its unit.** Three times 4 tsp is `12 tsp`, not `4 tbsp`.
 - **For the recipe's own servings** the amount is what the build wrote.
+- **An amount scaled far down is `0.01`, never `0`.** 0.1 tsp for 24 servings is `0.01 tsp` for one.
 
 ## The stored list
 
@@ -107,12 +109,17 @@ A key with nothing to hold is left out. The list is in the fragment because a br
 - **A link cut between two entries reads as a shorter list.** The format has no length and no checksum, so `fromFragment()` can't tell that an entry is missing.
 - **A cut inside an entry can leave another entry.** `artsoppa.12` cut to `artsoppa.1` is the soup for one, and `t=egg` cut to `t=eg` ticks an id that no ingredient has, which the page then drops.
 
-What opening a link does depends on the reader's own list:
+A link with no recipe reads as an empty list: `#list=1` alone is one. Whether a recipe is still on the site is not `fromFragment()`'s to say, because only the data file knows.
 
-- **They have none, or the same one:** the link's list becomes theirs.
-- **They have another:** the page asks. They use the list from the link, or keep their own. Until they choose, the language switcher carries the link, so that choosing a language first does not lose it.
+`linkAnswer()` decides what opening a link does, once the data file has loaded. It tidies both lists first, so a recipe the site no longer has decides nothing:
 
-Then the page takes the list out of its address. A link gives a copy: the two lists do not stay in step.
+- **The link names no recipe the site has:** it holds no list. The page says so and asks nothing, and the reader's own list stays, whether or not they have one. That is an empty list, and a list whose recipes are all gone.
+- **The reader has no list, or the same one:** the link's list becomes theirs.
+- **The reader has another:** the page asks. They use the list from the link, or keep their own.
+
+Until a link is answered and the reader has chosen, the language switcher carries it, so that choosing a language first does not lose it.
+
+Once a list is taken or kept, the page takes the link's list out of its address. A link gives a copy: the two lists do not stay in step. A link that holds no list, or that can't be read, stays in the address, and its notice shows again after a reload.
 
 ## The list as text
 
@@ -162,11 +169,12 @@ node --test tests/js/*.test.js
 - **No test runs `shopping-list-page.js`.** Check the list in a browser when you change it, a template or the stylesheet: [Preview the site](../guides/preview-the-site.md#5-check-the-shopping-list).
 - **The script and a template name the same attributes.** The script finds its parts by `data-` attributes, such as `data-pick` and `data-list-template`. Rename one in both places. A part the script can't find stops the script.
 - **A part that is `hidden` must stay out of sight.** The stylesheet has a rule for `[hidden]` that beats a class's `display`. Without it the buttons show before the script runs, and without scripts.
+- **A link is answered only once the data file has loaded.** `readLink()` in `shopping-list-page.js` runs before that, and can't know which recipes the site has. It keeps the link until `answerLink()` can ask `linkAnswer()`. Answered earlier, a link whose recipes are gone would ask a reader to give up their list for an empty one. When the data file can't be fetched, the link stays in the address and nothing is stored.
 - **Look a slug or an id up with `own()`,** never as `table[key]`. A link can name any slug of the right form, and `constructor` is one: every object answers to that name with a function. Read as a recipe, it stops the list's page each time it opens. A Node test holds a link that names it.
 - **The script makes two addresses the build can't check:** the data file's, which the page names in `data-list`, and a recipe's, which is its slug and a `/`. The [link check](build-script.md#links) reads only `href` and `src` in the built pages.
 - **Copying needs a page served over https, or from `localhost`.** Elsewhere the browser refuses, and the page shows the text to copy by hand.
 - **A new word on the list's page is a site text.** It needs the [three places](build-script.md#pitfalls) every site text needs, and its `$name` in `list.html`. The build fills `list.html` with every text whose key starts with `list_`. Never write a word in a script.
 - **The list is sorted by the browser's rules for the page's language,** not by letter code as the [index](build-script.md#pitfalls) is. So the two can order the same names differently.
 - **A sum in two units is rounded to two decimals of the larger.** 1 l and 1 tsp are shown as `1 l`, and the teaspoon is gone. That is close enough to shop by, and not to cook by.
-- **An amount scaled far down can be shown as `0`,** on the list and on a recipe page: 0.1 tsp for 24 servings is `0 tsp` for one. Two decimals hold nothing under 0.005 (RF-21). No recipe on the site gets there, and backlog item 009 is about it.
+- **`0.01` can stand for less.** Two decimals hold nothing under 0.005, and an amount scaled below that is written as `0.01`, on the list and on a recipe page (RF-21). The page then shows more than the recipe needs, and never nothing. Both `number()` functions write it, and `tests/numbers.json` holds the case for the two. No recipe on the site gets there at any servings a reader can set.
 - **Only the ingredients' amounts are scaled.** A step or a note is a text, so an amount in it stays that of the recipe's own servings. Backlog item 018 is about it.

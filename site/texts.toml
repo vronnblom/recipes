@@ -297,14 +297,21 @@ fi = "Linkin listaa ei voi lukea. Linkki voi olla katkennut tai tehty sivuston u
 en = "The list in this link can't be read. The link may be cut short, or made by a newer version of the site."
 ru = "Список из ссылки не удаётся прочитать. Возможно, ссылка обрезана или создана в более новой версии сайта."
 
+# A link that names no recipe the site has: an empty list, or recipes that are gone.
+[list_link_empty]
+sv = "Länken innehåller ingen inköpslista. Recepten i den kanske inte finns kvar på webbplatsen."
+fi = "Linkissä ei ole ostoslistaa. Sen reseptejä ei ehkä enää ole sivustolla."
+en = "This link carries no shopping list. Its recipes may no longer be on the site."
+ru = "В ссылке нет списка покупок. Возможно, её рецептов больше нет на сайте."
+
 [list_load_failed]
 sv = "Inköpslistan kunde inte laddas. Kontrollera anslutningen och ladda om sidan."
 fi = "Ostoslistaa ei voitu ladata. Tarkista yhteys ja lataa sivu uudelleen."
 en = "The shopping list could not be loaded. Check the connection and reload the page."
 ru = "Не удалось загрузить список покупок. Проверьте подключение и обновите страницу."
 
-# The search on an index. The one text is what a screen reader calls the box
-# and what the box shows while it is empty.
+# The search on an index. The one text is the label above the box, which is
+# also what a screen reader calls the box.
 [search_label]
 sv = "Sök på titel eller ingrediens"
 fi = "Hae nimellä tai ainesosalla"

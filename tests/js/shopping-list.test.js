@@ -183,9 +183,34 @@ test("a count is rounded up to whole pieces", () => {
   }
 });
 
+test("the sum for a recipe scaled far down is never 0", () => {
+  // 0.1 tsp for 24 servings is 0.004 tsp for one, which two decimals would write as 0.
+  // The list then shows the smallest amount a page can write (RF-21).
+  const feast = data();
+  feast.units.dl.show_as = "ml";
+  feast.recipes.soup = { title: "Soup for a feast", servings: 24, ingredients: [
+    { id: "butter", quantity: 0.1, unit: "tsp" },
+    { id: "flour", quantity: 0.1, unit: "g" },
+    { id: "milk", quantity: 0.1, unit: "dl" },
+  ] };
+  const one = list.addUp(feast, picked(["soup", 1]));
+  assert.equal(item(one, "butter").amount, "0.01 tsp");
+  assert.equal(item(one, "flour").amount, "0.01 g");
+  // In the unit the language shows, the same amount is large enough: 0.42 ml.
+  assert.equal(item(one, "milk").amount, "0.42 ml");
+  assert.equal(item(list.addUp(data({ decimal_mark: ",", recipes: feast.recipes }), picked(["soup", 1])), "butter").amount, "0,01 tsp");
+  for (let servings = 1; servings <= list.MAX_SERVINGS; servings += 1) {
+    for (const found of list.addUp(feast, picked(["soup", servings])).sections.flatMap((section) => section.items)) {
+      assert.doesNotMatch(found.amount, /^0 /, found.name + " for " + servings);
+    }
+  }
+});
+
 test("a number is written with at most two decimals and no trailing zero", () => {
-  // RF-21. tests/test_build_site.py holds the build script to the same table.
+  // RF-21. tests/test_build_site.py holds number() in tools/recipe_check.py, which the build writes by, to the same table.
   assert.ok(numbers.some(({ value }) => value === 0.625), "the table holds an exact tie");
+  assert.ok(numbers.some(({ value, text }) => value > 0 && value < 0.005 && text === "0.01"), "the table holds an amount too small for two decimals");
+  assert.ok(numbers.some(({ value, text }) => value === 0 && text === "0"), "the table holds zero");
   for (const { value, mark, text } of numbers) {
     assert.equal(list.number(value, mark), text, String(value));
   }
@@ -203,6 +228,16 @@ test("a scaled amount is written as the build writes an unscaled one", () => {
   // An exact tie goes up, also where a step of the sum has no exact form: 49 / 6 has none.
   assert.equal(list.scaled(1.25, 6, 3, "."), "0.63");
   assert.equal(list.scaled(0.75, 6, 49, "."), "6.13");
+});
+
+test("an amount scaled far down is never 0 on a recipe page", () => {
+  // 0.1 tsp for 24 servings, for one: the smallest amount a page can write, not 0 (RF-21).
+  assert.equal(list.scaled(0.1, 24, 1, "."), "0.01");
+  assert.equal(list.scaled(0.1, 24, 1, ","), "0,01");
+  assert.equal(list.scaled(0.1, 24, 2, "."), "0.01");
+  for (let servings = 1; servings <= list.MAX_SERVINGS; servings += 1) {
+    assert.notEqual(list.scaled(0.1, 99, servings, "."), "0", String(servings));
+  }
 });
 
 test("a count is not rounded up on a recipe page", () => {
@@ -379,6 +414,41 @@ test("two lists are the same whatever order their items were ticked in", () => {
   assert.equal(list.same(a, b), true);
   assert.equal(list.same(a, list.tick(a, "egg", false)), false);
   assert.equal(list.same(a, list.pick(a, "pancakes", 5)), false);
+});
+
+// What a page does with a link's list: "empty", "take" or "ask".
+function answer(fragment, state) {
+  return list.linkAnswer(data(), state, list.fromFragment(fragment).state);
+}
+
+test("a link that holds no list never replaces a reader's list, and asks nothing", () => {
+  const mine = list.tick(picked(["pancakes", 4]), "egg", true);
+  for (const state of [mine, list.empty()]) {
+    assert.equal(answer("#list=1", state), "empty");
+    // Ids alone are no list: nothing is bought without a recipe.
+    assert.equal(answer("#list=1&s=salt&t=egg", state), "empty");
+  }
+  // Nothing was decided on the reader's list itself.
+  assert.deepEqual(mine, list.tick(picked(["pancakes", 4]), "egg", true));
+});
+
+test("a link whose only recipe the site no longer has holds no list", () => {
+  for (const state of [picked(["pancakes", 4]), list.empty()]) {
+    assert.equal(answer("#list=1&r=borscht.4", state), "empty");
+    assert.equal(answer("#list=1&r=borscht.4,constructor.2&t=egg", state), "empty");
+  }
+});
+
+test("a link with one recipe the site still has is a list", () => {
+  // A reader with a list of their own chooses, and one without gets the link's.
+  assert.equal(answer("#list=1&r=borscht.4,soup.2", picked(["pancakes", 4])), "ask");
+  assert.equal(answer("#list=1&r=borscht.4,soup.2", list.empty()), "take");
+  // A reader whose own recipes are all gone has no list to lose.
+  assert.equal(answer("#list=1&r=soup.2", picked(["borscht", 4])), "take");
+  // The same list is no choice. What neither list holds any longer does not tell them apart.
+  assert.equal(answer("#list=1&r=soup.2", picked(["soup", 2])), "take");
+  assert.equal(answer("#list=1&r=borscht.4,soup.2&t=eg", picked(["soup", 2])), "take");
+  assert.equal(answer("#list=1&r=soup.3", picked(["soup", 2])), "ask");
 });
 
 // The list as text ---------------------------------------------------------------------

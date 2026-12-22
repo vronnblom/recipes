@@ -173,8 +173,9 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `list_clear`, `list_clear_confirm` | The button that empties the list, and what the browser asks first |
 | `list_link_found`, `list_link_use`, `list_link_keep` | What a reader with a list of their own sees on opening a shared link, and the two choices |
 | `list_link_unreadable` | A shared link that can't be read |
+| `list_link_empty` | A shared link that names no recipe the site has |
 | `list_load_failed` | The data file could not be fetched |
-| `search_label` | What a screen reader calls the search box on an index, and what the box shows while it is empty |
+| `search_label` | The label above the search box on an index, which is also what a screen reader calls the box |
 | `search_tags` | What a screen reader calls the buttons that filter by tag |
 | `search_shown` | The label before the number of recipes that a search shows. The number follows the label, as in a recipe's facts. |
 | `search_reset` | The button that ends a search and shows every recipe |
@@ -224,7 +225,7 @@ A template is filled by Python's `string.Template`: `$name` is a place the scrip
 
 ## Pitfalls
 
-- **`number()` stands here and in `site/static/shopping-list.js`,** and a recipe page shows both. An exact tie goes up in each (RF-21), where Python's own rounding goes to the even digit. Add a case to `tests/numbers.json`, which the tests of both read.
+- **`number()` stands in `tools/recipe_check.py` and in `site/static/shopping-list.js`,** and a recipe page shows both. An exact tie goes up in each, where Python's own rounding goes to the even digit, and an amount above zero is never written as `0` (RF-21). Add a case to `tests/numbers.json`, which the tests of both read. The build's own stands with the [recipe checker](recipe-checker.md#pitfalls), which judges a quantity by the same rounding.
 - **A link that starts with `/` works on a preview and breaks on the published site,** which is served under `/recipes/`. The build fails on one, and `test_every_link_resolves_under_the_base_path` resolves every link under that path.
 - **A page beside the recipes needs a dot in its name.** A slug is any lower-case word, so a page at `<language>/list/` would take the address of a recipe called `list`. A slug can't hold a dot, so `<language>/shopping-list.html` and `<language>/shopping-list.json` are safe.
 - **A new site text needs three places:** `site/texts.toml`, `TEXT_KEYS` in the script, and the table above. The build names the first two when they disagree, and the docs checker the third.

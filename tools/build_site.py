@@ -24,7 +24,6 @@ import hashlib
 import html
 import itertools
 import json
-import math
 import posixpath
 import re
 import shutil
@@ -32,7 +31,6 @@ import string
 import sys
 import tempfile
 import tomllib
-from fractions import Fraction
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -75,7 +73,8 @@ TEXT_KEYS: dict[str, tuple[str, ...]] = {
     "list_off": (), "list_off_hint": (), "list_put_on": (),
     "list_copy_link": (), "list_copy_text": (), "list_copied": (), "list_copy_manual": (),
     "list_clear": (), "list_clear_confirm": (),
-    "list_link_found": (), "list_link_use": (), "list_link_keep": (), "list_link_unreadable": (), "list_load_failed": (),
+    "list_link_found": (), "list_link_use": (), "list_link_keep": (), "list_link_unreadable": (), "list_link_empty": (),
+    "list_load_failed": (),
     "search_label": (), "search_tags": (), "search_shown": (), "search_reset": (), "search_none": (),
 }
 # The site texts the shopping list's page shows, which its template names as they are.
@@ -142,18 +141,7 @@ def link(target: str, folder: str) -> str:
     return rel + "/" if target.endswith("/") or not target else rel
 
 
-# Numbers ------------------------------------------------------------------------
-def number(value: float, mark: str) -> str:
-    """A quantity as a page shows it: at most two decimals, no trailing zeros (RF-21).
-
-    number() in site/static/shopping-list.js writes the same, and a recipe
-    page shows both. So an exact tie goes up, 0.625 to 0.63, where Python's
-    own rounding would write 0.62. tests/numbers.json holds the two together.
-    """
-    hundredths = math.floor(Fraction(value) * 100 + Fraction(1, 2))
-    return f"{hundredths // 100}.{hundredths % 100:02d}".rstrip("0").rstrip(".").replace(".", mark)
-
-
+# Times --------------------------------------------------------------------------
 def iso_duration(minutes: int) -> str:
     """A time as structured data writes it: 90 minutes is PT1H30M."""
     hours, rest = divmod(minutes, 60)
@@ -332,12 +320,9 @@ class Site:
         the unit the language shows it as (RF-20)."""
         if "quantity" not in item:
             return None
-        quantity, unit = item["quantity"], self.c.units[item["unit"]]
-        shown = unit.get("show_as", {}).get(language)
-        if shown:
-            quantity = quantity * unit["factor"] / self.c.units[shown]["factor"]
-            unit = self.c.units[shown]
-        return quantity, number(quantity, self.text("decimal_mark", language)), unit["label"][language]
+        # The recipe check judged the quantity by the same conversion and the same rounding (RF-15).
+        quantity, shown = recipe_check.shown_as(self.c.units, item["quantity"], item["unit"], language)
+        return quantity, recipe_check.number(quantity, self.text("decimal_mark", language)), self.c.units[shown]["label"][language]
 
     def ingredient(self, item: dict, language: str) -> Html:
         """One ingredient line: the name first, then the amount, then the note (RF-18).

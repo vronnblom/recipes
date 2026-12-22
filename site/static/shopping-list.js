@@ -127,10 +127,16 @@
 
   // Adding up ------------------------------------------------------------------
   // A quantity as a page shows it: at most two decimals, no trailing zeros
-  // (RF-21). number() in tools/build_site.py writes the same, and a recipe
-  // page shows both. tests/numbers.json holds the two together.
+  // (RF-21). number() in tools/recipe_check.py writes the same for the build,
+  // and a recipe page shows both. tests/numbers.json holds the two together.
   function number(value, mark) {
-    return value.toFixed(2).replace(/\.?0+$/, "").replace(".", mark);
+    var text = value.toFixed(2);
+    if (value > 0 && Number(text) === 0) {
+      // A recipe scaled far down still needs a little of this. A page never
+      // says 0 of it: it writes the smallest amount two decimals hold.
+      text = "0.01";
+    }
+    return text.replace(/\.?0+$/, "").replace(".", mark);
   }
 
   // A quantity on a recipe page, for other servings than the recipe's own.
@@ -385,6 +391,23 @@
     return toFragment(a) === toFragment(b);
   }
 
+  // What a page does with the list of a link, once the data file says which
+  // recipes the site has:
+  //     "empty"  the link names no recipe the site has: its list is empty,
+  //              as written or once tidied. It never replaces the reader's
+  //              list, and asks nothing.
+  //     "take"   the reader has no list, or the same one: the link's is theirs.
+  //     "ask"    the reader has another list, and chooses between the two.
+  // Both lists are tidied first, so a recipe that is gone decides nothing.
+  function linkAnswer(data, state, linked) {
+    var theirs = tidy(linked, data);
+    if (isEmpty(theirs)) {
+      return "empty";
+    }
+    var mine = tidy(state, data);
+    return isEmpty(mine) || same(mine, theirs) ? "take" : "ask";
+  }
+
   // The list as text ---------------------------------------------------------------
   function capital(name, language) {
     // A catalogue name is written in lower case. At the head of a line it gets a capital.
@@ -438,6 +461,7 @@
     toFragment: toFragment,
     fromFragment: fromFragment,
     same: same,
+    linkAnswer: linkAnswer,
     capital: capital,
     asText: asText,
   };
