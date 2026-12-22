@@ -1,6 +1,6 @@
 // The service worker of the recipe site. It keeps a copy of the site in the
 // browser, so that the recipes and the shopping list work without a
-// connection after the first visit (ADR 0008). tools/build_site.py writes
+// connection after the first visit (ADR 0008, ADR 0011). tools/build_site.py writes
 // this file at the top of the site and fills in the three values below: a
 // $$name is a place the build fills, as in a page template.
 //

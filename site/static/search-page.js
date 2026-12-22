@@ -6,7 +6,7 @@
 // filter. Every word on the page comes from the page itself. A reader's
 // search is only ever compared with the cards and written into the box as
 // text, never as markup, and it is kept in the address's fragment, which a
-// browser never sends to the server.
+// browser never sends to the server (ADR 0012).
 (function () {
   "use strict";
 

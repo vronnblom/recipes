@@ -1,6 +1,7 @@
 // Finding a recipe on an index, without the page: which recipes a search and
 // a choice of tags show, and how the choice is written in the address.
-// Nothing here touches the document, so Node can test all of it: tests/js/.
+// Nothing here touches the document, so Node can test all of it: tests/js/
+// (ADR 0012).
 // search-page.js is the part that shows the search and listens to it.
 //
 // The build writes what a recipe is found by into its card on the index: one

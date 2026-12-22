@@ -19,6 +19,7 @@ A recipe gets in through a Claude Code session: send a photo, typed text or a li
 | What works without a connection | Every page and the shopping list after the first visit, and a photo once it has been shown ([ADR 0011](docs/adr/0011-keep-every-page-offline-from-the-first-visit.md)) |
 | How the search works | In the browser, with nothing a reader types sent anywhere ([ADR 0012](docs/adr/0012-the-search-runs-in-the-browser-and-sends.md)) |
 | How a recipe gets in | Through the `add-recipe` skill and a pull request ([ADR 0009](docs/adr/0009-recipes-are-added-by-the-add-recipe-skill.md)) |
+| How a source's amount is written down | As the source's own metric figure, or in a unit of the same dimension; only US butter goes from a volume to grams ([ADR 0013](docs/adr/0013-only-us-butter-is-converted-from-volume-to.md)) |
 | What may be committed | Never the source material; a recipe from the web is rewritten and linked ([ADR 0010](docs/adr/0010-source-material-is-never-committed-web-recipes-are.md)) |
 
 ## Find your way
