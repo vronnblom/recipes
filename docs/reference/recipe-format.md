@@ -12,6 +12,9 @@ The other words are in the [glossary](../glossary.md).
 - **Fact:** a value with no language, such as a quantity. It is written once.
 - **Dimension:** what a unit measures: `volume`, `mass` or `count`.
 - **Original language:** the site language a recipe was first written in. The other languages are translations of it.
+- **Table:** on this page, a TOML table: a set of keys under one header, or between braces. A food composition table is always called a food table.
+- **Food table:** a published list of foods with the energy and the nutrients of each. An ingredient's figures come from one ([ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md)).
+- **Figure:** the energy, or the amount of one nutrient, in 100 g of a food.
 
 ## Files
 
@@ -20,12 +23,13 @@ site.toml                     the settings
 catalogue/sections.toml       the store sections, in the order of a shop
 catalogue/tags.toml           the tags
 catalogue/units.toml          the units
+catalogue/food-tables.toml    the food tables
 catalogue/ingredients.toml    the ingredient catalogue
 recipes/<slug>/recipe.toml    one recipe file
 recipes/<slug>/<photo>        the photos that recipe lists
 ```
 
-- **RF-17.** Each of these files except a photo MUST be valid TOML in UTF-8. It MUST NOT hold a key in a place where this page does not name one. The settings file and the four catalogue files MUST exist.
+- **RF-17.** Each of these files except a photo MUST be valid TOML in UTF-8. It MUST NOT hold a key in a place where this page does not name one. The settings file and the five catalogue files MUST exist.
 
 ## Settings
 
@@ -54,7 +58,8 @@ Each catalogue file holds one table per entry, under the entry's id.
 | `sections.toml` | `name`, a text | — |
 | `tags.toml` | `name`, a text | — |
 | `units.toml` | `dimension`, `factor`, and `label`, a text | `show_as` |
-| `ingredients.toml` | `name`, a text, and `section` | `staple` |
+| `food-tables.toml` | The fields under [Food tables](#food-tables) | `pieces` |
+| `ingredients.toml` | `name`, a text, and `section` | `staple`; `food` and `per_100g` ([Figures](#figures)); `weights` ([Weights](#weights)) |
 
 - **RF-4.** A store section and a tag MUST each have a `name`. The order of `sections.toml` is the order the shopping list shows the sections in.
 - **RF-5.** An ingredient MUST have a `name`, and a `section` that `sections.toml` defines. `staple` MUST be `true` or `false`. Without it the ingredient is not a staple.
@@ -77,6 +82,92 @@ The units a recipe may use. The docs checker fails on a unit in `catalogue/units
 | `g` | mass | gram |
 | `kg` | mass | kilogram |
 | `pcs` | count | pieces |
+
+### Food tables
+
+`food-tables.toml` holds one entry for each food table an ingredient may take its figures from, in the order they are tried: an ingredient takes its figures from the first one that has its food (ADR 0017). A food table's fields are facts: each is written once, as the food table writes it.
+
+| Key | Needed | Holds |
+|---|---|---|
+| `name` | yes | The food table's name |
+| `address` | yes | Its address on the web |
+| `licence` | yes | The name of the licence its figures are published under, such as `CC BY 4.0` |
+| `licence_address` | yes | The address of that licence's text |
+| `licence_read` | yes | The day the licence was read on the food table's own site |
+| `credit` | yes | The words the food table asks to be named by |
+| `edition` | yes | The edition the figures were taken from |
+| `pieces` | no | What the food table's weight of a piece is of: `eaten` or `whole` (RF-33) |
+
+- **RF-28.** A food table MUST have every key that is marked as needed above. `licence_read` MUST be a date, such as `2026-12-22`. Each other one MUST be a string that is not empty, and `address` and `licence_address` MUST each be one web address in the form of a `url` (RF-12). `pieces`, where it is set, MUST be `eaten` or `whole`. A food table MUST NOT be listed before its licence was read on its own site and found to allow copying its figures into a public repository. The checker can't check that, nor that `credit` holds what the food table asks for.
+
+The food tables. The docs checker fails on one in `catalogue/food-tables.toml` that this page does not name. Each one's licence, credit and edition are in that file.
+
+| Food table | Whose | The weights it gives |
+|---|---|---|
+| `matvaretabellen` | The Norwegian Food Safety Authority | Of a decilitre and of a piece, for most foods. Its piece is of what is eaten. |
+| `livsmedelsdatabasen` | The Swedish Food Agency, Livsmedelsverket | None |
+| `fooddata-central` | The US Department of Agriculture | For many foods, in US measures. What a piece is of is read for each food. |
+
+### Figures
+
+An ingredient MAY have figures: the energy and the nutrients of 100 g of its food, without what is not eaten of it, such as a shell or a skin. Whatever shows them, and whatever adds them up for a recipe, follows [ADR 0018](../adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md).
+
+- **RF-29.** An ingredient MUST have both `food` and `per_100g`, or neither. `food` MUST have a `table`, which MUST be the id of an entry in `food-tables.toml`, and an `id`: the food table's own id of the food, as a string that is not empty, also where the food table numbers its foods. It MUST NOT have another key. All of an ingredient's figures MUST come from that one food. The checker can't check that they do.
+- **RF-30.** `per_100g` MUST have every figure of the list below, and no other. Each MUST be a number, zero or above, in the unit the list gives. A figure in grams MUST NOT be above 100.
+- **RF-31.** An ingredient's figures MUST be possible together:
+  - `energy_kj` and `energy_kcal` MUST agree. With 4.184 kJ for a kcal, they MUST NOT differ by more than a twentieth of `energy_kj`, or by more than 10 kJ where that is more.
+  - `energy_kj` MUST fit what the grams give, at 37 kJ for a gram of `fat`, 17 kJ for a gram of `carbohydrate` or of `protein`, and 8 kJ for a gram of `fibre`. The two MUST NOT differ by more than a quarter of the larger, or by more than 100 kJ where that is more.
+  - `saturated_fat` MUST NOT be more than 0.5 g above `fat`, and `sugars` MUST NOT be more than 2 g above `carbohydrate`.
+
+The figures. The list is closed: the site shows these, and nothing else of a food table is committed (ADR 0017).
+
+| Figure | Unit | What it is |
+|---|---|---|
+| `energy_kj` | kJ | Energy, in kilojoules |
+| `energy_kcal` | kcal | Energy, in kilocalories |
+| `fat` | g | Fat |
+| `saturated_fat` | g | Saturated fatty acids, which are part of the fat |
+| `carbohydrate` | g | Carbohydrate, without the fibre |
+| `sugars` | g | Sugars, which are part of the carbohydrate |
+| `fibre` | g | Dietary fibre |
+| `protein` | g | Protein |
+| `salt` | g | Salt: the sodium of the food, times 2.5 |
+| `vitamin_a` | µg RAE | Vitamin A, in retinol activity equivalents: retinol, and a twelfth of the beta-carotene |
+| `vitamin_d` | µg | Vitamin D |
+| `vitamin_b12` | µg | Vitamin B12 |
+| `vitamin_c` | mg | Vitamin C |
+| `folate` | µg | Folate, in all |
+| `calcium` | mg | Calcium |
+| `iron` | mg | Iron |
+| `potassium` | mg | Potassium |
+
+A figure is written as its food table rounds it. Where a food table lacks a figure, an entry MAY work it out from other figures of the same food, such as `salt` from sodium, or `carbohydrate` from a carbohydrate that counts the fibre (ADR 0017). [Add a recipe](../guides/add-a-recipe.md#look-up-an-ingredients-figures) says which figure of each food table is which.
+
+The margins of RF-31 are wide, because each food table works its energy out in its own way, and rounds. They were set so that the three food tables' own foods pass. They catch a decimal mark in the wrong place, not a wrong last digit. The [recipe checker](../components/recipe-checker.md#pitfalls)'s page names the foods they refuse.
+
+### Weights
+
+An ingredient MAY have `weights`: what a decilitre and a piece of it weigh. A weight serves the estimate of a recipe's nutrients, and nothing else (ADR 0017). No amount is shown, added up or converted by it: RF-20 holds whatever weights the catalogue has.
+
+| Key | Holds |
+|---|---|
+| `weights.dl` | What one decilitre of the ingredient weighs |
+| `weights.pcs` | What one piece of the ingredient weighs |
+
+Each of the two is a table:
+
+| Key | Needed | Holds |
+|---|---|---|
+| `g` | yes | The weight, in grams |
+| `from` | yes | Where the weight came from: `table` or `scale` |
+| `eaten` | no | The percent of a piece that is eaten, where `g` includes what is not (RF-33) |
+
+- **RF-32.** `weights` MUST NOT have a weight for another measure than `dl` and `pcs`. Each weight MUST have a `g`, which MUST be a number above zero, and a `from`, which MUST be `table` or `scale`. `table` says that the ingredient's food table gives the weight, or gives the weight of another measure of volume, which it is worked out from. It MUST NOT stand in an ingredient with no `food`. `scale` says that the repository's owner weighed it. A weight MUST NOT be a guess, a usual figure from memory, or a figure from a website that is not the ingredient's food table. The checker can't check that.
+- **RF-33.** The weight of a piece MUST be of what is eaten of it: an onion without its skin, an egg without its shell. Where `g` includes what is not eaten, the weight MUST have `eaten`: the percent of the food that is eaten, as the ingredient's food table gives it. `eaten` MUST be a number above zero and at most 100, and the piece then weighs `g` × `eaten` / 100. `eaten` MUST NOT stand in `weights.dl`, nor in an ingredient with no `food`. A weight from a food table whose `pieces` is `eaten` MUST NOT have it, and one from a food table whose `pieces` is `whole` MUST have it.
+
+Every volume follows from the weight of a decilitre, by the unit's `factor`: a tablespoon of 15 ml weighs 0.15 of it. So a spoon has no weight of its own. A quantity that is a mass needs no weight. The weight of a decilitre is of the ingredient as a recipe measures it, such as chopped onion.
+
+A piece the owner weighed whole is written with the part that is eaten, such as `pcs = { g = 170, from = "scale", eaten = 93 }`: that piece weighs 158 g. A food table that says what its piece is of has `pieces`, and the checker then holds an entry to it. `matvaretabellen` gives the weight of an egg without its shell, so an entry with that weight has no `eaten`.
 
 ## The recipe file
 
@@ -151,10 +242,14 @@ The format carries no version number. Every file that uses it is in this reposit
 - **A breaking change** needs an ADR, and changes every recipe file with it:
   - removing or renaming a key, or changing what it means;
   - making an optional key needed;
-  - removing a unit, or changing a unit's factor.
+  - removing a unit, or changing a unit's factor;
+  - a new figure, or removing one: every ingredient that has figures gets it, or loses it (RF-30);
+  - removing a food table that an ingredient names.
 - **Not a breaking change:**
   - a new optional key;
   - a new ingredient, store section or tag;
+  - figures or a weight for an ingredient that had none, or a figure renewed from a later edition of its food table;
+  - a new food table, with its row in the table above;
   - removing an ingredient that no recipe names. Its id is not used again (RF-2);
   - a new unit, with its row in the table above.
 - **A new site language** is one code in `languages` and one more entry in every text. The checker lists every text that lacks it. The site's own texts need the entry too, and the [build script](../components/build-script.md#the-sites-own-texts) lists those.
@@ -309,7 +404,7 @@ unit = "pcs"
 group = "tomato-topping"
 ```
 
-A catalogue entry for an ingredient, and one for a unit:
+A catalogue entry for an ingredient, one for an ingredient with its figures and its weights, and one for a unit:
 
 ```toml
 [salt]
@@ -319,9 +414,32 @@ name = { sv = "salt", fi = "suola", en = "salt", ru = "соль" }
 ```
 
 ```toml
+[egg]
+section = "dairy"
+name = { sv = "ägg", fi = "kananmunat", en = "eggs", ru = "яйца" }
+food = { table = "matvaretabellen", id = "02.001" }
+per_100g = { energy_kj = 620, energy_kcal = 149, fat = 10.7, saturated_fat = 3, carbohydrate = 0.3, sugars = 0.3, fibre = 0, protein = 13, salt = 0.4, vitamin_a = 175, vitamin_d = 2.5, vitamin_b12 = 1.3, vitamin_c = 0, folate = 68, calcium = 55, iron = 2, potassium = 140 }
+weights = { dl = { g = 100, from = "table" }, pcs = { g = 55, from = "table" } }
+```
+
+```toml
 [dl]
 dimension = "volume"
 factor = 100
 label = { sv = "dl", fi = "dl", en = "dl", ru = "дл" }
 show_as = { ru = "ml" }
+```
+
+A food table:
+
+```toml
+[matvaretabellen]
+name = "Matvaretabellen"
+address = "https://www.matvaretabellen.no"
+licence = "CC BY 4.0"
+licence_address = "https://creativecommons.org/licenses/by/4.0/"
+licence_read = 2026-12-22
+credit = "Matvaretabellen 2026. Norwegian Food Safety Authority."
+edition = "2026"
+pieces = "eaten"
 ```

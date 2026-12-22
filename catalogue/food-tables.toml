@@ -1,0 +1,49 @@
+# The food tables: the food composition tables that the figures in
+# ingredients.toml come from (ADR 0017). docs/reference/recipe-format.md
+# describes the fields.
+#
+# The order is the order of ADR 0017: an ingredient takes its figures from
+# the first table here that has the food.
+#
+# The figures are the tables' own, not the repository owner's. Each table's
+# licence was read on the table's own site on the day in licence_read, and
+# credit holds the words it asks to be named by. Nothing else of a table is
+# in the repository: no file of it, and no figure the site does not show.
+#
+# A table joins by a pull request that records its licence as read on its
+# site. No table joins on a memory of its licence.
+#
+# edition and the figures taken from it change together.
+
+[matvaretabellen]
+name = "Matvaretabellen"
+address = "https://www.matvaretabellen.no"
+licence = "CC BY 4.0"
+licence_address = "https://creativecommons.org/licenses/by/4.0/"
+licence_read = 2026-12-22
+credit = "Matvaretabellen 2026. Norwegian Food Safety Authority."
+edition = "2026"
+# Its weight of a piece is the net weight of the report its weights come
+# from: an egg without its shell, an onion without its skin.
+pieces = "eaten"
+
+# It gives no weight of a decilitre or of a piece.
+[livsmedelsdatabasen]
+name = "Livsmedelsdatabasen"
+address = "https://www.livsmedelsverket.se/livsmedelsdatabasen"
+licence = "CC BY 4.0"
+licence_address = "https://creativecommons.org/licenses/by/4.0/"
+licence_read = 2026-12-22
+credit = "Livsmedelsdatabasen. Livsmedelsverket."
+edition = "2026-06-29"
+
+# Its weights are for US measures. Whether a weight of a piece is of what is
+# eaten is read for each food, from the words beside the weight.
+[fooddata-central]
+name = "FoodData Central"
+address = "https://fdc.nal.usda.gov/"
+licence = "CC0 1.0"
+licence_address = "https://creativecommons.org/publicdomain/zero/1.0/"
+licence_read = 2026-12-22
+credit = "U.S. Department of Agriculture, Agricultural Research Service, Beltsville Human Nutrition Research Center. FoodData Central."
+edition = "SR Legacy 2018-04, Foundation Foods 2026-10-29"

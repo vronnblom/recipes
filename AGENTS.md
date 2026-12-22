@@ -8,7 +8,7 @@ This file holds the rules every coding agent follows. Claude Code reads it throu
 
 | Path | What |
 |---|---|
-| `recipes/`, `catalogue/`, `site.toml` | The recipe files, the catalogue (ingredients, store sections, units and tags) and the site settings. Their format is [recipe-format](docs/reference/recipe-format.md). |
+| `recipes/`, `catalogue/`, `site.toml` | The recipe files, the catalogue (ingredients with their figures, store sections, units, tags and food tables) and the site settings. Their format is [recipe-format](docs/reference/recipe-format.md). |
 | `site/` | The site's own texts, the page templates and the static files ([build-script](docs/components/build-script.md)): the scripts of the [shopping list](docs/components/shopping-list.md) and the [search](docs/components/search.md), and the [service worker](docs/components/offline.md). |
 | `docs/` | The documentation. [docs/README.md](docs/README.md) is the map, and every file there is listed in it. |
 | `docs/adr/` | Decision records: why things are as they are. |
@@ -69,6 +69,9 @@ Each invariant is a principle in [docs/reference/principles.md](docs/reference/p
 - **The stored shopping list or its link:** raise `VERSION` in `site/static/shopping-list.js`, and update its tests and the places [shopping-list](docs/components/shopping-list.md#changing-a-format) names.
 - **The output folder:** `OUT` in `tools/build_site.py`, `.gitignore` and the Pages workflow ([ADR 0006](docs/adr/0006-build-the-site-with-a-standard-library-python.md)).
 - **New unit:** add it to `catalogue/units.toml` and to the [Units](docs/reference/recipe-format.md#units) table.
+- **New food table:** read its licence on its own site first. Then `catalogue/food-tables.toml`, the [Food tables](docs/reference/recipe-format.md#food-tables) table, the [guide](docs/guides/add-a-recipe.md#look-up-an-ingredients-figures) and the [LICENSE](LICENSE) ([ADR 0017](docs/adr/0017-nutrient-figures-come-from-open-food-tables-a.md)).
+- **The list of figures, or how far they may stray:** `FIGURES` and the margins in `tools/recipe_check.py` and its tests, the [Figures](docs/reference/recipe-format.md#figures) table, every ingredient that has figures, and the guide.
+- **A food table's new edition:** its `edition` and `credit`, the figures taken from it, and its line in the LICENSE.
 - **New site language:** add it to `site.toml`, then to every text the recipe check and the build name.
 - **New decision:** add an ADR with `python3 tools/scaffold.py adr "Title"`, and supersede the old ADR if there is one.
 

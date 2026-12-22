@@ -14,6 +14,7 @@ and the Claude Code hooks all run it without installing anything (ADR 0006).
 from __future__ import annotations
 
 import argparse
+import datetime
 import math
 import re
 import sys
@@ -25,6 +26,7 @@ from urllib.parse import urlsplit
 
 SETTINGS = "site.toml"
 CATALOGUE = "catalogue"
+FOOD_TABLES = "food-tables"  # the catalogue file of the food tables
 RECIPES = "recipes"
 RECIPE_FILE = "recipe.toml"
 
@@ -36,6 +38,30 @@ DIMENSIONS = ("volume", "mass", "count")
 PHOTO_TYPES = (".jpg", ".jpeg", ".png", ".webp")
 RECIPE_KEYS = {"original_language", "servings", "active_minutes", "total_minutes", "tags", "photos",
                "source", "title", "description", "groups", "ingredients", "steps", "notes"}
+# The figures an ingredient has for 100 g of its food, each with its unit. The list is closed
+# (RF-30): the site shows these and no others, and nothing else of a food table is committed (ADR 0017).
+FIGURES = {
+    "energy_kj": "kJ", "energy_kcal": "kcal",
+    "fat": "g", "saturated_fat": "g", "carbohydrate": "g", "sugars": "g", "fibre": "g", "protein": "g", "salt": "g",
+    "vitamin_a": "µg RAE", "vitamin_d": "µg", "vitamin_b12": "µg", "vitamin_c": "mg", "folate": "µg",
+    "calcium": "mg", "iron": "mg", "potassium": "mg",
+}
+# What a gram gives in kJ, by the factors of a food label: the two Nordic tables work their energy out so.
+ENERGY = {"fat": 37, "carbohydrate": 17, "protein": 17, "fibre": 8}
+KJ_PER_KCAL = 4.184
+# How far figures may stray and still be one food's (RF-31). Each table works its energy out in its
+# own way, and rounds: the tolerances were set so that the three tables' own foods pass. They catch
+# a decimal mark in the wrong place, not a wrong last digit.
+ENERGIES_AGREE = (0.05, 10)  # kJ against kcal: a twentieth of the kJ, or 10 kJ where that is more
+ENERGY_FITS = (0.25, 100)  # kJ against what the grams give: a quarter of the larger, or 100 kJ where that is more
+SATURATED_OVER_FAT = 0.5  # grams: a trace of saturated fat stands beside a fat rounded to 0
+SUGARS_OVER_CARBOHYDRATE = 2  # grams: a table may measure the two apart
+# The measures an ingredient may have a weight for. A spoon has none of its own: every volume
+# follows from the decilitre by the unit's factor (ADR 0017).
+WEIGHTS = ("dl", "pcs")
+WEIGHED_BY = ("table", "scale")
+TABLE_FIELDS = ("name", "address", "licence", "licence_address", "licence_read", "credit", "edition")
+PIECES = ("eaten", "whole")
 # Each kind of source: the fields it needs, the fields it may have, and what the message calls it.
 SOURCES = {
     "own": ((), (), "a recipe of your own"),
@@ -64,6 +90,7 @@ class Collection:
     sections: dict[str, dict] = field(default_factory=dict)
     tags: dict[str, dict] = field(default_factory=dict)
     units: dict[str, dict] = field(default_factory=dict)
+    food_tables: dict[str, dict] = field(default_factory=dict)  # where the figures come from (ADR 0017)
     ingredients: dict[str, dict] = field(default_factory=dict)
     recipes: dict[str, dict] = field(default_factory=dict)  # by slug
 
@@ -109,6 +136,16 @@ def is_number(value: object, whole: bool = False) -> bool:
         return math.isfinite(value) and value > 0
     except OverflowError:  # a whole number too large for any page to show
         return False
+
+
+def is_figure(value: object) -> bool:
+    """A number, zero or above: a food may hold none of a nutrient."""
+    return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value) and value >= 0
+
+
+def plain(value: float) -> str:
+    """A figure as a message names it: 266, not 266.0000001."""
+    return f"{round(value, 2):g}"
 
 
 # How a page writes a quantity. The build script shows a quantity with these,
@@ -168,6 +205,11 @@ def is_address(value: object) -> bool:
 def known(value: object, table: dict | tuple) -> bool:
     """Whether a value names an entry. A list or a table where an id belongs names none."""
     return isinstance(value, str) and value in table
+
+
+def quoted(values: tuple[str, ...]) -> list[str]:
+    """Values as a file writes them, for a message that lists what a key may be."""
+    return [f'"{value}"' for value in values]
 
 
 class Checker:
@@ -294,7 +336,9 @@ class Checker:
         for key, unit in self.c.units.items():
             self.show_as(f, key, unit)
 
-        f, self.c.ingredients = self.entries("ingredients", ("name", "section", "staple"))
+        self.food_tables()
+
+        f, self.c.ingredients = self.entries("ingredients", ("name", "section", "staple", "food", "per_100g", "weights"))
         for key, ingredient in self.c.ingredients.items():
             line = f.key_line(key)
             self.named(f, key, ingredient, "name", "RF-5")
@@ -304,6 +348,134 @@ class Checker:
                 self.error(f.rel, line, f"{key}: section '{ingredient['section']}' is not in {CATALOGUE}/sections.toml (RF-5)")
             if not isinstance(ingredient.get("staple", False), bool):
                 self.error(f.rel, line, f"{key}: staple must be true or false (RF-5)")
+            self.figures(f, line, key, ingredient)
+            self.weights(f, line, key, ingredient)
+
+    def food_tables(self) -> None:
+        """The food tables the figures come from: each says how it is named and under which licence (ADR 0017)."""
+        f, self.c.food_tables = self.entries(FOOD_TABLES, (*TABLE_FIELDS, "pieces"))
+        for key, table in self.c.food_tables.items():
+            line = f.key_line(key)
+            for name in TABLE_FIELDS:
+                value = table.get(name)
+                if name not in table:
+                    self.error(f.rel, line, f"{key}: no {name} (RF-28)")
+                elif name == "licence_read":
+                    # A day, not a moment: TOML reads a date with a time as another type.
+                    if not isinstance(value, datetime.date) or isinstance(value, datetime.datetime):
+                        self.error(f.rel, line, f"{key}: licence_read must be a date, such as 2026-12-22 (RF-28)")
+                elif not isinstance(value, str) or not value.strip():
+                    self.error(f.rel, line, f"{key}: {name} is empty (RF-28)")
+                elif name.endswith("address") and not is_link(value):
+                    self.error(f.rel, line, f"{key}: {name} must be one web address that starts with http:// or https:// (RF-28)")
+            if "pieces" in table and not known(table["pieces"], PIECES):
+                self.error(f.rel, line, f"{key}: pieces must be {' or '.join(quoted(PIECES))} (RF-28)")
+
+    def figures(self, f: TomlFile, line: int, key: str, ingredient: dict) -> None:
+        """An ingredient's food and its figures for 100 g: all of them or none (RF-29 to RF-31)."""
+        if ("food" in ingredient) != ("per_100g" in ingredient):
+            self.error(f.rel, line, f"{key}: food and per_100g go together (RF-29)")
+        if "food" in ingredient:
+            food = ingredient["food"]
+            if not isinstance(food, dict):
+                self.error(f.rel, line, f"{key}: food must name a food table and the food's id in it (RF-29)")
+            else:
+                self.unknown_keys(f, line, f"{key}: food: ", food, ("table", "id"))
+                if "table" not in food:
+                    self.error(f.rel, line, f"{key}: food: no table (RF-29)")
+                elif not known(food["table"], self.c.food_tables):
+                    self.error(f.rel, line, f"{key}: food: table '{food['table']}' is not in {CATALOGUE}/{FOOD_TABLES}.toml (RF-29)")
+                # A text, also where the table numbers its foods: 01.010 is no number, and a food's id is not counted with.
+                if "id" not in food:
+                    self.error(f.rel, line, f"{key}: food: no id (RF-29)")
+                elif not isinstance(food["id"], str) or not food["id"].strip():
+                    self.error(f.rel, line, f"{key}: food: id must be a text that is not empty (RF-29)")
+        if "per_100g" not in ingredient:
+            return
+        figures = ingredient["per_100g"]
+        what = f"{key}: per_100g"
+        if not isinstance(figures, dict):
+            self.error(f.rel, line, f"{what} must hold the figures (RF-30)")
+            return
+        for name in figures:
+            if name not in FIGURES:
+                self.error(f.rel, line, f"{what}: '{name}' is not a figure (RF-30)")
+        sound = True
+        for name, unit in FIGURES.items():
+            if name not in figures:
+                self.error(f.rel, line, f"{what}: no {name} (RF-30)")
+            elif not is_figure(figures[name]):
+                self.error(f.rel, line, f"{what}: {name} must be a number, zero or above (RF-30)")
+            elif unit == "g" and figures[name] > 100:
+                self.error(f.rel, line, f"{what}: {name} {plain(figures[name])} is more than 100 g in 100 g (RF-30)")
+            else:
+                continue
+            sound = False
+        if sound:  # figures that are each wrong have their own messages, and are not judged together
+            self.together(f, line, what, figures)
+
+    def together(self, f: TomlFile, line: int, what: str, figures: dict) -> None:
+        """Figures that can't be true of one food: this is what catches a mistyped one (RF-31)."""
+        kj, kcal = figures["energy_kj"], figures["energy_kcal"]
+        share, least = ENERGIES_AGREE
+        if abs(kj - KJ_PER_KCAL * kcal) > max(share * kj, least):
+            self.error(f.rel, line, f"{what}: energy_kj {plain(kj)} and energy_kcal {plain(kcal)} disagree: 1 kcal is {KJ_PER_KCAL} kJ (RF-31)")
+        given = sum(figures[name] * factor for name, factor in ENERGY.items())
+        share, least = ENERGY_FITS
+        if abs(kj - given) > max(share * max(kj, given), least):
+            self.error(f.rel, line, f"{what}: energy_kj {plain(kj)} is far from the {plain(round(given))} kJ that its "
+                                    "fat, carbohydrate, fibre and protein give (RF-31)")
+        for part, whole, over in (("saturated_fat", "fat", SATURATED_OVER_FAT), ("sugars", "carbohydrate", SUGARS_OVER_CARBOHYDRATE)):
+            if figures[part] > figures[whole] + over:
+                self.error(f.rel, line, f"{what}: {part} {plain(figures[part])} is above {whole} {plain(figures[whole])} (RF-31)")
+
+    def weights(self, f: TomlFile, line: int, key: str, ingredient: dict) -> None:
+        """What a decilitre and a piece of an ingredient weigh, for the estimate of the nutrients only (RF-32, RF-33)."""
+        if "weights" not in ingredient:
+            return
+        weights = ingredient["weights"]
+        if not isinstance(weights, dict):
+            self.error(f.rel, line, f"{key}: weights must hold the weight of {' or of '.join(WEIGHTS)} (RF-32)")
+            return
+        food = ingredient.get("food")
+        table = food.get("table") if isinstance(food, dict) else None
+        for measure, weight in weights.items():
+            what = f"{key}: weights: {measure}"
+            if measure not in WEIGHTS:
+                self.error(f.rel, line, f"{key}: weights: '{measure}' has no weight of its own: a weight is for {' or '.join(WEIGHTS)} (RF-32)")
+                continue
+            if not isinstance(weight, dict):
+                self.error(f.rel, line, f"{what} must hold g and from (RF-32)")
+                continue
+            self.unknown_keys(f, line, f"{what}: ", weight, ("g", "from", "eaten"))
+            if not is_number(weight.get("g")):
+                self.error(f.rel, line, f"{what}: g must be a number above zero (RF-32)")
+            if "from" not in weight:
+                self.error(f.rel, line, f"{what}: no from (RF-32)")
+            elif not known(weight["from"], WEIGHED_BY):
+                self.error(f.rel, line, f"{what}: from must be {' or '.join(quoted(WEIGHED_BY))} (RF-32)")
+            elif weight["from"] == "table" and "food" not in ingredient:
+                self.error(f.rel, line, f'{what}: from is "table", and the ingredient names no food (RF-32)')
+            self.eaten(f, line, what, measure, weight, "food" in ingredient, table)
+
+    def eaten(self, f: TomlFile, line: int, what: str, measure: str, weight: dict, has_food: bool, table: object) -> None:
+        """The weight of a piece is of what is eaten of it: a weight that includes more says how much is eaten (RF-33)."""
+        # What a food table's own weight of a piece is of, where the table says: the catalogue
+        # must not take the shell off an egg twice, nor leave it on.
+        pieces = self.c.food_tables[table].get("pieces") if known(table, self.c.food_tables) and weight.get("from") == "table" else None
+        if "eaten" not in weight:
+            if measure == "pcs" and pieces == "whole":
+                self.error(f.rel, line, f"{what}: no eaten: the weight of a piece in '{table}' is of the whole piece (RF-33)")
+            return
+        eaten = weight["eaten"]
+        if measure != "pcs":
+            self.error(f.rel, line, f"{what}: eaten goes with the weight of a piece only (RF-33)")
+        elif not is_number(eaten) or eaten > 100:
+            self.error(f.rel, line, f"{what}: eaten must be a number above zero and at most 100 (RF-33)")
+        elif not has_food:
+            self.error(f.rel, line, f"{what}: eaten is a food table's figure, and the ingredient names no food (RF-33)")
+        elif pieces == "eaten":
+            self.error(f.rel, line, f"{what}: eaten must be left out: the weight of a piece in '{table}' is of what is eaten (RF-33)")
 
     def show_as(self, f: TomlFile, key: str, unit: dict) -> None:
         """A language may show a unit as another one, but only within its dimension (ADR 0007)."""

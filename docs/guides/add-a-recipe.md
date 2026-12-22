@@ -42,9 +42,12 @@ The skill:
 5. writes food from a tin, a tub, a carton or a packet by the weight or volume the package holds, such as 390 g of crushed tomatoes, with "1 tin" in the ingredient's note. Only a small sachet that goes in whole and that nobody weighs, such as taco seasoning, stays a piece (ADR 0015);
 6. marks an ingredient the original says you may leave out, and makes parts you choose one of, such as three toppings, one choice;
 7. adds the ingredients the catalogue lacks;
-8. runs the checks, and opens a pull request.
+8. looks up the energy and the nutrients of each new ingredient in a food table, and what a decilitre or a piece of it weighs: [Look up an ingredient's figures](#look-up-an-ingredients-figures);
+9. runs the checks, and opens a pull request.
 
 Where your original says "a tin" and gives no size, the skill asks you what the tin holds. Read it off the package, or say what you buy. The skill never guesses a size and never takes a usual one.
+
+Where no food table weighs a measure the recipe uses, such as a stock cube or a teaspoon of a dried herb, the skill asks you to weigh it. It never guesses a weight. You may answer later: the ingredient goes in without that weight.
 
 The pull request lists what the skill converted, estimated, marked or had to ask about.
 
@@ -57,7 +60,9 @@ No check can tell whether a recipe is right, so this step is yours.
 3. **Look at each new ingredient in `catalogue/ingredients.toml`:**
    - its name in each language. Food from a tin, a tub, a carton or a packet is named for the food, such as "crushed tomatoes", and never for the tin. Only a sachet that stays a piece is named for the piece, such as "taco seasoning, packet";
    - its store section;
-   - whether it is a staple. A staple is left off every shopping list until the reader adds it.
+   - whether it is a staple. A staple is left off every shopping list until the reader adds it;
+   - the food that stands for it. The pull request names the food table, the food's id and the food's name there, and other foods that would fit. Which one is the ingredient, such as which mince is "minced meat", is your call;
+   - its weights. One the skill took from the food table says so. One it could not find is yours to weigh.
 4. **Read the pull request's list** of what was converted or estimated, such as the servings. A tin, a tub, a carton or a packet is on it with the size it was written by: compare that with the package.
 5. **Check what the cook may do without.** The pull request lists each ingredient the skill marked as optional, and each set of groups it made a choice, such as three toppings (RF-25 and RF-26 in the [recipe format](../reference/recipe-format.md#the-recipe-file)). The recipe page says so, and the shopping list leaves these off until a reader adds them ([Use the shopping list](use-the-shopping-list.md#4-add-what-you-lack-and-remove-what-you-have)). An ingredient that is marked by mistake is missing from every reader's list.
 6. **Look at the page,** if you want to see it before it is published: [Preview the site](preview-the-site.md).
@@ -73,7 +78,7 @@ The photo, the note or the page stays with you. It is never committed, and never
 A recipe written or changed by hand goes the same way: the same checks, and a pull request.
 
 1. Edit `recipes/<slug>/recipe.toml`, or copy the [example](../reference/recipe-format.md#examples) into a new folder. Every text needs every site language.
-2. Add an ingredient the catalogue lacks to `catalogue/ingredients.toml`.
+2. Add an ingredient the catalogue lacks to `catalogue/ingredients.toml`, with its figures: [Look up an ingredient's figures](#look-up-an-ingredients-figures).
 3. Run the checks in [AGENTS.md](../../AGENTS.md#checks). [Troubleshooting](../operations/troubleshooting.md#recipe-checker) explains what the recipe checker refuses.
 4. Open a pull request. A recipe needs no entry in the [CHANGELOG](../../CHANGELOG.md).
 
@@ -82,6 +87,64 @@ The skill's procedure, `.claude/skills/add-recipe/SKILL.md`, holds what the form
 A tin, a tub, a carton or a packet goes by hand as the skill writes it (ADR 0015). Write the weight or volume printed on the package, never a count of tins and never a usual size, and put "1 tin" in the ingredient's note. Use the catalogue entry named for the food, or add one. A small sachet that goes in whole and that nobody weighs stays a piece, in an entry named for the piece.
 
 Never rename a recipe's folder once the recipe is published, and never rename an ingredient's id. The folder's name is the recipe's address, and saved shopping lists name the id (RF-2, RF-8).
+
+## Look up an ingredient's figures
+
+An ingredient of the catalogue may hold the energy and the nutrients of 100 g of its food, and what a decilitre and a piece of it weigh. The [recipe format](../reference/recipe-format.md#figures) names the fields, and [ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md) says where a figure may come from. The skill does this for each ingredient it adds. Follow it by hand too.
+
+### Find the food
+
+1. **Take the food tables in the order of `catalogue/food-tables.toml`.** The first one that has the food gives every figure of the ingredient. Never take one figure from one table and another from the next.
+2. **Fetch the table's data into a temporary folder outside the repository,** and delete it at the end. Nothing of a table is committed but the figures, the table's id and the food's id.
+   - **Matvaretabellen** has every food in one file. Its [page for programs](https://www.matvaretabellen.no/en/api/) names it.
+   - **Livsmedelsdatabasen** has a list of its foods and the figures of one food at a time. Its [page on open data](https://www.livsmedelsverket.se/om-oss/psidata/livsmedelsdatabasen) names both.
+   - **FoodData Central** has a file for each of its collections on its [download page](https://fdc.nal.usda.gov/download-datasets). Take SR Legacy, or Foundation Foods.
+3. **Choose the raw, plain food** a reader would buy for the ingredient, as a recipe measures it: the raw onion, not the fried one. A recipe's sum is worked out from the raw ingredients ([ADR 0018](../adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)).
+4. **Where several foods fit,** such as several kinds of mince, take the one the table calls unspecified, or the plainest. List the others in the pull request. The choice is the owner's.
+5. **The food must have every figure** the format names, or the figures it lacks must follow from its others, as below. Otherwise take another food, or the next table.
+6. **Where no table has the food,** the ingredient gets no figures. Say so in the pull request. Never take figures from a package's label, from another website or from memory.
+
+### Write the figures
+
+Write `food` with the table's id in `catalogue/food-tables.toml` and the table's own id of the food, in quotes. Then write every figure of the [list](../reference/recipe-format.md#figures) into `per_100g`, in its unit, as the table rounds it. Energy is a whole number.
+
+Most figures stand in a table under their own name. These do not:
+
+| Figure | Matvaretabellen | Livsmedelsdatabasen | FoodData Central |
+|---|---|---|---|
+| `energy_kj` | Its own | Its own | Its own. Where a food has only kilocalories, 4.184 times those. |
+| `carbohydrate` | Its own | The available carbohydrate | The carbohydrate less the fibre, and 0 where that is below 0: this table's carbohydrate counts the fibre |
+| `sugars` | The total, not the added or the free | The total | The total |
+| `salt` | Its own | Its own | The sodium in milligrams, times 2.5, divided by 1000 |
+| `vitamin_a` | The one in RAE, not the one in RE | Its retinol equivalents, which count a twelfth of the beta-carotene | The one in RAE, not the one in IU |
+| `vitamin_d` | Its own | Its own | The one in micrograms, not the one in IU |
+| `folate` | Its own | The total | The total, not the one in DFE |
+
+A figure you work out is rounded to one decimal. List each one in the pull request.
+
+Then run the recipe check. It refuses figures that can't be true together (RF-31), which is nearly always a decimal mark in the wrong place: compare each figure with the table once more. A few foods fail with their true figures, such as one with alcohol in it. [Troubleshooting](../operations/troubleshooting.md#it-says-that-figures-disagree-or-that-the-energy-is-far-from-what-they-give) says which. Such an ingredient gets no figures. Never change a figure to make it pass.
+
+### Write the weights
+
+An ingredient needs a weight only for a measure that a recipe of the repository gives it in: `dl` where a recipe measures it by volume, in any unit of volume, and `pcs` where a recipe counts it. An ingredient that recipes only weigh needs none.
+
+1. **Take the weight from the ingredient's food table, where it gives one,** and write `from = "table"`.
+   - **Matvaretabellen** gives the weight of a decilitre and of a piece for most foods. Take the decilitre, never its spoon: every spoon follows from the decilitre. Its piece is of what is eaten, so the weight has no `eaten`.
+   - **Livsmedelsdatabasen** gives none.
+   - **FoodData Central** gives US measures. Work the decilitre out from the largest measure of volume it gives: a US cup is 2.37 dl, a US tablespoon 14.8 ml and a US teaspoon 4.93 ml. Round to a whole gram, or to one decimal under 10 g. For a piece, read the words beside the weight. Where they say that the weight is without the shell or the skin, or the food has neither, the weight has no `eaten`. Where they do not say, the weight is not this table's to give: the owner weighs the piece. Its file does not say how much of a food is eaten.
+2. **Otherwise the owner weighs it.** Ask for the weight of the measure, and wait, or list it in the pull request as still to weigh. The owner's weight is written with `from = "scale"`. A piece the owner weighed whole, such as an onion in its skin, gets `eaten`: the percent of the food that is eaten, where the ingredient's food table gives it. Where the table gives none, the owner weighs the piece as it is eaten.
+3. **Never write a weight from memory,** from a general table of densities or from a website that is not the ingredient's food table. An ingredient with no weight for a measure is left out of the sum of a recipe that measures it so (ADR 0018), which is better than a guess.
+4. **A weight never converts an amount.** A recipe is still written down as [ADR 0015](../adr/0015-a-tin-or-a-packet-is-written-by.md) says: a source's cup of flour stays a volume, whatever a decilitre of flour weighs.
+
+### List it in the pull request
+
+For each new ingredient, the pull request names:
+
+- the food table, the food's id and the food's name in the table;
+- other foods that would fit, where the choice was not plain;
+- each figure that was worked out, and from what;
+- each weight, and whether the table gave it, it was worked out from the table's, or the owner weighed it;
+- each measure that still has no weight, and each ingredient that has no figures, with the reason.
 
 ## Resize a photo
 

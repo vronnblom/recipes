@@ -10,7 +10,7 @@ How the parts of the repository fit together. The parts are the documentation sy
 | The docs tree | Holds every fact once. Its map is [docs/README.md](README.md). | [ADR 0002](adr/0002-documentation-system.md) |
 | The docs checker | Holds the docs to the rules a machine can check. | [docs-checker](components/docs-checker.md) |
 | The scaffolder | Creates numbered records from their templates and registers them. | [docs-checker](components/docs-checker.md#the-scaffolder) |
-| Recipe files and the catalogue | Hold each recipe once, in every site language, with ingredients named by catalogue id. | [recipe-format](reference/recipe-format.md) |
+| Recipe files and the catalogue | Hold each recipe once, in every site language, with ingredients named by catalogue id. The catalogue also holds the figures of an ingredient's food, with the food table they come from. | [recipe-format](reference/recipe-format.md) |
 | The recipe checker | Refuses a setting, a catalogue entry or a recipe file that breaks the recipe format. | [recipe-checker](components/recipe-checker.md) |
 | The `add-recipe` skill | Turns a photo, typed text or a link into a recipe file, its catalogue entries and a pull request. It is a procedure a Claude Code session follows, not a tool. | [add-a-recipe](guides/add-a-recipe.md) |
 | The build script | Writes the site from the recipe files: a start page, a page for an address that does not exist, a notice for a page that is not kept offline, and an index, a page per recipe and the shopping list's page in each site language. | [build-script](components/build-script.md) |
@@ -105,10 +105,10 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 | `CHANGELOG.md` | What each release changed, for its users |
 | `CLAUDE.md` | Imports `AGENTS.md` and adds what is specific to Claude Code |
 | `CONTRIBUTING.md` | Workflow, which page owns what, and the Definition of Done |
-| `LICENSE` | The licence: all rights reserved |
+| `LICENSE` | The licence: all rights reserved, and whose the figures of the food tables are |
 | `README.md` | What the repository is, and where to start |
 | `SECURITY.md` | Reporting, and what must never be committed |
-| `catalogue/` | The ingredient catalogue, the store sections, the units and the tags ([recipe-format](reference/recipe-format.md#the-catalogue)) |
+| `catalogue/` | The ingredient catalogue, the store sections, the units, the tags and the food tables ([recipe-format](reference/recipe-format.md#the-catalogue)) |
 | `docs/` | The documentation ([map](README.md)) |
 | `plans/` | Plans, logs and reviews of planned tasks ([plans/README.md](../plans/README.md)) |
 | `recipes/` | One folder per recipe: its recipe file and its photos ([recipe-format](reference/recipe-format.md#the-recipe-file)) |
@@ -121,6 +121,6 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 
 Each part gets its row under Components when it exists.
 
-- The energy and the nutrients of a recipe: figures and weights in the catalogue, a page of the ingredients' figures, and an estimate on each recipe page ([ADR 0017](adr/0017-nutrient-figures-come-from-open-food-tables-a.md), [ADR 0018](adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)). [status.md](roadmap/status.md) has the task.
+- The energy and the nutrients of a recipe: a page of the ingredients' figures, and an estimate on each recipe page ([ADR 0017](adr/0017-nutrient-figures-come-from-open-food-tables-a.md), [ADR 0018](adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)). The catalogue can hold an ingredient's [figures](reference/recipe-format.md#figures) and weights, and the recipe checker checks them. Nothing reads them yet, and most ingredients have none. [status.md](roadmap/status.md) has the task.
 - A generator for indexes. The ADR and backlog indexes are written by hand, through `scaffold.py`, and the checker holds them to the files.
 - A check that a page's words match the code. That stays with review.

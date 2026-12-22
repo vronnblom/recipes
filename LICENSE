@@ -5,3 +5,24 @@ and the repository may be public too. Neither grants a licence. No part of
 the repository or the website may be copied, modified or distributed
 without the prior written permission of the copyright holder, beyond what
 GitHub's terms of service allow for viewing and forking a public repository.
+
+The figures of energy and nutrients in catalogue/ingredients.toml, and the
+weights there that are marked as a food table's, are not the copyright
+holder's, and the paragraph above does not cover them. They come from the
+food composition tables below, which catalogue/food-tables.toml lists, and
+each stays under its table's own licence. Some figures were rounded, or
+worked out from the tables' own.
+
+- Matvaretabellen 2026. Norwegian Food Safety Authority.
+  https://www.matvaretabellen.no
+  Creative Commons Attribution 4.0 International (CC BY 4.0),
+  https://creativecommons.org/licenses/by/4.0/
+- Livsmedelsdatabasen. Livsmedelsverket, the Swedish Food Agency.
+  https://www.livsmedelsverket.se/livsmedelsdatabasen
+  Creative Commons Attribution 4.0 International (CC BY 4.0),
+  https://creativecommons.org/licenses/by/4.0/
+- FoodData Central. U.S. Department of Agriculture, Agricultural Research
+  Service, Beltsville Human Nutrition Research Center.
+  https://fdc.nal.usda.gov/
+  Public domain, published under CC0 1.0 Universal (CC0 1.0),
+  https://creativecommons.org/publicdomain/zero/1.0/

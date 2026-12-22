@@ -21,7 +21,7 @@ A recipe gets in through a Claude Code session: send a photo, typed text or a li
 | How the search works | In the browser, with nothing a reader types sent anywhere ([ADR 0012](docs/adr/0012-the-search-runs-in-the-browser-and-sends.md)) |
 | How a recipe gets in | Through the `add-recipe` skill and a pull request ([ADR 0009](docs/adr/0009-recipes-are-added-by-the-add-recipe-skill.md)) |
 | How a source's amount is written down | As the source's own metric figure, or in a unit of the same dimension; only US butter goes from a volume to grams, and a tin or a packet is written by the weight or volume it holds ([ADR 0015](docs/adr/0015-a-tin-or-a-packet-is-written-by.md)) |
-| Where the energy and the nutrients of an ingredient come from | Three food composition tables whose licences allow it, each named on the site; a weight of a decilitre or a piece serves the estimate only, and no amount is converted ([ADR 0017](docs/adr/0017-nutrient-figures-come-from-open-food-tables-a.md)). Not built yet. |
+| Where the energy and the nutrients of an ingredient come from | Three food composition tables whose licences allow it, each named on the site; a weight of a decilitre or a piece serves the estimate only, and no amount is converted ([ADR 0017](docs/adr/0017-nutrient-figures-come-from-open-food-tables-a.md)). The catalogue can hold them; the site does not show them yet. |
 | What a recipe's sum of nutrients counts | What every cook needs and the catalogue can weigh, as an estimate that names what it leaves out and gives no dietary advice ([ADR 0018](docs/adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)). Not built yet. |
 | What may be committed | Never the source material; a recipe from the web is rewritten and linked ([ADR 0010](docs/adr/0010-source-material-is-never-committed-web-recipes-are.md)) |
 
@@ -58,3 +58,5 @@ The first three need only Python 3.11 or later and git. The last one tests the s
 ## Licence
 
 All rights reserved; see [LICENSE](LICENSE). The site is public so that it can be read, and the repository may be public too. Neither grants a right to reuse it.
+
+The figures of energy and nutrients in the catalogue are not the owner's. They come from the food tables in `catalogue/food-tables.toml`, and each stays under its table's own licence, which the LICENSE names.

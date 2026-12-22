@@ -61,6 +61,28 @@ The `group` or the `optional` stands below the ingredient's `[ingredients.note]`
 
 The groups that share a `one_of` name are the alternatives of one choice, and a page shows them together under one sentence (RF-26). So at least two groups have the name, spelled the same, and their ingredients follow each other in the recipe file with no other group between them. Give a second group the name, move the groups, or take the `one_of` away from a group that is no alternative.
 
+### It says that food and per_100g go together, or that a figure is missing
+
+An ingredient has all of its figures or none (RF-29, RF-30): the food table and the food's id under `food`, and every figure of the [list](../reference/recipe-format.md#figures) under `per_100g`. A figure the food holds none of is written as `0`, not left out. Where the food table lacks a figure, [Look up an ingredient's figures](../guides/add-a-recipe.md#write-the-figures) says which ones may be worked out. Otherwise take another food, or remove both keys.
+
+### It says that figures disagree, or that the energy is far from what they give
+
+The figures can't all be true of one food (RF-31). Nearly always one of them is mistyped: a decimal mark in the wrong place, kilojoules where the kilocalories belong, or the figure of the line above. Compare each one with the food table.
+
+A few foods fail with their true figures, because their energy comes from something the format has no figure for, or is worked out in another way:
+
+- a food with alcohol in it, such as wine (backlog item 020);
+- a sweetener that gives no energy;
+- in FoodData Central, a few foods that are mostly fibre, such as cocoa powder, oat bran and seed gums.
+
+Such an ingredient stays without figures: remove `food` and `per_100g`. Never change a figure to make it pass.
+
+### It says that a weight has no from, or that eaten must be left out
+
+A weight says where it came from: `from = "table"` for the ingredient's food table, `from = "scale"` for the owner's scale (RF-32). Only `dl` and `pcs` have a weight. A spoon follows from the decilitre.
+
+`eaten` is for a piece whose weight includes what is not eaten, such as an egg weighed in its shell (RF-33). A food table whose `pieces` is `eaten` already weighs the piece without it, so an entry with that table's weight has no `eaten`: the shell would come off twice.
+
 ### It says a photo is over the limit
 
 `photos.max_kb` in `site.toml` is the limit (RF-16). Make the photo smaller: [Resize a photo](../guides/add-a-recipe.md#resize-a-photo).

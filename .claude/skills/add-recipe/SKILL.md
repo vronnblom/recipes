@@ -50,6 +50,7 @@ Input: `$ARGUMENTS` and what the message carries: a photo, typed text or a link.
    - **An ingredient counted in pieces is named for the piece:** `garlic-clove`, not `garlic`.
    - **Food sold in a tin, a tub, a carton or a packet is named for the food,** never for the package: `crushed-tomatoes`, in grams. Never add an entry named for a tin, a tub or a carton. Only a sachet that stays a piece is named for the piece: `taco-seasoning-packet`.
    - **`staple = true`** only for what most kitchens already have, as salt and water are. Flour and butter are not. If in doubt, leave it out: a staple is left off the shopping list.
+   - **A new entry gets its figures and weights** (RF-29 to RF-33) as [Look up an ingredient's figures](../../../docs/guides/add-a-recipe.md#look-up-an-ingredients-figures) says: every figure from one food, of the first food table in `catalogue/food-tables.toml` that has it ([ADR 0017](../../../docs/adr/0017-nutrient-figures-come-from-open-food-tables-a.md)). The table's file stays outside the repository. A weight is the table's or the owner's, never a guess, and never converts an amount. No table has the food: the entry gets no figures.
    - Never rename an id, and never change an entry other recipes use. If one looks wrong, say so in the pull request.
 6. **A photo of the dish** is added only if the user says it is their own, or theirs to publish, and it is a file you can read.
    - Look at it first. If it shows a page, a screen or a person, ask before you use it.
@@ -64,6 +65,7 @@ Input: `$ARGUMENTS` and what the message carries: a photo, typed text or a link.
     - each tin, tub, carton or packet, with the size you wrote it by and whether the source or the user gave it;
     - each ingredient you marked as optional, and each choice with its groups;
     - each new catalogue entry, with its names, its store section, whether it is a staple, and any doubt you have about it;
+    - for each new entry: the food table, the food's id and name there, other foods that would fit, each weight and where it came from, and what has no figures or still needs weighing;
     - the photo of the dish, if there is one, and that its metadata is gone;
     - a reminder to read every language and to compare the amounts with the original.
 
