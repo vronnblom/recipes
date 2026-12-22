@@ -95,3 +95,11 @@ This ADR adds to ADR 0007, ADR 0010 and ADR 0015, and changes nothing that they 
   - A tool that downloads a table, or a table's file committed "for the next update".
   - Taking the energy of an ingredient from one table and its vitamins from another.
   - Dropping a table's credit from the site while a figure of it is still shown.
+
+## Addendum 2026-12-22
+
+The Context says that Matvaretabellen lacks dried yellow peas. It has them, as food 06.029, and the catalogue's `dried-yellow-peas` takes its figures from it. This was found when the figures were entered, and nothing decided changes.
+
+- **The reason for more than one table stands.** Matvaretabellen has no salt pork, no red onion, no plain processed cheese and no allspice, and its pepperoni and its stock powder each lack a figure that the recipe format names. The catalogue takes four ingredients from Livsmedelsdatabasen and one from FoodData Central.
+- **The sum of `artsoppa` would still lack its salt pork with one table only,** and no longer its peas.
+- **The order of the tables, and everything else under Decision, is as it was.**

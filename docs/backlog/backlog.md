@@ -25,3 +25,6 @@ Every item in [items/](README.md) has one row, in number order. The title and st
 | 019 | [Leave what is not eaten out of a recipe's nutrient sum](items/019-leave-what-is-not-eaten-out-of-a.md) | Open |
 | 020 | [Give an ingredient with alcohol its energy and nutrients](items/020-give-an-ingredient-with-alcohol-its-energy-and.md) | Open |
 | 021 | [Round a figure of the catalogue as the catalogue writes it](items/021-round-a-figure-of-the-catalogue-as-the.md) | Open |
+| 022 | [Scale a figure of the whole recipe as the build adds it up](items/022-scale-a-figure-of-the-whole-recipe-as.md) | Open |
+| 023 | [Weigh the six measures that the estimates still lack](items/023-weigh-the-six-measures-that-the-estimates-still.md) | Open |
+| 024 | [Move a task to In review when its last workstage merges](items/024-move-a-task-to-in-review-when-its.md) | Open |
