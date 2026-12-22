@@ -4,6 +4,11 @@
 # An id is never renamed or reused: recipes and saved shopping lists name it.
 # A name is written as it stands at the head of a line, with no amount in
 # front of it, so it needs no second form.
+#
+# Food sold in a tin, a tub, a carton or a packet is named for the food and
+# written by weight or volume (ADR 0015). These ids were entries named for a
+# tin. They are gone, and a saved shopping list may still name them, so they
+# are never used again: crushed-tomatoes-tin, baked-beans-tin.
 
 # Fruit and vegetables
 
@@ -198,17 +203,17 @@ name = { sv = "olivolja", fi = "oliiviöljy", en = "olive oil", ru = "оливк
 section = "condiments"
 name = { sv = "kalamataoliv", fi = "kalamataoliivi", en = "kalamata olive", ru = "маслина каламата" }
 
-[crushed-tomatoes-tin]
-section = "condiments"
-name = { sv = "krossade tomater, burk", fi = "tomaattimurska, tölkki", en = "crushed tomatoes, tin", ru = "измельчённые томаты, банка" }
-
 [tomato-puree]
 section = "condiments"
 name = { sv = "tomatpuré", fi = "tomaattipyree", en = "tomato purée", ru = "томатная паста" }
 
-[baked-beans-tin]
+[crushed-tomatoes]
 section = "condiments"
-name = { sv = "vita bönor i tomatsås, burk", fi = "valkoiset pavut tomaattikastikkeessa, tölkki", en = "baked beans in tomato sauce, tin", ru = "белая фасоль в томатном соусе, банка" }
+name = { sv = "krossade tomater", fi = "tomaattimurska", en = "crushed tomatoes", ru = "измельчённые томаты" }
+
+[baked-beans]
+section = "condiments"
+name = { sv = "vita bönor i tomatsås", fi = "valkoiset pavut tomaattikastikkeessa", en = "baked beans in tomato sauce", ru = "белая фасоль в томатном соусе" }
 
 # Other
 

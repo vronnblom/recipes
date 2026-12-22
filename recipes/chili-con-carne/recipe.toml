@@ -44,9 +44,15 @@ quantity = 400
 unit = "g"
 
 [[ingredients]]
-id = "crushed-tomatoes-tin"
-quantity = 1
-unit = "pcs"
+id = "crushed-tomatoes"
+quantity = 390
+unit = "g"
+
+[ingredients.note]
+sv = "1 burk"
+fi = "1 tölkki"
+en = "1 tin"
+ru = "1 банка"
 
 [[ingredients]]
 id = "tomato-puree"
@@ -69,9 +75,15 @@ en = "if you like"
 ru = "по желанию"
 
 [[ingredients]]
-id = "baked-beans-tin"
-quantity = 2
-unit = "pcs"
+id = "baked-beans"
+quantity = 780
+unit = "g"
+
+[ingredients.note]
+sv = "2 burkar"
+fi = "2 tölkkiä"
+en = "2 tins"
+ru = "2 банки"
 
 [[ingredients]]
 id = "dried-oregano"

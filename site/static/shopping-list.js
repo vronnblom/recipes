@@ -139,12 +139,19 @@
     return text.replace(/\.?0+$/, "").replace(".", mark);
   }
 
+  // Whether a recipe page shows other servings than the recipe's own. Then its
+  // amounts are scaled, and its steps and notes are not: they are texts, with
+  // the amounts they were written with. The page says so by this answer.
+  function isScaled(own, servings) {
+    return servings !== own;
+  }
+
   // A quantity on a recipe page, for other servings than the recipe's own.
   // A count is not rounded up as amountText() does: half an egg matters to a cook.
   function scaled(quantity, own, servings, mark) {
     // For its own servings the quantity is left alone, so the page keeps what
     // the build wrote. The product comes first, because 49 / 6 has no exact form.
-    return number(servings === own ? quantity : quantity * servings / own, mark);
+    return number(isScaled(own, servings) ? quantity * servings / own : quantity, mark);
   }
 
   // What the picked recipes need of each ingredient: the quantity in each
@@ -453,6 +460,7 @@
     putOn: putOn,
     isEmpty: isEmpty,
     number: number,
+    isScaled: isScaled,
     scaled: scaled,
     addUp: addUp,
     tidy: tidy,

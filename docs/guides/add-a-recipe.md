@@ -38,9 +38,12 @@ The skill:
 1. reads what you sent, without copying it into the repository;
 2. writes the recipe file, with every text in every site language;
 3. keeps the ingredients and their amounts, and for a book or a website writes the method in its own words;
-4. turns each amount into a [unit](../reference/recipe-format.md#units) the catalogue has, such as a cup into decilitres. Where the source gives a metric figure of its own, it takes that one. Only US butter goes from a volume to grams ([ADR 0013](../adr/0013-only-us-butter-is-converted-from-volume-to.md));
-5. adds the ingredients the catalogue lacks;
-6. runs the checks, and opens a pull request.
+4. turns each amount into a [unit](../reference/recipe-format.md#units) the catalogue has, such as a cup into decilitres. Where the source gives a metric figure of its own, it takes that one. Only US butter goes from a volume to grams ([ADR 0015](../adr/0015-a-tin-or-a-packet-is-written-by.md));
+5. writes food from a tin, a tub, a carton or a packet by the weight or volume the package holds, such as 390 g of crushed tomatoes, with "1 tin" in the ingredient's note. Only a small sachet that goes in whole and that nobody weighs, such as taco seasoning, stays a piece (ADR 0015);
+6. adds the ingredients the catalogue lacks;
+7. runs the checks, and opens a pull request.
+
+Where your original says "a tin" and gives no size, the skill asks you what the tin holds. Read it off the package, or say what you buy. The skill never guesses a size and never takes a usual one.
 
 The pull request lists what the skill converted, estimated or had to ask about.
 
@@ -51,10 +54,10 @@ No check can tell whether a recipe is right, so this step is yours.
 1. **Compare the ingredients and amounts with your original.** The original is not in the repository, so nobody can do this later.
 2. **Read the recipe in every language,** as far as you read it. A translation should read the way a cook writes in that language. A dish with parts, such as a dough and a filling, has a heading for each part, and the skill may have written it.
 3. **Look at each new ingredient in `catalogue/ingredients.toml`:**
-   - its name in each language;
+   - its name in each language. Food from a tin, a tub, a carton or a packet is named for the food, such as "crushed tomatoes", and never for the tin. Only a sachet that stays a piece is named for the piece, such as "taco seasoning, packet";
    - its store section;
    - whether it is a staple. A staple is left off every shopping list until the reader adds it.
-4. **Read the pull request's list** of what was converted or estimated, such as the servings. An ingredient you may leave out, or one of several to choose from, is on every shopping list with the rest: a recipe file can't say it yet, so its note does.
+4. **Read the pull request's list** of what was converted or estimated, such as the servings. A tin, a tub, a carton or a packet is on it with the size it was written by: compare that with the package. An ingredient you may leave out, or one of several to choose from, is on every shopping list with the rest: a recipe file can't say it yet, so its note does.
 5. **Look at the page,** if you want to see it before it is published: [Preview the site](preview-the-site.md).
 
 Ask for changes in the same session. Merging the pull request publishes the recipe: the Pages workflow builds the site again on every push to `main`.
@@ -73,6 +76,8 @@ A recipe written or changed by hand goes the same way: the same checks, and a pu
 4. Open a pull request. A recipe needs no entry in the [CHANGELOG](../../CHANGELOG.md).
 
 The skill's procedure, `.claude/skills/add-recipe/SKILL.md`, holds what the format leaves open: how an amount is converted, how an ingredient's id is chosen, and what makes a staple. Follow it by hand too.
+
+A tin, a tub, a carton or a packet goes by hand as the skill writes it (ADR 0015). Write the weight or volume printed on the package, never a count of tins and never a usual size, and put "1 tin" in the ingredient's note. Use the catalogue entry named for the food, or add one. A small sachet that goes in whole and that nobody weighs stays a piece, in an entry named for the piece.
 
 Never rename a recipe's folder once the recipe is published, and never rename an ingredient's id. The folder's name is the recipe's address, and saved shopping lists name the id (RF-2, RF-8).
 

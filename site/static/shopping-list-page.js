@@ -65,11 +65,13 @@
 
   // The amounts on a recipe page, and the servings among its facts, for the
   // servings its stepper shows. The build wrote what they are scaled from.
+  // The steps and the notes are not scaled, and a notice says so meanwhile.
   function drawServings(servings) {
     each("[data-own-servings]", function (recipe) {
       var own = Number(recipe.getAttribute("data-own-servings"));
       var mark = recipe.getAttribute("data-decimal-mark");
       part(recipe, "servings-fact").textContent = String(servings);
+      part(recipe, "servings-notice").hidden = !list.isScaled(own, servings);
       each("[data-quantity]", function (amount) {
         amount.textContent = list.scaled(Number(amount.getAttribute("data-quantity")), own, servings, mark);
       }, recipe);

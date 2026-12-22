@@ -75,6 +75,10 @@ The skill adds a photo only when you say it is yours to publish, and when the se
 
 Two pull requests added ingredients at the same place in `catalogue/ingredients.toml`, and the other one merged first. Both entries are right. In the recipe's session, ask for `main` to be merged into the branch, keeping both entries.
 
+### The skill asks what a tin or a packet holds
+
+Food from a tin, a tub, a carton or a packet is written by the weight or volume the package holds, and the skill never guesses a size ([ADR 0015](../adr/0015-a-tin-or-a-packet-is-written-by.md)). Read it off the package, or say what you buy: [Add a recipe](../guides/add-a-recipe.md#3-wait-for-the-pull-request).
+
 ### The skill asks whose recipe it is
 
 Every recipe names its source, and the skill never guesses that a recipe is your own (RF-12). Answer with one of the four kinds in [Add a recipe](../guides/add-a-recipe.md#1-send-the-recipe).
@@ -146,7 +150,7 @@ The link carries a search: its address ends in `#tags=` or `#q=`. Choose **Show 
 
 ### A step names another amount than the list of ingredients
 
-The servings were changed, and only the ingredients' amounts change with them. A step and a note keep the amounts of the servings the recipe is written for: [Use the site](../guides/use-the-site.md#6-cook-for-more-or-fewer).
+The servings were changed, and only the ingredients' amounts change with them. A step and a note keep the amounts of the servings the recipe is written for, and a notice above the method says so: [Use the site](../guides/use-the-site.md#6-cook-for-more-or-fewer).
 
 ## Shopping list
 

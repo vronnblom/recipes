@@ -1,6 +1,6 @@
 # 0013. Only US butter is converted from volume to mass when a recipe is written down
 
-- **Status:** Accepted
+- **Status:** Superseded by [0015](0015-a-tin-or-a-packet-is-written-by.md)
 - **Date:** 2026-12-22
 - **Deciders:** the repository's owner
 - **Supersedes:** none

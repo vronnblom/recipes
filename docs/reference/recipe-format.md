@@ -143,6 +143,7 @@ The format carries no version number. Every file that uses it is in this reposit
 - **Not a breaking change:**
   - a new optional key;
   - a new ingredient, store section or tag;
+  - removing an ingredient that no recipe names. Its id is not used again (RF-2);
   - a new unit, with its row in the table above.
 - **A new site language** is one code in `languages` and one more entry in every text. The checker lists every text that lacks it. The site's own texts need the entry too, and the [build script](../components/build-script.md#the-sites-own-texts) lists those.
 

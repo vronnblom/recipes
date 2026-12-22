@@ -520,6 +520,19 @@ main {
   font-size: 0.875rem;
 }
 
+/* What a recipe page says of its steps and notes while its amounts are for
+   other servings than the recipe's own. It is no .notice, which is left off
+   paper: a scaled recipe is printed with it. */
+.servings-notice {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  font-size: 0.9375rem;
+}
+
 .method ol {
   display: grid;
   gap: 1.25rem;
@@ -874,9 +887,15 @@ main {
 
   .ingredients li,
   .method li,
+  .servings-notice,
   .notes,
   .list li {
     break-inside: avoid;
+  }
+
+  .servings-notice {
+    margin-bottom: 0.4cm;
+    font-size: 10pt;
   }
 
   .method ol {

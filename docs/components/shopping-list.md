@@ -64,6 +64,12 @@ A recipe page has a control for the servings, the stepper, beside the button tha
 - **For the recipe's own servings** the amount is what the build wrote.
 - **An amount scaled far down is `0.01`, never `0`.** 0.1 tsp for 24 servings is `0.01 tsp` for one.
 
+Nothing else on the page is scaled. A step, a note of the recipe and a note on an ingredient are texts (RF-13), and keep the amounts they were written with: at twice its servings, `focaccia` lists 250 g of potato, and its first step still says to weigh out 125 g. So the page has a notice above the method, the site text `servings_notice`. It says that only the ingredients' amounts are changed, and names the recipe's own servings.
+
+- **The notice shows while the servings differ from the recipe's own,** and at no other time. `isScaled()` decides it, and `scaled()` goes by the same answer, so the notice is there whenever an amount has changed.
+- **The build writes it hidden.** Without scripts the page keeps the recipe's own amounts, and has nothing to say.
+- **A scaled recipe is printed with it.**
+
 ## The stored list
 
 The list is kept in the browser's local storage, under `recipes.list`, as JSON:
@@ -168,6 +174,7 @@ node --test tests/js/*.test.js
 - **The data file and the script change together** (ADR 0008). `test_the_data_file_is_what_the_shopping_list_script_reads` adds up a built data file with the script, and fails when one moves without the other. It is skipped where Node is not installed, and CI runs it.
 - **No test runs `shopping-list-page.js`.** Check the list in a browser when you change it, a template or the stylesheet: [Preview the site](../guides/preview-the-site.md#5-check-the-shopping-list).
 - **The script and a template name the same attributes.** The script finds its parts by `data-` attributes, such as `data-pick` and `data-list-template`. Rename one in both places. A part the script can't find stops the script.
+- **The notice on a scaled recipe must not get the class `notice`.** The stylesheet leaves that class off paper, and a scaled recipe is printed with its notice. Its class is `servings-notice`.
 - **A part that is `hidden` must stay out of sight.** The stylesheet has a rule for `[hidden]` that beats a class's `display`. Without it the buttons show before the script runs, and without scripts.
 - **A link is answered only once the data file has loaded.** `readLink()` in `shopping-list-page.js` runs before that, and can't know which recipes the site has. It keeps the link until `answerLink()` can ask `linkAnswer()`. Answered earlier, a link whose recipes are gone would ask a reader to give up their list for an empty one. When the data file can't be fetched, the link stays in the address and nothing is stored.
 - **Look a slug or an id up with `own()`,** never as `table[key]`. A link can name any slug of the right form, and `constructor` is one: every object answers to that name with a function. Read as a recipe, it stops the list's page each time it opens. A Node test holds a link that names it.
