@@ -27,12 +27,15 @@ heading = { sv = "Till bunken, formen och ytan", fi = "Kulhoon, vuokaan ja pinna
 
 [groups.garlic-rosemary-topping]
 heading = { sv = "Topping med vitlök och rosmarin", fi = "Valkosipuli-rosmariinipäällinen", en = "Garlic and rosemary topping", ru = "Топпинг с чесноком и розмарином" }
+one_of = "topping"
 
 [groups.tomato-topping]
 heading = { sv = "Tomattopping", fi = "Tomaattipäällinen", en = "Tomato topping", ru = "Топпинг с помидорами" }
+one_of = "topping"
 
 [groups.olive-topping]
 heading = { sv = "Olivtopping", fi = "Oliivipäällinen", en = "Olive topping", ru = "Топпинг с маслинами" }
+one_of = "topping"
 
 [[ingredients]]
 id = "bread-flour"

@@ -65,7 +65,7 @@ TEXT_KEYS: dict[str, tuple[str, ...]] = {
     "language_name": (), "site_title": (), "language_switcher": (), "skip_to_content": (), "no_recipes": (),
     "not_found": (), "not_kept": (),
     "servings": (), "servings_notice": ("servings",), "active_time": (), "total_time": (), "hours_short": (), "minutes_short": (), "decimal_mark": (),
-    "ingredients": (), "method": (), "notes": (),
+    "ingredients": (), "optional": (), "one_of": (), "method": (), "notes": (),
     "source": (), "source_own": (), "source_person": ("name",), "source_person_unnamed": (),
     "source_book": ("title", "author"),
     "list_title": (), "list_add": (), "list_drop": (), "list_fewer": (), "list_more": (), "list_unavailable": (),
@@ -325,7 +325,8 @@ class Site:
         return quantity, recipe_check.number(quantity, self.text("decimal_mark", language)), self.c.units[shown]["label"][language]
 
     def ingredient(self, item: dict, language: str) -> Html:
-        """One ingredient line: the name first, then the amount, then the note (RF-18).
+        """One ingredient line: the name first, then that the cook may leave it
+        out, then the amount, then the note (RF-18, RF-27).
 
         The number stands apart with the quantity it was rounded from, so that
         shopping-list-page.js can write it again for other servings.
@@ -336,8 +337,13 @@ class Site:
             amount = render(' <span class="amount"><span data-quantity="$quantity">$written</span>\u00a0$label</span>',
                             quantity=quantity, written=written, label=label)
         return render(
-            '<li><span class="ingredient-name">$name</span>$amount$note</li>',
+            '<li><span class="ingredient-name">$name$optional</span>$amount$note</li>',
             name=self.c.ingredients[item["id"]]["name"][language], amount=amount,
+            # Inside the name's element, so that it wraps with the name on a narrow screen
+            # and the amount keeps the end of the line. In brackets, so that the line
+            # reads as one without the stylesheet too.
+            optional=render(' <span class="ingredient-optional" data-optional>($text)</span>', text=self.text("optional", language))
+            if item.get("optional") else "",
             note=render(' <span class="ingredient-note">$note</span>', note=item["note"][language]) if "note" in item else "")
 
     def ingredients(self, recipe: dict, language: str) -> Html:
@@ -345,14 +351,36 @@ class Site:
 
         A new list starts wherever the group changes. RF-23 keeps a group's
         lines together, and those with no group first, so each heading
-        stands once, above its own lines.
+        stands once, above its own lines. The groups a cook chooses one of
+        stand in a box of their own, under a sentence that says so (RF-27):
+        RF-26 keeps them together, and the box shows where the choice ends.
         """
+        def one_of(group: tuple[str | None, list[dict]]) -> str | None:
+            return recipe["groups"][group[0]].get("one_of") if group[0] is not None else None
+
+        # A list of lists first: one groupby inside another would lose its place.
+        groups = [(key, list(items)) for key, items in itertools.groupby(recipe["ingredients"], key=lambda item: item.get("group"))]
         parts = []
-        for key, items in itertools.groupby(recipe["ingredients"], key=lambda item: item.get("group")):
-            if key is not None:
-                parts.append(render("<h3>$heading</h3>", heading=recipe["groups"][key]["heading"][language]))
-            parts.append(render("<ul>\n$lines\n</ul>", lines=join([self.ingredient(item, language) for item in items])))
+        for choice, alternatives in itertools.groupby(groups, key=one_of):
+            lists = []
+            for key, items in alternatives:
+                if key is not None:
+                    lists.append(render("<h3>$heading</h3>", heading=recipe["groups"][key]["heading"][language]))
+                lists.append(render("<ul>\n$lines\n</ul>", lines=join([self.ingredient(item, language) for item in items])))
+            if choice is None:
+                parts += lists
+            else:
+                # The name has the form of an id (RF-26), so it can be part of one.
+                parts.append(render('<div class="one-of" role="group" aria-labelledby="one-of-$choice" data-one-of>\n'
+                                    '<p class="one-of-label" id="one-of-$choice">$text</p>\n$lists\n</div>',
+                                    choice=choice, text=self.text("one_of", language), lists=join(lists)))
         return join(parts)
+
+    def left_off(self, recipe: dict, item: dict) -> bool:
+        """Whether the shopping list leaves an ingredient line off until the reader adds
+        the ingredient: the cook may leave it out (RF-25), or its group is one of
+        several to choose from (RF-26). ADR 0016 decided it."""
+        return bool(item.get("optional")) or "one_of" in recipe.get("groups", {}).get(item.get("group"), {})
 
     def line(self, item: dict, language: str) -> str:
         """An ingredient line as plain text, in the order a page shows it (RF-18)."""
@@ -529,7 +557,9 @@ class Site:
             "ingredients": {key: {"name": i["name"][language], "section": i["section"], "staple": i.get("staple", False)}
                             for key, i in c.ingredients.items()},
             "recipes": {slug: {"title": r["title"][language], "servings": r["servings"],
+                               # A line carries `off` only when it is left off, so most lines are as short as before.
                                "ingredients": [{k: item[k] for k in ("id", "quantity", "unit") if k in item}
+                                               | ({"off": True} if self.left_off(r, item) else {})
                                                for item in r["ingredients"]]}
                         for slug, r in sorted(c.recipes.items())},
         }

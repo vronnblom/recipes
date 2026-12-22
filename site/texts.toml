@@ -106,6 +106,22 @@ fi = "Ainekset"
 en = "Ingredients"
 ru = "Ингредиенты"
 
+# What an ingredient line says, in brackets after the name, when the cook may
+# leave the ingredient out (RF-27). It reads the same after any name.
+[optional]
+sv = "kan uteslutas"
+fi = "halutessasi"
+en = "optional"
+ru = "по желанию"
+
+# What stands above the groups of ingredients that a cook chooses one of,
+# such as three toppings (RF-27).
+[one_of]
+sv = "Välj ett av alternativen"
+fi = "Valitse yksi vaihtoehdoista"
+en = "Choose one of these"
+ru = "Выберите один из вариантов"
+
 [method]
 sv = "Gör så här"
 fi = "Valmistus"
@@ -225,7 +241,8 @@ fi = "Poista"
 en = "Remove"
 ru = "Убрать"
 
-# The staples that are not on the list, and what the reader removed.
+# What is not on the list: the staples, what a recipe says the cook may leave
+# out or chooses between (ADR 0016), and what the reader removed.
 [list_off]
 sv = "Inte med på listan"
 fi = "Ei listalla"
@@ -233,10 +250,10 @@ en = "Left off the list"
 ru = "Не в списке"
 
 [list_off_hint]
-sv = "Basvaror som salt lämnas utanför tills du lägger till dem. Här hamnar också det du tar bort."
-fi = "Perusaineet, kuten suola, jäävät pois listalta, kunnes lisäät ne. Tänne siirtyy myös se, minkä poistat."
-en = "Staples such as salt are left off until you add them. What you remove ends up here too."
-ru = "Базовые продукты, например соль, не попадают в список, пока вы их не добавите. Сюда же попадает то, что вы убрали."
+sv = "Basvaror som salt lämnas utanför tills du lägger till dem. Det gör också det som ett recept låter dig utesluta eller välja mellan. Här hamnar dessutom det du tar bort."
+fi = "Perusaineet, kuten suola, jäävät pois listalta, kunnes lisäät ne. Samoin jää pois se, minkä resepti antaa jättää pois tai valita vaihtoehdoista. Tänne siirtyy myös se, minkä poistat."
+en = "Staples such as salt are left off until you add them. So is what a recipe lets you leave out or choose between. What you remove ends up here too."
+ru = "Базовые продукты, например соль, не попадают в список, пока вы их не добавите. То же относится к тому, что в рецепте можно не класть или выбирать из нескольких вариантов. Сюда же попадает то, что вы убрали."
 
 [list_put_on]
 sv = "Lägg till"

@@ -65,13 +65,17 @@ No test runs the script that shows the [shopping list](../components/shopping-li
 2. Open another recipe that shares an ingredient with the first. Raise its servings, and pick it.
 3. Open the shopping list. The shared ingredient appears once, with the amounts added. The items are grouped by store section. Salt and water are under what is left off.
 4. Add a staple, tick an item off, remove an item, and change the servings of a recipe.
-5. Reload the page. The list is as you left it.
-6. Copy the link, and open it in a private window or in another browser. The same list appears, and the address loses its `#list=` part.
-7. In that window, open the link of a different list, such as the address of the list's page with `#list=1&r=pannkakor.2` after it. The page asks which list you want.
-8. Choose another language in the language switcher. The list is the same, in that language.
-9. Open the list's page with `#list=2` after its address. The page says that the link can't be read.
-10. Open the list's page with `#list=1` after its address, then with `#list=1&r=no-such-recipe.2`. Each time the page says that the link carries no list. It asks nothing, and your list is as it was. Do the same in a private window, where you have no list.
-11. Switch scripts off and open the list's page. It says that the list needs scripts, and an index shows no button.
+5. Pick a recipe with a choice and one with an optional ingredient, such as `focaccia` and `chili-con-carne`. Every alternative's ingredients and the optional ones are under what is left off, each with its amount. The olive oil of `focaccia` is on the list with what the dough and the tin need, and under it with what a topping needs.
+6. Add the olive oil. It is one line with the whole amount, and no longer under the list. Choose **×** beside it: it is back in both places. Choose **×** once more: all of it is under the list.
+7. Reload the page. The list is as you left it.
+8. Copy the link, and open it in a private window or in another browser. The same list appears, with what you added, and the address loses its `#list=` part.
+9. In that window, open the link of a different list, such as the address of the list's page with `#list=2&r=pannkakor.2` after it. The page asks which list you want. A link of version 1 does the same: `#list=1&r=pannkakor.2&s=salt`.
+10. Choose another language in the language switcher. The list is the same, in that language.
+11. Open the list's page with `#list=3` after its address. The page says that the link can't be read.
+12. Open the list's page with `#list=2` after its address, then with `#list=2&r=no-such-recipe.2`. Each time the page says that the link carries no list. It asks nothing, and your list is as it was. Do the same in a private window, where you have no list.
+13. Switch scripts off and open the list's page. It says that the list needs scripts, and an index shows no button.
+
+When you change the format of the stored list, check that a list of the version before it survives. Store one in the browser's developer tools, under local storage and `recipes.list`, as [the stored list](../components/shopping-list.md#the-stored-list) describes that version, and reload. The recipes and the ticks are still there.
 
 The same script scales the amounts on a recipe page:
 
@@ -114,6 +118,6 @@ No test runs the service worker or the script that registers it, so check them b
 
 Check the print stylesheet when you change the stylesheet or a recipe's template:
 
-1. Open a recipe and choose Print in the browser. The preview shows the recipe without the header, the languages and the buttons, with the ingredients beside the method.
+1. Open a recipe and choose Print in the browser. The preview shows the recipe without the header, the languages and the buttons, with the ingredients beside the method. A recipe with a choice, such as `focaccia`, has a rule down the side of its alternatives.
 2. Each step has its number, in a ring. A printer leaves out a background, so nothing may be told by one.
 3. Do the same on the shopping list. It shows the recipes, and each item with a box to tick.

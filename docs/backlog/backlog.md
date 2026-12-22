@@ -16,7 +16,7 @@ Every item in [items/](README.md) has one row, in number order. The title and st
 | 010 | [Say so when a shared link holds an empty list](items/010-say-so-when-a-shared-link-holds-an.md) | Done |
 | 011 | [Keep a first page's photo that is still loading](items/011-keep-a-first-page-s-photo-that-is.md) | Done |
 | 012 | [Show the whole label of the search box on a narrow screen](items/012-show-the-whole-label-of-the-search-box.md) | Done |
-| 013 | [Say that an ingredient is optional or one of several to choose from](items/013-say-that-an-ingredient-is-optional-or-one.md) | Open |
+| 013 | [Say that an ingredient is optional or one of several to choose from](items/013-say-that-an-ingredient-is-optional-or-one.md) | Done |
 | 014 | [Settle how a recipe counts a tin, a packet or a tub](items/014-settle-how-a-recipe-counts-a-tin-a.md) | Done |
 | 015 | [Offer the site as an Android application](items/015-offer-the-site-as-an-android-application.md) | Open |
 | 016 | [Show the energy and the nutrients of an ingredient and of a recipe](items/016-show-the-energy-and-the-nutrients-of-an.md) | Open |

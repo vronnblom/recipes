@@ -28,7 +28,9 @@ Input: `$ARGUMENTS` and what the message carries: a photo, typed text or a link.
    - **Ingredients** come in the order they are used, which is the source's order as a rule, with its amounts. Leave none out and add none. One that stands only in the method gets a line too.
    - **A dish with parts,** such as a dough and a filling, gets a group for each part (RF-23). The heading is the source's, or yours where the source only names the part in its method. No note names the part. A group's lines stand together, and a line with no group comes above the first group.
    - **An ingredient the source lists twice,** for two parts of the dish, keeps both lines, each in its part's group.
-   - **An ingredient the cook may leave out, or one of several to choose from,** keeps its line, with a note that says so. The shopping list adds up every line: say so in the pull request.
+   - **An ingredient the cook may leave out** gets `optional = true` (RF-25), and no note that says only that. Mark it only where the source says so.
+   - **Parts the cook chooses one of,** such as three toppings, are groups that share a `one_of` name (RF-26) and stand together. A choice between two single ingredients, such as butter or margarine, stays in the note.
+   - **The shopping list leaves off** what is optional and every alternative, until a reader adds it (ADR 0016). So list each mark in the pull request.
    - **A range,** such as 12–14, is written as its lower figure, with the range in the note. A range of servings is its lower figure.
    - **An amount the source leaves out:** ask, when the dish depends on it. What is to taste, to decorate or to serve with has no quantity (RF-15), and may have a note.
    - **The source's own metric figure** is taken as it is, in grams too: a cup is 2.37 dl in the US and 2.5 dl in Australia, and only the source knows which it means. If two of its figures disagree, say so in the pull request.
@@ -60,6 +62,7 @@ Input: `$ARGUMENTS` and what the message carries: a photo, typed text or a link.
     - the dish, the kind of source, the original language and the tags;
     - each amount you converted or rounded, and whatever you estimated, assumed, left out or asked about;
     - each tin, tub, carton or packet, with the size you wrote it by and whether the source or the user gave it;
+    - each ingredient you marked as optional, and each choice with its groups;
     - each new catalogue entry, with its names, its store section, whether it is a staple, and any doubt you have about it;
     - the photo of the dish, if there is one, and that its metadata is gone;
     - a reminder to read every language and to compare the amounts with the original.
@@ -71,4 +74,4 @@ Input: `$ARGUMENTS` and what the message carries: a photo, typed text or a link.
 
 - [ ] The recipe file passes the recipe check, and every command under Checks in AGENTS.md passes.
 - [ ] The diff holds the recipe's folder and catalogue entries, and nothing else. No source material is in it or in the pull request.
-- [ ] The pull request is open and lists what was converted, estimated and added to the catalogue.
+- [ ] The pull request is open and lists what was converted, estimated, marked as optional or a choice, and added to the catalogue.

@@ -16,6 +16,7 @@ A recipe gets in through a Claude Code session: send a photo, typed text or a li
 | What builds it | A Python script that needs only the standard library ([ADR 0006](docs/adr/0006-build-the-site-with-a-standard-library-python.md)) |
 | How a recipe is stored | One file per recipe with every language in it, and ingredients named by catalogue id ([ADR 0007](docs/adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)) |
 | How the shopping list works | In the browser, with no server ([ADR 0008](docs/adr/0008-the-shopping-list-lives-in-the-browser-with.md)) |
+| What the shopping list leaves off | Staples, and what a recipe says the cook may leave out or chooses between, until the reader adds them ([ADR 0016](docs/adr/0016-the-shopping-list-leaves-off-what-a-cook.md)) |
 | What works without a connection | Every page and the shopping list in each language you have opened a page of, and a photo once it has been shown ([ADR 0014](docs/adr/0014-keep-one-language-at-a-time-offline-and.md)) |
 | How the search works | In the browser, with nothing a reader types sent anywhere ([ADR 0012](docs/adr/0012-the-search-runs-in-the-browser-and-sends.md)) |
 | How a recipe gets in | Through the `add-recipe` skill and a pull request ([ADR 0009](docs/adr/0009-recipes-are-added-by-the-add-recipe-skill.md)) |

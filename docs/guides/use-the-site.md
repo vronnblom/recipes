@@ -54,4 +54,13 @@ A recipe opens with the amounts for the servings it is written for. Choose **−
 
 The buttons need a browser that allows scripts and storage for the site.
 
+## 7. Leave out what you may, and choose where you can
+
+A recipe says which ingredients you can do without:
+
+- **"Optional" after an ingredient's name** means that you may leave it out.
+- **"Choose one of these" above a part of the list** means that the parts under it are alternatives, such as three toppings for one bread. A line down their side shows where they end. Make one of them.
+
+The [shopping list](use-the-shopping-list.md#4-add-what-you-lack-and-remove-what-you-have) leaves both off until you add them.
+
 When something goes wrong, see [troubleshooting](../operations/troubleshooting.md#reading-the-site).

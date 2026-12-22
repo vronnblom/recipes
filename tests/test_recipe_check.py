@@ -173,6 +173,37 @@ def in_groups(*changes: tuple[str, str]) -> callable:
     return lambda c: (grouped(c), *(c.replace(RECIPE, old, new) for old, new in changes))
 
 
+CHOICE = """\
+[groups.batter]
+heading = { sv = "Smet", en = "Batter" }
+
+[groups.sweet]
+heading = { sv = "Söt", en = "Sweet" }
+one_of = "finish"
+
+[groups.salty]
+heading = { sv = "Salt", en = "Salty" }
+one_of = "finish"
+
+"""
+
+
+def chosen(c: Tree) -> None:
+    """Give the recipe a choice (RF-26) and an ingredient the cook may leave out (RF-25).
+
+    The flour is in a group every cook needs. The milk and the salt are in two
+    groups the cook chooses one of, and the salt is optional besides.
+    """
+    c.replace(RECIPE, "[[ingredients]]", CHOICE + "[[ingredients]]")
+    for name, more in (("wheat-flour", 'group = "batter"'), ("milk", 'group = "sweet"'), ("salt", 'group = "salty"\noptional = true')):
+        c.replace(RECIPE, f'id = "{name}"', f'id = "{name}"\n{more}')
+
+
+def in_choice(*changes: tuple[str, str]) -> callable:
+    """A fault planted in the recipe once it has its choice and its optional ingredient."""
+    return lambda c: (chosen(c), *(c.replace(RECIPE, old, new) for old, new in changes))
+
+
 # (name, mutation, expected message fragment)
 CASES = [
     # A translation, an ingredient id, a unit and the slug.
@@ -273,6 +304,22 @@ CASES = [
     ("group on a note, not on its ingredient", in_groups(('id = "salt"\ngroup = "seasoning"', 'id = "salt"'),
                                                          ('en = "a pinch"', 'en = "a pinch"\ngroup = "seasoning"')),
      "ingredient 3: note: 'group' is not a site language (RF-3)"),
+    # An ingredient the cook may leave out, and groups the cook chooses one of.
+    ("optional that is not true or false", in_choice(("optional = true", 'optional = "yes"')),
+     f"{RECIPE}:42: ingredient 3: optional must be true or false (RF-25)"),
+    ("optional on a note, not on its ingredient", lambda c: c.replace(RECIPE, 'en = "a pinch"', 'en = "a pinch"\noptional = true'),
+     "ingredient 3: note: 'optional' is not a site language (RF-3)"),
+    ("choice that only one group has", in_choice(('[groups.salty]\nheading = { sv = "Salt", en = "Salty" }\none_of = "finish"',
+                                                  '[groups.salty]\nheading = { sv = "Salt", en = "Salty" }')),
+     f"{RECIPE}:22: group 'sweet': one_of 'finish' is on no other group: the cook chooses between at least two (RF-26)"),
+    ("choice whose name is not in the form of an id", in_choice(('one_of = "finish"', 'one_of = "Finish"'), ('one_of = "finish"', 'one_of = "Finish"')),
+     f"{RECIPE}:22: group 'sweet': one_of 'Finish' must be lower-case ASCII: letters, digits and single hyphens (RF-26)"),
+    ("choice whose name is not a text", in_choice(('one_of = "finish"', "one_of = true")),
+     f"{RECIPE}:22: group 'sweet': one_of True must be lower-case ASCII: letters, digits and single hyphens (RF-26)"),
+    ("choice whose groups stand apart", in_choice(('id = "wheat-flour"\ngroup = "batter"', 'id = "wheat-flour"\ngroup = "sweet"'),
+                                                  ('id = "milk"\ngroup = "sweet"', 'id = "milk"\ngroup = "batter"')),
+     f"{RECIPE}:42: ingredient 3: group 'salty' is one of 'finish', which has a group further up: "
+     "the groups of a choice must stand together (RF-26)"),
     # Photos and the folder.
     ("photo that is missing", lambda c: c.delete(PHOTO), "photo 'pannkakor.jpg' is not in the recipe's folder (RF-16)"),
     ("photo over the limit", lambda c: c.path(PHOTO).write_bytes(b"x" * 2048), f"{PHOTO}:1: the photo is 2 kB; the limit in site.toml is 1 kB (RF-16)"),
@@ -403,6 +450,42 @@ class RecipeCheckTest(unittest.TestCase):
         finally:
             c.close()
 
+    def test_a_recipe_with_an_optional_ingredient_and_two_alternative_groups_passes(self):
+        c = Collection()
+        try:
+            chosen(c)
+            code, out = c.check()
+            self.assertEqual(code, 0, out)
+            recipe = recipe_check.load(c.root)[0].recipes["pannkakor"]
+            self.assertEqual({key: group.get("one_of") for key, group in recipe["groups"].items()},
+                             {"batter": None, "sweet": "finish", "salty": "finish"})
+            self.assertEqual([item.get("optional") for item in recipe["ingredients"]], [None, None, True])
+        finally:
+            c.close()
+
+    def test_an_ingredient_may_say_that_it_is_needed(self):
+        # Like staple (RF-5): true or false, and without it the ingredient is needed (RF-25).
+        c = Collection()
+        try:
+            c.replace(RECIPE, 'id = "milk"', 'id = "milk"\noptional = false')
+            code, out = c.check()
+            self.assertEqual(code, 0, out)
+        finally:
+            c.close()
+
+    def test_a_recipe_may_have_two_choices_and_a_group_after_them(self):
+        # Each choice's groups stand together (RF-26). A group that is no alternative may follow.
+        c = Collection()
+        try:
+            chosen(c)
+            c.replace(RECIPE, "[[steps]]", '[groups.serving]\nheading = { sv = "Servering", en = "To serve" }\n\n'
+                      + "".join(f'[groups.{key}]\nheading = {{ sv = "{key}", en = "{key}" }}\none_of = "side"\n\n' for key in ("jam", "cream"))
+                      + "".join(f'[[ingredients]]\nid = "milk"\ngroup = "{key}"\n\n' for key in ("jam", "cream", "serving")) + "[[steps]]")
+            code, out = c.check()
+            self.assertEqual(code, 0, out)
+        finally:
+            c.close()
+
     def test_settings_without_an_address_pass(self):
         # The address is for what needs a full address, and a collection may lack it (RF-22).
         c = Collection()
@@ -485,7 +568,7 @@ class RecipeCheckTest(unittest.TestCase):
 
     def test_the_examples_on_the_contract_page_are_true(self):
         examples = re.findall(r"^```toml\n(.*?)^```", (ROOT / CONTRACT).read_text(encoding="utf-8"), re.S | re.M)
-        recipe, groups, *entries = examples
+        recipe, groups, choice, *entries = examples
         t = Tree()
         try:
             for path in [ROOT / "site.toml", *sorted((ROOT / "catalogue").iterdir())]:
@@ -496,9 +579,16 @@ class RecipeCheckTest(unittest.TestCase):
             self.assertTrue(groups.startswith("[groups."), groups)
             before, rest = recipe.split("[[ingredients]]", 1)
             t.write("recipes/paj/recipe.toml", before.replace('photos = ["dillpotatis.jpg"]\n', "") + groups + "\n[[steps]]" + rest.split("[[steps]]", 1)[1])
+            # So does the example of a choice, with its optional ingredient.
+            self.assertIn('one_of = "', choice)
+            self.assertIn("optional = true", choice)
+            t.write("recipes/brod/recipe.toml", before.replace('photos = ["dillpotatis.jpg"]\n', "") + choice + "\n[[steps]]" + rest.split("[[steps]]", 1)[1])
             collection, problems = recipe_check.load(t.root)
             self.assertEqual([p.render() for p in problems], [])
             self.assertEqual({item["group"] for item in collection.recipes["paj"]["ingredients"]}, set(collection.recipes["paj"]["groups"]))
+            alternatives = [key for key, group in collection.recipes["brod"]["groups"].items() if "one_of" in group]
+            self.assertEqual(len(alternatives), 2)
+            self.assertEqual([item["id"] for item in collection.recipes["brod"]["ingredients"] if item.get("optional")], ["sea-salt-flakes"])
             # The catalogue entries shown are the catalogue's own.
             catalogue = collection.ingredients | collection.units
             self.assertEqual(len(entries), 2)

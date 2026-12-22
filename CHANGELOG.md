@@ -29,6 +29,7 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 - A mistyped or outdated address on the site gets a page in every site language that leads back to the recipes ([build-script](docs/components/build-script.md#the-page-for-an-address-that-does-not-exist), backlog item 004).
 - Changing the servings on a recipe page changes the ingredients' amounts on that page, on paper too ([guide](docs/guides/use-the-site.md#6-cook-for-more-or-fewer), backlog item 005).
 - A recipe page shown for other servings than the recipe's own says that the method and the notes still give the amounts of the recipe's own servings, and names them. It is printed with the recipe ([guide](docs/guides/use-the-site.md#6-cook-for-more-or-fewer), backlog item 018).
+- A recipe says which ingredients you may leave out, and which parts you choose one of, such as the three toppings of the focaccia. The shopping list leaves these off until you add them ([guide](docs/guides/use-the-shopping-list.md#4-add-what-you-lack-and-remove-what-you-have), [ADR 0016](docs/adr/0016-the-shopping-list-leaves-off-what-a-cook.md), backlog item 013).
 
 ### Changed
 

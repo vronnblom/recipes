@@ -40,12 +40,13 @@ The skill:
 3. keeps the ingredients and their amounts, and for a book or a website writes the method in its own words;
 4. turns each amount into a [unit](../reference/recipe-format.md#units) the catalogue has, such as a cup into decilitres. Where the source gives a metric figure of its own, it takes that one. Only US butter goes from a volume to grams ([ADR 0015](../adr/0015-a-tin-or-a-packet-is-written-by.md));
 5. writes food from a tin, a tub, a carton or a packet by the weight or volume the package holds, such as 390 g of crushed tomatoes, with "1 tin" in the ingredient's note. Only a small sachet that goes in whole and that nobody weighs, such as taco seasoning, stays a piece (ADR 0015);
-6. adds the ingredients the catalogue lacks;
-7. runs the checks, and opens a pull request.
+6. marks an ingredient the original says you may leave out, and makes parts you choose one of, such as three toppings, one choice;
+7. adds the ingredients the catalogue lacks;
+8. runs the checks, and opens a pull request.
 
 Where your original says "a tin" and gives no size, the skill asks you what the tin holds. Read it off the package, or say what you buy. The skill never guesses a size and never takes a usual one.
 
-The pull request lists what the skill converted, estimated or had to ask about.
+The pull request lists what the skill converted, estimated, marked or had to ask about.
 
 ## 4. Review the pull request
 
@@ -57,8 +58,9 @@ No check can tell whether a recipe is right, so this step is yours.
    - its name in each language. Food from a tin, a tub, a carton or a packet is named for the food, such as "crushed tomatoes", and never for the tin. Only a sachet that stays a piece is named for the piece, such as "taco seasoning, packet";
    - its store section;
    - whether it is a staple. A staple is left off every shopping list until the reader adds it.
-4. **Read the pull request's list** of what was converted or estimated, such as the servings. A tin, a tub, a carton or a packet is on it with the size it was written by: compare that with the package. An ingredient you may leave out, or one of several to choose from, is on every shopping list with the rest: a recipe file can't say it yet, so its note does.
-5. **Look at the page,** if you want to see it before it is published: [Preview the site](preview-the-site.md).
+4. **Read the pull request's list** of what was converted or estimated, such as the servings. A tin, a tub, a carton or a packet is on it with the size it was written by: compare that with the package.
+5. **Check what the cook may do without.** The pull request lists each ingredient the skill marked as optional, and each set of groups it made a choice, such as three toppings (RF-25 and RF-26 in the [recipe format](../reference/recipe-format.md#the-recipe-file)). The recipe page says so, and the shopping list leaves these off until a reader adds them ([Use the shopping list](use-the-shopping-list.md#4-add-what-you-lack-and-remove-what-you-have)). An ingredient that is marked by mistake is missing from every reader's list.
+6. **Look at the page,** if you want to see it before it is published: [Preview the site](preview-the-site.md).
 
 Ask for changes in the same session. Merging the pull request publishes the recipe: the Pages workflow builds the site again on every push to `main`.
 

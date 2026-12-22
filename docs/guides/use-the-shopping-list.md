@@ -19,16 +19,26 @@ You can change the servings later, on the list or on the recipe's page. The two 
 Choose **Shopping list** at the top of any page. The page shows:
 
 1. **Recipes:** what you picked, each with its servings and a button that removes it.
-2. **To buy:** every ingredient once, with the amounts added up, grouped by store section in the order of a shop.
-3. **Left off the list:** what the recipes use and you are not asked to buy.
+2. **To buy:** every ingredient you need, once, with the amounts added up, grouped by store section in the order of a shop.
+3. **Left off the list:** what the recipes use and you are not asked to buy, each with its amount.
 
 An ingredient that two recipes measure in different ways shows both amounts, such as `2 tbsp + 50 g`. A count is rounded up to whole pieces.
 
 ## 4. Add what you lack, and remove what you have
 
-Staples such as salt and water are left off the list at first. Choose **Add** beside a staple under **Left off the list** when you are out of it.
+What is under **Left off the list** has a button, **Add**. The list leaves these off at first:
 
-Choose **×** beside an item you already have at home. It moves to **Left off the list**, where **Add** puts it back.
+- **Staples,** such as salt and water. Add one when you are out of it.
+- **What a recipe says you may leave out.** The recipe's page says "optional" after such an ingredient. Add it if you want it in the dish.
+- **What a recipe lets you choose between,** such as three toppings for a bread. The recipe's page lists them under "Choose one of these". Decide on one there, then add each of its ingredients here.
+
+**Add** puts the ingredient on the list for every recipe you picked.
+
+An ingredient can be in both places. A bread can need olive oil in its dough and more in one of its toppings. The list then has the oil for the dough, and the oil for the topping is under the list. Add it, and the list shows one amount for both.
+
+Choose **×** beside an item you already have at home. It moves to **Left off the list** too, where **Add** puts it back. Beside something you added, **×** first takes back what you added: a staple or an optional ingredient moves back under the list, and the oil goes back to what the dough needs.
+
+An ingredient that two of the alternatives use, such as a herb in two toppings, is added with the amounts of both. Buy what one of them needs.
 
 ## 5. Tick off what you buy
 

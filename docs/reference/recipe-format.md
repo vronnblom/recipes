@@ -91,7 +91,7 @@ The units a recipe may use. The docs checker fails on a unit in `catalogue/units
 | `source` | yes | Where the recipe came from, as a table |
 | `title` | yes | A text |
 | `description` | no | A text: one or two sentences about the dish |
-| `groups` | no | A table of the groups the ingredients are listed under, such as a crust and a filling |
+| `groups` | no | A table of the groups the ingredients are listed under, such as a crust and a filling. Some of them may be alternatives that the cook chooses one of (RF-26). |
 | `ingredients` | yes | A list of tables, in the order they are used. In a recipe with groups, each group's stand together (RF-23). |
 | `steps` | yes | A list of texts, in order |
 | `notes` | no | A list of texts: tips, variations, how to store it |
@@ -114,21 +114,33 @@ The units a recipe may use. The docs checker fails on a unit in `catalogue/units
 - **RF-15.** An ingredient MAY have a `quantity` and a `unit`, and MUST have both or neither. The `quantity` MUST be a number above zero. It MUST NOT be so small that a page would show it as `0`: two decimals hold nothing under 0.005 (RF-21). That holds in the unit it is written in and in each unit a language shows it in (RF-20). The `unit` MUST be an id in `units.toml`. An ingredient without them is one you add to taste, or serve with the dish.
 - **RF-16.** A photo MUST be a file in the recipe's folder. Its name MUST be lower-case ASCII in the form of RF-2, ending in `.jpg`, `.jpeg`, `.png` or `.webp`. It MUST NOT appear twice, and MUST NOT be larger than `photos.max_kb`, which MUST be a whole number above zero.
 
-- **RF-23.** A recipe MAY have `groups`: one table for each group of ingredients, under a key that names the group in this recipe file only. The key MUST have the form of RF-2. A group MUST have a `heading`, which is a text, and MUST NOT have another key. An ingredient MAY have a `group`, which MUST be a key in `groups`. Every group MUST have at least one ingredient. A group's ingredients MUST stand together in the list, and an ingredient with no group MUST come before the first one that has a group. Otherwise a page would show a line under a heading that is not its own.
+- **RF-23.** A recipe MAY have `groups`: one table for each group of ingredients, under a key that names the group in this recipe file only. The key MUST have the form of RF-2. A group MUST have a `heading`, which is a text. It MAY have a `one_of` (RF-26), and MUST NOT have another key. An ingredient MAY have a `group`, which MUST be a key in `groups`. Every group MUST have at least one ingredient. A group's ingredients MUST stand together in the list, and an ingredient with no group MUST come before the first one that has a group. Otherwise a page would show a line under a heading that is not its own.
 
-An ingredient MAY also have a `note`: a text shown after the amount, such as "finely chopped" or "to serve". A group's heading says which part of the dish an ingredient is for, so a note does not repeat it.
+- **RF-25.** An ingredient MAY have `optional`, which MUST be `true` or `false`. With `true` the cook may leave the ingredient out. Without it the ingredient is needed.
+- **RF-26.** A group MAY have `one_of`: the name of a choice, which it shares with other groups of the recipe. The groups that share a name are alternatives, and the cook chooses one of them, such as one of three toppings. The name MUST have the form of RF-2, and names the choice in this recipe file only. At least two groups MUST share a name. They MUST stand together in the list, with no other group between them. Otherwise a page would show a group inside a choice that is not its own.
+
+An ingredient MAY also have a `note`: a text shown after the amount, such as "finely chopped" or "to serve". A group's heading says which part of the dish an ingredient is for, so a note does not repeat it. Neither does a note say that the cook may leave the ingredient out, which `optional` says. A choice between two single ingredients, such as butter or margarine, has no key of its own: one of them is the ingredient, and its note names the other.
 
 ## How an ingredient is shown
 
 The recipe checker can't check these. They bind whatever shows an ingredient to a reader, and its tests.
 
-- **RF-18.** An ingredient line MUST show the name first, then the quantity and the unit's label, then the note.
+- **RF-18.** An ingredient line MUST show the name first, then the quantity and the unit's label, then the note. Where a line says that the ingredient is optional (RF-27), it MUST say so after the name and before the quantity.
 - **RF-19.** A unit's label MUST be an abbreviation that reads the same after any number, such as `dl`. A label that changes with the number would need a second form.
 - **RF-20.** Where the unit has `show_as` for the language of the page, the line MUST show the quantity converted into that unit by the two factors. A quantity MUST NOT be converted between two dimensions.
 - **RF-21.** A quantity MUST be shown with the decimal mark of the page's language, a comma or a point: `2,5` in Swedish, `2.5` in English. It MUST be rounded to at most two decimals, and one that lies exactly between two MUST be rounded up: 0.625 is `0.63`. It MUST NOT end in a zero after the decimal mark: `2,5`, not `2,50`. An amount above zero MUST NOT be shown as `0`: one that would round to it MUST be shown as the smallest amount two decimals hold, `0,01` or `0.01`. Only an amount for other servings than the recipe's own gets there, because RF-15 refuses a quantity that small. Each language's mark is the `decimal_mark` in the site's own texts, which the [build script](../components/build-script.md#the-sites-own-texts) reads.
 - **RF-24.** A page that shows a recipe's ingredients MUST show each group's `heading`, in the language of the page, above the lines of that group. The groups come in the order of the list, after the ingredients with no group. A recipe with no groups MUST be shown as one list with no heading.
 
-The shopping list shows the sum of several recipes' lines, so it follows these and differs in three ways: it shows no note, it shows no group, and it rounds a count up to whole pieces. The [shopping list](../components/shopping-list.md#adding-up) page says how it adds up.
+- **RF-27.** A recipe page MUST say on the line of an optional ingredient (RF-25) that the cook may leave it out. Above the first of the groups that share a `one_of` name (RF-26) it MUST say that the cook chooses one of them, and it MUST show where those groups end. Both are said in the language of the page, with the texts `optional` and `one_of` of the site's own texts ([build script](../components/build-script.md#the-sites-own-texts)).
+
+The shopping list shows the sum of several recipes' lines, so it follows these and differs in four ways:
+
+- it shows no note;
+- it shows no group, and says of no ingredient that it is optional;
+- it rounds a count up to whole pieces;
+- it leaves off a line that is optional, or in a group that is one of several, until the reader adds its ingredient ([ADR 0016](../adr/0016-the-shopping-list-leaves-off-what-a-cook.md)).
+
+The [shopping list](../components/shopping-list.md#adding-up) page says how it adds up.
 
 A recipe page MAY show the amounts for other servings than the recipe's own. Those amounts follow RF-18 to RF-21 too, in the same unit, and a count is not rounded up. The page MUST then show the servings they are for.
 
@@ -251,6 +263,50 @@ id = "minced-meat"
 quantity = 400
 unit = "g"
 group = "filling"
+```
+
+The ingredients of a recipe with a choice. The cook makes the dough and one of the two toppings (RF-26), and may leave out the salt flakes (RF-25). `optional` stands with the ingredient's other keys, as `group` does.
+
+```toml
+[groups.dough]
+heading = { sv = "Deg", fi = "Taikina", en = "Dough", ru = "Тесто" }
+
+[groups.garlic-topping]
+heading = { sv = "Vitlökstopping", fi = "Valkosipulipäällinen", en = "Garlic topping", ru = "Топпинг с чесноком" }
+one_of = "topping"
+
+[groups.tomato-topping]
+heading = { sv = "Tomattopping", fi = "Tomaattipäällinen", en = "Tomato topping", ru = "Топпинг с помидорами" }
+one_of = "topping"
+
+[[ingredients]]
+id = "bread-flour"
+quantity = 250
+unit = "g"
+group = "dough"
+
+[[ingredients]]
+id = "sea-salt-flakes"
+group = "dough"
+optional = true
+
+[ingredients.note]
+sv = "till ytan"
+fi = "pinnalle"
+en = "for the top"
+ru = "для посыпки"
+
+[[ingredients]]
+id = "garlic-clove"
+quantity = 5
+unit = "pcs"
+group = "garlic-topping"
+
+[[ingredients]]
+id = "cherry-tomato"
+quantity = 12
+unit = "pcs"
+group = "tomato-topping"
 ```
 
 A catalogue entry for an ingredient, and one for a unit:
