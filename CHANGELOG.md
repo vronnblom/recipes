@@ -35,4 +35,6 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 
 ### Fixed
 
+- A replaced photo no longer makes your browser fetch every page it keeps again and reload the page you are reading ([offline](docs/components/offline.md#how-it-works), backlog item 008).
+- A photo on the first page you open is kept for use without a connection when it loads slowly too ([offline](docs/components/offline.md#how-it-works), backlog item 011).
 - A shared link that names `constructor` as a recipe no longer stops the shopping list from opening, then and at every later visit ([shopping-list](docs/components/shopping-list.md#pitfalls)).

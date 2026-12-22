@@ -828,7 +828,9 @@ class BuildSiteTest(unittest.TestCase):
         first = worker(site.out)
         self.built()
         self.assertEqual(worker(site.out), first)
-        # A browser fetches the site again when the worker's file has changed, and not before.
+        # A browser fetches the site again when the worker's version has changed, and not before.
+        # A photo changes the worker's file and not its version: the worker and offline.js read
+        # nothing but the version to tell the two apart.
         site.replace(RECIPE, 'en = "Whisk together."', 'en = "Whisk it together."')
         self.built()
         second = worker(site.out)

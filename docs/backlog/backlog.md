@@ -11,10 +11,10 @@ Every item in [items/](README.md) has one row, in number order. The title and st
 | 005 | [Scale the amounts on a recipe page with the servings](items/005-scale-the-amounts-on-a-recipe-page-with.md) | Done |
 | 006 | [Keep the tests green while a subagent worktree is in the repository](items/006-keep-the-tests-green-while-a-subagent-worktree.md) | Done |
 | 007 | [Fetch one language at a time for offline use](items/007-fetch-one-language-at-a-time-for-offline.md) | Done |
-| 008 | [Fetch only the photo when only a photo changes](items/008-fetch-only-the-photo-when-only-a-photo.md) | Open |
+| 008 | [Fetch only the photo when only a photo changes](items/008-fetch-only-the-photo-when-only-a-photo.md) | Done |
 | 009 | [Refuse a quantity that a page would show as 0](items/009-refuse-a-quantity-that-a-page-would-show.md) | Open |
 | 010 | [Say so when a shared link holds an empty list](items/010-say-so-when-a-shared-link-holds-an.md) | Open |
-| 011 | [Keep a first page's photo that is still loading](items/011-keep-a-first-page-s-photo-that-is.md) | Open |
+| 011 | [Keep a first page's photo that is still loading](items/011-keep-a-first-page-s-photo-that-is.md) | Done |
 | 012 | [Show the whole label of the search box on a narrow screen](items/012-show-the-whole-label-of-the-search-box.md) | Open |
 | 013 | [Say that an ingredient is optional or one of several to choose from](items/013-say-that-an-ingredient-is-optional-or-one.md) | Open |
 | 014 | [Settle how a recipe counts a tin, a packet or a tub](items/014-settle-how-a-recipe-counts-a-tin-a.md) | Open |

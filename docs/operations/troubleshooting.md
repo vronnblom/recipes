@@ -106,11 +106,13 @@ The Pages workflow builds and deploys on a push to `main`. Look at its latest ru
 
 ### A page shows the site as it was, then reloads by itself
 
-The browser keeps a copy of the site, and shows a page from it before it asks for news ([offline use](../components/offline.md#how-it-works)). When the site has changed, the browser fetches it again, in the languages it keeps, and the page reloads once. After a merge, wait for the Pages workflow to finish first.
+The browser keeps a copy of the site, and shows a page from it before it asks for news ([offline use](../components/offline.md#how-it-works)). When a page or a static file has changed, the browser fetches the site again, in the languages it keeps, and the page reloads once. After a merge, wait for the Pages workflow to finish first.
+
+A replaced photo alone reloads no page. The first page you open after the change shows the photo as it was. The browser fetches the new one the next time a page shows it.
 
 ### The site still shows the old version
 
-The browser has not fetched the new site yet. It asks when a page of the site opens with a connection, so open or reload a page and wait a moment. If nothing changes, the Pages workflow may not have deployed: [The published site is not updated after a merge](#the-published-site-is-not-updated-after-a-merge).
+The browser has not fetched the new site yet. It asks when a page of the site opens with a connection, so open or reload a page and wait a moment. After a change to a photo alone no page reloads by itself, so open the page once more. If nothing changes then, the Pages workflow may not have deployed: [The published site is not updated after a merge](#the-published-site-is-not-updated-after-a-merge).
 
 A preview on `localhost` behaves the same after a build. A private window starts without a copy.
 

@@ -24,7 +24,7 @@ Then open `http://localhost:8000/` in a browser. Stop the server with Ctrl+C whe
 
 Opening `_site/index.html` as a file does not work. A link to a recipe is the address of its folder, and only a web server answers that with the page inside.
 
-After a change, build again and reload the page. The server can stay running. The browser keeps a copy of the preview, as it does of the published site, so the page shows the old build for a moment and then reloads by itself ([offline use](../components/offline.md)).
+After a change, build again and reload the page. The server can stay running. The browser keeps a copy of the preview, as it does of the published site, so the page shows the old build for a moment and then reloads by itself ([offline use](../components/offline.md)). After a build that changed only a photo it does not: wait a moment, and reload once more to see the photo.
 
 ## 3. Check the start page
 
@@ -106,6 +106,9 @@ No test runs the service worker or the script that registers it, so check them b
 6. Start the server again, go back to the notice and reload it. The recipe shows, in the other language. Wait a moment, stop the server, and open another recipe in that language. It opens.
 7. Start the server again. Change a recipe's title, build, and reload a page. It shows the old title for a moment, then reloads by itself with the new one. It does not reload a second time.
 8. Look at what the server printed since the build. It was asked for the pages of the two languages you opened, and for no page of another.
+9. Start again without a copy. In the browser's developer tools, choose the slowest connection, and open a recipe with a photo by its address. A photo of some hundred kilobytes then arrives after the worker has taken over. Wait for the photo, set the connection back, and wait a moment. Stop the server and reload. The photo shows.
+10. Start the server again, and open a page in a second language. Replace a recipe's photo with another picture and change nothing else. Build, reload a page, and wait a moment. The page does not reload by itself. Since the build the server was asked for `sw.js`, and for no page and no static file.
+11. Open the recipe with that photo. It shows the new photo. The server was asked for `sw.js` and the photo, and for no page and no static file.
 
 Check the print stylesheet when you change the stylesheet or a recipe's template:
 

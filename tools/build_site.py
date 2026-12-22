@@ -581,9 +581,11 @@ class Site:
         pages and data file from when a page of it is first opened, and a
         photo from when a page first shows it (ADR 0014). The version is one
         hash of all of these but the photos, and of the worker's own template,
-        so a changed site is a changed worker, and a browser fetches what it
-        keeps again only then. A photo has a hash of its own, which changes
-        this file and not the version: backlog item 008 says what that costs.
+        so a changed page or static file is a worker with another version, and
+        a browser fetches what it keeps again only then. A photo has a hash of
+        its own, which changes this file and not the version: the worker then
+        keeps its copy, and fetches the photo when a page next shows it (the
+        addendum to ADR 0014).
         """
         shared, languages, photos = [], {code: [] for code in self.c.languages}, {}
         digest = hashlib.sha256(self.templates[WORKER].encode("utf-8"))
