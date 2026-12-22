@@ -4,9 +4,9 @@
 Usage:
     python3 tools/build_site.py [--root DIR] [--out DIR]
 
-Writes a start page and, for each site language, an index, a page per recipe,
-the shopping list's page with its data file and the page of the ingredients'
-figures. It writes the notice a reader gets without a connection for a page
+Writes a start page and, for each site language, an index, a page per recipe
+with the estimate of what a serving holds, the shopping list's page with its
+data file and the page of the ingredients' figures. It writes the notice a reader gets without a connection for a page
 their browser does not keep and, where the settings hold the site's address,
 the page for an address that does not exist. It copies the photos and the
 static files, and writes the service worker that keeps the site in a reader's
@@ -36,6 +36,7 @@ import tomllib
 from fractions import Fraction
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import NamedTuple
 from urllib.parse import urlsplit
 
 import recipe_check
@@ -48,7 +49,7 @@ STATIC = "site/static"
 MARKER = ".build_site"
 
 PAGE_TEMPLATES = ("page", "start", "not-found", "not-kept", "index", "search", "card", "recipe", "pick", "stepper", "list",
-                  "nutrition", "food")
+                  "nutrition", "food", "estimate")
 # The service worker, which keeps the site for use without a connection
 # (ADR 0014). The build fills it in like a page and writes it at the top of
 # the site: a worker answers only for the folder it is in.
@@ -74,6 +75,10 @@ LABEL_FIGURES = ("energy_kj", "energy_kcal", "fat", "saturated_fat", "carbohydra
 ENERGY = ("energy_kj", "energy_kcal")
 # A figure that is part of another one, which a page shows above it, as a food label does.
 PART_OF = {"saturated_fat": "fat", "sugars": "carbohydrate"}
+# The measure an ingredient has a weight for, in each dimension that is not a mass, and its size in
+# the dimension's base: a decilitre is 100 ml, and a piece is one (RF-32). A line in any unit of the
+# dimension gets its weight from it, by the unit's factor.
+MEASURES = {"volume": ("dl", 100), "count": ("pcs", 1)}
 # The site text for each unit a figure is given in.
 UNIT_TEXTS = {"kJ": "unit_kj", "kcal": "unit_kcal", "g": "unit_g", "mg": "unit_mg", "µg": "unit_ug", "µg RAE": "unit_ug_rae"}
 
@@ -103,6 +108,9 @@ TEXT_KEYS: dict[str, tuple[str, ...]] = {
     "nutrition_how": (), "nutrition_how_sum": (), "nutrition_how_left_out": (), "nutrition_how_estimate": (),
     "nutrition_sources": (), "nutrition_sources_text": (), "nutrition_edition": (), "nutrition_licence": (),
     "nutrition_per_100g": (), "nutrition_none": (), "nutrition_source": ("table", "id"),
+    "estimate_title": (), "estimate_per_serving": (), "estimate_more": (),
+    "estimate_notice": (), "estimate_not_counted": ("names",), "estimate_do_without": (), "estimate_no_advice": (),
+    "estimate_how": (),
     # One text for each measure that has a weight, for each place a weight comes from, for each
     # figure and for each unit: what the recipe format gains must have its words before a page shows it.
     **{f"nutrition_weight_{measure}": () for measure in recipe_check.WEIGHTS},
@@ -208,9 +216,26 @@ def figure(value: float, mark: str, whole: bool = False) -> str:
     return f"{tenths // 10}.{tenths % 10}".removesuffix(".0").replace(".", mark)
 
 
-def weight_of(weight: dict) -> float:
+def exact(value: float) -> Fraction:
+    """A number as a recipe file or the catalogue writes it: 10.7 there is 107 tenths, which no float is.
+
+    A sum of such numbers is then the sum a person works out on paper, and
+    one that ends exactly between two figures is rounded as figure() says,
+    not as the floats happen to fall.
+    """
+    return Fraction(str(value))
+
+
+def weight_of(weight: dict) -> Fraction:
     """What a measure of an ingredient weighs, in grams. A piece weighs what is eaten of it (RF-33)."""
-    return weight["g"] * weight["eaten"] / 100 if "eaten" in weight else weight["g"]
+    return exact(weight["g"]) * exact(weight["eaten"]) / 100 if "eaten" in weight else exact(weight["g"])
+
+
+class Sum(NamedTuple):
+    """What a recipe's ingredients hold together, and what of the recipe that leaves out (ADR 0018)."""
+    figures: dict[str, Fraction] | None  # of the whole recipe, at its own servings. None when no line is counted.
+    left_out: list[str]  # the ingredients of the lines that nothing counts, each once, in the recipe's order
+    do_without: bool  # whether the recipe has a line that a cook may do without, which is not counted either
 
 
 # What the site is built from ------------------------------------------------------
@@ -579,6 +604,7 @@ class Site:
             notes=render('<section class="notes">\n<h2>$heading</h2>\n<ul>\n$notes\n</ul>\n</section>',
                          heading=self.text("notes", language), notes=join(notes)) if notes else "",
             photos=render('<div class="more-photos">\n$photos\n</div>', photos=join(photos[1:])) if photos[1:] else "",
+            estimate=self.estimate(recipe, language, folder),
             source_label=self.text("source", language), source=self.source(recipe["source"], language))
         names = recipe.get("photos", [])
         # A recipe has no page outside the languages, so the first site language stands for it.
@@ -600,12 +626,13 @@ class Site:
         return self.page(language, language, LIST_PAGE, f"{title} · {self.text('site_title', language)}", None, content, meta)
 
     # The ingredients' figures
-    def figures(self, figures: dict, language: str) -> Html:
-        """An ingredient's figures for 100 g of its food: the figures of a food label, then the
-        vitamins and the minerals, each in the recipe format's order (RF-30).
+    def figure_lines(self, line: str, figures: dict, language: str) -> dict[bool, list[Html]]:
+        """A line for each figure, in the recipe format's order (RF-30): those of a food label under
+        True, and the vitamins and the minerals under False.
 
-        Each figure is a line of its own, with its name and then the number, as a food label
-        has it. So the name wraps where it must, and no line sets the width of another.
+        `line` is the markup of one line, with a place for the figure's name, for its number
+        with the unit, and for the class of a figure that is part of the one above it. The
+        energy is one line, in both of its units.
         """
         mark = self.text("decimal_mark", language)
 
@@ -619,9 +646,19 @@ class Site:
             if name in ENERGY[1:]:  # on the line of the first energy
                 continue
             rows[name in LABEL_FIGURES].append(render(
-                "<div$part><dt>$name</dt> <dd>$value</dd></div>", name=self.text(figure_text(name), language),
+                line, name=self.text(figure_text(name), language),
                 part=Html(' class="figure-part"') if name in PART_OF else "",
                 value=" / ".join(written(energy) for energy in ENERGY) if name in ENERGY else written(name)))
+        return rows
+
+    def figures(self, figures: dict, language: str) -> Html:
+        """An ingredient's figures for 100 g of its food: the figures of a food label, then the
+        vitamins and the minerals, each in the recipe format's order (RF-30).
+
+        Each figure is a line of its own, with its name and then the number, as a food label
+        has it. So the name wraps where it must, and no line sets the width of another.
+        """
+        rows = self.figure_lines("<div$part><dt>$name</dt> <dd>$value</dd></div>", figures, language)
         return render('<p class="figures-basis">$basis</p>\n<dl class="figures">\n$label\n</dl>\n<dl class="figures">\n$others\n</dl>',
                       basis=self.text("nutrition_per_100g", language), label=join(rows[True]), others=join(rows[False]))
 
@@ -679,7 +716,7 @@ class Site:
         """The page of the ingredients' figures: what 100 g of each ingredient of the catalogue
         holds, where the figures come from, and how a recipe's figures are estimated from them.
 
-        It shows no sum of a recipe. Its ingredients stand in the order of their names in the
+        It shows no sum of a recipe: a recipe's own page has that. Its ingredients stand in the order of their names in the
         language, as an index lists its recipes.
         """
         names = {key: ingredient["name"][language] for key, ingredient in self.c.ingredients.items()}
@@ -698,6 +735,81 @@ class Site:
         meta = [*self.named(NUTRITION_PAGE, language, f"{self.c.languages[0]}/{NUTRITION_PAGE}"),
                 *self.shared("article", language, f"{language}/{NUTRITION_PAGE}", title, intro)]
         return self.page(language, language, NUTRITION_PAGE, f"{title} · {self.text('site_title', language)}", intro, content, meta)
+
+    # The estimate of a recipe
+    def grams(self, item: dict) -> Fraction | None:
+        """What a line with a quantity weighs, or None where the catalogue can't weigh it.
+
+        A mass is its own weight. A volume or a count gets one from what a
+        decilitre or a piece of the ingredient weighs, by the unit's factor:
+        a tablespoon of 15 ml weighs 0.15 of the decilitre. The weight serves
+        the estimate only, and no page shows it for a line (ADR 0017).
+        """
+        unit = self.c.units[item["unit"]]
+        amount = exact(item["quantity"]) * exact(unit["factor"])
+        if unit["dimension"] == "mass":
+            return amount
+        measure, size = MEASURES[unit["dimension"]]
+        weights = self.c.ingredients[item["id"]].get("weights", {})
+        return amount / size * weight_of(weights[measure]) if measure in weights else None
+
+    def sum(self, recipe: dict) -> Sum:
+        """What the whole recipe holds, by the lines that ADR 0018 counts.
+
+        A line is counted when every cook needs it, it has a quantity, its
+        ingredient has figures, and the quantity is a mass or the ingredient
+        has a weight for its measure. A line a cook may do without is left
+        out by the rule that leaves it off the shopping list (ADR 0016). Any
+        other line that is not counted gives its ingredient to `left_out`,
+        which a page names: nothing is left out silently.
+        """
+        total = dict.fromkeys(recipe_check.FIGURES, Fraction(0))
+        left_out: dict[str, None] = {}
+        counted = do_without = False
+        for item in recipe["ingredients"]:
+            if self.left_off(recipe, item):
+                do_without = True
+                continue
+            figures = self.c.ingredients[item["id"]].get("per_100g")
+            weight = self.grams(item) if figures and "quantity" in item else None
+            if weight is None:
+                left_out[item["id"]] = None
+                continue
+            counted = True
+            for name in total:
+                total[name] += weight / 100 * exact(figures[name])
+        return Sum(total if counted else None, list(left_out), do_without)
+
+    def estimate(self, recipe: dict, language: str, folder: str) -> Html | str:
+        """What one serving of a recipe holds, with the notice that says what the figures are (ADR 0018).
+
+        The figures of a food label are a table, and the vitamins and the
+        minerals a second one that is closed until a reader opens it. The
+        notice is part of the same template, so that no page gets the one
+        without the other: it names each ingredient that is not counted, and
+        leads to the page that says how the figures are worked out, where
+        the food tables are credited (ADR 0017). A recipe with no counted
+        line gets nothing at all.
+        """
+        total = self.sum(recipe)
+        if total.figures is None:
+            return ""
+        # By the recipe's own servings, whatever servings a reader sets on the page.
+        serving = {name: value / recipe["servings"] for name, value in total.figures.items()}
+        rows = self.figure_lines('<tr$part><th scope="row">$name</th> <td>$value</td></tr>', serving, language)
+        left_out = []
+        if total.left_out:
+            names = ", ".join(self.c.ingredients[key]["name"][language] for key in total.left_out)
+            left_out.append(fill(self.text("estimate_not_counted", language), names=names))
+        if total.do_without:
+            left_out.append(esc(self.text("estimate_do_without", language)))
+        return self.template(
+            "estimate", heading=self.text("estimate_title", language), per_serving=self.text("estimate_per_serving", language),
+            label=join(rows[True]), more=self.text("estimate_more", language), others=join(rows[False]),
+            notice=self.text("estimate_notice", language),
+            left_out=render('<p class="estimate-left-out">$text</p>', text=Html(" ".join(left_out))) if left_out else "",
+            no_advice=self.text("estimate_no_advice", language),
+            how=link(f"{language}/{NUTRITION_PAGE}", folder), how_text=self.text("estimate_how", language))
 
     def data(self, language: str) -> dict:
         """What the shopping list adds up from, in one language (ADR 0008)."""

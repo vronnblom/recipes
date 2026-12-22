@@ -632,6 +632,105 @@ main {
   overflow-wrap: anywhere;
 }
 
+/* The estimate of what one serving of a recipe holds, with the notice that
+   says what the figures are. It makes no claim from a figure: no colour on a
+   number, and no bar (ADR 0018). */
+
+.estimate {
+  max-width: 44rem;
+  margin-top: 2.5rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+/* A table as narrow as a food label: across the whole box, a number would
+   stand far from its name. */
+.estimate-figures,
+.estimate-more {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.estimate-figures {
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.estimate-figures th,
+.estimate-figures td {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: baseline;
+}
+
+.estimate-figures tbody th {
+  padding-right: 1rem;
+  font-weight: 400;
+  text-align: start;
+}
+
+/* A number keeps its unit beside it. The energy's two numbers may part
+   where they do not fit on a line: the Russian ones do on a phone. */
+.estimate-figures td,
+.estimate-figures thead th {
+  text-align: end;
+}
+
+.estimate-figures tbody td {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* What the column is for. */
+.estimate-figures thead th {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.estimate-figures .figure-part th {
+  padding-left: 1rem;
+}
+
+/* The vitamins and the minerals, closed until a reader opens them. */
+.estimate-more {
+  margin-top: 0.75rem;
+}
+
+.estimate-more summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.estimate-more table {
+  margin-top: 0.25rem;
+}
+
+.estimate-notice {
+  margin-top: 1.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.estimate-notice p {
+  margin: 0 0 0.4rem;
+}
+
+.estimate-notice p:last-child {
+  margin-bottom: 0;
+}
+
+/* What the figures leave out is as plain to read as the figures. */
+.estimate-notice .estimate-left-out {
+  color: var(--ink);
+}
+
 /* The page of the ingredients' figures */
 
 .nutrition-how,
@@ -987,7 +1086,10 @@ main {
 }
 
 /* On paper: the recipe, the list or the ingredients' figures, and nothing to
-   click. A printer leaves out a background, so nothing may be told by one. */
+   click. A printer leaves out a background, so nothing may be told by one.
+   A recipe's estimate is left off: with it, a recipe that fits one sheet
+   needs a second, and the figures and their notice go together or not at
+   all (ADR 0018). */
 
 @page {
   margin: 1.5cm;
@@ -1017,6 +1119,7 @@ main {
   .more,
   .food-index,
   .more-photos,
+  .estimate,
   .notice,
   .list-off,
   .list-actions,

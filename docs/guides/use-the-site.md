@@ -1,6 +1,6 @@
 # Use the site
 
-Find a recipe, read it in your language, print it, cook from it without a connection, set the servings you cook for, and look up what an ingredient holds. This guide is for a reader of the site. You need a browser and nothing else: no account and no app. The shopping list has a guide of its own: [Use the shopping list](use-the-shopping-list.md).
+Find a recipe, read it in your language, print it, cook from it without a connection, set the servings you cook for, see what a serving holds, and look up what an ingredient holds. This guide is for a reader of the site. You need a browser and nothing else: no account and no app. The shopping list has a guide of its own: [Use the shopping list](use-the-shopping-list.md).
 
 ## 1. Choose your language
 
@@ -29,7 +29,7 @@ The link opens in the language you sent it from. The other person can choose the
 
 ## 4. Print a recipe
 
-Open the recipe and print it from the browser's menu. The paper holds the recipe: its title, its description and facts, the main photo, the ingredients beside the method, the notes and the source. The amounts are for [the servings you set](#6-cook-for-more-or-fewer). The top of the site, the buttons and any other photo are left out.
+Open the recipe and print it from the browser's menu. The paper holds the recipe: its title, its description and facts, the main photo, the ingredients beside the method, the notes and the source. The amounts are for [the servings you set](#6-cook-for-more-or-fewer). The top of the site, the buttons, any other photo and [the energy and the nutrients](#9-see-what-a-serving-holds) are left out.
 
 The shopping list prints the same way, with a box to tick beside each item.
 
@@ -73,8 +73,21 @@ Under the recipes on the first page of a language, a link leads to the energy an
 - **An ingredient may have no figures,** and its entry then says so. Most often no food table has the food with every figure.
 - **The figures are rounded,** and they are a food table's figures for a food of that kind, not for the product you bought.
 
-The page says how the figures of a recipe are estimated from these, and what such an estimate leaves out. It is no dietary advice. A recipe's own page shows no such figures.
+The page says how the figures of a recipe are estimated from these, and what such an estimate leaves out. It is no dietary advice.
 
 The page prints, and opens without a connection, like the rest of the site.
+
+## 9. See what a serving holds
+
+Under a recipe, a table shows the energy and the nutrients of one serving: the energy in kilojoules and kilocalories, fat, carbohydrate, fibre, protein and salt. Choose **Vitamins and minerals** under it to see eight more figures.
+
+- **The figures are an estimate.** They are added up from the ingredients as they are before cooking, by [what 100 g of each holds](#8-look-up-what-an-ingredient-holds). Cooking changes some of them, and not everything that goes into a pan is eaten.
+- **"Not counted" names what the estimate leaves out.** An ingredient is left out when the recipe gives no amount for it, such as salt to taste, when it has no figures, or when nothing says what its spoon or its piece weighs. The figures are too low by what those ingredients hold.
+- **What you may leave out or choose between is not counted either,** and the text under the table says so on a recipe that has such ingredients. The focaccia's figures are for the bread without a topping.
+- **The figures are for one serving of the recipe as it is written.** They stay the same when you [set other servings](#6-cook-for-more-or-fewer): a serving holds the same, however many you cook.
+- **A recipe with nothing to add up shows no table.**
+- **The link under the table** leads to how the figures are worked out, and to where they come from.
+
+The figures are no dietary advice. They are not printed with the recipe.
 
 When something goes wrong, see [troubleshooting](../operations/troubleshooting.md#reading-the-site).

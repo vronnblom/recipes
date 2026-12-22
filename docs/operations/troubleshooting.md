@@ -184,6 +184,14 @@ The servings were changed, and only the ingredients' amounts change with them. A
 
 Its entry on the page of the ingredients' figures says that it has no figures. The catalogue has none for it, most often because no food table has the food with every figure: [Use the site](../guides/use-the-site.md#8-look-up-what-an-ingredient-holds). [Add a recipe](../guides/add-a-recipe.md#look-up-an-ingredients-figures) says how an ingredient gets its figures.
 
+### A recipe's figures leave an ingredient out
+
+The text under the figures names it after "Not counted". The recipe gives no amount for it, the catalogue has no figures for it, or nothing says what its spoon or its piece weighs: [Use the site](../guides/use-the-site.md#9-see-what-a-serving-holds). An ingredient gets its figures and its weights as [Add a recipe](../guides/add-a-recipe.md#look-up-an-ingredients-figures) says, and the recipe's figures then count it.
+
+### A recipe shows no energy or nutrients
+
+None of its ingredients can be counted, so there is nothing to add up. On paper no recipe shows them.
+
 ### A figure differs from the one on a packet
 
 The figures are a food table's, for a food of that kind, and a page rounds them. They are not the figures of one product. The page names the food table and the food under each ingredient.

@@ -73,7 +73,7 @@ A recipe page has a control for the servings, the stepper, beside the button tha
 - **For the recipe's own servings** the amount is what the build wrote.
 - **An amount scaled far down is `0.01`, never `0`.** 0.1 tsp for 24 servings is `0.01 tsp` for one.
 
-Nothing else on the page is scaled. A step, a note of the recipe and a note on an ingredient are texts (RF-13), and keep the amounts they were written with: at twice its servings, `focaccia` lists 250 g of potato, and its first step still says to weigh out 125 g. So the page has a notice above the method, the site text `servings_notice`. It says that only the ingredients' amounts are changed, and names the recipe's own servings.
+Nothing else on the page is scaled. The [estimate](nutrients.md#the-estimate-on-a-recipe-page) of what one serving holds is for one serving at any servings. A step, a note of the recipe and a note on an ingredient are texts (RF-13), and keep the amounts they were written with: at twice its servings, `focaccia` lists 250 g of potato, and its first step still says to weigh out 125 g. So the page has a notice above the method, the site text `servings_notice`. It says that only the ingredients' amounts are changed, and names the recipe's own servings.
 
 - **The notice shows while the servings differ from the recipe's own,** and at no other time. `isScaled()` decides it, and `scaled()` goes by the same answer, so the notice is there whenever an amount has changed.
 - **The build writes it hidden.** Without scripts the page keeps the recipe's own amounts, and has nothing to say.

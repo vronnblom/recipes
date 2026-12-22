@@ -118,7 +118,7 @@ No test runs the service worker or the script that registers it, so check them b
 
 Check the print stylesheet when you change the stylesheet or a recipe's template:
 
-1. Open a recipe and choose Print in the browser. The preview shows the recipe without the header, the languages and the buttons, with the ingredients beside the method. A recipe with a choice, such as `focaccia`, has a rule down the side of its alternatives.
+1. Open a recipe and choose Print in the browser. The preview shows the recipe without the header, the languages, the buttons and the estimate of its energy and nutrients, with the ingredients beside the method. A recipe with a choice, such as `focaccia`, has a rule down the side of its alternatives.
 2. Each step has its number, in a ring. A printer leaves out a background, so nothing may be told by one.
 3. Do the same on the shopping list. It shows the recipes, and each item with a box to tick.
 
@@ -134,3 +134,16 @@ No test can tell how the page of the [ingredients' figures](../components/nutrie
 6. Make the window 320 pixels wide, or choose a small phone in the browser's developer tools. No entry is wider than the window, in every site language. In Russian the energy's numbers stand on a line of their own, under its name.
 7. Open the print preview. The first sheet has the texts and the food tables, with each address written out. The entries start on the next sheet, three across, and none is cut in two.
 8. Stop the server and reload the page. It opens from the browser's copy, like every other page of the language.
+
+## 9. Check a recipe's estimate
+
+No test can tell how the [estimate](../components/nutrients.md#the-estimate-on-a-recipe-page) on a recipe page looks, so check it by hand when you change `site/templates/estimate.html`, a site text it shows or the stylesheet.
+
+1. Open a recipe. Under it, above the source, a table shows the energy and the figures of a food label for one serving, with the notice under it.
+2. Read the notice against the recipe. It names each ingredient that has no amount, no figures or no weight for its measure. A recipe with an optional ingredient or a choice, such as `focaccia`, has the sentence that those are not counted.
+3. Choose **Vitamins and minerals**. Eight more figures open under the table.
+4. Choose **+** beside the servings. The amounts change, and the figures do not: they are for one serving.
+5. Choose the link under the notice. It leads to the page of the ingredients' figures, in the same language.
+6. Make the window 320 pixels wide, or choose a small phone in the browser's developer tools. The table is no wider than the window, in every site language. In Russian the energy's two numbers stand on two lines.
+7. Open the print preview. The estimate and its notice are left out, and the recipe has as many sheets as it had.
+8. Switch scripts off and reload. The figures and the notice are there all the same.
