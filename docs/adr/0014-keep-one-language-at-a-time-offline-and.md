@@ -64,3 +64,9 @@ A service worker keeps the copy. GitHub Pages serves files and runs no code ([AD
   - A worker that differs after every build, which makes every reader fetch the site again after every merge. A version that stays the same when a file changes leaves readers with the old site.
   - Something on a page that a reload loses, such as a field that is kept nowhere.
   - A page that depends on a file the worker's lists lack.
+
+## Addendum 2026-12-22
+
+The owner accepted this reading on 2026-12-22. A replaced photo changes the worker's file and leaves its version as it was, and this ADR did not say whether that is "a changed worker" (backlog item 008).
+
+- **A changed worker.** "A changed worker replaces the copy at the next page a reader opens. It fetches the site again" means a worker with another version. A worker that differs only in a photo's hash keeps the copy and reloads no page.

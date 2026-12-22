@@ -86,8 +86,8 @@ Once a language has been opened, its pages come from the browser's own copy of t
 ```text
 first page of a language ──► the service worker fetches all of that language ──► the copy
 later pages ───────────────► from the copy, with or without a connection
-                                 └─ the site changed: the worker fetches the languages it
-                                    holds again, and the page reloads once
+                                 └─ a page or a static file changed: the worker fetches the
+                                    languages it holds again, and the page reloads once
 ```
 
 ## Repo layout

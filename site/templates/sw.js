@@ -11,8 +11,9 @@
 "use strict";
 
 // A hash of everything in SHARED and LANGUAGES, and of this file. A changed
-// site is a changed worker, which a browser installs as a new one, with a new
-// copy.
+// site is a worker with another version, which a browser installs as a new
+// one, with a new copy. A changed photo changes PHOTOS and not the version:
+// that worker is new to the browser too, and keeps the copy it finds.
 var VERSION = $version;
 // The static files and the pages that belong to no language, relative to this
 // file. A page is named as a link names it: by its folder.
@@ -41,11 +42,23 @@ function photoKey(path) {
   return self.registration.scope + path + "?v=" + PHOTOS[path];
 }
 
+// Fetches those of the files that the copy lacks. The copy is named for its
+// version, so a file it holds is the file the site has. A worker that differs
+// from the last one only in PHOTOS finds every file here and fetches nothing,
+// and an install that failed half way goes on from what it got.
 function add(cache, files) {
-  // Past the browser's own cache, which may still hold the site as it was.
-  return cache.addAll(files.map(function (file) {
-    return new Request(file, { cache: "reload" });
-  }));
+  return cache.keys().then(function (requests) {
+    var held = {};
+    requests.forEach(function (request) {
+      held[request.url] = true;
+    });
+    return cache.addAll(files.filter(function (file) {
+      return !has(held, new URL(file, self.registration.scope).href);
+    }).map(function (file) {
+      // Past the browser's own cache, which may still hold the site as it was.
+      return new Request(file, { cache: "reload" });
+    }));
+  });
 }
 
 // A language's index is kept last, once every other file of the language is.
@@ -86,7 +99,8 @@ function keptLanguages() {
 
 self.addEventListener("install", function (event) {
   // The first visit has no copy, so it fetches no language here: the page
-  // says which one it is in once this worker has taken over.
+  // says which one it is in once this worker has taken over. A copy of this
+  // version that is whole already is left as it is.
   event.waitUntil(keptLanguages().then(function (codes) {
     return caches.open(SITE).then(function (cache) {
       return Promise.all([add(cache, SHARED)].concat(codes.map(function (code) {
@@ -130,9 +144,10 @@ function keep(code) {
   if (!fetching[code]) {
     fetching[code] = caches.open(SITE).then(function (cache) {
       return cache.match(indexPage(code)).then(function (kept) {
-        // Asks for this file again first. When the site has changed, the
-        // files on the server are not this version's. The new worker then
-        // takes over, the page reloads, and tells that worker its language.
+        // Asks for this file again first. When it has changed, the files on
+        // the server may not be this version's. The new worker then takes
+        // over, and the page tells that worker its language: after it has
+        // reloaded, or at once when the version is the same.
         return kept || self.registration.update().then(function () {
           if (!self.registration.installing && !self.registration.waiting) {
             return addLanguage(cache, code);
@@ -148,11 +163,16 @@ function keep(code) {
   return fetching[code];
 }
 
-// offline.js sends { keep: <the page's language> } from every page.
+// offline.js sends { keep: <the page's language> } from every page. With
+// { version: true } and a port it asks for this copy's version, to tell
+// whether the worker that takes over from another has another site to show.
 self.addEventListener("message", function (event) {
-  var code = event.data && event.data.keep;
-  if (has(LANGUAGES, code)) {
-    event.waitUntil(keep(code));
+  var data = event.data || {};
+  if (data.version && event.ports[0]) {
+    event.ports[0].postMessage(VERSION);
+  }
+  if (has(LANGUAGES, data.keep)) {
+    event.waitUntil(keep(data.keep));
   }
 });
 
