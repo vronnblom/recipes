@@ -54,3 +54,8 @@ A review of the site asked whether the `add-recipe` skill breaks this ADR when i
 
 - **This ADR is about the recipe file and the site.** The build and the shopping list add quantities within one dimension, and never convert a quantity between two.
 - **It does not say how an amount in a source is written down.** That is decided in [ADR 0013](0013-only-us-butter-is-converted-from-volume-to.md).
+
+The owner also asked on 2026-12-22 how this ADR stands beside the estimate of a recipe's nutrients, which works out a weight from a decilitre or a piece ([ADR 0017](0017-nutrient-figures-come-from-open-food-tables-a.md)).
+
+- **This ADR is about quantities:** what a recipe file holds, what a page shows, and what the shopping list adds up. A quantity is still added within one dimension, and never converted between two.
+- **The weights of ADR 0017 are for the estimate only.** The build works out a weight to add up figures of nutrients, and shows the figures. It shows no quantity worked out from a weight.
