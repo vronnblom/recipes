@@ -45,6 +45,7 @@ What a page shows:
 - **A recipe page** shows its main photo under the heading, and any other photo after the notes. Under its facts it has the same button, with a control for the servings. Each of its tags is a link to the index, filtered by that tag.
 - **The shopping list's page** holds the list's texts and no list. The list's script draws the list in the reader's browser: [shopping list](shopping-list.md#how-it-works).
 - **An ingredient line** shows the name, then the amount, then the note, in the unit and with the decimal mark of the language. The rules are RF-18 to RF-21 in the [recipe format](../reference/recipe-format.md#how-an-ingredient-is-shown).
+- **A group of ingredients** has its heading above its lines, as a list of its own under the section's heading (RF-23, RF-24). The groups show on the recipe page only: the recipe data, the search and the [data file](#the-data-file) hold the ingredients as one list.
 - **A time** is shown in hours and minutes: 840 minutes is `14 h`.
 - **On paper** a recipe page and the shopping list's page leave out the header and the buttons. A recipe keeps its main photo and no other, shows the ingredients beside the method, and writes out a web source's address. The rules are the `@media print` part of the stylesheet.
 - **The source** stands at the end of every recipe page ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)). A web recipe links to its address, and the link's words are the source's `title`, or the host's name without one.
@@ -181,7 +182,7 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 | `.github/workflows/pages.yml` | The Pages workflow: it builds, uploads `_site/` and deploys |
 | `tests/test_build_site.py` | The build exercised on a small collection with two site languages, and on the repository's own recipes |
 
-A template is filled by Python's `string.Template`: `$name` is a place the script fills. The script escapes every text it puts there, and builds the repeated parts (an ingredient line, a step, a tag) itself. The service worker's template is filled the same way, with JSON.
+A template is filled by Python's `string.Template`: `$name` is a place the script fills. The script escapes every text it puts there, and builds the repeated parts (the lists of ingredients with their groups' headings, a step, a tag) itself. The service worker's template is filled the same way, with JSON.
 
 ## Pitfalls
 

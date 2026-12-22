@@ -22,7 +22,7 @@ from unittest import mock
 from urllib.parse import urljoin, urlsplit
 
 from support import ROOT, Tree
-from test_recipe_check import FILES, PHOTO, RECIPE
+from test_recipe_check import FILES, PHOTO, RECIPE, grouped
 
 import build_site
 
@@ -369,6 +369,50 @@ class BuildSiteTest(unittest.TestCase):
         # An ingredient without a quantity shows its name and its note (RF-15).
         self.assertIn("salt en nypa", Page(site.page("sv/pannkakor/index.html")).text)
         self.assertIn("salt a pinch", Page(site.page("en/pannkakor/index.html")).text)
+
+    def test_a_group_heading_stands_above_its_own_lines(self):
+        # RF-24: in the page's language, in the order of the list, each group a list of its own.
+        site = self.site
+        grouped(site)
+        self.built()
+        for language, text in (("sv", "Ingredienser Smet vetemjöl 2,5 dl mjölk 6 dl Smaksättning salt en nypa Gör så här"),
+                               ("en", "Ingredients Batter wheat flour 250 ml milk 600 ml Seasoning salt a pinch Method")):
+            html = site.page(f"{language}/pannkakor/index.html")
+            self.assertIn(text, Page(html).text)
+            section = re.search(r'<section class="ingredients".*?</section>', html, re.S).group(0)
+            self.assertEqual(re.findall(r"<(h2|h3|ul|li)\b", section), ["h2", "h3", "ul", "li", "li", "h3", "ul", "li"])
+        self.assertNotIn("Batter", site.page("sv/pannkakor/index.html"))
+
+    def test_ingredients_without_a_group_stand_above_the_first_heading(self):
+        site = self.site
+        grouped(site)
+        site.replace(RECIPE, 'id = "wheat-flour"\ngroup = "batter"', 'id = "wheat-flour"')
+        self.built()
+        html = site.page("en/pannkakor/index.html")
+        self.assertIn("Ingredients wheat flour 250 ml Batter milk 600 ml Seasoning salt a pinch Method", Page(html).text)
+        section = re.search(r'<section class="ingredients".*?</section>', html, re.S).group(0)
+        self.assertEqual(re.findall(r"<(h2|h3|ul|li)\b", section), ["h2", "ul", "li", "h3", "ul", "li", "h3", "ul", "li"])
+
+    def test_a_recipe_without_groups_has_one_list_and_no_heading_in_it(self):
+        site = self.built()
+        html = site.page("sv/pannkakor/index.html")
+        self.assertIn("Ingredienser vetemjöl 2,5 dl mjölk 6 dl salt en nypa Gör så här", Page(html).text)
+        section = re.search(r'<section class="ingredients".*?</section>', html, re.S).group(0)
+        self.assertEqual(re.findall(r"<(h2|h3|ul|li)\b", section), ["h2", "ul", "li", "li", "li"])
+        self.assertNotIn("<h3", html)
+
+    def test_groups_change_nothing_but_the_recipe_page(self):
+        # The shopping list adds up by id whatever the group, and a search engine and the search read one list.
+        site = self.built()
+        plain = {rel: site.page(rel) for rel in ("en/shopping-list.json", "sv/shopping-list.json", "en/index.html")}
+        plain_data = Page(site.page("en/pannkakor/index.html")).recipe_data()
+        grouped(site)
+        self.built()
+        self.assertEqual({rel: site.page(rel) for rel in plain}, plain)
+        self.assertEqual(json.loads(plain["en/shopping-list.json"])["recipes"]["pannkakor"]["ingredients"], [
+            {"id": "wheat-flour", "quantity": 2.5, "unit": "dl"}, {"id": "milk", "quantity": 6, "unit": "dl"}, {"id": "salt"}])
+        self.assertEqual(Page(site.page("en/pannkakor/index.html")).recipe_data(), plain_data)
+        self.assertEqual(plain_data["recipeIngredient"], ["wheat flour 250 ml", "milk 600 ml", "salt, a pinch"])
 
     def test_a_quantity_is_shown_in_the_unit_of_the_language(self):
         # RF-20: this collection shows dl as ml in English, by the two factors.

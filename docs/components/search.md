@@ -26,7 +26,7 @@ Without scripts there is no search. It stays hidden, and the index lists every r
 
 ## What a search finds
 
-- **A recipe is found by its title and by its ingredients' names,** in the language of the page. The names are the catalogue's, so an ingredient is found whatever a recipe's note says about it. A description, a step and a note are not searched.
+- **A recipe is found by its title and by its ingredients' names,** in the language of the page. The names are the catalogue's, so an ingredient is found whatever a recipe's note says about it. A description, a step, a note and a group's heading are not searched.
 - **Every word must be found.** A word is found when it is part of the title or of one ingredient's name: `lök dill` finds the recipes that have both.
 - **Neither the case of a letter nor its mark matters.** `fold()` writes text in lower case and takes away the marks that Unicode writes apart from a letter. So `artsoppa` finds "Ärtsoppa" on a keyboard without ä, `свекла` finds "свёкла", and `БОРЩ` finds "борщ".
 - **A tag shows the recipes that carry it,** and two tags show those that carry both. A tag is not found as a word.

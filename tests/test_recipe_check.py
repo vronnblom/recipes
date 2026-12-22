@@ -151,6 +151,28 @@ def source(text: str) -> callable:
     return lambda c: c.replace(RECIPE, '[source]\nkind = "own"\n', text)
 
 
+GROUPS = """\
+[groups.batter]
+heading = { sv = "Smet", en = "Batter" }
+
+[groups.seasoning]
+heading = { sv = "Smaksättning", en = "Seasoning" }
+
+"""
+
+
+def grouped(c: Tree) -> None:
+    """Give the recipe two groups (RF-23): the flour and the milk in one, the salt in the other."""
+    c.replace(RECIPE, "[[ingredients]]", GROUPS + "[[ingredients]]")
+    for name, group in (("wheat-flour", "batter"), ("milk", "batter"), ("salt", "seasoning")):
+        c.replace(RECIPE, f'id = "{name}"', f'id = "{name}"\ngroup = "{group}"')
+
+
+def in_groups(*changes: tuple[str, str]) -> callable:
+    """A fault planted in the recipe once it has its two groups."""
+    return lambda c: (grouped(c), *(c.replace(RECIPE, old, new) for old, new in changes))
+
+
 # (name, mutation, expected message fragment)
 CASES = [
     # A translation, an ingredient id, a unit and the slug.
@@ -218,6 +240,32 @@ CASES = [
      "ingredient 2: quantity must be a number above zero (RF-15)"),
     ("quantity without a unit", lambda c: c.replace(RECIPE, 'quantity = 6\nunit = "dl"', "quantity = 6"), "ingredient 2: quantity and unit go together (RF-15)"),
     ("unit without a quantity", lambda c: c.replace(RECIPE, 'quantity = 6\nunit = "dl"', 'unit = "dl"'), "ingredient 2: quantity and unit go together (RF-15)"),
+    # Groups of ingredients.
+    ("group heading without a language", in_groups(('{ sv = "Smet", en = "Batter" }', '{ sv = "Smet" }')),
+     f"{RECIPE}:19: group 'batter': heading: no text for 'en' (RF-3)"),
+    ("group without a heading", in_groups(('heading = { sv = "Smet", en = "Batter" }\n', "")), f"{RECIPE}:19: group 'batter': no heading (RF-23)"),
+    ("group key in upper case", in_groups(("[groups.batter]", "[groups.Batter]"), ('group = "batter"', 'group = "Batter"'),
+                                          ('group = "batter"', 'group = "Batter"')),
+     f"{RECIPE}:19: group 'Batter': the key must be lower-case ASCII: letters, digits and single hyphens (RF-23)"),
+    ("group with a key of its own", in_groups(('{ sv = "Smet", en = "Batter" }', '{ sv = "Smet", en = "Batter" }\noptional = true')),
+     "group 'batter': unknown key 'optional' (RF-17)"),
+    ("group that is not a table", lambda c: c.replace(RECIPE, "servings = 4", 'servings = 4\ngroups = { batter = "Smet" }'),
+     f"{RECIPE}:3: group 'batter': must be a table (RF-23)"),
+    ("groups that are not a table", lambda c: c.replace(RECIPE, "servings = 4", 'servings = 4\ngroups = ["batter"]'),
+     f"{RECIPE}:3: groups must be a table with one entry for each group (RF-23)"),
+    ("ingredient in a group the recipe lacks", in_groups(('group = "seasoning"', 'group = "topping"')),
+     f"{RECIPE}:37: ingredient 3: group 'topping' is not one of the recipe's groups (RF-23)"),
+    ("group without an ingredient", in_groups(('group = "seasoning"', 'group = "batter"')),
+     f"{RECIPE}:22: group 'seasoning': no ingredient is in it (RF-23)"),
+    ("group whose ingredients stand apart", in_groups(('id = "milk"\ngroup = "batter"', 'id = "milk"\ngroup = "seasoning"'),
+                                                      ('id = "salt"\ngroup = "seasoning"', 'id = "salt"\ngroup = "batter"')),
+     "ingredient 3: group 'batter' has ingredients further up: a group's ingredients must stand together (RF-23)"),
+    ("ingredient without a group below one that has a group", in_groups(('id = "salt"\ngroup = "seasoning"', 'id = "salt"'),
+                                                                        ("[groups.seasoning]\n", ""), ('heading = { sv = "Smaksättning", en = "Seasoning" }\n', "")),
+     "ingredient 3: no group, below an ingredient that has one: those with no group must come first (RF-23)"),
+    ("group on a note, not on its ingredient", in_groups(('id = "salt"\ngroup = "seasoning"', 'id = "salt"'),
+                                                         ('en = "a pinch"', 'en = "a pinch"\ngroup = "seasoning"')),
+     "ingredient 3: note: 'group' is not a site language (RF-3)"),
     # Photos and the folder.
     ("photo that is missing", lambda c: c.delete(PHOTO), "photo 'pannkakor.jpg' is not in the recipe's folder (RF-16)"),
     ("photo over the limit", lambda c: c.path(PHOTO).write_bytes(b"x" * 2048), f"{PHOTO}:1: the photo is 2 kB; the limit in site.toml is 1 kB (RF-16)"),
@@ -305,6 +353,28 @@ class RecipeCheckTest(unittest.TestCase):
                 finally:
                     c.close()
 
+    def test_a_recipe_with_two_groups_passes(self):
+        c = Collection()
+        try:
+            grouped(c)
+            code, out = c.check()
+            self.assertEqual(code, 0, out)
+            recipe = recipe_check.load(c.root)[0].recipes["pannkakor"]
+            self.assertEqual(recipe["groups"]["batter"], {"heading": {"sv": "Smet", "en": "Batter"}})
+            self.assertEqual([item["group"] for item in recipe["ingredients"]], ["batter", "batter", "seasoning"])
+        finally:
+            c.close()
+
+    def test_ingredients_without_a_group_may_come_before_the_first_group(self):
+        # What comes first is shown under no group's heading (RF-23).
+        c = Collection()
+        try:
+            in_groups(('id = "wheat-flour"\ngroup = "batter"', 'id = "wheat-flour"'))(c)
+            code, out = c.check()
+            self.assertEqual(code, 0, out)
+        finally:
+            c.close()
+
     def test_settings_without_an_address_pass(self):
         # The address is for what needs a full address, and a collection may lack it (RF-22).
         c = Collection()
@@ -387,15 +457,20 @@ class RecipeCheckTest(unittest.TestCase):
 
     def test_the_examples_on_the_contract_page_are_true(self):
         examples = re.findall(r"^```toml\n(.*?)^```", (ROOT / CONTRACT).read_text(encoding="utf-8"), re.S | re.M)
-        recipe, *entries = examples
+        recipe, groups, *entries = examples
         t = Tree()
         try:
             for path in [ROOT / "site.toml", *sorted((ROOT / "catalogue").iterdir())]:
                 t.write(path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8"))
             t.write("recipes/dillpotatis/recipe.toml", recipe)
             t.path("recipes/dillpotatis/dillpotatis.jpg").write_bytes(b"x")
+            # The example of groups is the ingredients of a recipe, so it stands in for the complete one's.
+            self.assertTrue(groups.startswith("[groups."), groups)
+            before, rest = recipe.split("[[ingredients]]", 1)
+            t.write("recipes/paj/recipe.toml", before.replace('photos = ["dillpotatis.jpg"]\n', "") + groups + "\n[[steps]]" + rest.split("[[steps]]", 1)[1])
             collection, problems = recipe_check.load(t.root)
             self.assertEqual([p.render() for p in problems], [])
+            self.assertEqual({item["group"] for item in collection.recipes["paj"]["ingredients"]}, set(collection.recipes["paj"]["groups"]))
             # The catalogue entries shown are the catalogue's own.
             catalogue = collection.ingredients | collection.units
             self.assertEqual(len(entries), 2)

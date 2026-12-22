@@ -49,7 +49,7 @@ The pull request lists what the skill converted, estimated or had to ask about.
 No check can tell whether a recipe is right, so this step is yours.
 
 1. **Compare the ingredients and amounts with your original.** The original is not in the repository, so nobody can do this later.
-2. **Read the recipe in every language,** as far as you read it. A translation should read the way a cook writes in that language.
+2. **Read the recipe in every language,** as far as you read it. A translation should read the way a cook writes in that language. A dish with parts, such as a dough and a filling, has a heading for each part, and the skill may have written it.
 3. **Look at each new ingredient in `catalogue/ingredients.toml`:**
    - its name in each language;
    - its store section;

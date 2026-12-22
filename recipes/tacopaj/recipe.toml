@@ -17,15 +17,29 @@ fi = "Suolainen piiras, jossa on tacomaustettu jauhelihatäyte, tomaattia ja kuo
 en = "A savoury pie with a taco-seasoned mince filling, tomatoes and a topping of crème fraîche, mayonnaise and cheese."
 ru = "Сытный пирог с начинкой из фарша с приправой для тако, помидорами и заливкой из крем-фреша, майонеза и сыра."
 
+[groups.crust]
+heading = { sv = "Botten", fi = "Pohja", en = "Crust", ru = "Основа" }
+
+[groups.filling]
+heading = { sv = "Fyllning", fi = "Täyte", en = "Filling", ru = "Начинка" }
+
+[groups.topping]
+heading = { sv = "Täcke", fi = "Kuorrutus", en = "Topping", ru = "Заливка" }
+
+[groups.decoration]
+heading = { sv = "Till dekoration", fi = "Koristeluun", en = "To decorate", ru = "Для украшения" }
+
 [[ingredients]]
 id = "wheat-flour"
 quantity = 3
 unit = "dl"
+group = "crust"
 
 [[ingredients]]
 id = "butter"
 quantity = 0.5
 unit = "dl"
+group = "crust"
 
 [ingredients.note]
 sv = "smält"
@@ -37,14 +51,17 @@ ru = "растопленное"
 id = "milk"
 quantity = 1.5
 unit = "dl"
+group = "crust"
 
 [[ingredients]]
 id = "baking-powder"
 quantity = 1
 unit = "tsp"
+group = "crust"
 
 [[ingredients]]
 id = "salt"
+group = "crust"
 
 [ingredients.note]
 sv = "lite"
@@ -56,64 +73,63 @@ ru = "немного"
 id = "minced-meat"
 quantity = 400
 unit = "g"
+group = "filling"
 
 [[ingredients]]
 id = "onion"
 quantity = 1
 unit = "pcs"
+group = "filling"
 
 [[ingredients]]
 id = "garlic-clove"
 quantity = 2
 unit = "pcs"
+group = "filling"
 
 [[ingredients]]
 id = "taco-seasoning-packet"
 quantity = 1
 unit = "pcs"
+group = "filling"
 
 [[ingredients]]
 id = "water"
 quantity = 1
 unit = "dl"
+group = "filling"
 
 [[ingredients]]
 id = "tomato"
 quantity = 3
 unit = "pcs"
+group = "filling"
 
 [[ingredients]]
 id = "creme-fraiche"
 quantity = 200
 unit = "g"
+group = "topping"
 
 [[ingredients]]
 id = "mayonnaise"
 quantity = 4
 unit = "tbsp"
+group = "topping"
 
 [[ingredients]]
 id = "grated-cheese"
 quantity = 2
 unit = "dl"
+group = "topping"
 
 [[ingredients]]
 id = "red-onion"
-
-[ingredients.note]
-sv = "till dekoration"
-fi = "koristeluun"
-en = "to decorate"
-ru = "для украшения"
+group = "decoration"
 
 [[ingredients]]
 id = "pepperoni"
-
-[ingredients.note]
-sv = "till dekoration"
-fi = "koristeluun"
-en = "to decorate"
-ru = "для украшения"
+group = "decoration"
 
 [[steps]]
 sv = "Botten: vetemjöl, smält smör, mjölk, bakpulver och lite salt blandas ihop och trycks ut i en pajform."

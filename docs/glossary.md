@@ -11,6 +11,7 @@ The words this repository uses, and the words it avoids. Use a term exactly as i
 | catalogue | The four files in `catalogue/`: the ingredient catalogue, the store sections, the tags and the units. Its fields are in the [recipe format](reference/recipe-format.md#the-catalogue). | — |
 | contract page | A page in `docs/reference/` that other code or people rely on. It has a Status line, and RFC 2119 keywords mark what is required. | — |
 | Definition of Done | The checklist a change must meet, items `DOD-1`… in [CONTRIBUTING.md](../CONTRIBUTING.md#definition-of-done). | — |
+| group | A part of a recipe's ingredients that has a heading of its own, such as a crust or a filling ([recipe format](reference/recipe-format.md#the-recipe-file)). | — |
 | home | The one page that owns a fact. Every other page links to it. | — |
 | index | On the site, the first page of a language: its recipes, with the search and the tag filter. In `docs/`, the page that lists a folder's pages. | — |
 | ingredient catalogue | The list of every ingredient a recipe may name: its id, its name in each site language, its store section and whether it is a staple ([ADR 0007](adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). | — |
