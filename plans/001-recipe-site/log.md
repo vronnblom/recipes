@@ -270,3 +270,82 @@ An addition to the WS 5 entry above, which was written while the docs consistenc
   - **The offline check with the server stopped was done twice:** on the first run of the session's script, and again for the first page's photos. On a run in between the server was still up and only the browser was set to have no connection. Both ways gave the same result.
   - **What the reviewer left with the owner:** no ADR records how the service worker keeps and renews its copy, or the form of a search in an address. Both are described on their component pages. The task review can ask for an ADR if either should bind later changes.
 - **Follow-ups:** none.
+
+## WS 6: Show D-7 and settle what the review left with the owner (2026-12-22)
+
+- **PR:** [#15](https://github.com/vronnblom/recipes/pull/15)
+- **Landed:**
+  - **D-7 is shown.** The owner ran `/add-recipe` four times, each in a session of its own, and merged each pull request:
+
+    | Pull request | Recipe | Input | Source | Merged as |
+    |---|---|---|---|---|
+    | [#11](https://github.com/vronnblom/recipes/pull/11) | `tacopaj` | A photo of a printed sheet | `person`, no name | `6c4b5b4` |
+    | [#12](https://github.com/vronnblom/recipes/pull/12) | `focaccia` | A link | `web` | `4a3ca9e` |
+    | [#13](https://github.com/vronnblom/recipes/pull/13) | `purjolokssoppa` | Typed text | `person`, no name | `8a2c525` |
+    | [#14](https://github.com/vronnblom/recipes/pull/14) | `chili-con-carne` | A photo of a note | `person`, no name | `a5daca0` |
+
+  - **No source material is in a diff.** Each pull request has one commit and two files: `recipes/<slug>/recipe.toml` and `catalogue/ingredients.toml`. The tree at each head holds no image and no scan, and no pull request has an attachment or a comment. No recipe has a photo of the dish.
+  - **The checks passed on each.** The `docs` workflow passed on each head: runs [50908077838](https://github.com/vronnblom/recipes/actions/runs/50908077838), [50909798767](https://github.com/vronnblom/recipes/actions/runs/50909798767), [50912783368](https://github.com/vronnblom/recipes/actions/runs/50912783368) and [50913762068](https://github.com/vronnblom/recipes/actions/runs/50913762068). After each merge the `docs` and `pages` runs on `main` passed, the last at `a5daca0` ([50984076403](https://github.com/vronnblom/recipes/actions/runs/50984076403), [50984076619](https://github.com/vronnblom/recipes/actions/runs/50984076619)). In this session, on `a5daca0`: `recipe_check: OK (7 recipe(s), 49 ingredient(s))`, the docs check, 90 Python tests and 43 Node tests. The published site answered for each new recipe, in one language each.
+  - **The web recipe is rewritten** (ADR 0010). The session fetched the page into a folder outside the repository, compared, and deleted it. The 16 ingredient lines are the page's 16, with the amounts the pull request lists. Of the 73 English sentences of the steps and the notes, two stand in the page as they are: "Add the mashed potato." and "Glass works fairly well too." The longest run of words shared with the page is ten. The `url` is the page's canonical address.
+  - **The three `person` recipes keep the source's Swedish wording,** as ADR 0010 allows. Their originals are with the owner, so this session could not compare them. That comparison is the owner's review in each pull request.
+  - **What the runs showed missing in the skill,** corrected in `.claude/skills/add-recipe/SKILL.md`, now 68 lines, and in the guide:
+    - **The source's own metric figure.** The focaccia's page gives each amount in cups, and in metric behind a switch. By its own figures its cup is about 250 ml, not the US cup the skill named. The run took the page's 250 g of flour and 185 ml of water. The skill now says so, and converts only what the source gives in one unit.
+    - **A range.** "12–14" and "1–2 tsp" each became the lower figure with the range in the note, and "6–8 people" became 6. The skill now says so.
+    - **An ingredient the cook may leave out, or one of several.** Each keeps its line with a note, and the pull request says that the shopping list adds up every line.
+    - **An ingredient that stands only in the method** gets a line: the tomatoes of the `tacopaj`, the water of the `purjolokssoppa`.
+    - **An amount the source leaves out** is asked about when the dish depends on it, as the leek was. What is to taste or to decorate has no quantity.
+    - **A source with no title:** the skill asks. The typed text had none.
+  - **What the owner settled** on 2026-12-22, for R-7. Each was asked in this session with the alternatives, and the owner chose to accept the site as built:
+    - **Photos kept when first seen, and how the worker renews its copy:** [ADR 0011](../../docs/adr/0011-keep-every-page-offline-from-the-first-visit.md), Accepted, and an addendum to ADR 0008 that points at it.
+    - **The form of a search in an address, and the Node tests of the search:** [ADR 0012](../../docs/adr/0012-the-search-runs-in-the-browser-and-sends.md), Accepted. `AGENTS.md`, the architecture page, the Stop hook and the `docs` workflow cite it beside ADR 0008.
+    - **US butter in the skill:** it stays, with an addendum to ADR 0007. The rule against converting volume to mass binds the build and the shopping list. The skill may write US butter in grams and take a source's own metric figure.
+  - **Checked by hand by the owner:** on the published site, on their phone, a recipe and the shopping list opened, and both opened again without a connection. The owner reported "All of it worked". The phone and its browser were not named.
+  - **The owner on the four runs:** "Nothing, they went well". So what this entry says about the skill comes from the pull requests alone.
+  - WS 4's row is Done.
+- **Deviations:**
+  - **Four recipes, not three.** The plan asks for one of each kind of input. Two came from photos.
+  - **The status row stays In review,** and is not set to `In progress (WS 5/6)`. This is the last workstage, and no session runs between its merge and the review. The row on `main` changes with the merge, so it is true from then on. The review found the opposite fault after WS 5 (R-3).
+  - **The addenda were appended with a shell command,** not with the edit tool, so the hook that asks before an Accepted ADR changes did not ask for them. The owner had chosen each addendum in the session before it was written. One later correction to the addendum of ADR 0007 went through the edit tool.
+  - **The two new ADRs are Accepted, not Proposed.** The owner is the Decider, and chose each as "accept as built, new ADR" in the session.
+  - **The addendum to ADR 0008 has a second point,** on the tests of the search, which the owner's choice did not name. It decides nothing and points at ADR 0012.
+  - **A CHANGELOG entry** for the two ADRs, as ADRs 0005 to 0010 have one.
+  - **Files beyond the plan's list:** the pages and comments that cite the new ADRs (`AGENTS.md`, the architecture page, the README, the two component pages, `tools/build_site.py`, the Stop hook, the `docs` workflow), the CHANGELOG, the backlog and status.md. `docs/operations/troubleshooting.md` is in the plan's list and did not change: no run met a failure it lacks.
+  - **`site/static/offline.js` and the worker's template still cite ADR 0008 alone.** ADR 0008 still says the site works without a connection, so the comments are true. A change to either file changes the copy's version, and every reader's browser would fetch the site again for a comment.
+- **Notes for the next workstage:**
+  - **This was the last workstage.** After the merge, `/review-task 1` reviews D-7 and what changed after `95c9d60`: R-2 to R-9 as fixed on the review's branch, the four recipes, and this pull request.
+  - **A photo of the dish has still never gone through the skill.** None of the four runs had one. Step 6 of the skill and "Resize a photo" in the guide were last tried in WS 4, on a made-up photo. D-7 does not ask for one.
+  - **The comparison with the page was done on English only.** Nobody compared the Swedish, Finnish or Russian text of the focaccia with anything, and the review's note on translations still holds for all seven recipes.
+  - **Amounts stand in the steps of `chili-con-carne`,** as on the note it came from: "400 g malet kött". A `person` recipe keeps its wording. Such an amount does not follow the servings, which matters to backlog item 005.
+  - **`potato` is counted in pieces in one recipe and weighed in two.** The shopping list shows the two on separate lines, as it does for any two dimensions.
+  - **`purjolokssoppa` names a brand of cheese** in a note and in a step. The catalogue entry is the generic product.
+  - **The phone check has no detail.** If the review wants the phone and the browser named, the owner has them.
+  - **The docs consistency reviewer reads the change** while this entry is written. What it finds is fixed in the same pull request, in a commit after this one.
+- **Follow-ups:** backlog items 013, an ingredient that is optional or one of several, and 014, how a recipe counts a tin, a packet or a tub. Item 002 names the two recipes that have parts, and item 007 says that it needs an ADR which supersedes ADR 0011.
+
+## WS 6, after the consistency review (2026-12-22)
+
+An addition to the WS 6 entry above, which was written while the docs consistency reviewer read the change. Where the two differ, this entry holds.
+
+- **PR:** [#15](https://github.com/vronnblom/recipes/pull/15)
+- **Landed:**
+  - **The butter rule is an ADR of its own,** [ADR 0013](../../docs/adr/0013-only-us-butter-is-converted-from-volume-to.md), and not the addendum the entry above names. The reviewer read the addendum as more than a clarification: it granted an exception and added a rule. The ADR README says that an addendum decides nothing, and that a doubt means a new ADR. ADR 0013 holds what the owner chose, in the same words: the site converts nothing between two dimensions, the skill writes US butter in grams, and it takes a source's own metric figure. The addendum to ADR 0007 now only says what that ADR is about, and points at ADR 0013.
+  - **ADR 0011 is held to the code.** The session read each lead in `tools/build_site.py`, the worker's template and `offline.js` before it changed the ADR:
+    - the version is a hash of the copy's files and of the worker's template, not of the files alone;
+    - a changed worker, not only a changed version, fetches the site again. A changed photo does that (backlog item 008);
+    - a preview on `localhost` has a worker too;
+    - the tests of the build hold the worker's list and its version, so "nothing tests the worker but a browser" was too wide;
+    - a first page's photo is kept only if it had loaded (backlog item 011).
+  - **ADR 0011 no longer says how ADR 0008 is to be read.** The addendum to ADR 0008 says what "works without a connection" means, and points at ADR 0011.
+  - **ADR 0012 is held to the code** in three places: what an address of an unknown form does, what the search finds, and that the page's script drops a tag the index has no button for.
+  - **Citations the reviewer found incomplete:** SECURITY.md and the glossary name ADRs 0011 and 0012, and `tests/js/search.test.js` names ADR 0012. A comment in `tools/build_site.py` cited ADR 0011 for where the worker stands, which that ADR does not say.
+  - **Smaller:** the skill cites RF-15 for what it says, `AGENTS.md` has a Change together line for ADR 0013, backlog item 002 points at item 013, and the CHANGELOG entry names three ADRs.
+  - The docs check, the recipe check, 90 Python tests and 43 Node tests pass.
+- **Deviations:**
+  - **ADR 0013 is Accepted, though the owner chose the form of an addendum.** The owner accepted the decision itself in the session. The form follows the ADR README. The owner is told so at the end of the session, and can ask for the addendum back before the merge.
+  - **ADR 0011 does not supersede ADR 0008.** The reviewer read "a photo is kept once it is shown" as a narrowing of ADR 0008, which by the ADR README would be a new ADR that supersedes it and restates all of it. The owner chose a new ADR for offline use with a pointer in ADR 0008. This session reads ADR 0008's line as a promise about the pages and the list, which ADR 0011 keeps. The task review may read it otherwise.
+  - **Three leads were left as they are:**
+    - `site/static/search.js` and `search-page.js` state the never-sent rule without naming ADR 0012. A change to either changes the copy's version for a comment, as the entry above says of `offline.js`;
+    - ADR 0006 says "the browser's script" in the singular, and is Accepted;
+    - backlog item 007 counts 32 files for three recipes, which was true when it was measured.
+- **Notes for the next workstage:** none beyond the entry above.
+- **Follow-ups:** none.

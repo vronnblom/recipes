@@ -1,6 +1,6 @@
 // Tests of site/static/search.js, the module that decides which recipes an
 // index shows for a search and a choice of tags, and that reads and writes
-// the choice in the address. Run with Node's own test runner:
+// the choice in the address (ADR 0012). Run with Node's own test runner:
 //     node --test tests/js/*.test.js
 "use strict";
 

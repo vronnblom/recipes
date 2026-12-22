@@ -38,7 +38,7 @@ The skill:
 1. reads what you sent, without copying it into the repository;
 2. writes the recipe file, with every text in every site language;
 3. keeps the ingredients and their amounts, and for a book or a website writes the method in its own words;
-4. turns each amount into a [unit](../reference/recipe-format.md#units) the catalogue has, such as a cup into decilitres;
+4. turns each amount into a [unit](../reference/recipe-format.md#units) the catalogue has, such as a cup into decilitres. Where the source gives a metric figure of its own, it takes that one;
 5. adds the ingredients the catalogue lacks;
 6. runs the checks, and opens a pull request.
 
@@ -54,7 +54,7 @@ No check can tell whether a recipe is right, so this step is yours.
    - its name in each language;
    - its store section;
    - whether it is a staple. A staple is left off every shopping list until the reader adds it.
-4. **Read the pull request's list** of what was converted or estimated, such as the servings.
+4. **Read the pull request's list** of what was converted or estimated, such as the servings. An ingredient you may leave out, or one of several to choose from, is on every shopping list with the rest: a recipe file can't say it yet, so its note does.
 5. **Look at the page,** if you want to see it before it is published: [Preview the site](preview-the-site.md).
 
 Ask for changes in the same session. Merging the pull request publishes the recipe: the Pages workflow builds the site again on every push to `main`.

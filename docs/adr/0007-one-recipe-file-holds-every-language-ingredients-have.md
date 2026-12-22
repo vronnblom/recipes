@@ -47,3 +47,10 @@ The alternatives were:
   - Renaming or reusing a catalogue id, which breaks every recipe that names it and every saved shopping list.
   - Allowing a free-text ingredient "just for this one".
   - Adding a unit without a dimension, or converting volume to mass.
+
+## Addendum 2026-12-22
+
+A review of the site asked whether the `add-recipe` skill breaks this ADR when it writes US butter in grams.
+
+- **This ADR is about the recipe file and the site.** The build and the shopping list add quantities within one dimension, and never convert a quantity between two.
+- **It does not say how an amount in a source is written down.** That is decided in [ADR 0013](0013-only-us-butter-is-converted-from-volume-to.md).
