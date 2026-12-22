@@ -8,7 +8,7 @@ Every item in [items/](README.md) has one row, in number order. The title and st
 | 002 | [Group the ingredients of a recipe under headings](items/002-group-the-ingredients-of-a-recipe-under-headings.md) | Done |
 | 003 | [Name a way to report a problem while the repository is private](items/003-name-a-way-to-report-a-problem-while.md) | Open |
 | 004 | [Give the site its own page for an address that does not exist](items/004-give-the-site-its-own-page-for-an.md) | Done |
-| 005 | [Scale the amounts on a recipe page with the servings](items/005-scale-the-amounts-on-a-recipe-page-with.md) | Open |
+| 005 | [Scale the amounts on a recipe page with the servings](items/005-scale-the-amounts-on-a-recipe-page-with.md) | Done |
 | 006 | [Keep the tests green while a subagent worktree is in the repository](items/006-keep-the-tests-green-while-a-subagent-worktree.md) | Done |
 | 007 | [Fetch one language at a time for offline use](items/007-fetch-one-language-at-a-time-for-offline.md) | Open |
 | 008 | [Fetch only the photo when only a photo changes](items/008-fetch-only-the-photo-when-only-a-photo.md) | Open |
@@ -21,3 +21,4 @@ Every item in [items/](README.md) has one row, in number order. The title and st
 | 015 | [Offer the site as an Android application](items/015-offer-the-site-as-an-android-application.md) | Open |
 | 016 | [Show the energy and the nutrients of an ingredient and of a recipe](items/016-show-the-energy-and-the-nutrients-of-an.md) | Open |
 | 017 | [Choose a store and show each item's shelf on the shopping list](items/017-choose-a-store-and-show-each-item-s.md) | Open |
+| 018 | [Scale the amounts written in a recipe's steps and notes](items/018-scale-the-amounts-written-in-a-recipe-s.md) | Open |

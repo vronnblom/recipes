@@ -13,7 +13,7 @@ Four things stand between the catalogue and a sum, and each needs settling:
 - **What can't be counted.** An ingredient may have no quantity at all (RF-15), such as a little salt. A tin or a packet has no size yet: backlog item 014. Some of what a recipe lists is not eaten, such as the oil left in a pan or a brine that is poured off. The page has to say that the sum is an estimate, and say so when an ingredient is left out of it.
 - **Which figures, and where.** The energy in kilocalories and kilojoules, then protein, carbohydrate, fat and fibre, are a short table. Vitamins and minerals are a long one, and which of them the page shows has to be chosen. Each name is a new site text in every site language. The figures of one ingredient need a place too: beside its line on the recipe page, or a table below the list.
 
-The sum for one serving does not change with the servings a reader sets, so the build can write it and no script is needed. The sum for the whole recipe would change, and belongs with backlog item 005.
+The sum for one serving does not change with the servings a reader sets, so the build can write it and no script is needed. The sum for the whole recipe would change, and has to be [scaled by the script](../../components/shopping-list.md#the-servings-on-a-recipe-page) as the amounts are.
 
 The catalogue gains fields, so this is a change to the recipe format: the format's page, the recipe check and its tests, the build and the `add-recipe` skill change together. That is more than one session's work, and it becomes a task when it is planned.
 

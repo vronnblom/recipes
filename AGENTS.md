@@ -63,6 +63,8 @@ Each invariant is a principle in [docs/reference/principles.md](docs/reference/p
 - **A file the built site gains:** it must be written before `Site.worker` runs, or it is not kept for [offline use](docs/components/offline.md#pitfalls) ([ADR 0011](docs/adr/0011-keep-every-page-offline-from-the-first-visit.md)).
 - **The site's address:** `address` in `site.toml`, and the places the [build script](docs/components/build-script.md#pitfalls)'s page lists (ADR 0005).
 - **The shopping list's data file:** `Site.data` in `tools/build_site.py`, `site/static/shopping-list.js` and [The data file](docs/components/build-script.md#the-data-file) (ADR 0008).
+- **How a number is written:** `number` in `tools/build_site.py` and in `site/static/shopping-list.js`, `tests/numbers.json`, and RF-21 in the [recipe format](docs/reference/recipe-format.md#how-an-ingredient-is-shown).
+- **What a recipe page's amounts are scaled from:** `Site.ingredient` and `Site.recipe` in `tools/build_site.py`, `site/templates/recipe.html`, `site/static/shopping-list-page.js` and [What the script scales from](docs/components/build-script.md#what-the-script-scales-from).
 - **The stored shopping list or its link:** raise `VERSION` in `site/static/shopping-list.js`, and update its tests and [shopping-list](docs/components/shopping-list.md#changing-a-format).
 - **The output folder:** `OUT` in `tools/build_site.py`, `.gitignore` and the Pages workflow ([ADR 0006](docs/adr/0006-build-the-site-with-a-standard-library-python.md)).
 - **New unit:** add it to `catalogue/units.toml` and to the [Units](docs/reference/recipe-format.md#units) table.

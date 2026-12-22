@@ -125,10 +125,12 @@ The recipe checker can't check these. They bind whatever shows an ingredient to 
 - **RF-18.** An ingredient line MUST show the name first, then the quantity and the unit's label, then the note.
 - **RF-19.** A unit's label MUST be an abbreviation that reads the same after any number, such as `dl`. A label that changes with the number would need a second form.
 - **RF-20.** Where the unit has `show_as` for the language of the page, the line MUST show the quantity converted into that unit by the two factors. A quantity MUST NOT be converted between two dimensions.
-- **RF-21.** A quantity MUST be shown with the decimal mark of the page's language, a comma or a point: `2,5` in Swedish, `2.5` in English. It MUST be rounded to at most two decimals, and MUST NOT end in a zero after the decimal mark: `2,5`, not `2,50`. Each language's mark is the `decimal_mark` in the site's own texts, which the [build script](../components/build-script.md#the-sites-own-texts) reads.
+- **RF-21.** A quantity MUST be shown with the decimal mark of the page's language, a comma or a point: `2,5` in Swedish, `2.5` in English. It MUST be rounded to at most two decimals, and one that lies exactly between two MUST be rounded up: 0.625 is `0.63`. It MUST NOT end in a zero after the decimal mark: `2,5`, not `2,50`. Each language's mark is the `decimal_mark` in the site's own texts, which the [build script](../components/build-script.md#the-sites-own-texts) reads.
 - **RF-24.** A page that shows a recipe's ingredients MUST show each group's `heading`, in the language of the page, above the lines of that group. The groups come in the order of the list, after the ingredients with no group. A recipe with no groups MUST be shown as one list with no heading.
 
-The shopping list shows the sum of several recipes' lines, so it follows these and differs in three ways: it shows no note, it shows no group, and it rounds a count up to whole pieces. The [shopping list](../components/shopping-list.md#adding-up) page says how it adds up, and which way it rounds a quantity that lies exactly between two.
+The shopping list shows the sum of several recipes' lines, so it follows these and differs in three ways: it shows no note, it shows no group, and it rounds a count up to whole pieces. The [shopping list](../components/shopping-list.md#adding-up) page says how it adds up.
+
+A recipe page MAY show the amounts for other servings than the recipe's own. Those amounts follow RF-18 to RF-21 too, in the same unit, and a count is not rounded up. The page MUST then show the servings they are for.
 
 ## Versioning
 

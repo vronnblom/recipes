@@ -35,6 +35,14 @@ SETTINGS = "site.toml"
 WORKER = "sw.js"
 NOT_FOUND = "404.html"
 NODE = shutil.which("node")
+# Numbers and how a page writes them, which the Node tests read too.
+NUMBERS = ROOT / "tests/numbers.json"
+# Scales the amounts of recipe pages to each recipe's own servings, with the site's own script.
+SCALE = """
+const list = require(process.argv[1]);
+const rows = JSON.parse(require("fs").readFileSync(0, "utf8"));
+console.log(JSON.stringify(rows.map(([quantity, own, mark]) => list.scaled(quantity, own, own, mark))));
+"""
 # Adds up a built data file with the site's own script, as a reader's browser does.
 ADD_UP = """
 const list = require(process.argv[1]);
@@ -57,6 +65,11 @@ def add_up(out: Path, language: str, fragment: str) -> dict:
 def amounts(result: dict) -> dict[str, str]:
     """Each item on an added-up list by its id, with its amount."""
     return {item["id"]: item["amount"] for section in result["sections"] for item in section["items"]}
+
+
+def scaled_from(html: str) -> list[tuple[float, str]]:
+    """Each number on a recipe page that the script scales: what it scales from, and what the build wrote."""
+    return [(float(quantity), text) for quantity, text in re.findall(r'<span data-quantity="([^"]*)">([^<]*)</span>', html)]
 
 
 def worker(out: Path) -> dict:
@@ -473,17 +486,37 @@ class BuildSiteTest(unittest.TestCase):
 
     def test_a_number_is_written_as_the_language_writes_it(self):
         # RF-21: the decimal mark of the language, at most two decimals, no trailing zeros.
-        self.assertEqual(build_site.number(2.5, ","), "2,5")
-        self.assertEqual(build_site.number(2.5, "."), "2.5")
-        self.assertEqual(build_site.number(250.0, ","), "250")
-        self.assertEqual(build_site.number(1 / 3, ","), "0,33")
-        self.assertEqual(build_site.number(0.1 * 3 * 100, "."), "30")
-        self.assertEqual(build_site.number(1000, ","), "1000")
+        # A recipe page shows numbers of the build's and of the script's, so tests/js/ reads the same table.
+        numbers = json.loads(NUMBERS.read_text(encoding="utf-8"))
+        self.assertIn(0.625, [row["value"] for row in numbers], "the table holds an exact tie")
+        for row in numbers:
+            self.assertEqual(build_site.number(row["value"], row["mark"]), row["text"], row["value"])
         site = self.site
         site.replace(RECIPE, 'id = "milk"\nquantity = 6\nunit = "dl"', 'id = "milk"\nquantity = 1.5\nunit = "g"')
         self.built()
         self.assertIn("mjölk 1,5 g", Page(site.page("sv/pannkakor/index.html")).text)
         self.assertIn("milk 1.5 g", Page(site.page("en/pannkakor/index.html")).text)
+
+    def test_a_recipe_page_carries_what_the_script_scales_from(self):
+        site = self.site
+        site.replace(RECIPE, 'id = "milk"\nquantity = 6\nunit = "dl"', 'id = "milk"\nquantity = 0.33333\nunit = "dl"')
+        self.built()
+        # The quantity is in the unit the language shows (RF-20), and is not rounded. The salt has none, and carries nothing.
+        for language, mark, quantities, texts in (("sv", ",", [2.5, 0.33333], ["2,5", "0,33"]),
+                                                  ("en", ".", [250, 33.333], ["250", "33.33"])):
+            html = site.page(f"{language}/pannkakor/index.html")
+            found = scaled_from(html)
+            self.assertEqual([quantity for quantity, _ in found], quantities, language)
+            self.assertEqual([text for _, text in found], texts, language)
+            page = Page(html)
+            # The recipe's own servings and the mark, once, and the one fact that follows the reader's servings.
+            self.assertEqual([(a["data-own-servings"], a["data-decimal-mark"]) for a in page.all("data-own-servings")], [("4", mark)])
+            self.assertIn("<dd data-servings-fact>4</dd>", html)
+            self.assertEqual(len(page.all("data-servings-fact")), 1)
+        # The script writes the number alone: the label and the no-break space stand beside it.
+        self.assertIn('<span class="amount"><span data-quantity="2.5">2,5</span>\u00a0dl</span>', site.page("sv/pannkakor/index.html"))
+        # An index shows no amounts.
+        self.assertEqual(Page(site.page("en/index.html")).all("data-quantity"), [])
 
     def test_times_are_shown_in_hours_and_minutes(self):
         site = self.site
@@ -914,6 +947,27 @@ class RepositoryTest(unittest.TestCase):
         swedish = amounts(add_up(tree.root, "sv", "#list=1&r=artsoppa.6,lohikeitto.8&s=salt"))
         self.assertEqual(swedish["whipping-cream"], "4 dl")
         self.assertEqual(swedish["salt"], "4 tsk")
+
+    def test_the_script_writes_the_repositorys_amounts_as_the_build_did(self):
+        # Opening a page must change no amount on it, whichever recipe and language.
+        if not NODE:
+            self.skipTest("node is not installed")
+        tree = Tree()
+        self.addCleanup(tree.close)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(build_site.main(["--root", str(ROOT), "--out", str(tree.root)]), 0)
+        rows, written = [], []
+        for path in sorted(tree.root.glob("*/*/index.html")):
+            html = path.read_text(encoding="utf-8")
+            page = Page(html).all("data-own-servings")[0]
+            for quantity, text in scaled_from(html):
+                rows.append([quantity, int(page["data-own-servings"]), page["data-decimal-mark"]])
+                written.append(text)
+        self.assertGreater(len(rows), 100)
+        proc = subprocess.run([NODE, "-e", SCALE, str(tree.root / "static/shopping-list.js")], input=json.dumps(rows),
+                              capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(json.loads(proc.stdout), written)
 
     def test_the_output_folder_is_ignored_and_is_what_pages_uploads(self):
         # ADR 0006: the output folder, .gitignore and the Pages workflow change together.

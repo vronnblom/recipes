@@ -1,6 +1,7 @@
 // The shopping list, without the page: what a list is, how its amounts are
 // added up from the data file the build writes, and how it is stored, put in
-// a link and written as text (ADR 0008). Nothing here touches the document
+// a link and written as text (ADR 0008), and how an amount on a recipe page
+// is scaled. Nothing here touches the document
 // or the browser's storage, so Node can test all of it: tests/js/.
 // shopping-list-page.js is the part that shows the list and listens to clicks.
 //
@@ -126,10 +127,18 @@
 
   // Adding up ------------------------------------------------------------------
   // A quantity as a page shows it: at most two decimals, no trailing zeros
-  // (RF-21). number() in tools/build_site.py writes the same, but for an
-  // exact tie: this writes 0.625 as 0.63, and Python as 0.62.
+  // (RF-21). number() in tools/build_site.py writes the same, and a recipe
+  // page shows both. tests/numbers.json holds the two together.
   function number(value, mark) {
     return value.toFixed(2).replace(/\.?0+$/, "").replace(".", mark);
+  }
+
+  // A quantity on a recipe page, for other servings than the recipe's own.
+  // A count is not rounded up as amountText() does: half an egg matters to a cook.
+  function scaled(quantity, own, servings, mark) {
+    // For its own servings the quantity is left alone, so the page keeps what
+    // the build wrote. The product comes first, because 49 / 6 has no exact form.
+    return number(servings === own ? quantity : quantity * servings / own, mark);
   }
 
   // What the picked recipes need of each ingredient: the quantity in each
@@ -421,6 +430,7 @@
     putOn: putOn,
     isEmpty: isEmpty,
     number: number,
+    scaled: scaled,
     addUp: addUp,
     tidy: tidy,
     stringify: stringify,

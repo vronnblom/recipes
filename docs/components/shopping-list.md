@@ -1,4 +1,4 @@
-<!-- last_reviewed: 2026-12-21; review_every: 180 -->
+<!-- last_reviewed: 2026-12-22; review_every: 180 -->
 # Shopping list
 
 The shopping list turns the recipes a reader picks into one list of items to buy ([ADR 0008](../adr/0008-the-shopping-list-lives-in-the-browser-with.md)). It runs in the reader's browser, from the data file the [build script](build-script.md#the-data-file) writes. The list is kept in that browser and leaves it only when the reader shares it. The scripts must never call a service on another host, and never put the list where a server sees it. [Use the shopping list](../guides/use-the-shopping-list.md) is the guide for readers.
@@ -17,12 +17,12 @@ an index or a recipe page ──► the button picks the recipe ──► local 
 
 Two scripts do the work, and every page of a language loads both:
 
-- **`shopping-list.js` is the list without the page.** It holds what a list is, how it adds up, and how it is stored, put in a link and written as text. It never touches the document or the browser's storage, so Node tests all of it.
-- **`shopping-list-page.js` is the part a reader sees.** It shows the buttons, keeps the count in the header, draws the list's page and reads and writes local storage. No test runs it.
+- **`shopping-list.js` is the list without the page.** It holds what a list is, how it adds up, how it is stored, put in a link and written as text, and how an amount on a recipe page is scaled. It never touches the document or the browser's storage, so Node tests all of it.
+- **`shopping-list-page.js` is the part a reader sees.** It shows the buttons, keeps the count in the header, scales the amounts on a recipe page, draws the list's page and reads and writes local storage. No test runs it.
 
 The page's words are not in the scripts. The build writes each [site text](build-script.md#the-sites-own-texts) into the page, and the repeated parts (a picked recipe, a store section, an item) as `<template>` elements. The script copies a template and fills in a name or an amount as text, never as markup.
 
-Without scripts, or with storage switched off, there is no list. The buttons stay hidden, and the list's page says why.
+Without scripts, or with storage switched off, there is no list. The buttons and the control for the servings stay hidden, a recipe page keeps the recipe's own amounts, and the list's page says why.
 
 The list's page fetches the data file each time it opens. Once the site has been opened on the device, the service worker answers that from the copy it keeps, so the list works without a connection: [offline use](offline.md).
 
@@ -35,7 +35,7 @@ The list's page fetches the data file each time it opens. Once the site has been
 - **Quantities add up within a dimension,** by the units' factors: 2.5 dl and 1 tbsp are 265 ml.
 - **They are never converted between two dimensions** (RF-20). Butter written as 2 tbsp in one recipe and 50 g in another is shown as `2 tbsp + 50 g`.
 - **A sum is shown in the unit the recipes wrote it in.** When they wrote it in two, it is shown in the larger: `2.65 dl`. Where the language shows that unit as another, it is converted, as on a recipe page (RF-20).
-- **A number is written as on a recipe page** (RF-21), by `number()` in the script and in `tools/build_site.py`. They differ on an exact tie only: the script writes 0.625 as `0.63`, and the build would write `0.62`.
+- **A number is written as on a recipe page** (RF-21), by `number()` in the script and in `tools/build_site.py`. The two must write the same text, because a recipe page shows both. `tests/numbers.json` is one table of numbers and their texts, and the tests of each read it.
 - **A count is rounded up to whole pieces.** Three eggs for four servings are five eggs for six.
 - **An ingredient with no quantity shows its name alone** (RF-15).
 - **A line shows the name first, then the amount** (RF-18). It shows no note and no group: a note such as "for frying" and a group such as a crust belong to one recipe, and the line is the sum of several.
@@ -47,6 +47,20 @@ Two kinds of item are left off the list, and shown under it with a button that a
 - an item the reader removed.
 
 The list's page tidies the list before it draws it. It drops a recipe the site no longer has. It also drops a tick, a removal or an added staple for an ingredient that no picked recipe uses. So a tick does not come back with the next recipe that uses the ingredient.
+
+## The servings on a recipe page
+
+A recipe page has a control for the servings, the stepper, beside the button that picks the recipe. It sets the servings of the whole page, whether or not the recipe is on the list:
+
+- **The amounts, the servings among the facts and the stepper always agree,** on paper too. So the facts say which servings the amounts are for.
+- **A picked recipe opens at the list's servings.** A change on its page changes the list, and the other way round.
+- **A recipe that is not on the list opens at its own servings.** A change to them is kept in the browser's history entry for that visit, and nowhere else. So it survives a reload, which the page can do by itself ([offline use](offline.md#how-it-works)), and the Back button. Opening the recipe again starts from its own servings.
+
+`scaled()` writes each amount from what the [build wrote onto it](build-script.md#what-the-script-scales-from). It writes a number as the list does (RF-21):
+
+- **A count is not rounded up,** as it is on the list. Three eggs for four are `1.5` for two: half an egg matters to a cook.
+- **An amount keeps its unit.** Three times 4 tsp is `12 tsp`, not `4 tbsp`.
+- **For the recipe's own servings** the amount is what the build wrote.
 
 ## The stored list
 
@@ -121,18 +135,19 @@ These are constants in `shopping-list.js`. No file sets them.
 |---|---|---|
 | `VERSION` | `1` | The version of the stored list and of the link |
 | `STORAGE_KEY` | `recipes.list` | Where the list is kept in local storage. The start page's script keeps the language under `recipes.language`. The list's script writes `recipes.probe` and removes it at once, to learn whether storage works. |
-| `MAX_SERVINGS` | `99` | The most servings a recipe on the list may have |
+| `MAX_SERVINGS` | `99` | The most servings a reader can set for a recipe, on its page or on the list |
 
 ## Files
 
 | Path | What |
 |---|---|
-| `site/static/shopping-list.js` | The list without the page: adding up, the stored list, the link and the text |
-| `site/static/shopping-list-page.js` | The buttons, the count in the header and the list's page |
+| `site/static/shopping-list.js` | The list without the page: adding up, scaling an amount, the stored list, the link and the text |
+| `site/static/shopping-list-page.js` | The buttons, the count in the header, the servings and amounts on a recipe page, and the list's page |
 | `site/templates/list.html` | The list's page, with its texts and its `<template>` elements |
 | `site/templates/pick.html` | The button that picks a recipe, on an index and on a recipe page |
-| `site/templates/stepper.html` | The control that sets a recipe's servings |
+| `site/templates/stepper.html` | The control that sets a recipe's servings, on its page and on the list's |
 | `tests/js/shopping-list.test.js` | The Node tests of `shopping-list.js` |
+| `tests/numbers.json` | Numbers and how a page writes them, for the tests of the script and of the build |
 | `tests/test_build_site.py` | The list's page as the build writes it, and the script run on the built data file. The cases that run the script are skipped where Node is not installed. |
 
 Run the Node tests from the repository root. They use Node's own test runner and install nothing:
@@ -153,3 +168,5 @@ node --test tests/js/*.test.js
 - **A new word on the list's page is a site text.** It needs the [three places](build-script.md#pitfalls) every site text needs, and its `$name` in `list.html`. The build fills `list.html` with every text whose key starts with `list_`. Never write a word in a script.
 - **The list is sorted by the browser's rules for the page's language,** not by letter code as the [index](build-script.md#pitfalls) is. So the two can order the same names differently.
 - **A sum in two units is rounded to two decimals of the larger.** 1 l and 1 tsp are shown as `1 l`, and the teaspoon is gone. That is close enough to shop by, and not to cook by.
+- **An amount scaled far down can be shown as `0`,** on the list and on a recipe page: 0.1 tsp for 24 servings is `0 tsp` for one. Two decimals hold nothing under 0.005 (RF-21). No recipe on the site gets there, and backlog item 009 is about it.
+- **Only the ingredients' amounts are scaled.** A step or a note is a text, so an amount in it stays that of the recipe's own servings. Backlog item 018 is about it.

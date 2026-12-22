@@ -10,9 +10,9 @@ You can also pick a recipe on its own page, under its title.
 
 ## 2. Set the servings
 
-A recipe's own page has the buttons **−** and **+** beside the button that picks it. Set the servings you will cook, then add the recipe. A recipe you add from the index comes with the servings it is written for.
+A recipe's own page has the buttons **−** and **+** beside the button that picks it. Set the servings you will cook, then add the recipe. The amounts on the page change with them: [Use the site](use-the-site.md#6-cook-for-more-or-fewer). A recipe you add from the index comes with the servings it is written for.
 
-You can change the servings later, on the list.
+You can change the servings later, on the list or on the recipe's page. The two always show the same.
 
 ## 3. Open the list
 
