@@ -75,11 +75,11 @@ No test runs the script that shows the [shopping list](../components/shopping-li
 
 The same script scales the amounts on a recipe page:
 
-1. Open a recipe that is not on the list, and change its servings. The amounts change, and the servings among the facts and beside the buttons are the same number. Go back to the recipe's own servings: every amount is as it was. Change them once more and reload: the page keeps what you set.
+1. Open a recipe that is not on the list, and change its servings. The amounts change, and the servings among the facts and beside the buttons are the same number. A notice above the method names the recipe's own servings. Go back to the recipe's own servings: every amount is as it was, and the notice is gone. Change them once more and reload: the page keeps what you set, with the notice.
 2. Do the same in Russian, which shows `dl` as `ml`.
 3. Pick the recipe, change its servings on the list's page, and go back. The recipe page has the list's servings, and still has them after a reload.
-4. Open the print preview. It shows the servings and the amounts you set.
-5. Switch scripts off and open the recipe. The page shows the recipe's own servings and amounts, and no buttons.
+4. Open the print preview. It shows the servings and the amounts you set, and the notice. At the recipe's own servings it shows no notice.
+5. Switch scripts off and open the recipe. The page shows the recipe's own servings and amounts, and no buttons and no notice.
 
 ## 6. Check the search
 

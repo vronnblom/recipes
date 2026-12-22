@@ -21,4 +21,4 @@ Every item in [items/](README.md) has one row, in number order. The title and st
 | 015 | [Offer the site as an Android application](items/015-offer-the-site-as-an-android-application.md) | Open |
 | 016 | [Show the energy and the nutrients of an ingredient and of a recipe](items/016-show-the-energy-and-the-nutrients-of-an.md) | Open |
 | 017 | [Choose a store and show each item's shelf on the shopping list](items/017-choose-a-store-and-show-each-item-s.md) | Open |
-| 018 | [Scale the amounts written in a recipe's steps and notes](items/018-scale-the-amounts-written-in-a-recipe-s.md) | Open |
+| 018 | [Scale the amounts written in a recipe's steps and notes](items/018-scale-the-amounts-written-in-a-recipe-s.md) | Done |

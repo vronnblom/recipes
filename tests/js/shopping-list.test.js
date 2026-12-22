@@ -240,6 +240,23 @@ test("an amount scaled far down is never 0 on a recipe page", () => {
   }
 });
 
+test("a recipe page is scaled only at other servings than the recipe's own", () => {
+  // The page shows its notice by this answer: a step and a note are written
+  // for the recipe's own servings, and say other amounts than a scaled list.
+  assert.equal(list.isScaled(4, 4), false);
+  assert.equal(list.isScaled(4, 5), true);
+  assert.equal(list.isScaled(4, 3), true);
+  assert.equal(list.isScaled(1, list.MAX_SERVINGS), true);
+  for (let own = 1; own <= list.MAX_SERVINGS; own += 1) {
+    for (let servings = 1; servings <= list.MAX_SERVINGS; servings += 1) {
+      assert.equal(list.isScaled(own, servings), own !== servings, own + " for " + servings);
+    }
+  }
+  // The amounts go by the same answer, so the notice is there whenever one of them has changed.
+  assert.equal(list.scaled(2.5, 4, 4, "."), "2.5");
+  assert.notEqual(list.scaled(2.5, 4, 5, "."), "2.5");
+});
+
 test("a count is not rounded up on a recipe page", () => {
   // Three eggs for four are one and a half for two. Only a shop needs whole ones.
   assert.equal(list.scaled(3, 4, 2, ","), "1,5");

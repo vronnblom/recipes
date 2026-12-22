@@ -150,7 +150,7 @@ The link carries a search: its address ends in `#tags=` or `#q=`. Choose **Show 
 
 ### A step names another amount than the list of ingredients
 
-The servings were changed, and only the ingredients' amounts change with them. A step and a note keep the amounts of the servings the recipe is written for: [Use the site](../guides/use-the-site.md#6-cook-for-more-or-fewer).
+The servings were changed, and only the ingredients' amounts change with them. A step and a note keep the amounts of the servings the recipe is written for, and a notice above the method says so: [Use the site](../guides/use-the-site.md#6-cook-for-more-or-fewer).
 
 ## Shopping list
 

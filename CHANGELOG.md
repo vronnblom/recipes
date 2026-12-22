@@ -28,6 +28,7 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 - A recipe with parts, such as a crust and a filling, lists its ingredients under a heading for each part ([recipe format](docs/reference/recipe-format.md#the-recipe-file), backlog item 002).
 - A mistyped or outdated address on the site gets a page in every site language that leads back to the recipes ([build-script](docs/components/build-script.md#the-page-for-an-address-that-does-not-exist), backlog item 004).
 - Changing the servings on a recipe page changes the ingredients' amounts on that page, on paper too ([guide](docs/guides/use-the-site.md#6-cook-for-more-or-fewer), backlog item 005).
+- A recipe page shown for other servings than the recipe's own says that the method and the notes still give the amounts of the recipe's own servings, and names them. It is printed with the recipe ([guide](docs/guides/use-the-site.md#6-cook-for-more-or-fewer), backlog item 018).
 
 ### Changed
 

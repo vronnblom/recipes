@@ -46,7 +46,8 @@ The first time you open the site, your browser keeps a copy of it in the languag
 
 A recipe opens with the amounts for the servings it is written for. Choose **−** or **+** under its title, and the ingredients' amounts change with the servings. The servings above the buttons always say what the amounts are for.
 
-- **The method and the notes do not change.** When a step says "weigh out 125 g", that is for the servings the recipe is written for. Go by the list of ingredients.
+- **The method and the notes do not change.** When a step says "weigh out 125 g", that is for the servings the recipe is written for. The same holds for the small text under an ingredient, such as "up to 14". Go by the amounts in the list of ingredients.
+- **The page says so.** While the servings differ from the recipe's own, a notice above the method names the servings the recipe is written for. It is printed with the recipe.
 - **A baking tin and a time in the oven do not change either.** Twice the dough needs a larger tin or two.
 - **Pieces can come out as a part,** such as 1.5 eggs. The shopping list rounds them up to whole ones.
 - **A recipe on your shopping list opens at the servings you set there,** and a change on its page changes the list. Any other recipe opens at its own servings each time you go to it.

@@ -9,6 +9,7 @@ build too.
 from __future__ import annotations
 
 import contextlib
+import html
 import io
 import json
 import re
@@ -72,6 +73,12 @@ def amounts(result: dict) -> dict[str, str]:
 def scaled_from(html: str) -> list[tuple[float, str]]:
     """Each number on a recipe page that the script scales: what it scales from, and what the build wrote."""
     return [(float(quantity), text) for quantity, text in re.findall(r'<span data-quantity="([^"]*)">([^<]*)</span>', html)]
+
+
+def servings_notices(page: str) -> list[tuple[bool, str]]:
+    """Each notice of the servings a recipe's texts are written for: whether it is hidden, and its words."""
+    return [("hidden" in attrs.split(), html.unescape(words))
+            for attrs, words in re.findall(r"<p\b([^>]*\bdata-servings-notice\b[^>]*)>([^<]*)</p>", page)]
 
 
 def worker(out: Path) -> dict:
@@ -411,6 +418,7 @@ class BuildSiteTest(unittest.TestCase):
             (lambda s: s.write(TEXTS, re.sub(r"\[method\]\n(?:\w+ = .*\n)+", "", s.read(TEXTS))), f"{TEXTS}:1: no text 'method'"),
             (lambda s: s.replace(TEXTS, 'en = "Recipe from {name}"', 'en = "Recipe from a friend"'),
              "source_person: the text for 'en' lacks {name}"),
+            (lambda s: s.write(TEXTS, re.sub(r"(\nen = .*)\{servings\}", r"\g<1>4", s.read(TEXTS))), "servings_notice: the text for 'en' lacks {servings}"),
             (lambda s: s.replace(TEXTS, 'en = "."', 'en = ";"'), "decimal_mark: the text for 'en' must be , or ."),
             (lambda s: s.write(TEXTS, "[site_title\n"), f"{TEXTS}:1: not valid TOML"),
             (lambda s: s.delete(TEXTS), f"{TEXTS}:1: the file is missing"),
@@ -529,6 +537,25 @@ class BuildSiteTest(unittest.TestCase):
         self.assertIn('<span class="amount"><span data-quantity="2.5">2,5</span>\u00a0dl</span>', site.page("sv/pannkakor/index.html"))
         # An index shows no amounts.
         self.assertEqual(Page(site.page("en/index.html")).all("data-quantity"), [])
+
+    def test_a_recipe_page_says_which_servings_its_texts_are_written_for(self):
+        site = self.site
+        site.replace(RECIPE, "servings = 4", "servings = 6")
+        self.built()
+        texts = tomllib.loads(site.read(TEXTS))["servings_notice"]
+        self.assertNotEqual(texts["sv"], texts["en"])
+        for language in LANGUAGES:
+            page = site.page(f"{language}/pannkakor/index.html")
+            # One notice, in the page's language, with the recipe's own servings where the text has
+            # its place for them. It is hidden: a step and a note are texts (RF-13), and they are
+            # right until the page's script scales the amounts beside them.
+            self.assertEqual(servings_notices(page), [(True, texts[language].replace("{servings}", "6"))], language)
+            # It stands in the method, between the heading and the first step.
+            self.assertLess(page.index('id="method-heading"'), page.index("data-servings-notice"), language)
+            self.assertLess(page.index("data-servings-notice"), page.index("<ol>"), language)
+        # No other page scales an amount.
+        for rel in ("en/index.html", "en/shopping-list.html", "index.html"):
+            self.assertEqual(servings_notices(site.page(rel)), [], rel)
 
     def test_times_are_shown_in_hours_and_minutes(self):
         site = self.site
@@ -968,6 +995,15 @@ class RepositoryTest(unittest.TestCase):
             self.assertTrue((tree.root / language / "shopping-list.html").is_file())
             for slug in slugs:
                 self.assertTrue((tree.root / language / slug / "index.html").is_file(), f"{language}/{slug}")
+        # Every recipe page has the notice of its own servings, hidden, in its language.
+        notice = tomllib.loads((ROOT / TEXTS).read_text(encoding="utf-8"))["servings_notice"]
+        self.assertEqual(len(set(notice.values())), len(languages))
+        for language in languages:
+            for slug in slugs:
+                own = tomllib.loads((ROOT / "recipes" / slug / "recipe.toml").read_text(encoding="utf-8"))["servings"]
+                page = (tree.root / language / slug / "index.html").read_text(encoding="utf-8")
+                self.assertEqual(servings_notices(page), [(True, notice[language].replace("{servings}", str(own)))],
+                                 f"{language}/{slug}")
         settings = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
         self.assertEqual(build_site.broken_links(tree.root, settings["address"]), [])
         # The search finds a recipe by any of its ingredients, in each language's own words.

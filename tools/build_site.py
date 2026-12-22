@@ -64,7 +64,7 @@ LIST_DATA = "shopping-list.json"
 TEXT_KEYS: dict[str, tuple[str, ...]] = {
     "language_name": (), "site_title": (), "language_switcher": (), "skip_to_content": (), "no_recipes": (),
     "not_found": (), "not_kept": (),
-    "servings": (), "active_time": (), "total_time": (), "hours_short": (), "minutes_short": (), "decimal_mark": (),
+    "servings": (), "servings_notice": ("servings",), "active_time": (), "total_time": (), "hours_short": (), "minutes_short": (), "decimal_mark": (),
     "ingredients": (), "method": (), "notes": (),
     "source": (), "source_own": (), "source_person": ("name",), "source_person_unnamed": (),
     "source_book": ("title", "author"),
@@ -486,6 +486,8 @@ class Site:
             ingredients_heading=self.text("ingredients", language),
             ingredients=self.ingredients(recipe, language),
             method_heading=self.text("method", language),
+            # Hidden until the page's script scales the amounts: the steps and the notes stay as written (RF-13).
+            servings_notice=fill(self.text("servings_notice", language), servings=recipe["servings"]),
             steps=join([render("<li>$text</li>", text=step[language]) for step in recipe["steps"]]),
             notes=render('<section class="notes">\n<h2>$heading</h2>\n<ul>\n$notes\n</ul>\n</section>',
                          heading=self.text("notes", language), notes=join(notes)) if notes else "",

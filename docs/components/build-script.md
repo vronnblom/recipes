@@ -44,14 +44,14 @@ What a page shows:
 - **The same recipe has the same address in every language** but for the language's folder: `sv/artsoppa/` and `fi/artsoppa/` ([ADR 0007](../adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). The language switcher on a recipe leads to that recipe in each language. On an index it leads to the other indexes, and on the shopping list's page to that page.
 - **Every page of a language** has a link to the shopping list in its header. It loads the script that remembers a chosen language, the list's two scripts, and the script that registers the [service worker](offline.md).
 - **An index** lists the recipes by title in its language, each with its main photo, its description, its total time, its tags and the button that picks it for the shopping list. Above them it has the [search](search.md): a box, and a button for each tag that a recipe carries. Each recipe's card holds what the search finds it by.
-- **A recipe page** shows its main photo under the heading, and any other photo after the notes. Under its facts it has the same button, with a control for the servings, which also sets the servings and the amounts [the page shows](shopping-list.md#the-servings-on-a-recipe-page). The build writes the recipe's own, and a page without scripts keeps them. Each of its tags is a link to the index, filtered by that tag.
+- **A recipe page** shows its main photo under the heading, and any other photo after the notes. Under its facts it has the same button, with a control for the servings, which also sets the servings and the amounts [the page shows](shopping-list.md#the-servings-on-a-recipe-page). The build writes the recipe's own, and a page without scripts keeps them. Above the method it has a notice that the method and the notes are written for the recipe's own servings. The build writes it hidden, and the script shows it while the page's servings differ. Each of its tags is a link to the index, filtered by that tag.
 - **The shopping list's page** holds the list's texts and no list. The list's script draws the list in the reader's browser: [shopping list](shopping-list.md#how-it-works).
 - **The page for an address that does not exist** says in every site language that the page was not found, and links to each index: [below](#the-page-for-an-address-that-does-not-exist).
 - **The notice for a page that is not kept** says so in every site language, and links to each index: [below](#the-notice-for-a-page-that-is-not-kept).
 - **An ingredient line** shows the name, then the amount, then the note, in the unit and with the decimal mark of the language. The rules are RF-18 to RF-21 in the [recipe format](../reference/recipe-format.md#how-an-ingredient-is-shown).
 - **A group of ingredients** has its heading above its lines, as a list of its own under the section's heading (RF-23, RF-24). The groups show on the recipe page only: the recipe data, the search and the [data file](#the-data-file) hold the ingredients as one list.
 - **A time** is shown in hours and minutes: 840 minutes is `14 h`.
-- **On paper** a recipe page and the shopping list's page leave out the header and the buttons. A recipe keeps its main photo and no other, shows the ingredients beside the method, and writes out a web source's address. The rules are the `@media print` part of the stylesheet.
+- **On paper** a recipe page and the shopping list's page leave out the header and the buttons. A recipe keeps its main photo and no other, shows the ingredients beside the method, and writes out a web source's address. A recipe at other servings than its own keeps the notice that says so. The rules are the `@media print` part of the stylesheet.
 - **The source** stands at the end of every recipe page ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)). A web recipe links to its address, and the link's words are the source's `title`, or the host's name without one.
 
 ## Links
@@ -80,6 +80,7 @@ A recipe page holds what the shopping list's script needs to write its amounts f
 | `data-own-servings` | The recipe | The recipe's own servings |
 | `data-decimal-mark` | The recipe | The language's decimal mark |
 | `data-servings-fact` | The servings among the facts | Nothing: it marks the number that follows the control |
+| `data-servings-notice` | The notice above the method | Nothing: it marks what the script shows while the servings differ from the recipe's own. It is `hidden` as the build writes it. |
 | `data-quantity` | The number of an amount | The quantity in the unit the language shows it in (RF-20), not rounded, with a point whatever the language |
 
 The unit's label and the no-break space stand outside the number, so the script never writes them. An ingredient with no quantity carries nothing. The recipe data always holds the recipe's own servings and amounts.
@@ -151,6 +152,7 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `not_found` | The page for an address that does not exist, which shows the entries of every site language |
 | `not_kept` | The notice for a page that is not kept, which shows the entries of every site language |
 | `servings`, `active_time`, `total_time` | The labels of a recipe's facts. The number follows the label, so no word changes its form with it. `servings` also labels the control for the servings, on a recipe page and on the shopping list's page. |
+| `servings_notice` | What a recipe page says above the method while its servings differ from the recipe's own: only the ingredients' amounts are changed, and an amount in a step, in a note of the recipe or in a note on an ingredient is for the recipe's own servings. The build puts those servings where `{servings}` stands, and stops on an entry without it. |
 | `hours_short`, `minutes_short` | The abbreviations after a time |
 | `decimal_mark` | How the language writes a number: `,` or `.` (RF-21) |
 | `ingredients`, `method`, `notes` | The headings on a recipe page |
