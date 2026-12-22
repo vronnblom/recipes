@@ -169,14 +169,25 @@ function notice(cache) {
   });
 }
 
+// The photos on their way into the kept ones. At a first visit offline.js
+// asks for a photo again as soon as it has loaded, which can be before it is
+// stored. That question waits here, and does not go to the server too.
+var storing = {};
+
 function photo(request, path) {
   var key = photoKey(path);
   return caches.open(SEEN).then(function (cache) {
-    return cache.match(key).then(function (kept) {
+    return Promise.resolve(storing[key]).then(function () {
+      return cache.match(key);
+    }).then(function (kept) {
       // no-cache asks the server whether the browser's own copy is still the photo.
       return kept || fetch(request.url, { cache: "no-cache" }).then(function (response) {
         if (response.ok) {
-          cache.put(key, response.clone());
+          storing[key] = cache.put(key, response.clone()).catch(function () {
+            // No room, or the connection was lost. The next page that shows it tries again.
+          }).then(function () {
+            delete storing[key];
+          });
         }
         return response;
       });

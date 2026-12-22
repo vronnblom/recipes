@@ -30,11 +30,22 @@
       return;
     }
     // The first visit. The worker keeps a photo when it is asked for one,
-    // and this page's photos were fetched before there was a worker. Asking
-    // again costs a question to the server, not the photo a second time.
+    // and this page's photos were asked for before there was a worker. Asking
+    // again costs a question to the server, not the photo a second time. A
+    // photo that is still loading is asked for once it has loaded: asking now
+    // would fetch it a second time beside the first. One whose loading has
+    // not started goes through the worker anyway, which then answers the
+    // question from what it kept.
     Array.prototype.forEach.call(document.images, function (image) {
-      if (image.complete && image.currentSrc) {
-        window.fetch(image.currentSrc).catch(function () {});
+      function ask() {
+        if (image.currentSrc) {
+          window.fetch(image.currentSrc).catch(function () {});
+        }
+      }
+      if (image.complete) {
+        ask();
+      } else {
+        image.addEventListener("load", ask, { once: true });
       }
     });
   });

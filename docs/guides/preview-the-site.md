@@ -106,6 +106,7 @@ No test runs the service worker or the script that registers it, so check them b
 6. Start the server again, go back to the notice and reload it. The recipe shows, in the other language. Wait a moment, stop the server, and open another recipe in that language. It opens.
 7. Start the server again. Change a recipe's title, build, and reload a page. It shows the old title for a moment, then reloads by itself with the new one. It does not reload a second time.
 8. Look at what the server printed since the build. It was asked for the pages of the two languages you opened, and for no page of another.
+9. Start again without a copy. In the browser's developer tools, choose the slowest connection, and open a recipe with a photo by its address. A photo of some hundred kilobytes then arrives after the worker has taken over. Wait for the photo, set the connection back, and wait a moment. Stop the server and reload. The photo shows.
 
 Check the print stylesheet when you change the stylesheet or a recipe's template:
 
