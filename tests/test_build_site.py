@@ -33,6 +33,7 @@ LANGUAGES = ("sv", "en")
 ADDRESS = "https://example.test/recipes/"
 SETTINGS = "site.toml"
 WORKER = "sw.js"
+NOT_FOUND = "404.html"
 NODE = shutil.which("node")
 # Adds up a built data file with the site's own script, as a reader's browser does.
 ADD_UP = """
@@ -184,7 +185,7 @@ class BuildSiteTest(unittest.TestCase):
         site = self.built()
         files = sorted(p.relative_to(site.out).as_posix() for p in site.out.rglob("*") if p.is_file())
         self.assertEqual(files, sorted([
-            build_site.MARKER, "index.html", WORKER,
+            build_site.MARKER, "index.html", NOT_FOUND, WORKER,
             "sv/index.html", "sv/pannkakor/index.html", "sv/shopping-list.html", "sv/shopping-list.json",
             "en/index.html", "en/pannkakor/index.html", "en/shopping-list.html", "en/shopping-list.json",
             "photos/pannkakor/pannkakor.jpg",
@@ -281,6 +282,55 @@ class BuildSiteTest(unittest.TestCase):
         output = self.failed()
         self.assertIn("'/' starts with /, so it breaks under the site's path (ADR 0005)", output)
         self.assertIn("build_site: ", output.splitlines()[-1])
+
+    # An address that does not exist -------------------------------------------
+    def test_the_not_found_page_speaks_every_language(self):
+        site = self.built()
+        page = Page(site.page(NOT_FOUND))
+        texts = tomllib.loads(site.read(TEXTS))
+        # The page belongs to no language, so each sentence says which one it is in.
+        self.assertEqual([attrs["lang"] for tag, attrs in page.tags if tag == "p"], list(LANGUAGES))
+        for language in LANGUAGES:
+            self.assertIn(texts["site_title"][language], page.text)
+            self.assertIn(texts["not_found"][language], page.text)
+            self.assertEqual(page.link(hreflang=language)["href"], f"{ADDRESS}{language}/")
+        # What language.js reads on the start page to send the reader on. Here the reader chooses.
+        self.assertEqual(page.all("data-languages"), [])
+
+    def test_the_not_found_page_works_from_a_nested_address(self):
+        # GitHub Pages serves the page at whatever address was asked for, at any depth.
+        site = self.built()
+        links = Page(site.page(NOT_FOUND)).links
+        self.assertEqual({tag for tag, _, _ in links}, {"a", "link", "script"})
+        for asked in ("saknas", "sv/no-such-recipe/", "sv/pannkakor/a/b.html"):
+            for _, link, _ in links:
+                target = urljoin(ADDRESS + asked, link)
+                self.assertTrue(target.startswith(ADDRESS), f"{asked}: {link} leaves the site")
+                rel = target.removeprefix(ADDRESS)
+                file = site.out / (rel + "index.html" if rel.endswith("/") or not rel else rel)
+                self.assertTrue(file.is_file(), f"{asked}: {link} leads nowhere")
+
+    def test_a_broken_link_on_the_not_found_page_is_found(self):
+        site = self.built()
+        path = site.out / NOT_FOUND
+        path.write_text(path.read_text(encoding="utf-8").replace(
+            "</main>", f'<a href="sv/">a</a><a href="/recipes/sv/">b</a><a href="{ADDRESS}fi/">c</a>'
+                       f'<script src="{ADDRESS}static/no.js"></script><img src="https://example.com/a.jpg"></main>'), encoding="utf-8")
+        # A relative link works at the top of the site, where the file is, and not where the page is served.
+        self.assertEqual(build_site.broken_links(site.out, ADDRESS), [
+            "404.html: '/recipes/sv/' is not under the site's address (RF-22)",
+            "404.html: 'https://example.com/a.jpg' is not under the site's address (RF-22)",
+            "404.html: 'https://example.test/recipes/fi/' leads to no file",
+            "404.html: 'https://example.test/recipes/static/no.js' leads to no file",
+            "404.html: 'sv/' is not under the site's address (RF-22)",
+        ])
+
+    def test_without_an_address_there_is_no_not_found_page(self):
+        site = self.site
+        site.replace(SETTINGS, f'address = "{ADDRESS}"\n', "")
+        self.built()
+        self.assertFalse((site.out / NOT_FOUND).exists())
+        self.assertNotIn(NOT_FOUND, worker(site.out)["files"])
 
     # Texts ------------------------------------------------------------------
     def test_a_text_is_escaped(self):
@@ -686,7 +736,7 @@ class BuildSiteTest(unittest.TestCase):
         self.assertEqual(steps[0]["text"], "Whisk </script><script>alert(1)</script> & <!-- together.")
 
     def test_without_an_address_no_page_names_one(self):
-        # RF-22: the address is for what needs a full address. Every link inside the site is relative.
+        # RF-22: the address is for what needs a full address. Every link on these pages is relative.
         site = self.site
         site.replace(SETTINGS, f'address = "{ADDRESS}"\n', "")
         self.built()
@@ -793,7 +843,7 @@ class BuildSiteTest(unittest.TestCase):
 
     def test_output_is_summarised(self):
         code, output = self.site.build()
-        self.assertEqual((code, output), (0, "build_site: OK (7 page(s), 1 recipe(s), 2 language(s)) in _site/\n"))
+        self.assertEqual((code, output), (0, "build_site: OK (8 page(s), 1 recipe(s), 2 language(s)) in _site/\n"))
 
     def test_internal_error_exits_2(self):
         err = io.StringIO()

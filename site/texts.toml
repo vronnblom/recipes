@@ -35,6 +35,13 @@ fi = "Täällä ei ole vielä reseptejä."
 en = "There are no recipes here yet."
 ru = "Здесь пока нет рецептов."
 
+# The page for an address that leads nowhere, which shows it in every language.
+[not_found]
+sv = "Sidan hittades inte."
+fi = "Sivua ei löytynyt."
+en = "The page was not found."
+ru = "Страница не найдена."
+
 # A fact is shown label first, like an ingredient line, so that no word
 # changes its form with the number.
 [servings]

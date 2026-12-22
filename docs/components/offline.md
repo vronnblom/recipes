@@ -33,6 +33,7 @@ Without scripts, in a browser without service workers, or on a page that is not 
 |---|---|---|
 | Every page, as its folder's address: `./`, `sv/`, `sv/artsoppa/` | At the first visit, and again after each change to the site | The cache `recipes:<address>:site:<version>` |
 | `<language>/shopping-list.html` and `<language>/shopping-list.json` | The same | The same |
+| `404.html`, where the build writes one | The same | The same. The worker does not answer a wrong address with it: see [Pitfalls](#pitfalls). |
 | The files in `static/` | The same | The same |
 | A photo | When a page first shows it | The cache `recipes:<address>:photos`, under the photo's address with `?v=` and its hash |
 
@@ -65,6 +66,7 @@ The build fills these into `sw.js`. No file sets them.
 - **The worker stands at the top of the site, not in `static/`.** A worker answers only for the folder it is in and the folders under it. So the build writes it, and it is not a static file.
 - **`FILES` must match the built tree.** A file that is listed and missing makes the install fail, and then nothing is kept. A file that is missing from the list needs a connection. `test_the_service_workers_file_list_matches_the_built_tree` compares the two.
 - **A page is listed by its folder's address,** `sv/artsoppa/`, because that is what a link names. A request for `sv/artsoppa/index.html`, or without the last `/`, is not in the copy and goes to the network.
+- **`404.html` is in the copy, but the worker never shows it for an address that leads nowhere.** It is in `FILES` because every page is. The worker passes such an address on to the network. So with a connection the reader gets the page from GitHub Pages, and without one the browser's own error.
 - **The version must change when a file in `FILES` or the worker's template does, and only then.** A version that stays the same leaves readers with the old site. One that changes with every build makes every reader fetch the site again after every merge. `test_the_service_worker_changes_when_the_site_does` holds both.
 - **A changed photo changes `sw.js`, though not the version.** The browser installs it as a new worker, which fetches every file in `FILES` again into the copy it has, and the open page reloads once. Only the photo needed fetching: backlog item 008.
 - **The first visit fetches every page of every language,** and a reader uses one. What is fetched grows with the recipes times the languages: backlog item 007. Fetching fewer pages, or every photo, changes ADR 0011.

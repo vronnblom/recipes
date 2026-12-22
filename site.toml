@@ -7,9 +7,10 @@
 # the one a reader gets whose browser asks for none of them.
 languages = ["sv", "fi", "en", "ru"]
 
-# The address the site is published at (ADR 0005). Every link inside the site
-# is relative, so only what needs a full address is built from this: the links
-# between a page's languages and what a search engine reads.
+# The address the site is published at (ADR 0005). Links inside the site are
+# relative, so only what needs a full address is built from this: the links
+# between a page's languages, what a search engine reads, and the page for an
+# address that does not exist, which is not written without it.
 address = "https://vronnblom.github.io/recipes/"
 
 [photos]
