@@ -1,5 +1,5 @@
 // Registers the service worker, which keeps a copy of the site in the browser
-// so that it works without a connection (ADR 0008). The build writes the
+// so that it works without a connection (ADR 0008, ADR 0011). The build writes the
 // worker's address into this script's own tag, because the worker stands at
 // the top of the site and a page can be two folders down.
 //
