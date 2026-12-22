@@ -19,20 +19,38 @@ fi = "Paksu, pehmeä focaccia Barin tapaan: taikinassa on perunamuusia, ja kuori
 en = "A thick, soft focaccia in the style of Bari, with mashed potato in the dough and a crust crisped in olive oil. The dough is not kneaded, and you choose one of three toppings: garlic and rosemary, cherry tomatoes or olives."
 ru = "Высокая мягкая фокачча по-барийски, с картофельным пюре в тесте и корочкой, хрустящей от оливкового масла. Тесто не нужно месить, а топпинг выбирают один из трёх: чеснок с розмарином, помидоры черри или маслины."
 
+[groups.dough]
+heading = { sv = "Deg", fi = "Taikina", en = "Dough", ru = "Тесто" }
+
+[groups.bowl-tin-and-top]
+heading = { sv = "Till bunken, formen och ytan", fi = "Kulhoon, vuokaan ja pinnalle", en = "For the bowl, the tin and the top", ru = "Для миски, формы и поверхности" }
+
+[groups.garlic-rosemary-topping]
+heading = { sv = "Topping med vitlök och rosmarin", fi = "Valkosipuli-rosmariinipäällinen", en = "Garlic and rosemary topping", ru = "Топпинг с чесноком и розмарином" }
+
+[groups.tomato-topping]
+heading = { sv = "Tomattopping", fi = "Tomaattipäällinen", en = "Tomato topping", ru = "Топпинг с помидорами" }
+
+[groups.olive-topping]
+heading = { sv = "Olivtopping", fi = "Oliivipäällinen", en = "Olive topping", ru = "Топпинг с маслинами" }
+
 [[ingredients]]
 id = "bread-flour"
 quantity = 250
 unit = "g"
+group = "dough"
 
 [[ingredients]]
 id = "sugar"
 quantity = 4
 unit = "tsp"
+group = "dough"
 
 [[ingredients]]
 id = "salt"
 quantity = 1.25
 unit = "tsp"
+group = "dough"
 
 [ingredients.note]
 sv = "vanligt salt eller koshersalt"
@@ -44,11 +62,13 @@ ru = "обычная или кошерная"
 id = "instant-yeast"
 quantity = 1
 unit = "tsp"
+group = "dough"
 
 [[ingredients]]
 id = "water"
 quantity = 185
 unit = "ml"
+group = "dough"
 
 [ingredients.note]
 sv = "mycket varmt, ungefär 40 °C"
@@ -60,17 +80,19 @@ ru = "очень тёплая, около 40 °C"
 id = "olive-oil"
 quantity = 1.5
 unit = "tbsp"
+group = "dough"
 
 [ingredients.note]
-sv = "extra virgin; till degen"
-fi = "extra virgin; taikinaan"
-en = "extra virgin; for the dough"
-ru = "extra virgin; для теста"
+sv = "extra virgin"
+fi = "extra virgin"
+en = "extra virgin"
+ru = "extra virgin"
 
 [[ingredients]]
 id = "potato"
 quantity = 125
 unit = "g"
+group = "dough"
 
 [ingredients.note]
 sv = "kokt och mosad; ungefär en halv stor, mjölig potatis"
@@ -82,17 +104,19 @@ ru = "отварной и размятый; примерно половина к
 id = "olive-oil"
 quantity = 4
 unit = "tbsp"
+group = "bowl-tin-and-top"
 
 [ingredients.note]
-sv = "extra virgin; till bunken, formen och ytan"
-fi = "extra virgin; kulhoon, vuokaan ja pinnalle"
-en = "extra virgin; for the bowl, the tin and the top"
-ru = "extra virgin; для миски, формы и поверхности"
+sv = "extra virgin"
+fi = "extra virgin"
+en = "extra virgin"
+ru = "extra virgin"
 
 [[ingredients]]
 id = "sea-salt-flakes"
 quantity = 0.25
 unit = "tsp"
+group = "bowl-tin-and-top"
 
 [ingredients.note]
 sv = "till ytan"
@@ -104,78 +128,85 @@ ru = "для посыпки"
 id = "garlic-clove"
 quantity = 5
 unit = "pcs"
+group = "garlic-rosemary-topping"
 
 [ingredients.note]
-sv = "topping med vitlök och rosmarin; skurna i tunna stavar"
-fi = "valkosipuli-rosmariinipäällinen; ohuiksi tikuiksi leikattuina"
-en = "garlic and rosemary topping; cut into thin sticks"
-ru = "топпинг с чесноком и розмарином; нарезать тонкими брусочками"
+sv = "skurna i tunna stavar"
+fi = "ohuiksi tikuiksi leikattuina"
+en = "cut into thin sticks"
+ru = "нарезать тонкими брусочками"
 
 [[ingredients]]
 id = "olive-oil"
 quantity = 185
 unit = "ml"
+group = "garlic-rosemary-topping"
 
 [ingredients.note]
-sv = "extra virgin; topping med vitlök och rosmarin"
-fi = "extra virgin; valkosipuli-rosmariinipäällinen"
-en = "extra virgin; garlic and rosemary topping"
-ru = "extra virgin; топпинг с чесноком и розмарином"
+sv = "extra virgin"
+fi = "extra virgin"
+en = "extra virgin"
+ru = "extra virgin"
 
 [[ingredients]]
 id = "fresh-rosemary"
 quantity = 2.5
 unit = "tsp"
+group = "garlic-rosemary-topping"
 
 [ingredients.note]
-sv = "topping med vitlök och rosmarin; finhackade blad"
-fi = "valkosipuli-rosmariinipäällinen; lehdet hienonnettuina"
-en = "garlic and rosemary topping; leaves, finely chopped"
-ru = "топпинг с чесноком и розмарином; мелко нарезанные листики"
+sv = "finhackade blad"
+fi = "lehdet hienonnettuina"
+en = "leaves, finely chopped"
+ru = "мелко нарезанные листики"
 
 [[ingredients]]
 id = "cherry-tomato"
 quantity = 12
 unit = "pcs"
+group = "tomato-topping"
 
 [ingredients.note]
-sv = "tomattopping; röda, upp till 14"
-fi = "tomaattipäällinen; punaisia, enintään 14"
-en = "tomato topping; red, up to 14"
-ru = "топпинг с помидорами; красные, до 14 штук"
+sv = "röda, upp till 14"
+fi = "punaisia, enintään 14"
+en = "red, up to 14"
+ru = "красные, до 14 штук"
 
 [[ingredients]]
 id = "dried-oregano"
 quantity = 0.75
 unit = "tsp"
+group = "tomato-topping"
 
 [ingredients.note]
-sv = "tomattopping; eller 2½ tsk finhackad färsk rosmarin"
-fi = "tomaattipäällinen; tai 2½ tl hienonnettua tuoretta rosmariinia"
-en = "tomato topping; or 2½ tsp finely chopped fresh rosemary"
-ru = "топпинг с помидорами; или 2½ ч. л. мелко нарезанного свежего розмарина"
+sv = "eller 2½ tsk finhackad färsk rosmarin"
+fi = "tai 2½ tl hienonnettua tuoretta rosmariinia"
+en = "or 2½ tsp finely chopped fresh rosemary"
+ru = "или 2½ ч. л. мелко нарезанного свежего розмарина"
 
 [[ingredients]]
 id = "kalamata-olive"
 quantity = 16
 unit = "pcs"
+group = "olive-topping"
 
 [ingredients.note]
-sv = "olivtopping; urkärnade, upp till 18"
-fi = "oliivipäällinen; kivettömiä, enintään 18"
-en = "olive topping; pitted, up to 18"
-ru = "топпинг с маслинами; без косточек, до 18 штук"
+sv = "urkärnade, upp till 18"
+fi = "kivettömiä, enintään 18"
+en = "pitted, up to 18"
+ru = "без косточек, до 18 штук"
 
 [[ingredients]]
 id = "dried-oregano"
 quantity = 0.75
 unit = "tsp"
+group = "olive-topping"
 
 [ingredients.note]
-sv = "olivtopping; eller 2½ tsk finhackad färsk rosmarin"
-fi = "oliivipäällinen; tai 2½ tl hienonnettua tuoretta rosmariinia"
-en = "olive topping; or 2½ tsp finely chopped fresh rosemary"
-ru = "топпинг с маслинами; или 2½ ч. л. мелко нарезанного свежего розмарина"
+sv = "eller 2½ tsk finhackad färsk rosmarin"
+fi = "tai 2½ tl hienonnettua tuoretta rosmariinia"
+en = "or 2½ tsp finely chopped fresh rosemary"
+ru = "или 2½ ч. л. мелко нарезанного свежего розмарина"
 
 [[steps]]
 sv = "Skala potatisen och skär den i bitar på ungefär 2,5 cm. Koka dem i 10–15 minuter, tills en sticka går genom mitten utan motstånd. Häll av vattnet och mosa potatisen helt slät med potatispress eller stöt. Låt moset svalna och väg sedan upp 125 g."

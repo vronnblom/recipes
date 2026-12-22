@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import html
+import itertools
 import json
 import posixpath
 import re
@@ -328,6 +329,20 @@ class Site:
             amount=render(' <span class="amount">$amount</span>', amount=amount) if amount else "",
             note=render(' <span class="ingredient-note">$note</span>', note=item["note"][language]) if "note" in item else "")
 
+    def ingredients(self, recipe: dict, language: str) -> Html:
+        """The ingredient lines: one list, or a list under each group's heading (RF-24).
+
+        A new list starts wherever the group changes. RF-23 keeps a group's
+        lines together, and those with no group first, so each heading
+        stands once, above its own lines.
+        """
+        parts = []
+        for key, items in itertools.groupby(recipe["ingredients"], key=lambda item: item.get("group")):
+            if key is not None:
+                parts.append(render("<h3>$heading</h3>", heading=recipe["groups"][key]["heading"][language]))
+            parts.append(render("<ul>\n$lines\n</ul>", lines=join([self.ingredient(item, language) for item in items])))
+        return join(parts)
+
     def line(self, item: dict, language: str) -> str:
         """An ingredient line as plain text, in the order a page shows it (RF-18)."""
         amount = self.amount(item, language)
@@ -432,7 +447,7 @@ class Site:
                         for key, value in facts]),
             photo=render('<figure class="photo">$photo</figure>', photo=photos[0]) if photos else "",
             ingredients_heading=self.text("ingredients", language),
-            ingredients=join([self.ingredient(item, language) for item in recipe["ingredients"]]),
+            ingredients=self.ingredients(recipe, language),
             method_heading=self.text("method", language),
             steps=join([render("<li>$text</li>", text=step[language]) for step in recipe["steps"]]),
             notes=render('<section class="notes">\n<h2>$heading</h2>\n<ul>\n$notes\n</ul>\n</section>',

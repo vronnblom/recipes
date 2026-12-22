@@ -34,7 +34,7 @@ LANGUAGE_RE = re.compile(r"^[a-z]{2,3}\Z")
 DIMENSIONS = ("volume", "mass", "count")
 PHOTO_TYPES = (".jpg", ".jpeg", ".png", ".webp")
 RECIPE_KEYS = {"original_language", "servings", "active_minutes", "total_minutes", "tags", "photos",
-               "source", "title", "description", "ingredients", "steps", "notes"}
+               "source", "title", "description", "groups", "ingredients", "steps", "notes"}
 # Each kind of source: the fields it needs, the fields it may have, and what the message calls it.
 SOURCES = {
     "own": ((), (), "a recipe of your own"),
@@ -327,7 +327,7 @@ class Checker:
                 self.texts(f, f.key_line(key), key, data[key])
             elif required:
                 self.error(f.rel, 1, f"no {key} (RF-13)")
-        self.ingredients(f)
+        self.ingredients(f, self.groups(f))
         for key, one, required in (("steps", "step", True), ("notes", "note", False)):
             items = data.get(key, [] if required else None)
             if items is None:
@@ -385,11 +385,38 @@ class Checker:
             elif key == "url" and not is_link(value):
                 self.error(f.rel, line, "source: url must be one web address that starts with http:// or https:// (RF-12)")
 
-    def ingredients(self, f: TomlFile) -> None:
+    def groups(self, f: TomlFile) -> dict[str, int]:
+        """Check the groups a recipe lists its ingredients under. Returns each one's key and line."""
+        groups = f.data.get("groups", {})
+        if not isinstance(groups, dict):
+            self.error(f.rel, f.key_line("groups"), "groups must be a table with one entry for each group (RF-23)")
+            return {}
+        found = {}
+        for key, group in groups.items():
+            line = found[key] = f.find(rf"\s*\[groups\.{re.escape(key)}[\].]") or f.key_line("groups")
+            what = f"group '{key}'"
+            if not ID_RE.match(key):
+                self.error(f.rel, line, f"{what}: the key {ID_FORM} (RF-23)")
+            if not isinstance(group, dict):
+                self.error(f.rel, line, f"{what}: must be a table (RF-23)")
+                continue
+            self.unknown_keys(f, line, f"{what}: ", group, ("heading",))
+            if "heading" not in group:
+                self.error(f.rel, line, f"{what}: no heading (RF-23)")
+            else:
+                self.texts(f, line, f"{what}: heading", group["heading"])
+        return found
+
+    def ingredients(self, f: TomlFile, groups: dict[str, int]) -> None:
         items = f.data.get("ingredients")
         if not isinstance(items, list) or not items:
             self.error(f.rel, f.key_line("ingredients"), "no ingredients (RF-14)")
             return
+        # A page starts a new list under a heading wherever the group changes, so
+        # a group met twice, or a line with no group below a heading, would be
+        # shown under a heading that is not its own.
+        used: list[str] = []
+        last = None
         for i, item in enumerate(items, start=1):
             line = f.item_line("ingredients", i)
             what = f"ingredient {i}"
@@ -397,7 +424,7 @@ class Checker:
                 self.error(f.rel, line, f"{what}: must be a table (RF-14)")
                 continue
             # No other key: a name written here would be the free-text ingredient ADR 0007 rules out.
-            self.unknown_keys(f, line, f"{what}: ", item, ("id", "quantity", "unit", "note"))
+            self.unknown_keys(f, line, f"{what}: ", item, ("id", "quantity", "unit", "note", "group"))
             if "id" not in item:
                 self.error(f.rel, line, f"{what}: no id (RF-14)")
             elif not known(item["id"], self.c.ingredients):
@@ -410,6 +437,22 @@ class Checker:
                 self.error(f.rel, line, f"{what}: unit '{item['unit']}' is not in {CATALOGUE}/units.toml (RF-15)")
             if "note" in item:
                 self.texts(f, line, f"{what}: note", item["note"])
+            group = item.get("group")
+            if "group" not in item:
+                if used:
+                    self.error(f.rel, line, f"{what}: no group, below an ingredient that has one: "
+                                            "those with no group must come first (RF-23)")
+            elif not known(group, groups):
+                self.error(f.rel, line, f"{what}: group '{group}' is not one of the recipe's groups (RF-23)")
+            elif group != last and group in used:
+                self.error(f.rel, line, f"{what}: group '{group}' has ingredients further up: "
+                                        "a group's ingredients must stand together (RF-23)")
+            if "group" in item:
+                last = group
+                used.append(group)
+        for key, line in groups.items():
+            if key not in used:
+                self.error(f.rel, line, f"group '{key}': no ingredient is in it (RF-23)")
 
     def photos(self, f: TomlFile, folder: Path) -> set[str]:
         photos = f.data.get("photos", [])

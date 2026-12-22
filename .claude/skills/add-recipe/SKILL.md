@@ -26,7 +26,8 @@ Input: `$ARGUMENTS` and what the message carries: a photo, typed text or a link.
    - **The slug** is the title in that language, in lower-case ASCII, with its words joined by hyphens (RF-8): `morotssoppa-med-ingefara`. Write another script in Latin letters. If `recipes/<slug>/` exists, stop and ask: the recipe may be there already.
 4. **Write `recipes/<slug>/recipe.toml`:**
    - **Ingredients** come in the order they are used, which is the source's order as a rule, with its amounts. Leave none out and add none. One that stands only in the method gets a line too.
-   - **An ingredient the source lists twice,** for two parts of the dish, keeps both lines. Give each a note that says which part.
+   - **A dish with parts,** such as a dough and a filling, gets a group for each part (RF-23). The heading is the source's, or yours where the source only names the part in its method. No note names the part. A group's lines stand together, and a line with no group comes above the first group.
+   - **An ingredient the source lists twice,** for two parts of the dish, keeps both lines, each in its part's group.
    - **An ingredient the cook may leave out, or one of several to choose from,** keeps its line, with a note that says so. The shopping list adds up every line: say so in the pull request.
    - **A range,** such as 12–14, is written as its lower figure, with the range in the note. A range of servings is its lower figure.
    - **An amount the source leaves out:** ask, when the dish depends on it. What is to taste, to decorate or to serve with has no quantity (RF-15), and may have a note.

@@ -38,7 +38,7 @@ The list's page fetches the data file each time it opens. Once the site has been
 - **A number is written as on a recipe page** (RF-21), by `number()` in the script and in `tools/build_site.py`. They differ on an exact tie only: the script writes 0.625 as `0.63`, and the build would write `0.62`.
 - **A count is rounded up to whole pieces.** Three eggs for four servings are five eggs for six.
 - **An ingredient with no quantity shows its name alone** (RF-15).
-- **A line shows the name first, then the amount** (RF-18). It shows no note: a note such as "for frying" belongs to one recipe, and the line is the sum of several.
+- **A line shows the name first, then the amount** (RF-18). It shows no note and no group: a note such as "for frying" and a group such as a crust belong to one recipe, and the line is the sum of several.
 - **The items are grouped by store section,** in the order of `catalogue/sections.toml` (RF-4), and sorted by name inside a section.
 
 Two kinds of item are left off the list, and shown under it with a button that adds them:

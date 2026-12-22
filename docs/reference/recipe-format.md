@@ -91,7 +91,8 @@ The units a recipe may use. The docs checker fails on a unit in `catalogue/units
 | `source` | yes | Where the recipe came from, as a table |
 | `title` | yes | A text |
 | `description` | no | A text: one or two sentences about the dish |
-| `ingredients` | yes | A list of tables, in the order they are used |
+| `groups` | no | A table of the groups the ingredients are listed under, such as a crust and a filling |
+| `ingredients` | yes | A list of tables, in the order they are used. In a recipe with groups, each group's stand together (RF-23). |
 | `steps` | yes | A list of texts, in order |
 | `notes` | no | A list of texts: tips, variations, how to store it |
 
@@ -113,7 +114,9 @@ The units a recipe may use. The docs checker fails on a unit in `catalogue/units
 - **RF-15.** An ingredient MAY have a `quantity` and a `unit`, and MUST have both or neither. The `quantity` MUST be a number above zero. The `unit` MUST be an id in `units.toml`. An ingredient without them is one you add to taste, or serve with the dish.
 - **RF-16.** A photo MUST be a file in the recipe's folder. Its name MUST be lower-case ASCII in the form of RF-2, ending in `.jpg`, `.jpeg`, `.png` or `.webp`. It MUST NOT appear twice, and MUST NOT be larger than `photos.max_kb`, which MUST be a whole number above zero.
 
-An ingredient MAY also have a `note`: a text shown after the amount, such as "finely chopped" or "to serve".
+- **RF-23.** A recipe MAY have `groups`: one table for each group of ingredients, under a key that names the group in this recipe file only. The key MUST have the form of RF-2. A group MUST have a `heading`, which is a text, and MUST NOT have another key. An ingredient MAY have a `group`, which MUST be a key in `groups`. Every group MUST have at least one ingredient. A group's ingredients MUST stand together in the list, and an ingredient with no group MUST come before the first one that has a group. Otherwise a page would show a line under a heading that is not its own.
+
+An ingredient MAY also have a `note`: a text shown after the amount, such as "finely chopped" or "to serve". A group's heading says which part of the dish an ingredient is for, so a note does not repeat it.
 
 ## How an ingredient is shown
 
@@ -123,8 +126,9 @@ The recipe checker can't check these. They bind whatever shows an ingredient to 
 - **RF-19.** A unit's label MUST be an abbreviation that reads the same after any number, such as `dl`. A label that changes with the number would need a second form.
 - **RF-20.** Where the unit has `show_as` for the language of the page, the line MUST show the quantity converted into that unit by the two factors. A quantity MUST NOT be converted between two dimensions.
 - **RF-21.** A quantity MUST be shown with the decimal mark of the page's language, a comma or a point: `2,5` in Swedish, `2.5` in English. It MUST be rounded to at most two decimals, and MUST NOT end in a zero after the decimal mark: `2,5`, not `2,50`. Each language's mark is the `decimal_mark` in the site's own texts, which the [build script](../components/build-script.md#the-sites-own-texts) reads.
+- **RF-24.** A page that shows a recipe's ingredients MUST show each group's `heading`, in the language of the page, above the lines of that group. The groups come in the order of the list, after the ingredients with no group. A recipe with no groups MUST be shown as one list with no heading.
 
-The shopping list shows the sum of several recipes' lines, so it follows these and differs in two ways: it shows no note, and it rounds a count up to whole pieces. The [shopping list](../components/shopping-list.md#adding-up) page says how it adds up, and which way it rounds a quantity that lies exactly between two.
+The shopping list shows the sum of several recipes' lines, so it follows these and differs in three ways: it shows no note, it shows no group, and it rounds a count up to whole pieces. The [shopping list](../components/shopping-list.md#adding-up) page says how it adds up, and which way it rounds a quantity that lies exactly between two.
 
 ## Versioning
 
@@ -210,6 +214,40 @@ sv = "Godast med färskpotatis."
 fi = "Parhaimmillaan uusista perunoista."
 en = "Best with new potatoes."
 ru = "Вкуснее всего с молодым картофелем."
+```
+
+The ingredients of a recipe with two groups. A `group` stands with the ingredient's other keys, above its `[ingredients.note]`: below that line it would be read as a language of the note.
+
+```toml
+[groups.crust]
+heading = { sv = "Botten", fi = "Pohja", en = "Crust", ru = "Основа" }
+
+[groups.filling]
+heading = { sv = "Fyllning", fi = "Täyte", en = "Filling", ru = "Начинка" }
+
+[[ingredients]]
+id = "wheat-flour"
+quantity = 3
+unit = "dl"
+group = "crust"
+
+[[ingredients]]
+id = "butter"
+quantity = 0.5
+unit = "dl"
+group = "crust"
+
+[ingredients.note]
+sv = "smält"
+fi = "sulatettuna"
+en = "melted"
+ru = "растопленное"
+
+[[ingredients]]
+id = "minced-meat"
+quantity = 400
+unit = "g"
+group = "filling"
 ```
 
 A catalogue entry for an ingredient, and one for a unit:

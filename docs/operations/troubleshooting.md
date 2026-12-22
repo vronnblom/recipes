@@ -39,11 +39,19 @@ A recipe names an ingredient by its id, and the id has to be in `catalogue/ingre
 
 ### It says a text has no entry for a language
 
-Every text has one entry for each site language in `site.toml`, and none for any other (RF-3). The message names the text and the language: a title, a step, a note, or a name in the catalogue.
+Every text has one entry for each site language in `site.toml`, and none for any other (RF-3). The message names the text and the language: a title, a step, a note, a group's heading, or a name in the catalogue.
 
 ### It says a unit is not in the catalogue
 
 A recipe measures only in the [units](../reference/recipe-format.md#units) the catalogue has (RF-15). Turn the amount into one of them, such as a cup into decilitres. An amount with no number, such as a pinch, has neither a quantity nor a unit, and may have a note.
+
+### It says a group's ingredients must stand together, or that those with no group must come first
+
+A page writes a group's heading once, above that group's lines (RF-23). So the lines of one group follow each other in the recipe file, and every line with no group stands above the first line that has one. Move the lines, or give the line that stands alone a group of its own.
+
+### It says 'group' is not a site language
+
+The `group` stands below the ingredient's `[ingredients.note]`, so it is read as a text of the note. Move it up, to the ingredient's `id`.
 
 ### It says a photo is over the limit
 
@@ -118,7 +126,7 @@ A photo is kept when a page first shows it to you, not at the first visit ([offl
 
 ### The search does not find a word I can see on the page
 
-The search looks in a recipe's title and in the names of its ingredients ([search](../components/search.md#what-a-search-finds)). It does not look in a description, a step or a note. An ingredient is found by its name in the catalogue, which can differ from the word a note uses.
+The search looks in a recipe's title and in the names of its ingredients ([search](../components/search.md#what-a-search-finds)). It does not look in a description, a step, a note or a group's heading. An ingredient is found by its name in the catalogue, which can differ from the word a note uses.
 
 ### An index has no search box
 
