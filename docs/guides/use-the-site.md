@@ -65,15 +65,15 @@ The [shopping list](use-the-shopping-list.md#4-add-what-you-lack-and-remove-what
 
 ## 8. Look up what an ingredient holds
 
-Under the recipes on the first page of a language, a link leads to the energy and the nutrients of the ingredients. The page lists every ingredient the recipes use. Choose a name at its top to jump to that ingredient.
+Under the recipes on the first page of a language, a link leads to the energy and the nutrients of the ingredients. The page lists the ingredients of the recipes. Choose a name in the list above them to jump to that ingredient.
 
 - **Each ingredient shows what 100 g of it holds:** the energy, the figures of a food label, and eight vitamins and minerals. The figures are for the ingredient before it is cooked, without what is not eaten of it, such as a shell.
-- **Under the figures stands where they come from:** the food composition table, and the number of the food there. The table's name leads to its credit, with a link to the table itself.
-- **Some ingredients also show what a decilitre or a piece of them weighs,** and whether the table gave that weight or it was weighed in a kitchen.
-- **An ingredient may have no figures,** and its entry then says so. Most often no table has the food with every figure.
-- **The figures are rounded,** and they are a table's figures for a food of that kind, not for the product you bought.
+- **Under the figures stands where they come from:** the food table, which is a published table of what foods hold, and the number of the food there. The food table's name leads to its credit, with a link to the food table itself.
+- **Some ingredients also show what a decilitre or a piece of them weighs,** and whether the food table gave that weight or it was weighed in a kitchen.
+- **An ingredient may have no figures,** and its entry then says so. Most often no food table has the food with every figure.
+- **The figures are rounded,** and they are a food table's figures for a food of that kind, not for the product you bought.
 
-The page says how the figures of a recipe are estimated from these, and what such an estimate leaves out. It is no dietary advice.
+The page says how the figures of a recipe are estimated from these, and what such an estimate leaves out. It is no dietary advice. A recipe's own page shows no such figures.
 
 The page prints, and opens without a connection, like the rest of the site.
 

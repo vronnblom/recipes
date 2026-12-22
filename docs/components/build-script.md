@@ -42,7 +42,7 @@ python3 tools/build_site.py
 
 What a page shows:
 
-- **The same recipe has the same address in every language** but for the language's folder: `sv/artsoppa/` and `fi/artsoppa/` ([ADR 0007](../adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). The language switcher on a recipe leads to that recipe in each language. On an index it leads to the other indexes, and on the shopping list's page to that page.
+- **The same recipe has the same address in every language** but for the language's folder: `sv/artsoppa/` and `fi/artsoppa/` ([ADR 0007](../adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). The language switcher on a recipe leads to that recipe in each language. On an index it leads to the other indexes, and on the shopping list's page and on the page of the ingredients' figures to that page.
 - **Every page of a language** has a link to the shopping list in its header. It loads the script that remembers a chosen language, the list's two scripts, and the script that registers the [service worker](offline.md).
 - **An index** lists the recipes by title in its language, each with its main photo, its description, its total time, its tags and the button that picks it for the shopping list. Above them it has the [search](search.md): a box, and a button for each tag that a recipe carries. Each recipe's card holds what the search finds it by. Under them it has a link to the page of the ingredients' figures.
 - **A recipe page** shows its main photo under the heading, and any other photo after the notes. Under its facts it has the same button, with a control for the servings, which also sets the servings and the amounts [the page shows](shopping-list.md#the-servings-on-a-recipe-page). The build writes the recipe's own, and a page without scripts keeps them. Above the method it has a notice that the method and the notes are written for the recipe's own servings. The build writes it hidden, and the script shows it while the page's servings differ. Each of its tags is a link to the index, filtered by that tag.
@@ -159,7 +159,7 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `servings_notice` | What a recipe page says above the method while its servings differ from the recipe's own: only the ingredients' amounts are changed, and an amount in a step, in a note of the recipe or in a note on an ingredient is for the recipe's own servings. The build puts those servings where `{servings}` stands, and stops on an entry without it. |
 | `hours_short`, `minutes_short` | The abbreviations after a time |
 | `decimal_mark` | How the language writes a number: `,` or `.` (RF-21) |
-| `ingredients`, `method`, `notes` | The headings on a recipe page |
+| `ingredients`, `method`, `notes` | The headings on a recipe page. `ingredients` is also the heading above the entries on the page of the ingredients' figures. |
 | `optional` | What an ingredient line says, in brackets after the name, when the cook may leave the ingredient out (RF-27) |
 | `one_of` | The sentence above the groups of ingredients that a cook chooses one of (RF-27) |
 | `source` | The label before a recipe's source |
@@ -206,7 +206,7 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `figure_calcium`, `figure_iron`, `figure_potassium` | The names of the minerals |
 | `unit_kj`, `unit_kcal`, `unit_g`, `unit_mg`, `unit_ug`, `unit_ug_rae` | The units of the figures: kilojoules, kilocalories, grams, milligrams, micrograms, and micrograms of retinol activity equivalents for vitamin A. `unit_g` also follows a weight. |
 
-The build asks for one `figure_…` text for each figure of the [recipe format](../reference/recipe-format.md#figures), one `unit_…` text for each of their units, and one text for each measure that has a weight and for each place a weight comes from. So a figure the format gains stops the build until it has its name.
+The build asks for a `figure_…` text that names each figure of the [recipe format](../reference/recipe-format.md#figures), where the two energies share one, for one `unit_…` text for each of their units, and one text for each measure that has a weight and for each place a weight comes from. So a figure the format gains stops the build until it has its name.
 
 The docs checker fails on a key in `site/texts.toml` that this page does not name.
 

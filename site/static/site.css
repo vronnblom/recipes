@@ -986,8 +986,8 @@ main {
   font-size: 0.9375rem;
 }
 
-/* On paper: the recipe or the list, and nothing to click. A printer leaves
-   out a background, so nothing may be told by one. */
+/* On paper: the recipe, the list or the ingredients' figures, and nothing to
+   click. A printer leaves out a background, so nothing may be told by one. */
 
 @page {
   margin: 1.5cm;

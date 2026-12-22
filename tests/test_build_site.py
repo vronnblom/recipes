@@ -706,7 +706,7 @@ class BuildSiteTest(unittest.TestCase):
             self.assertEqual(index.link(**{"class": "nutrition-link"})["href"], NUTRITION)
             self.assertIn(title, index.text)
             self.assertEqual([attrs["data-card"] for attrs in index.all("data-card")], ["pannkakor"])
-        # No other page has that link: a recipe page gets its own with the estimate.
+        # No other page has that link: the page is found from an index.
         self.assertEqual([attrs for attrs in Page(site.page("en/pannkakor/index.html")).all("class")
                           if attrs["class"] == "nutrition-link"], [])
 
