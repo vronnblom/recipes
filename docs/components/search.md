@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-21; review_every: 180 -->
 # Search
 
-The search lets a reader find a recipe on an index: by a word of its title or of an ingredient, and by tag. It runs in the reader's browser, on what the [build script](build-script.md) wrote into the index. It must never send what a reader types anywhere: it calls no service, and it keeps the search in the address's fragment, which a browser does not send to the server. [Use the site](../guides/use-the-site.md) is the guide for readers.
+The search lets a reader find a recipe on an index: by a word of its title or of an ingredient, and by tag. It runs in the reader's browser, on what the [build script](build-script.md) wrote into the index. It must never send what a reader types anywhere: it calls no service, and it keeps the search in the address's fragment, which a browser does not send to the server ([ADR 0012](../adr/0012-the-search-runs-in-the-browser-and-sends.md)). [Use the site](../guides/use-the-site.md) is the guide for readers.
 
 ## How it works
 
@@ -57,7 +57,7 @@ A fragment that holds neither key is a place on the page, such as the `#content`
 
 `fromFragment()` never fails, because an address is typed, cut and passed on. It reads a key where it first appears and passes over a key it does not know. It drops a tag that has not the form of a catalogue id (RF-2), and cuts a search at `MAX_QUERY` characters. The page drops a tag that the index has no button for. The search is only ever compared with the cards and written into the box as text, so an address can't add markup to the page.
 
-This format carries no version. Nothing stores it: an address of another form reads as no search, and the index then shows every recipe.
+This format carries no version, and may change (ADR 0012). Nothing stores it: an address of another form reads as no search, and the index then shows every recipe.
 
 ## Settings
 

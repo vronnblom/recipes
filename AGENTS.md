@@ -27,7 +27,7 @@ The full layout is in [docs/architecture.md](docs/architecture.md#repo-layout).
 - `python3 tools/docs_check.py --strict`: every docs rule below that a machine can check. The output is `file:line: message`.
 - `python3 tools/recipe_check.py`: the settings, the catalogue and every recipe file against the [recipe format](docs/reference/recipe-format.md). Each message ends with the rule's id.
 - `python3 -m unittest discover -s tests`: the tools' and hooks' tests. They build the site from the repository's recipes, so a broken build fails here.
-- `node --test tests/js/*.test.js`: the tests of the shopping list's and the search's scripts. They need Node 22 or later, and install nothing ([ADR 0008](docs/adr/0008-the-shopping-list-lives-in-the-browser-with.md)).
+- `node --test tests/js/*.test.js`: the tests of the shopping list's and the search's scripts. They need Node 22 or later, and install nothing ([ADR 0008](docs/adr/0008-the-shopping-list-lives-in-the-browser-with.md), [ADR 0012](docs/adr/0012-the-search-runs-in-the-browser-and-sends.md)).
 
 CI runs the same commands ([.github/workflows/docs.yml](.github/workflows/docs.yml)). A change is ready when they pass and the [Definition of Done](CONTRIBUTING.md#definition-of-done) holds.
 
@@ -57,8 +57,8 @@ Each invariant is a principle in [docs/reference/principles.md](docs/reference/p
 - **What may be committed:** a new ADR, [SECURITY.md](SECURITY.md), the `add-recipe` skill and its guide (ADR 0010).
 - **New site text:** add it to `site/texts.toml` in every site language, to `TEXT_KEYS` in `tools/build_site.py`, and to the table in [build-script](docs/components/build-script.md#the-sites-own-texts).
 - **A template, the stylesheet or a script no test runs** (`language.js`, `shopping-list-page.js`, `search-page.js`, `offline.js`, the service worker): build the site and look at it in a browser ([Preview the site](docs/guides/preview-the-site.md)). No check can tell whether a page looks right.
-- **What a search finds a recipe by:** `Site.index` in `tools/build_site.py`, `site/static/search.js` and its tests, and [search](docs/components/search.md).
-- **A file the built site gains:** it must be written before `Site.worker` runs, or it is not kept for [offline use](docs/components/offline.md#pitfalls).
+- **What a search finds a recipe by:** `Site.index` in `tools/build_site.py`, `site/static/search.js` and its tests, and [search](docs/components/search.md) (ADR 0012).
+- **A file the built site gains:** it must be written before `Site.worker` runs, or it is not kept for [offline use](docs/components/offline.md#pitfalls) ([ADR 0011](docs/adr/0011-keep-every-page-offline-from-the-first-visit.md)).
 - **The site's address:** `address` in `site.toml`, and the places the [build script](docs/components/build-script.md#pitfalls)'s page lists (ADR 0005).
 - **The shopping list's data file:** `Site.data` in `tools/build_site.py`, `site/static/shopping-list.js` and [The data file](docs/components/build-script.md#the-data-file) (ADR 0008).
 - **The stored shopping list or its link:** raise `VERSION` in `site/static/shopping-list.js`, and update its tests and [shopping-list](docs/components/shopping-list.md#changing-a-format).

@@ -52,3 +52,5 @@ A bug fix, a refactor or a new field does not need one. A decision about one bac
 | [0008](0008-the-shopping-list-lives-in-the-browser-with.md) | The shopping list lives in the browser, with no server | Accepted |
 | [0009](0009-recipes-are-added-by-the-add-recipe-skill.md) | Recipes are added by the add-recipe skill and reviewed in a pull request | Accepted |
 | [0010](0010-source-material-is-never-committed-web-recipes-are.md) | Source material is never committed; web recipes are rewritten and linked | Accepted |
+| [0011](0011-keep-every-page-offline-from-the-first-visit.md) | Keep every page offline from the first visit, and a photo once it is shown | Accepted |
+| [0012](0012-the-search-runs-in-the-browser-and-sends.md) | The search runs in the browser and sends nothing a reader types | Accepted |

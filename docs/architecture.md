@@ -50,7 +50,7 @@ review ───────► a person (or the review skill) reads the page ag
 
 The docs checker cannot tell whether the words are still true, and the recipe checker cannot tell whether a translation is right. The last step stays human.
 
-The tests build the site from the repository's own recipes, so a change that breaks the build fails the Stop hook and CI. The Node tests are those of the shopping list's and the search's scripts: they need Node and install nothing ([ADR 0008](adr/0008-the-shopping-list-lives-in-the-browser-with.md)). The build needs only Python.
+The tests build the site from the repository's own recipes, so a change that breaks the build fails the Stop hook and CI. The Node tests are those of the shopping list's and the search's scripts: they need Node and install nothing ([ADR 0008](adr/0008-the-shopping-list-lives-in-the-browser-with.md), [ADR 0012](adr/0012-the-search-runs-in-the-browser-and-sends.md)). The build needs only Python.
 
 A recipe gets in through the `add-recipe` skill and a review ([ADR 0009](adr/0009-recipes-are-added-by-the-add-recipe-skill.md)). The source material stops at the session ([ADR 0010](adr/0010-source-material-is-never-committed-web-recipes-are.md)):
 

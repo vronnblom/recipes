@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-21; review_every: 180 -->
 # Offline use
 
-A service worker keeps a copy of the site in the reader's browser, so that the recipes and the [shopping list](shopping-list.md) work without a connection after the first visit ([ADR 0008](../adr/0008-the-shopping-list-lives-in-the-browser-with.md)). The [build script](build-script.md) writes the worker with a list of the site's files. The worker answers only for addresses inside the site, and must never ask another host for anything ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)).
+A service worker keeps a copy of the site in the reader's browser, so that the recipes and the [shopping list](shopping-list.md) work without a connection after the first visit ([ADR 0008](../adr/0008-the-shopping-list-lives-in-the-browser-with.md)). What is kept, and how a changed site reaches a reader, was decided in [ADR 0011](../adr/0011-keep-every-page-offline-from-the-first-visit.md). The [build script](build-script.md) writes the worker with a list of the site's files. The worker answers only for addresses inside the site, and must never ask another host for anything ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)).
 
 ## How it works
 
@@ -67,7 +67,7 @@ The build fills these into `sw.js`. No file sets them.
 - **A page is listed by its folder's address,** `sv/artsoppa/`, because that is what a link names. A request for `sv/artsoppa/index.html`, or without the last `/`, is not in the copy and goes to the network.
 - **The version must change when a file in `FILES` or the worker's template does, and only then.** A version that stays the same leaves readers with the old site. One that changes with every build makes every reader fetch the site again after every merge. `test_the_service_worker_changes_when_the_site_does` holds both.
 - **A changed photo changes `sw.js`, though not the version.** The browser installs it as a new worker, which fetches every file in `FILES` again into the copy it has, and the open page reloads once. Only the photo needed fetching: backlog item 008.
-- **The first visit fetches every page of every language,** and a reader uses one. What is fetched grows with the recipes times the languages: backlog item 007.
+- **The first visit fetches every page of every language,** and a reader uses one. What is fetched grows with the recipes times the languages: backlog item 007. Fetching fewer pages, or every photo, changes ADR 0011.
 - **A request is matched without its query,** so a link that a message app added `?something` to still opens from the copy. A page must therefore never depend on a query.
 - **Nothing tests the worker or `offline.js` but a browser.** Check them when you change either, or `Site.worker`: [Preview the site](../guides/preview-the-site.md#7-check-offline-use-and-print).
 - **A preview on `localhost` is kept too.** After a build the page you reload shows the old site for a moment and then reloads itself. A reader of the published site sees the same after a merge.

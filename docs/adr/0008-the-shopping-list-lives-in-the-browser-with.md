@@ -45,3 +45,10 @@ The alternatives were:
   - A call to a service on another host, which ends the no-server rule.
   - Changing the link's format without raising its version.
   - Putting the list in the query string instead of the fragment, which sends it to the server's logs.
+
+## Addendum 2026-12-22
+
+The owner accepted these two readings on 2026-12-22. A review of the site found that other pages leaned on this ADR for more than it says.
+
+- **Offline.** "The site works without a connection once it has been opened" means every page and the shopping list. A photo is kept once a page has shown it. What is kept, and how a changed site reaches a reader, is decided in [ADR 0011](0011-keep-every-page-offline-from-the-first-visit.md).
+- **The tests of the search.** This ADR names the adding-up module. The search has a module of the same kind, tested the same way, and [ADR 0012](0012-the-search-runs-in-the-browser-and-sends.md) is where that is decided.

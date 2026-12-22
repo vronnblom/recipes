@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.11"
       # Node is here for the tests of the site's scripts only. Nothing is installed
-      # with it, and the build never needs it (ADR 0006, ADR 0008).
+      # with it, and the build never needs it (ADR 0006, ADR 0008, ADR 0012).
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

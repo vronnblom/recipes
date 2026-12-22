@@ -47,3 +47,14 @@ The alternatives were:
   - Renaming or reusing a catalogue id, which breaks every recipe that names it and every saved shopping list.
   - Allowing a free-text ingredient "just for this one".
   - Adding a unit without a dimension, or converting volume to mass.
+
+## Addendum 2026-12-22
+
+The owner accepted this reading on 2026-12-22. A review of the site found that the `add-recipe` skill writes US butter in grams, and asked whether that is the conversion this ADR warns against.
+
+- **The rule binds the site.** The build and the shopping list add quantities within one dimension, and never convert a quantity between volume and mass. Nothing here changes that.
+- **Writing a recipe down is not adding up.** Which unit an amount is written in is chosen once, when the recipe file is written, and a person reviews it in the pull request ([ADR 0009](0009-recipes-are-added-by-the-add-recipe-skill.md)). Two cases are within this ADR:
+  - **The source's own figure.** Where a source gives an amount in two units, such as cups and grams, the recipe file may take either. The figure is the source's, and nothing is converted.
+  - **US butter.** Butter that a source measures in cups or sticks is written in grams, at the size a stick is sold in. It is the one ingredient the skill converts between two dimensions.
+- **Every other amount keeps its dimension** when it is written down: flour in cups becomes decilitres, not grams. A density would be a guess, and a wrong guess shows up as a wrong shopping list.
+- **The skill states both cases.** Converting another ingredient between two dimensions needs a new ADR.

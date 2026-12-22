@@ -10,7 +10,7 @@ in a row, whether or not the tree changed in between, then lets the stop
 through with a warning, so it can never loop (ADR 0003). The count starts
 again when the checks pass or a new turn begins (`stop_hook_active` false).
 
-The tests of the site's scripts need Node (ADR 0008). Where Node is not installed
+The tests of the site's scripts need Node (ADR 0008, ADR 0012). Where Node is not installed
 the hook says that they did not run, and does not block for it: nothing in the
 tree can fix that, and CI runs them.
 
