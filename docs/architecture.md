@@ -121,5 +121,6 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 
 Each part gets its row under Components when it exists.
 
+- The energy and the nutrients of a recipe: figures and weights in the catalogue, a page of the ingredients' figures, and an estimate on each recipe page ([ADR 0017](adr/0017-nutrient-figures-come-from-open-food-tables-a.md), [ADR 0018](adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)). [status.md](roadmap/status.md) has the task.
 - A generator for indexes. The ADR and backlog indexes are written by hand, through `scaffold.py`, and the checker holds them to the files.
 - A check that a page's words match the code. That stays with review.

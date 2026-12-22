@@ -1,7 +1,7 @@
 # 016. Show the energy and the nutrients of an ingredient and of a recipe
 
-- **Status:** Open
-- **Closed:** none
+- **Status:** Done
+- **Closed:** 2026-12-22
 - **Opened:** 2026-12-22
 
 The site says nothing about what a dish holds. A recipe page shows the ingredients, the amounts and the steps, and no energy, no protein, fat or carbohydrate, and no vitamins or minerals. An entry of the ingredient catalogue has an id, a name, a store section and whether it is a staple, and no field for any of this ([recipe format](../../reference/recipe-format.md#the-catalogue)). The owner asked for it on 2026-12-22: the energy and the nutrients of each ingredient, and the sum for each recipe, with the larger and the smaller nutrients shown.
@@ -18,3 +18,5 @@ The sum for one serving does not change with the servings a reader sets, so the 
 The catalogue gains fields, so this is a change to the recipe format: the format's page, the recipe check and its tests, the build and the `add-recipe` skill change together. That is more than one session's work, and it becomes a task when it is planned.
 
 **What would close it:** an ADR that names the source of the figures and how an amount becomes a weight is accepted. The recipe format says which fields an ingredient of the catalogue carries, with an id for each rule, and the recipe check refuses a figure that breaks one. A recipe page shows the energy and the chosen nutrients for one serving, in every site language, and says that they are an estimate and which ingredients they leave out. The figures of one ingredient can be read on the site. `tests/test_recipe_check.py` has a catalogue that passes and one that fails, and `tests/test_build_site.py` works out the sum of one recipe by hand and finds it on the built page.
+
+**Done on 2026-12-22:** the item became task 002 in [status.md](../../roadmap/status.md), which carries the work from here: its plan holds what would close this item as its Done when criteria, and both tests. The owner settled the four questions above, and accepted the ADR this item asks for, [ADR 0017](../../adr/0017-nutrient-figures-come-from-open-food-tables-a.md), and [ADR 0018](../../adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md) for what the sum counts and what a page says. What is not eaten is backlog item 019. Test: none of its own; the task's review shows each criterion.

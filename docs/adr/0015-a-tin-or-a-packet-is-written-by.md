@@ -68,3 +68,11 @@ The alternatives ADR 0013 weighed for the other amounts fall short as they did t
   - Writing a sachet by a weight nobody measured, or a tin as a piece because it "is used whole".
   - Converting in the build or in the shopping list's script, which ADR 0007 rules out.
   - Reading a cup as the US cup when the source has its own metric figure.
+
+## Addendum 2026-12-22
+
+The owner asked on 2026-12-22 how this ADR stands beside the estimate of a recipe's nutrients, which works out a weight from a decilitre or a piece ([ADR 0017](0017-nutrient-figures-come-from-open-food-tables-a.md)).
+
+- **This ADR is about amounts:** how an amount of a source is written into a recipe file, and that the site converts no amount between two dimensions. All of it holds as it stands.
+- **The weights of ADR 0017 are no amounts.** They are in the catalogue for the estimate only. No recipe file, recipe page or shopping list shows an amount worked out from one.
+- **The skill still asks, and never guesses.** It does not write a source's amount in grams by a weight from the catalogue, and takes no usual size of a tin from it.

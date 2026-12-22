@@ -58,3 +58,5 @@ A bug fix, a refactor or a new field does not need one. A decision about one bac
 | [0014](0014-keep-one-language-at-a-time-offline-and.md) | Keep one language at a time offline, and a photo once it is shown | Accepted |
 | [0015](0015-a-tin-or-a-packet-is-written-by.md) | A tin or a packet is written by weight or volume; only US butter is converted | Accepted |
 | [0016](0016-the-shopping-list-leaves-off-what-a-cook.md) | The shopping list leaves off what a cook may do without, until it is added | Accepted |
+| [0017](0017-nutrient-figures-come-from-open-food-tables-a.md) | Nutrient figures come from open food tables; a weight serves the estimate only | Accepted |
+| [0018](0018-a-recipe-s-nutrient-sum-counts-what-every.md) | A recipe's nutrient sum counts what every cook needs, and says it is an estimate | Accepted |
