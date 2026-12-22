@@ -1,7 +1,7 @@
 # 014. Settle how a recipe counts a tin, a packet or a tub
 
-- **Status:** Open
-- **Closed:** none
+- **Status:** Done
+- **Closed:** 2026-12-22
 - **Opened:** 2026-12-22
 
 A source often gives an amount as a tin, a packet or a tub, with no size. The `add-recipe` skill says that an ingredient counted in pieces is named for the piece, and no more. So the first recipes went two ways. `tacopaj` has `creme-fraiche` as 200 g, after the skill asked how large the tub is. `chili-con-carne` has `crushed-tomatoes-tin` and `baked-beans-tin`, and `tacopaj` has `taco-seasoning-packet`, each counted in pieces with no size.
@@ -9,3 +9,5 @@ A source often gives an amount as a tin, a packet or a tub, with no size. The `a
 Both pass the recipe check. The trouble comes with the next recipe: one that asks for 400 g of crushed tomatoes needs a second catalogue entry for what a shop sells as the same thing, and the [shopping list](../../components/shopping-list.md) then shows two lines. A count of tins also says nothing about their size, which differs between shops and countries.
 
 **What would close it:** the skill, `.claude/skills/add-recipe/SKILL.md`, says which of the two a recipe uses and when the skill asks for the size, and [Add a recipe](../../guides/add-a-recipe.md) says the same for a recipe added by hand. The catalogue entries and recipes that go the other way are changed to match, or the item says why they stay. An id that a published recipe uses is never renamed (RF-2), so a changed entry is a new id. There is no test: the recipe check can't tell a tin from a tomato.
+
+**Done on 2026-12-22:** the owner chose that food sold in a tin, a tub, a carton or a packet is written by weight or volume, in an entry named for the food, with the tin in the ingredient's note. The size is the source's or the owner's, never a guess. That is [ADR 0015](../../adr/0015-a-tin-or-a-packet-is-written-by.md), which supersedes ADR 0013, because a tin in grams changes dimension. The skill and [Add a recipe](../../guides/add-a-recipe.md) say so, and when the skill asks. `chili-con-carne` has `crushed-tomatoes` as 390 g and `baked-beans` as 780 g: the owner gave 390 g for each tin. The entries `crushed-tomatoes-tin` and `baked-beans-tin` are removed, and their ids are never used again (RF-2). Two lines stay. `taco-seasoning-packet` in `tacopaj` is a small sachet that goes in whole and that nobody weighs, which the decision keeps as a piece. `creme-fraiche` in `tacopaj` is already by weight, in an entry named for the food. Its line has no note that names the tub: what its source said is not in the repository, and a note is never made up. Test: none, as the item says. `python3 tools/recipe_check.py`, `python3 tools/docs_check.py --strict`, `python3 -m unittest discover -s tests` and `node --test tests/js/*.test.js` pass.

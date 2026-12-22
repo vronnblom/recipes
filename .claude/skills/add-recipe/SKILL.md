@@ -33,7 +33,10 @@ Input: `$ARGUMENTS` and what the message carries: a photo, typed text or a link.
    - **An amount the source leaves out:** ask, when the dish depends on it. What is to taste, to decorate or to serve with has no quantity (RF-15), and may have a note.
    - **The source's own metric figure** is taken as it is, in grams too: a cup is 2.37 dl in the US and 2.5 dl in Australia, and only the source knows which it means. If two of its figures disagree, say so in the pull request.
    - **Convert every other amount** into a unit in `catalogue/units.toml`, from the unit's exact size: a US cup is 2.37 dl, an ounce 28.35 g, a kryddmått 1 ml. Then round to a figure a cook can measure, by no more than a twentieth: 1½ cups is 3.5 dl, 6 oz is 170 g.
-   - **Keep the dimension:** never turn a volume into a mass yourself. The one exception is US butter, which is 113 g a stick and 227 g a cup ([ADR 0013](../../../docs/adr/0013-only-us-butter-is-converted-from-volume-to.md)).
+   - **Keep the dimension:** a volume stays a volume, and a mass a mass. Never work one out from the other yourself. The one conversion is US butter, which is 113 g a stick and 227 g a cup. A tin or a packet goes by the size its package states, which follows ([ADR 0015](../../../docs/adr/0015-a-tin-or-a-packet-is-written-by.md)).
+   - **Food sold in a tin, a tub, a carton or a packet** is written by the weight or volume the package holds, in a unit of the catalogue, never as a count of packages: 1 tin of crushed tomatoes that holds 390 g is 390 g, and 2 such tins are 780 g. The note says what the source said, such as "1 tin", in every language.
+   - **The size of the package** is the source's. Where the source gives none, ask the user what one package holds, and wait for the answer. Never guess a size, and never take a usual one.
+   - **A small sachet that is used whole and that nobody weighs,** such as a packet of taco seasoning, stays a count in pieces.
    - **The method and the notes** of a `book` or `web` recipe are written in your own words, in every language: the same actions, times and temperatures, in new sentences. An `own` or `person` recipe keeps its wording in its original language. Temperatures are in °C, to the nearest 5.
    - **Every text** has an entry for every language in `site.toml`. Write each one as a cook writes in that language, not word for word.
    - **`servings` is needed.** A yield in pieces, such as 24 cookies, is the servings. If the source gives neither, estimate it from the amounts.
@@ -43,6 +46,7 @@ Input: `$ARGUMENTS` and what the message carries: a photo, typed text or a link.
    - Search the names in every language first. What a reader would buy as the same thing gets the same id: "yellow onion" is `onion`.
    - **A new entry** goes after the last entry of its store section in `catalogue/ingredients.toml`. Its id is in English, in the form of RF-2. Its name is what stands at the head of a line, in each site language (RF-18).
    - **An ingredient counted in pieces is named for the piece:** `garlic-clove`, not `garlic`.
+   - **Food sold in a tin, a tub, a carton or a packet is named for the food,** never for the package: `crushed-tomatoes`, in grams. Never add an entry named for a tin, a tub or a carton. Only a sachet that stays a piece is named for the piece: `taco-seasoning-packet`.
    - **`staple = true`** only for what most kitchens already have, as salt and water are. Flour and butter are not. If in doubt, leave it out: a staple is left off the shopping list.
    - Never rename an id, and never change an entry other recipes use. If one looks wrong, say so in the pull request.
 6. **A photo of the dish** is added only if the user says it is their own, or theirs to publish, and it is a file you can read.
@@ -55,6 +59,7 @@ Input: `$ARGUMENTS` and what the message carries: a photo, typed text or a link.
 10. **Open the pull request** from the PR template, in English, with the commit's subject as its title. A recipe needs no test of its own, no entry in the [CHANGELOG](../../../CHANGELOG.md) and no docs: say so at DOD-4, DOD-5 and under Docs. Under "What and why", write:
     - the dish, the kind of source, the original language and the tags;
     - each amount you converted or rounded, and whatever you estimated, assumed, left out or asked about;
+    - each tin, tub, carton or packet, with the size you wrote it by and whether the source or the user gave it;
     - each new catalogue entry, with its names, its store section, whether it is a staple, and any doubt you have about it;
     - the photo of the dish, if there is one, and that its metadata is gone;
     - a reminder to read every language and to compare the amounts with the original.

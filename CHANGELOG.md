@@ -32,6 +32,7 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 ### Changed
 
 - Your browser keeps the site for use without a connection in the languages you open, no longer in every language. A page it does not keep shows a notice that says so ([guide](docs/guides/use-the-site.md#5-cook-without-a-connection), [ADR 0014](docs/adr/0014-keep-one-language-at-a-time-offline-and.md)).
+- A recipe gives food from a tin, a tub, a carton or a packet by its weight or volume, with the tin in a note, as chili con carne now does. The `add-recipe` skill asks what a tin holds when the original does not say ([guide](docs/guides/add-a-recipe.md#3-wait-for-the-pull-request), [ADR 0015](docs/adr/0015-a-tin-or-a-packet-is-written-by.md)).
 
 ### Fixed
 
