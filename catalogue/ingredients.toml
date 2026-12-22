@@ -164,6 +164,18 @@ name = { sv = "grönsaksbuljongtärning", fi = "kasvisliemikuutio", en = "vegeta
 section = "spices"
 name = { sv = "vitpeppar", fi = "valkopippuri", en = "white pepper", ru = "белый перец" }
 
+[chili-powder]
+section = "spices"
+name = { sv = "chilipulver", fi = "chilijauhe", en = "chili powder", ru = "молотый чили" }
+
+[black-pepper]
+section = "spices"
+name = { sv = "svartpeppar", fi = "mustapippuri", en = "black pepper", ru = "чёрный перец" }
+
+[italian-salad-seasoning]
+section = "spices"
+name = { sv = "italiensk salladskrydda", fi = "italialainen salaattimauste", en = "Italian salad seasoning", ru = "итальянская приправа для салата" }
+
 # Tins, jars and sauces
 
 [mustard]
@@ -185,6 +197,18 @@ name = { sv = "olivolja", fi = "oliiviöljy", en = "olive oil", ru = "оливк
 [kalamata-olive]
 section = "condiments"
 name = { sv = "kalamataoliv", fi = "kalamataoliivi", en = "kalamata olive", ru = "маслина каламата" }
+
+[crushed-tomatoes-tin]
+section = "condiments"
+name = { sv = "krossade tomater, burk", fi = "tomaattimurska, tölkki", en = "crushed tomatoes, tin", ru = "измельчённые томаты, банка" }
+
+[tomato-puree]
+section = "condiments"
+name = { sv = "tomatpuré", fi = "tomaattipyree", en = "tomato purée", ru = "томатная паста" }
+
+[baked-beans-tin]
+section = "condiments"
+name = { sv = "vita bönor i tomatsås, burk", fi = "valkoiset pavut tomaattikastikkeessa, tölkki", en = "baked beans in tomato sauce, tin", ru = "белая фасоль в томатном соусе, банка" }
 
 # Other
 
