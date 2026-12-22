@@ -173,6 +173,7 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `list_clear`, `list_clear_confirm` | The button that empties the list, and what the browser asks first |
 | `list_link_found`, `list_link_use`, `list_link_keep` | What a reader with a list of their own sees on opening a shared link, and the two choices |
 | `list_link_unreadable` | A shared link that can't be read |
+| `list_link_empty` | A shared link that names no recipe the site has |
 | `list_load_failed` | The data file could not be fetched |
 | `search_label` | The label above the search box on an index, which is also what a screen reader calls the box |
 | `search_tags` | What a screen reader calls the buttons that filter by tag |

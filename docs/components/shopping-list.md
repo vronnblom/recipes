@@ -107,12 +107,17 @@ A key with nothing to hold is left out. The list is in the fragment because a br
 - **A link cut between two entries reads as a shorter list.** The format has no length and no checksum, so `fromFragment()` can't tell that an entry is missing.
 - **A cut inside an entry can leave another entry.** `artsoppa.12` cut to `artsoppa.1` is the soup for one, and `t=egg` cut to `t=eg` ticks an id that no ingredient has, which the page then drops.
 
-What opening a link does depends on the reader's own list:
+A link with no recipe reads as an empty list: `#list=1` alone is one. Whether a recipe is still on the site is not `fromFragment()`'s to say, because only the data file knows.
 
-- **They have none, or the same one:** the link's list becomes theirs.
-- **They have another:** the page asks. They use the list from the link, or keep their own. Until they choose, the language switcher carries the link, so that choosing a language first does not lose it.
+`linkAnswer()` decides what opening a link does, once the data file has loaded. It tidies both lists first, so a recipe the site no longer has decides nothing:
 
-Then the page takes the list out of its address. A link gives a copy: the two lists do not stay in step.
+- **The link names no recipe the site has:** it holds no list. The page says so and asks nothing, and the reader's own list stays, whether or not they have one. That is an empty list, and a list whose recipes are all gone.
+- **The reader has no list, or the same one:** the link's list becomes theirs.
+- **The reader has another:** the page asks. They use the list from the link, or keep their own.
+
+Until a link is answered and the reader has chosen, the language switcher carries it, so that choosing a language first does not lose it.
+
+Once a list is taken or kept, the page takes the link's list out of its address. A link gives a copy: the two lists do not stay in step. A link that holds no list, or that can't be read, stays in the address, and its notice shows again after a reload.
 
 ## The list as text
 
@@ -162,6 +167,7 @@ node --test tests/js/*.test.js
 - **No test runs `shopping-list-page.js`.** Check the list in a browser when you change it, a template or the stylesheet: [Preview the site](../guides/preview-the-site.md#5-check-the-shopping-list).
 - **The script and a template name the same attributes.** The script finds its parts by `data-` attributes, such as `data-pick` and `data-list-template`. Rename one in both places. A part the script can't find stops the script.
 - **A part that is `hidden` must stay out of sight.** The stylesheet has a rule for `[hidden]` that beats a class's `display`. Without it the buttons show before the script runs, and without scripts.
+- **A link is answered only once the data file has loaded.** `readLink()` in `shopping-list-page.js` runs before that, and can't know which recipes the site has. It keeps the link until `answerLink()` can ask `linkAnswer()`. Answered earlier, a link whose recipes are gone would ask a reader to give up their list for an empty one. When the data file can't be fetched, the link stays in the address and nothing is stored.
 - **Look a slug or an id up with `own()`,** never as `table[key]`. A link can name any slug of the right form, and `constructor` is one: every object answers to that name with a function. Read as a recipe, it stops the list's page each time it opens. A Node test holds a link that names it.
 - **The script makes two addresses the build can't check:** the data file's, which the page names in `data-list`, and a recipe's, which is its slug and a `/`. The [link check](build-script.md#links) reads only `href` and `src` in the built pages.
 - **Copying needs a page served over https, or from `localhost`.** Elsewhere the browser refuses, and the page shows the text to copy by hand.

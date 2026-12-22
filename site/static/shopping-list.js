@@ -385,6 +385,23 @@
     return toFragment(a) === toFragment(b);
   }
 
+  // What a page does with the list of a link, once the data file says which
+  // recipes the site has:
+  //     "empty"  the link names no recipe the site has: its list is empty,
+  //              as written or once tidied. It never replaces the reader's
+  //              list, and asks nothing.
+  //     "take"   the reader has no list, or the same one: the link's is theirs.
+  //     "ask"    the reader has another list, and chooses between the two.
+  // Both lists are tidied first, so a recipe that is gone decides nothing.
+  function linkAnswer(data, state, linked) {
+    var theirs = tidy(linked, data);
+    if (isEmpty(theirs)) {
+      return "empty";
+    }
+    var mine = tidy(state, data);
+    return isEmpty(mine) || same(mine, theirs) ? "take" : "ask";
+  }
+
   // The list as text ---------------------------------------------------------------
   function capital(name, language) {
     // A catalogue name is written in lower case. At the head of a line it gets a capital.
@@ -438,6 +455,7 @@
     toFragment: toFragment,
     fromFragment: fromFragment,
     same: same,
+    linkAnswer: linkAnswer,
     capital: capital,
     asText: asText,
   };

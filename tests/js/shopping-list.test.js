@@ -381,6 +381,41 @@ test("two lists are the same whatever order their items were ticked in", () => {
   assert.equal(list.same(a, list.pick(a, "pancakes", 5)), false);
 });
 
+// What a page does with a link's list: "empty", "take" or "ask".
+function answer(fragment, state) {
+  return list.linkAnswer(data(), state, list.fromFragment(fragment).state);
+}
+
+test("a link that holds no list never replaces a reader's list, and asks nothing", () => {
+  const mine = list.tick(picked(["pancakes", 4]), "egg", true);
+  for (const state of [mine, list.empty()]) {
+    assert.equal(answer("#list=1", state), "empty");
+    // Ids alone are no list: nothing is bought without a recipe.
+    assert.equal(answer("#list=1&s=salt&t=egg", state), "empty");
+  }
+  // Nothing was decided on the reader's list itself.
+  assert.deepEqual(mine, list.tick(picked(["pancakes", 4]), "egg", true));
+});
+
+test("a link whose only recipe the site no longer has holds no list", () => {
+  for (const state of [picked(["pancakes", 4]), list.empty()]) {
+    assert.equal(answer("#list=1&r=borscht.4", state), "empty");
+    assert.equal(answer("#list=1&r=borscht.4,constructor.2&t=egg", state), "empty");
+  }
+});
+
+test("a link with one recipe the site still has is a list", () => {
+  // A reader with a list of their own chooses, and one without gets the link's.
+  assert.equal(answer("#list=1&r=borscht.4,soup.2", picked(["pancakes", 4])), "ask");
+  assert.equal(answer("#list=1&r=borscht.4,soup.2", list.empty()), "take");
+  // A reader whose own recipes are all gone has no list to lose.
+  assert.equal(answer("#list=1&r=soup.2", picked(["borscht", 4])), "take");
+  // The same list is no choice. What neither list holds any longer does not tell them apart.
+  assert.equal(answer("#list=1&r=soup.2", picked(["soup", 2])), "take");
+  assert.equal(answer("#list=1&r=borscht.4,soup.2&t=eg", picked(["soup", 2])), "take");
+  assert.equal(answer("#list=1&r=soup.3", picked(["soup", 2])), "ask");
+});
+
 // The list as text ---------------------------------------------------------------------
 test("the list as text names the recipes and what is left to buy, by section", () => {
   let state = picked(["pancakes", 4], ["soup", 2]);

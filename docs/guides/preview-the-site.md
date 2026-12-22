@@ -70,7 +70,8 @@ No test runs the script that shows the [shopping list](../components/shopping-li
 7. In that window, open the link of a different list, such as the address of the list's page with `#list=1&r=pannkakor.2` after it. The page asks which list you want.
 8. Choose another language in the language switcher. The list is the same, in that language.
 9. Open the list's page with `#list=2` after its address. The page says that the link can't be read.
-10. Switch scripts off and open the list's page. It says that the list needs scripts, and an index shows no button.
+10. Open the list's page with `#list=1` after its address, then with `#list=1&r=no-such-recipe.2`. Each time the page says that the link carries no list. It asks nothing, and your list is as it was. Do the same in a private window, where you have no list.
+11. Switch scripts off and open the list's page. It says that the list needs scripts, and an index shows no button.
 
 The same script scales the amounts on a recipe page:
 

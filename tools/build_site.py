@@ -75,7 +75,8 @@ TEXT_KEYS: dict[str, tuple[str, ...]] = {
     "list_off": (), "list_off_hint": (), "list_put_on": (),
     "list_copy_link": (), "list_copy_text": (), "list_copied": (), "list_copy_manual": (),
     "list_clear": (), "list_clear_confirm": (),
-    "list_link_found": (), "list_link_use": (), "list_link_keep": (), "list_link_unreadable": (), "list_load_failed": (),
+    "list_link_found": (), "list_link_use": (), "list_link_keep": (), "list_link_unreadable": (), "list_link_empty": (),
+    "list_load_failed": (),
     "search_label": (), "search_tags": (), "search_shown": (), "search_reset": (), "search_none": (),
 }
 # The site texts the shopping list's page shows, which its template names as they are.

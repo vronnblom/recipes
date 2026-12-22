@@ -47,6 +47,8 @@ Whoever opens the link gets a copy of the list in their own browser. The two lis
 
 When you open a link and already have a list of your own, the page asks which one you want. **Use the list from the link** replaces your own list. **Keep my own list** leaves it as it is.
 
+A link whose recipes are no longer on the site carries no list. The page says so, and your own list stays as it is.
+
 ## 7. Start again
 
 **Clear the list** removes every recipe, after asking once. Removing the recipes one by one does the same.
