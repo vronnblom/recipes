@@ -41,3 +41,10 @@ The alternatives were:
   - A table of densities in the skill or in a tool, "to get one line on the shopping list".
   - Converting in the build or in the shopping list's script, which ADR 0007 rules out.
   - Reading a cup as the US cup when the source has its own metric figure.
+
+## Addendum 2026-12-22
+
+A review of the site read the Consequences against the shopping list's script. Two of them say more than the script does. Nothing decided changes.
+
+- **"The shopping list then shows two lines."** It shows the ingredient once, with one amount for each dimension: `2 tbsp + 50 g` ([shopping list](../components/shopping-list.md#adding-up)). So does "one line on the shopping list" under what a later change could break: read it as one amount.
+- **"Adds up with the butter of other recipes."** That holds for the recipes that give butter by weight. Butter that another recipe gives by volume stands beside it as a second amount.
