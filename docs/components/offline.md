@@ -19,7 +19,7 @@ each request inside the site:
 ```
 
 - **The first visit fetches the whole site but its photos:** every page in every site language, each language's data file, and the static files. From then on a page opens from the copy, with or without a connection.
-- **A photo is kept when a page first shows it,** on a recipe's page or on an index. So the first visit does not fetch every photo, and a photo that was never shown is missing without a connection. The first page of the first visit is shown before there is a worker, so `offline.js` asks for that page's photos again once the worker has taken over.
+- **A photo is kept when a page first shows it,** on a recipe's page or on an index. So the first visit does not fetch every photo, and a photo that was never shown is missing without a connection. The first page of the first visit is shown before there is a worker, so `offline.js` asks again, once the worker has taken over, for those of that page's photos that had loaded by then. One that was still loading is not kept until a page shows it again: backlog item 011.
 - **The copy has a version:** a hash of every file in it and of the worker's template. The build writes the version into `sw.js`, so a changed site is a changed worker.
 - **A browser asks for `sw.js` when a page of the site opens.** When it has changed, the browser installs the new worker, which fetches the whole site again and then takes over at once.
 - **A page that was shown from the older copy reloads itself once** when the new worker takes over. A reader sees the site as it was for a moment, and then as it is. What they had typed in the search is in the address, and their list is in local storage, so neither is lost.

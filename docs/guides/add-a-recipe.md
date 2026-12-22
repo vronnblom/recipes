@@ -38,7 +38,7 @@ The skill:
 1. reads what you sent, without copying it into the repository;
 2. writes the recipe file, with every text in every site language;
 3. keeps the ingredients and their amounts, and for a book or a website writes the method in its own words;
-4. turns each amount into a [unit](../reference/recipe-format.md#units) the catalogue has, such as a cup into decilitres. Where the source gives a metric figure of its own, it takes that one;
+4. turns each amount into a [unit](../reference/recipe-format.md#units) the catalogue has, such as a cup into decilitres. Where the source gives a metric figure of its own, it takes that one. Only US butter goes from a volume to grams ([ADR 0013](../adr/0013-only-us-butter-is-converted-from-volume-to.md));
 5. adds the ingredients the catalogue lacks;
 6. runs the checks, and opens a pull request.
 
