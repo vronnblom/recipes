@@ -71,7 +71,7 @@ Each workstage is one pull request that leaves the site publishable. No page sho
 | 2 | The figures and the weights of every ingredient | Done | [#29](https://github.com/vronnblom/recipes/pull/29) |
 | 3 | The page of the ingredients' figures | Done | [#30](https://github.com/vronnblom/recipes/pull/30) |
 | 4 | The estimate for one serving on a recipe page | Done | [#31](https://github.com/vronnblom/recipes/pull/31) |
-| 5 | The whole recipe, scaled with the servings | In review | [#32](https://github.com/vronnblom/recipes/pull/32) |
+| 5 | The whole recipe, scaled with the servings | Done | [#32](https://github.com/vronnblom/recipes/pull/32) |
 
 ### WS 1: The catalogue's fields for figures, tables and weights, and the recipe check
 
