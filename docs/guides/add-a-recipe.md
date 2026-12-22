@@ -47,7 +47,7 @@ The skill:
 
 Where your original says "a tin" and gives no size, the skill asks you what the tin holds. Read it off the package, or say what you buy. The skill never guesses a size and never takes a usual one.
 
-Where an ingredient's food table does not weigh a measure the recipe uses, such as a stock cube or a decilitre of a dried herb, the skill asks you to weigh it. It never guesses a weight. You may answer later: the ingredient goes in without that weight.
+Where an ingredient's food table does not weigh a measure the recipe uses, such as a stock cube or a bay leaf, the skill asks you to weigh it. It never guesses a weight. You may answer later: the ingredient goes in without that weight.
 
 The pull request lists what the skill converted, estimated, marked or had to ask about, and the food it chose for each new ingredient.
 
@@ -129,10 +129,14 @@ Then run the recipe check. It refuses figures that can't be true together (RF-31
 An ingredient needs a weight only for a measure that a recipe of the repository gives it in: `dl` where a recipe measures it by volume, in any unit of volume, and `pcs` where a recipe counts it. An ingredient that recipes only weigh needs none.
 
 1. **Take the weight from the ingredient's food table, where it gives one,** and write `from = "table"`.
-   - **Matvaretabellen** gives the weight of a decilitre and of a piece for most foods. Take the decilitre, never its spoon: every spoon follows from the decilitre. Its piece is of what is eaten, so the weight has no `eaten`.
+   - **Matvaretabellen** gives the weight of a decilitre and of a piece for most foods.
+     - Take the decilitre, never the spoon beside it: every spoon follows from the decilitre.
+     - Where it gives a teaspoon and no decilitre, as for a dried herb, the decilitre is 20 of its teaspoons, which hold 5 ml. Never work a decilitre out from its tablespoon, which does not hold the same for every food.
+     - Its piece is of what is eaten, so the weight has no `eaten`. Take the measure that is the catalogue's piece: for a garlic clove its clove, not its whole bulb.
+     - Where it weighs a piece in several sizes, take the size the recipes ask for. Where they name none and it has no middle size, the owner weighs the piece.
    - **Livsmedelsdatabasen** gives none.
    - **FoodData Central** gives US measures. Work the decilitre out from the largest measure of volume it gives: a US cup is the 2.37 dl that the skill converts a recipe's cup by, a US tablespoon is 14.8 ml and a US teaspoon 4.93 ml. Round to a whole gram, or to one decimal under 10 g. For a piece, read the words beside the weight. Where they say that the weight is without the shell or the skin, or the food has neither, the weight has no `eaten`. Where they do not say, the weight is not this table's to give: the owner weighs the piece. Its file does not say how much of a food is eaten.
-2. **Otherwise the owner weighs it.** Ask for the weight of the measure, and wait, or list it in the pull request as still to weigh. The owner's weight is written with `from = "scale"`. A piece the owner weighed whole, such as an onion in its skin, gets `eaten`: the percent of the food that is eaten, where the ingredient's food table gives it. Where the table gives none, the owner weighs the piece as it is eaten.
+2. **Otherwise the owner weighs it.** Ask for the weight of the measure, and wait, or list it in the pull request as still to weigh. The owner's weight is written with `from = "scale"`. For a decilitre the owner may weigh a smaller measure as many times as make one: 20 level teaspoons. A piece the owner weighed whole, such as an onion in its skin, gets `eaten`: the percent of the food that is eaten, where the ingredient's food table gives it. Where the table gives none, the owner weighs the piece as it is eaten.
 3. **Never write a weight from memory,** from a general table of densities or from a website that is not the ingredient's food table. An ingredient with no weight for a measure is left out of the sum of a recipe that measures it so (ADR 0018), which is better than a guess.
 4. **A weight never converts an amount.** A recipe is still written down as [ADR 0015](../adr/0015-a-tin-or-a-packet-is-written-by.md) says: a source's cup of flour stays a volume, whatever a decilitre of flour weighs.
 
