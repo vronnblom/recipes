@@ -10,7 +10,7 @@ Every item in [items/](README.md) has one row, in number order. The title and st
 | 004 | [Give the site its own page for an address that does not exist](items/004-give-the-site-its-own-page-for-an.md) | Done |
 | 005 | [Scale the amounts on a recipe page with the servings](items/005-scale-the-amounts-on-a-recipe-page-with.md) | Done |
 | 006 | [Keep the tests green while a subagent worktree is in the repository](items/006-keep-the-tests-green-while-a-subagent-worktree.md) | Done |
-| 007 | [Fetch one language at a time for offline use](items/007-fetch-one-language-at-a-time-for-offline.md) | Open |
+| 007 | [Fetch one language at a time for offline use](items/007-fetch-one-language-at-a-time-for-offline.md) | Done |
 | 008 | [Fetch only the photo when only a photo changes](items/008-fetch-only-the-photo-when-only-a-photo.md) | Open |
 | 009 | [Refuse a quantity that a page would show as 0](items/009-refuse-a-quantity-that-a-page-would-show.md) | Open |
 | 010 | [Say so when a shared link holds an empty list](items/010-say-so-when-a-shared-link-holds-an.md) | Open |

@@ -5,8 +5,9 @@ Usage:
     python3 tools/build_site.py [--root DIR] [--out DIR]
 
 Writes a start page and, for each site language, an index, a page per recipe
-and the shopping list's page with its data file. Where the settings hold the
-site's address, it writes the page for an address that does not exist. It
+and the shopping list's page with its data file. It writes the notice a reader
+gets without a connection for a page their browser does not keep and, where the
+settings hold the site's address, the page for an address that does not exist. It
 copies the photos and the static files, and writes the service worker that
 keeps the site in a reader's browser. It stops, and writes nothing, on a recipe that fails
 tools/recipe_check.py, on a site text that lacks a language and on a link
@@ -45,15 +46,18 @@ STATIC = "site/static"
 # The build leaves this file in a folder it wrote, and empties no folder without it.
 MARKER = ".build_site"
 
-PAGE_TEMPLATES = ("page", "start", "not-found", "index", "search", "card", "recipe", "pick", "stepper", "list")
+PAGE_TEMPLATES = ("page", "start", "not-found", "not-kept", "index", "search", "card", "recipe", "pick", "stepper", "list")
 # The service worker, which keeps the site for use without a connection
-# (ADR 0011). The build fills it in like a page and writes it at the top of
+# (ADR 0014). The build fills it in like a page and writes it at the top of
 # the site: a worker answers only for the folder it is in.
 WORKER = "sw.js"
 PHOTOS = "photos"
 # GitHub Pages answers with this file, at the top of the site, for every
 # address that leads nowhere.
 NOT_FOUND = "404.html"
+# The service worker answers with this file, at the top of the site, when there
+# is no connection and the reader's browser does not keep the page (ADR 0014).
+NOT_KEPT = "not-kept.html"
 # The shopping list's page and its data file, in each language's folder. A slug
 # holds no dot (RF-8), so neither name can be a recipe's address.
 LIST_PAGE = "shopping-list.html"
@@ -61,7 +65,7 @@ LIST_DATA = "shopping-list.json"
 # The site's own texts, each with the placeholders it must hold.
 TEXT_KEYS: dict[str, tuple[str, ...]] = {
     "language_name": (), "site_title": (), "language_switcher": (), "skip_to_content": (), "no_recipes": (),
-    "not_found": (),
+    "not_found": (), "not_kept": (),
     "servings": (), "active_time": (), "total_time": (), "hours_short": (), "minutes_short": (), "decimal_mark": (),
     "ingredients": (), "method": (), "notes": (),
     "source": (), "source_own": (), "source_person": ("name",), "source_person_unnamed": (),
@@ -131,8 +135,8 @@ def link(target: str, folder: str) -> str:
     """The relative address of a path in the site, seen from a page in `folder`.
 
     Every address inside the site is relative, so the site works under any
-    path it is served at (ADR 0005). Only `Site.not_found` can't use this: its
-    page is served at any depth. A folder's address ends in /.
+    path it is served at (ADR 0005). Two pages are served at any depth and can't
+    use this: `Site.not_found` and `Site.not_kept`. A folder's address ends in /.
     """
     rel = posixpath.relpath(target.rstrip("/") or ".", folder or ".")
     return rel + "/" if target.endswith("/") or not target else rel
@@ -420,11 +424,24 @@ class Site:
     def not_found(self, address: str) -> Html:
         """The page for an address that leads nowhere. It is served at that address,
         whatever its depth, so everything it names has a full address (RF-22)."""
+        return self.in_every_language("not-found", "not_found", address)
+
+    def not_kept(self) -> Html:
+        """The notice for a page the reader's browser does not keep, without a connection.
+
+        The worker answers with it at any depth too. Its links are relative
+        all the same, so that they hold wherever the site is served: the
+        worker puts the address it is served at into the head.
+        """
+        return self.in_every_language("not-kept", "not_kept", "")
+
+    def in_every_language(self, template: str, key: str, address: str) -> Html:
+        """A page of no language: a site text and a link to the index in each, from `address` on."""
         codes = self.c.languages
         return self.template(
-            "not-found", language=codes[0], title=" · ".join(self.text("site_title", code) for code in codes),
+            template, language=codes[0], title=" · ".join(self.text("site_title", code) for code in codes),
             static=f"{address}static",
-            sentences=join([render('<p lang="$code">$text</p>', code=code, text=self.text("not_found", code)) for code in codes]),
+            sentences=join([render('<p lang="$code">$text</p>', code=code, text=self.text(key, code)) for code in codes]),
             languages=join([render('<li><a href="$href" lang="$code" hreflang="$code" data-language="$code">$name</a></li>',
                                    href=f"{address}{code}/", code=code, name=self.text("language_name", code)) for code in codes]))
 
@@ -532,7 +549,7 @@ class Site:
 
     def write(self, root: Path, out: Path) -> int:
         """Write the whole tree into an empty folder. Returns the number of pages."""
-        pages = {"index.html": self.start()}
+        pages = {"index.html": self.start(), NOT_KEPT: self.not_kept()}
         if self.c.address:
             pages[NOT_FOUND] = self.not_found(self.c.address)
         for language in self.c.languages:
@@ -560,14 +577,15 @@ class Site:
     def worker(self, out: Path) -> str:
         """The service worker for the tree in `out`: what it keeps, and a version of it.
 
-        It keeps every page, data file and static file from the first visit,
-        and a photo from when a page first shows it. The version is a hash of
-        the files it keeps from the first visit and of its own template, so a
-        changed site is a changed worker, and a browser fetches the site
-        again only then. A photo has a hash of its own, which changes this
-        file and not the version: backlog item 008 says what that costs.
+        It keeps the files of no language from the first visit, a language's
+        pages and data file from when a page of it is first opened, and a
+        photo from when a page first shows it (ADR 0014). The version is one
+        hash of all of these but the photos, and of the worker's own template,
+        so a changed site is a changed worker, and a browser fetches what it
+        keeps again only then. A photo has a hash of its own, which changes
+        this file and not the version: backlog item 008 says what that costs.
         """
-        files, photos = [], {}
+        shared, languages, photos = [], {code: [] for code in self.c.languages}, {}
         digest = hashlib.sha256(self.templates[WORKER].encode("utf-8"))
         for path in sorted(p for p in out.rglob("*") if p.is_file()):
             rel = path.relative_to(out).as_posix()
@@ -578,10 +596,12 @@ class Site:
             digest.update(rel.encode("utf-8") + b"\0" + held.digest())
             # A page by its folder, which is what a link names and a browser asks for.
             name = "index.html"
-            files.append((rel[:-len(name)] or "./") if rel == name or rel.endswith(f"/{name}") else rel)
+            address = (rel[:-len(name)] or "./") if rel == name or rel.endswith(f"/{name}") else rel
+            languages.get(rel.split("/")[0], shared).append(address)
         try:
             return string.Template(self.templates[WORKER]).substitute(
-                version=json.dumps(digest.hexdigest()[:16]), files=json.dumps(sorted(files)), photos=json.dumps(photos))
+                version=json.dumps(digest.hexdigest()[:16]), shared=json.dumps(sorted(shared)),
+                languages=json.dumps({code: sorted(files) for code, files in languages.items()}), photos=json.dumps(photos))
         except (KeyError, ValueError) as exc:
             raise BuildError([f"{TEMPLATES}/{WORKER}:1: the template can't be filled: {exc}"]) from exc
 

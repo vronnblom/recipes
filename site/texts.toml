@@ -42,6 +42,14 @@ fi = "Sivua ei löytynyt."
 en = "The page was not found."
 ru = "Страница не найдена."
 
+# The notice a reader gets without a connection for a page that their browser
+# does not keep (ADR 0014). It is shown in every language.
+[not_kept]
+sv = "Sidan är inte sparad på den här enheten, och det finns ingen anslutning. Ett språk sparas när du har öppnat en av dess sidor med anslutning."
+fi = "Sivua ei ole tallennettu tälle laitteelle, eikä yhteyttä ole. Kieli tallentuu, kun olet avannut jonkin sen sivuista yhteyden toimiessa."
+en = "This page is not kept on this device, and there is no connection. A language is kept once you have opened one of its pages with a connection."
+ru = "Эта страница не сохранена на этом устройстве, а подключения нет. Язык сохраняется после того, как вы откроете любую его страницу при наличии подключения."
+
 # A fact is shown label first, like an ingredient line, so that no word
 # changes its form with the number.
 [servings]

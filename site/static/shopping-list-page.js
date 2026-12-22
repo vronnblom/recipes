@@ -74,7 +74,7 @@
       }, recipe);
       try {
         // Kept with this visit to the page, because offline.js can reload it
-        // while the reader cooks (ADR 0011). A list keeps its own servings.
+        // while the reader cooks (ADR 0014). A list keeps its own servings.
         window.history.replaceState({ servings: servings }, "");
       } catch (error) {
         // Some browsers refuse many changes in a row. Only a reload would miss it.

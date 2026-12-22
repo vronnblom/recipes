@@ -4,7 +4,7 @@ A collection of recipes, and the tools that turn it into a website: readable in 
 
 The site is at <https://vronnblom.github.io/recipes/>. Every push to `main` builds and publishes it. The recipes are in [recipes/](recipes), in the [recipe format](docs/reference/recipe-format.md).
 
-Pick recipes on the site and it adds up one [shopping list](docs/guides/use-the-shopping-list.md) for them, kept in your own browser. Each language's first page has a search and a filter by tag, a recipe prints without the site around it, and after the first visit the site works without a connection ([Use the site](docs/guides/use-the-site.md)).
+Pick recipes on the site and it adds up one [shopping list](docs/guides/use-the-shopping-list.md) for them, kept in your own browser. Each language's first page has a search and a filter by tag, a recipe prints without the site around it, and after the first visit the site works without a connection in the languages you have opened ([Use the site](docs/guides/use-the-site.md)).
 
 A recipe gets in through a Claude Code session: send a photo, typed text or a link to the `add-recipe` skill, and review the pull request it opens ([Add a recipe](docs/guides/add-a-recipe.md)). [status.md](docs/roadmap/status.md) shows how far the work has come, and the ADRs below say what was decided.
 
@@ -16,7 +16,7 @@ A recipe gets in through a Claude Code session: send a photo, typed text or a li
 | What builds it | A Python script that needs only the standard library ([ADR 0006](docs/adr/0006-build-the-site-with-a-standard-library-python.md)) |
 | How a recipe is stored | One file per recipe with every language in it, and ingredients named by catalogue id ([ADR 0007](docs/adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)) |
 | How the shopping list works | In the browser, with no server ([ADR 0008](docs/adr/0008-the-shopping-list-lives-in-the-browser-with.md)) |
-| What works without a connection | Every page and the shopping list after the first visit, and a photo once it has been shown ([ADR 0011](docs/adr/0011-keep-every-page-offline-from-the-first-visit.md)) |
+| What works without a connection | Every page and the shopping list in each language you have opened a page of, and a photo once it has been shown ([ADR 0014](docs/adr/0014-keep-one-language-at-a-time-offline-and.md)) |
 | How the search works | In the browser, with nothing a reader types sent anywhere ([ADR 0012](docs/adr/0012-the-search-runs-in-the-browser-and-sends.md)) |
 | How a recipe gets in | Through the `add-recipe` skill and a pull request ([ADR 0009](docs/adr/0009-recipes-are-added-by-the-add-recipe-skill.md)) |
 | How a source's amount is written down | As the source's own metric figure, or in a unit of the same dimension; only US butter goes from a volume to grams ([ADR 0013](docs/adr/0013-only-us-butter-is-converted-from-volume-to.md)) |

@@ -211,8 +211,9 @@ main {
   padding-block: 2rem 4rem;
 }
 
-/* The start page, which a reader sees only without scripts, and the page for an
-   address that does not exist */
+/* The pages of no language: the start page, which a reader sees only without
+   scripts, the page for an address that does not exist, and the notice for a
+   page that is not kept */
 
 .start main {
   display: grid;
