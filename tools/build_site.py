@@ -5,9 +5,10 @@ Usage:
     python3 tools/build_site.py [--root DIR] [--out DIR]
 
 Writes a start page and, for each site language, an index, a page per recipe
-and the shopping list's page with its data file. It copies the photos and
-the static files, and writes the service worker that keeps the site in a
-reader's browser. It stops, and writes nothing, on a recipe that fails
+and the shopping list's page with its data file. Where the settings hold the
+site's address, it writes the page for an address that does not exist. It
+copies the photos and the static files, and writes the service worker that
+keeps the site in a reader's browser. It stops, and writes nothing, on a recipe that fails
 tools/recipe_check.py, on a site text that lacks a language and on a link
 that would break when the site is served under a path. The tool is described
 in docs/components/build-script.md.
@@ -42,12 +43,15 @@ STATIC = "site/static"
 # The build leaves this file in a folder it wrote, and empties no folder without it.
 MARKER = ".build_site"
 
-PAGE_TEMPLATES = ("page", "start", "index", "search", "card", "recipe", "pick", "stepper", "list")
+PAGE_TEMPLATES = ("page", "start", "not-found", "index", "search", "card", "recipe", "pick", "stepper", "list")
 # The service worker, which keeps the site for use without a connection
 # (ADR 0011). The build fills it in like a page and writes it at the top of
 # the site: a worker answers only for the folder it is in.
 WORKER = "sw.js"
 PHOTOS = "photos"
+# GitHub Pages answers with this file, at the top of the site, for every
+# address that leads nowhere.
+NOT_FOUND = "404.html"
 # The shopping list's page and its data file, in each language's folder. A slug
 # holds no dot (RF-8), so neither name can be a recipe's address.
 LIST_PAGE = "shopping-list.html"
@@ -55,6 +59,7 @@ LIST_DATA = "shopping-list.json"
 # The site's own texts, each with the placeholders it must hold.
 TEXT_KEYS: dict[str, tuple[str, ...]] = {
     "language_name": (), "site_title": (), "language_switcher": (), "skip_to_content": (), "no_recipes": (),
+    "not_found": (),
     "servings": (), "active_time": (), "total_time": (), "hours_short": (), "minutes_short": (), "decimal_mark": (),
     "ingredients": (), "method": (), "notes": (),
     "source": (), "source_own": (), "source_person": ("name",), "source_person_unnamed": (),
@@ -124,7 +129,8 @@ def link(target: str, folder: str) -> str:
     """The relative address of a path in the site, seen from a page in `folder`.
 
     Every address inside the site is relative, so the site works under any
-    path it is served at (ADR 0005). A folder's address ends in /.
+    path it is served at (ADR 0005). Only `Site.not_found` can't use this: its
+    page is served at any depth. A folder's address ends in /.
     """
     rel = posixpath.relpath(target.rstrip("/") or ".", folder or ".")
     return rel + "/" if target.endswith("/") or not target else rel
@@ -395,6 +401,17 @@ class Site:
                              title=" · ".join(self.text("site_title", code) for code in self.c.languages),
                              meta=join(self.named("", None, "")), languages=join(languages))
 
+    def not_found(self, address: str) -> Html:
+        """The page for an address that leads nowhere. It is served at that address,
+        whatever its depth, so everything it names has a full address (RF-22)."""
+        codes = self.c.languages
+        return self.template(
+            "not-found", language=codes[0], title=" · ".join(self.text("site_title", code) for code in codes),
+            static=f"{address}static",
+            sentences=join([render('<p lang="$code">$text</p>', code=code, text=self.text("not_found", code)) for code in codes]),
+            languages=join([render('<li><a href="$href" lang="$code" hreflang="$code" data-language="$code">$name</a></li>',
+                                   href=f"{address}{code}/", code=code, name=self.text("language_name", code)) for code in codes]))
+
     def search(self, language: str) -> Html:
         """The search on an index, with a button for each tag a recipe carries. It is
         hidden until its script shows it: without scripts nothing can filter."""
@@ -498,6 +515,8 @@ class Site:
     def write(self, root: Path, out: Path) -> int:
         """Write the whole tree into an empty folder. Returns the number of pages."""
         pages = {"index.html": self.start()}
+        if self.c.address:
+            pages[NOT_FOUND] = self.not_found(self.c.address)
         for language in self.c.languages:
             pages[f"{language}/index.html"] = self.index(language)
             pages[f"{language}/{LIST_PAGE}"] = self.shopping_list(language)
@@ -567,7 +586,8 @@ def broken_links(out: Path, address: str | None = None) -> list[str]:
     relative and must stay inside the tree. Only an <a> may lead to another
     host: a page loads nothing from one. A <link> that names a page for a
     search engine holds a full address, which must be a page of the tree
-    under `address`, the site's own (RF-22).
+    under `address`, the site's own (RF-22). So must everything NOT_FOUND
+    names, because that page is served at any depth.
     """
     def exists(target: str, folder: bool) -> bool:
         file = out / target
@@ -582,7 +602,7 @@ def broken_links(out: Path, address: str | None = None) -> list[str]:
         parser.close()
         for tag, found, kind in parser.found:
             url = urlsplit(found)
-            if tag == "link" and kind in NAMES_A_PAGE:
+            if rel == NOT_FOUND or (tag == "link" and kind in NAMES_A_PAGE):
                 if not address or not found.startswith(address):
                     problems.append(f"{rel}: '{found}' is not under the site's address (RF-22)")
                 elif not exists(found[len(address):], found.endswith("/")):

@@ -51,6 +51,12 @@ python3 -m http.server 8000 --directory /tmp/preview
 
 Then open `http://localhost:8000/recipes/`.
 
+### The page for an address that does not exist
+
+Open `http://localhost:8000/404.html`, or `http://localhost:8000/recipes/404.html` when you serve the folder above. Look at it when you change `site/templates/not-found.html` or a site text it shows. After a build, reload it once more by hand: this page does not reload by itself. Python's web server does not answer a wrong address with this page, as GitHub Pages does, so open the file by its name.
+
+Its links, its stylesheet and its script have the published site's address ([Links](../components/build-script.md#links)). So the page needs a connection, its links lead to the published site, and it has the published stylesheet. A change to the stylesheet shows here only once it is published. After a merge, open a mistyped address on the published site, such as `https://vronnblom.github.io/recipes/sv/no-such-recipe/`.
+
 ## 5. Check the shopping list
 
 No test runs the script that shows the [shopping list](../components/shopping-list.md), so check it by hand when you change `site/static/shopping-list-page.js`, a template or the stylesheet. [Use the shopping list](use-the-shopping-list.md) says what each button does.
