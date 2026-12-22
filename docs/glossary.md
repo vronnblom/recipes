@@ -9,12 +9,14 @@ The words this repository uses, and the words it avoids. Use a term exactly as i
 | backlog item | One piece of open work, in its own file in `docs/backlog/items/`, with a number that never changes. | ticket |
 | build script | `tools/build_site.py`, which turns the recipe files into the pages of the site ([build-script](components/build-script.md)). | — |
 | catalogue | The four files in `catalogue/`: the ingredient catalogue, the store sections, the tags and the units. Its fields are in the [recipe format](reference/recipe-format.md#the-catalogue). | — |
+| choice | A set of a recipe's groups that the cook chooses one of, such as three toppings. Each of them is an alternative. The groups share a `one_of` name ([recipe format](reference/recipe-format.md#the-recipe-file)). The shopping list [leaves them off](components/shopping-list.md#adding-up) at first. | — |
 | contract page | A page in `docs/reference/` that other code or people rely on. It has a Status line, and RFC 2119 keywords mark what is required. | — |
 | Definition of Done | The checklist a change must meet, items `DOD-1`… in [CONTRIBUTING.md](../CONTRIBUTING.md#definition-of-done). | — |
 | group | A part of a recipe's ingredients that has a heading of its own, such as a crust or a filling ([recipe format](reference/recipe-format.md#the-recipe-file)). | — |
 | home | The one page that owns a fact. Every other page links to it. | — |
 | index | On the site, the first page of a language: its recipes, with the search and the tag filter. In `docs/`, the page that lists a folder's pages. | — |
 | ingredient catalogue | The list of every ingredient a recipe may name: its id, its name in each site language, its store section and whether it is a staple ([ADR 0007](adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). | — |
+| optional ingredient | An ingredient of a recipe that the cook may leave out. Its line in the recipe file says `optional = true` ([recipe format](reference/recipe-format.md#the-recipe-file)). The shopping list [leaves it off](components/shopping-list.md#adding-up) at first. | — |
 | principle | A numbered rule (`P-1`…) in [principles.md](reference/principles.md). Code and docs cite it by its id. | — |
 | process record | A plan, log, review or audit. It records how work went, not what is true now. | — |
 | recipe file | The one TOML file that holds a recipe in every site language ([ADR 0007](adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). Its fields are in the [recipe format](reference/recipe-format.md). | — |

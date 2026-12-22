@@ -49,7 +49,9 @@ What a page shows:
 - **The page for an address that does not exist** says in every site language that the page was not found, and links to each index: [below](#the-page-for-an-address-that-does-not-exist).
 - **The notice for a page that is not kept** says so in every site language, and links to each index: [below](#the-notice-for-a-page-that-is-not-kept).
 - **An ingredient line** shows the name, then the amount, then the note, in the unit and with the decimal mark of the language. The rules are RF-18 to RF-21 in the [recipe format](../reference/recipe-format.md#how-an-ingredient-is-shown).
+- **An optional ingredient** says so in brackets after its name, with the site text `optional` (RF-25, RF-27). The words stand inside the name's element, so that they wrap with the name on a narrow screen.
 - **A group of ingredients** has its heading above its lines, as a list of its own under the section's heading (RF-23, RF-24). The groups show on the recipe page only: the recipe data, the search and the [data file](#the-data-file) hold the ingredients as one list.
+- **The groups a cook chooses one of** stand together in a box, under the site text `one_of` (RF-26, RF-27). A rule down the side of the box shows where the choice ends, on paper too. A screen reader gets the box as a group with that text for its name.
 - **A time** is shown in hours and minutes: 840 minutes is `14 h`.
 - **On paper** a recipe page and the shopping list's page leave out the header and the buttons. A recipe keeps its main photo and no other, shows the ingredients beside the method, and writes out a web source's address. A recipe at other servings than its own keeps the notice that says so. The rules are the `@media print` part of the stylesheet.
 - **The source** stands at the end of every recipe page ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)). A web recipe links to its address, and the link's words are the source's `title`, or the host's name without one.
@@ -119,7 +121,7 @@ The head of a page holds what a program reads and a reader does not see. Its ful
 | `<script type="application/ld+json">` | A recipe page | The recipe as schema.org's `Recipe`. It is written without `address` too, and then lacks its `url` and `image`. |
 | `<meta name="robots" content="noindex">` | The shopping list's page, the notice for a page that is not kept | Nothing to find: a reader's list is in their own browser, and the notice is for a reader without a connection |
 
-The recipe data holds the title, the description, the servings, the total time, the tags' names, the steps, and each ingredient as a line of text in the order a page shows it (RF-18, RF-20, RF-21). It names the source as the page does ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)): a web recipe's address or a book as `isBasedOn`, and a person who is named as `author`.
+The recipe data holds the title, the description, the servings, the total time, the tags' names, the steps, and each ingredient as a line of text in the order a page shows it (RF-18, RF-20, RF-21). It holds every ingredient, and does not say which one is optional or which groups are alternatives. It names the source as the page does ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)): a web recipe's address or a book as `isBasedOn`, and a person who is named as `author`.
 
 A browser does not run the recipe data. The build writes `<`, `>` and `&` in it as JSON escapes, so no text of a recipe can end the script.
 
@@ -156,6 +158,8 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `hours_short`, `minutes_short` | The abbreviations after a time |
 | `decimal_mark` | How the language writes a number: `,` or `.` (RF-21) |
 | `ingredients`, `method`, `notes` | The headings on a recipe page |
+| `optional` | What an ingredient line says, in brackets after the name, when the cook may leave the ingredient out (RF-27) |
+| `one_of` | The sentence above the groups of ingredients that a cook chooses one of (RF-27) |
 | `source` | The label before a recipe's source |
 | `source_own` | The source of a recipe of your own |
 | `source_person` | The source of a recipe a person gave you. The build puts the name where `{name}` stands, and stops on an entry without it. |
@@ -168,8 +172,8 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `list_recipes`, `list_to_buy`, `list_off` | The headings on the list's page: the picked recipes, the items, and what is left off |
 | `list_empty`, `list_browse` | A list with no recipe, and the link beside it that leads to the index |
 | `list_remove` | The button beside a picked recipe, and what a screen reader calls the cross beside an item |
-| `list_off_hint` | The sentence under the heading of what is left off |
-| `list_put_on` | The button that puts a staple or a removed item on the list |
+| `list_off_hint` | The sentences under the heading of what is left off. They name each kind: a staple, what a recipe says the cook may leave out or chooses between, and what the reader removed. |
+| `list_put_on` | The button that puts on the list an item that is left off |
 | `list_copy_link`, `list_copy_text` | The two buttons that share the list |
 | `list_copied`, `list_copy_manual` | What the page says after copying, and when the browser refused to copy |
 | `list_clear`, `list_clear_confirm` | The button that empties the list, and what the browser asks first |
@@ -196,7 +200,9 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 | `sections` | A list of the store sections in the order of the shop, each with its `id` and its `name` |
 | `units` | Each unit by id: its `dimension`, its `factor`, its `label`, and `show_as` where the language shows it as another unit |
 | `ingredients` | Each ingredient by id: its `name`, its `section` and whether it is a `staple` |
-| `recipes` | Each recipe by slug: its `title`, its `servings` and its `ingredients`, each with its `id` and, where it has them, its `quantity` and `unit` as the recipe file has them |
+| `recipes` | Each recipe by slug: its `title`, its `servings` and its `ingredients`, each with its `id` and, where it has them, its `quantity` and `unit` as the recipe file has them. A line the list leaves off has `off`, which is `true`. |
+
+`Site.left_off` decides which lines get `off`: one whose ingredient is optional (RF-25), and one in a group that is one of several (RF-26). The script reads only the mark, and leaves such a line off the list until the reader adds its ingredient ([ADR 0016](../adr/0016-the-shopping-list-leaves-off-what-a-cook.md)). A line without the mark is one every cook needs.
 
 ## Files
 
@@ -223,7 +229,7 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 | `tests/test_build_site.py` | The build exercised on a small collection with two site languages, and on the repository's own recipes |
 | `tests/numbers.json` | Numbers and how a page writes them, which the Node tests read too |
 
-A template is filled by Python's `string.Template`: `$name` is a place the script fills. The script escapes every text it puts there, and builds the repeated parts (the lists of ingredients with their groups' headings, a step, a tag) itself. The service worker's template is filled the same way, with JSON.
+A template is filled by Python's `string.Template`: `$name` is a place the script fills. The script escapes every text it puts there, and builds the repeated parts (the lists of ingredients with their groups' headings and the box around a choice, a step, a tag) itself. The service worker's template is filled the same way, with JSON.
 
 ## Pitfalls
 
@@ -245,5 +251,6 @@ A template is filled by Python's `string.Template`: `$name` is a place the scrip
 - **The index sorts by letter code, not by a language's alphabet.** That puts å, ä and ö after z, as Swedish and Finnish do, but ä before å, and Russian ё after я.
 - **The tests use two site languages, not the site's four.** A build that names a language in the code passes on the repository and fails there.
 - **No test runs the start page's script.** Check it by hand in a browser when you change it: [Preview the site](../guides/preview-the-site.md#3-check-the-start-page). The same holds for `search-page.js`, `offline.js` and the service worker, each with its own steps in that guide.
+- **A recipe page shows every ingredient, and the list does not.** An optional ingredient and each alternative of a choice have their lines on the page, and the page's script scales them all. Only the data file marks them, for the list. `test_an_optional_ingredient_and_a_choice_change_nothing_a_search_reads` holds the recipe data and the search to the whole list.
 - **A template can hide a part with `hidden`,** for a script to show. The stylesheet's rule for `[hidden]` keeps it hidden whatever its class says.
 - **The build can't tell whether a page looks right.** Look at it in a browser before you merge a change to a template or the stylesheet.

@@ -23,7 +23,7 @@ from unittest import mock
 from urllib.parse import urljoin, urlsplit
 
 from support import ROOT, Tree
-from test_recipe_check import FILES, PHOTO, RECIPE, grouped
+from test_recipe_check import FILES, PHOTO, RECIPE, chosen, grouped
 
 import build_site
 import recipe_check
@@ -497,6 +497,73 @@ class BuildSiteTest(unittest.TestCase):
         self.assertEqual(Page(site.page("en/pannkakor/index.html")).recipe_data(), plain_data)
         self.assertEqual(plain_data["recipeIngredient"], ["wheat flour 250 ml", "milk 600 ml", "salt, a pinch"])
 
+    def test_an_optional_ingredient_says_so_on_its_line(self):
+        # RF-27: in the page's language, after the name and before the amount and the note (RF-18).
+        site = self.site
+        site.replace(RECIPE, 'id = "milk"', 'id = "milk"\noptional = true')
+        site.replace(RECIPE, 'id = "salt"', 'id = "salt"\noptional = true')
+        site.replace(RECIPE, 'id = "wheat-flour"', 'id = "wheat-flour"\noptional = false')
+        self.built()
+        texts = tomllib.loads(site.read(TEXTS))["optional"]
+        self.assertNotEqual(texts["sv"], texts["en"])
+        for language, text in (("sv", "Ingredienser vetemjöl 2,5 dl mjölk ({optional}) 6 dl salt ({optional}) en nypa Gör så här"),
+                               ("en", "Ingredients wheat flour 250 ml milk ({optional}) 600 ml salt ({optional}) a pinch Method")):
+            html = site.page(f"{language}/pannkakor/index.html")
+            self.assertIn(text.format(optional=texts[language]), Page(html).text, language)
+            # Only the lines of the two ingredients a cook may leave out.
+            self.assertEqual(len(Page(html).all("data-optional")), 2, language)
+            self.assertIn(f'<li><span class="ingredient-name">salt <span class="ingredient-optional" data-optional>({texts[language]})</span></span>', html)
+        # A recipe with no such ingredient says nothing of it, and neither does any other page.
+        for rel in ("en/index.html", "en/shopping-list.html"):
+            self.assertEqual(Page(site.page(rel)).all("data-optional"), [], rel)
+
+    def test_a_choice_says_that_the_cook_chooses_one_before_its_first_alternative(self):
+        # RF-27: the groups that share a one_of name stand together under one sentence, in the page's language.
+        site = self.site
+        chosen(site)
+        self.built()
+        texts = tomllib.loads(site.read(TEXTS))
+        self.assertNotEqual(texts["one_of"]["sv"], texts["one_of"]["en"])
+        for language, text in (("sv", "Ingredienser Smet vetemjöl 2,5 dl {one_of} Söt mjölk 6 dl Salt salt ({optional}) en nypa Gör så här"),
+                               ("en", "Ingredients Batter wheat flour 250 ml {one_of} Sweet milk 600 ml Salty salt ({optional}) a pinch Method")):
+            html = site.page(f"{language}/pannkakor/index.html")
+            self.assertIn(text.format(one_of=texts["one_of"][language], optional=texts["optional"][language]), Page(html).text, language)
+            section = re.search(r'<section class="ingredients".*?</section>', html, re.S).group(0)
+            # The group every cook needs is outside the choice, and both alternatives are inside it.
+            self.assertEqual(re.findall(r"<(h2|h3|ul|li|div|p)\b|<(/div)>", section),
+                             [(tag, "") for tag in ("h2", "h3", "ul", "li", "div", "p", "h3", "ul", "li", "h3", "ul", "li")] + [("", "/div")])
+            # The sentence names the choice for a screen reader too.
+            box, = Page(html).all("data-one-of")
+            self.assertEqual((box["role"], box["aria-labelledby"]), ("group", "one-of-finish"))
+            self.assertIn(f'<p class="one-of-label" id="one-of-finish">{texts["one_of"][language]}</p>', section)
+
+    def test_a_group_after_a_choice_stands_outside_it(self):
+        # A reader must see where the choice ends: the first two groups are alternatives, the third is for every cook.
+        site = self.site
+        chosen(site)
+        for old, new in (('[groups.batter]\nheading = { sv = "Smet", en = "Batter" }', '[groups.batter]\nheading = { sv = "Smet", en = "Batter" }\none_of = "finish"'),
+                         ('[groups.salty]\nheading = { sv = "Salt", en = "Salty" }\none_of = "finish"', '[groups.salty]\nheading = { sv = "Salt", en = "Salty" }')):
+            site.replace(RECIPE, old, new)
+        self.built()
+        html = site.page("en/pannkakor/index.html")
+        section = re.search(r'<section class="ingredients".*?</section>', html, re.S).group(0)
+        self.assertEqual(re.findall(r"<(h2|h3|ul|li|div|p)\b|<(/div)>", section),
+                         [(tag, "") for tag in ("h2", "div", "p", "h3", "ul", "li", "h3", "ul", "li")] + [("", "/div")]
+                         + [(tag, "") for tag in ("h3", "ul", "li")])
+        self.assertLess(section.index("</div>"), section.index("Salty"))
+
+    def test_an_optional_ingredient_and_a_choice_change_nothing_a_search_reads(self):
+        # The recipe data and the search hold the ingredients as they are, whatever a cook may leave out.
+        site = self.built()
+        index = site.page("en/index.html")
+        plain_data = Page(site.page("en/pannkakor/index.html")).recipe_data()
+        chosen(site)
+        self.built()
+        self.assertEqual(site.page("en/index.html"), index)
+        self.assertEqual(Page(site.page("en/pannkakor/index.html")).recipe_data(), plain_data)
+        # The amounts are scaled as they are too.
+        self.assertEqual(scaled_from(site.page("en/pannkakor/index.html")), [(250.0, "250"), (600.0, "600")])
+
     def test_a_quantity_is_shown_in_the_unit_of_the_language(self):
         # RF-20: this collection shows dl as ml in English, by the two factors.
         site = self.built()
@@ -615,18 +682,55 @@ class BuildSiteTest(unittest.TestCase):
         self.assertNotIn("show_as", swedish["units"]["dl"])
         self.assertEqual(swedish["ingredients"]["milk"]["name"], "mjölk")
 
+    def test_the_data_file_marks_the_lines_the_shopping_list_leaves_off(self):
+        # ADR 0016: an optional ingredient's line, and a line in a group that is one of several.
+        site = self.site
+        chosen(site)
+        self.built()
+        for language in LANGUAGES:
+            data = json.loads(site.page(f"{language}/shopping-list.json"))
+            self.assertEqual(data["recipes"]["pannkakor"]["ingredients"], [
+                {"id": "wheat-flour", "quantity": 2.5, "unit": "dl"}, {"id": "milk", "quantity": 6, "unit": "dl", "off": True},
+                {"id": "salt", "off": True}], language)
+        # An optional ingredient outside any group is marked, and one that says it is needed is not.
+        other = Site()
+        self.addCleanup(other.close)
+        other.replace(RECIPE, 'id = "milk"', 'id = "milk"\noptional = true')
+        other.replace(RECIPE, 'id = "salt"', 'id = "salt"\noptional = false')
+        code, output = other.build()
+        self.assertEqual(code, 0, output)
+        self.assertEqual(json.loads(other.page("en/shopping-list.json"))["recipes"]["pannkakor"]["ingredients"], [
+            {"id": "wheat-flour", "quantity": 2.5, "unit": "dl"}, {"id": "milk", "quantity": 6, "unit": "dl", "off": True}, {"id": "salt"}])
+
+    def test_the_shopping_list_script_leaves_off_what_the_data_file_marks(self):
+        # The data file's mark and the script change together (ADR 0008, ADR 0016).
+        if not NODE:
+            self.skipTest("node is not installed")
+        site = self.site
+        chosen(site)
+        self.built()
+        before = add_up(site.out, "en", "#list=2&r=pannkakor.4")
+        self.assertEqual(amounts(before), {"wheat-flour": "250 ml"})
+        self.assertEqual(before["off"], [{"id": "milk", "name": "milk", "amount": "600 ml", "staple": False},
+                                         {"id": "salt", "name": "salt", "amount": "", "staple": True}])
+        after = add_up(site.out, "en", "#list=2&r=pannkakor.4&a=milk")
+        self.assertEqual(amounts(after), {"wheat-flour": "250 ml", "milk": "600 ml"})
+        self.assertEqual([item["id"] for item in after["off"]], ["salt"])
+
     def test_the_data_file_is_what_the_shopping_list_script_reads(self):
         # ADR 0008: the data file's shape, the build script and the script change together.
         if not NODE:
             self.skipTest("node is not installed")
         site = self.built()
-        english = add_up(site.out, "en", "#list=1&r=pannkakor.8")
+        english = add_up(site.out, "en", "#list=2&r=pannkakor.8")
         self.assertEqual(english["recipes"], [{"slug": "pannkakor", "title": "Pancakes", "servings": 8}])
         # Twice the recipe's four servings, and dl shown as ml in English here (RF-20).
         self.assertEqual(amounts(english), {"milk": "1200 ml", "wheat-flour": "500 ml"})
         self.assertEqual([section["name"] for section in english["sections"]], ["Dairy", "Pantry"])
         self.assertEqual(english["off"], [{"id": "salt", "name": "salt", "amount": "", "staple": True}])
-        swedish = add_up(site.out, "sv", "#list=1&r=pannkakor.4&s=salt")
+        swedish = add_up(site.out, "sv", "#list=2&r=pannkakor.4&a=salt")
+        # A link of version 1 opens the same list (shopping-list.js reads both).
+        self.assertEqual(add_up(site.out, "sv", "#list=1&r=pannkakor.4&s=salt"), swedish)
         self.assertEqual(amounts(swedish), {"milk": "6 dl", "wheat-flour": "2,5 dl", "salt": ""})
 
     # The shopping list -------------------------------------------------------
@@ -1040,14 +1144,43 @@ class RepositoryTest(unittest.TestCase):
         self.addCleanup(tree.close)
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(build_site.main(["--root", str(ROOT), "--out", str(tree.root)]), 0)
-        russian = amounts(add_up(tree.root, "ru", "#list=1&r=artsoppa.6,lohikeitto.8"))
+        russian = amounts(add_up(tree.root, "ru", "#list=2&r=artsoppa.6,lohikeitto.8"))
         # Two onions in the pea soup, and one in the salmon soup for four.
         self.assertEqual(russian["onion"], "4 шт.")
         self.assertEqual(russian["whipping-cream"], "400 мл")
         self.assertNotIn("salt", russian)
-        swedish = amounts(add_up(tree.root, "sv", "#list=1&r=artsoppa.6,lohikeitto.8&s=salt"))
+        swedish = amounts(add_up(tree.root, "sv", "#list=2&r=artsoppa.6,lohikeitto.8&a=salt"))
         self.assertEqual(swedish["whipping-cream"], "4 dl")
         self.assertEqual(swedish["salt"], "4 tsk")
+
+    def test_the_repositorys_focaccia_leaves_its_toppings_off_the_list(self):
+        # The recipe the choice was made for: three toppings to choose one from (RF-26, ADR 0016).
+        if not NODE:
+            self.skipTest("node is not installed")
+        tree = Tree()
+        self.addCleanup(tree.close)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(build_site.main(["--root", str(ROOT), "--out", str(tree.root)]), 0)
+        toppings = {"garlic-clove", "fresh-rosemary", "cherry-tomato", "kalamata-olive", "dried-oregano"}
+        before = add_up(tree.root, "en", "#list=2&r=focaccia.6")
+        self.assertEqual(toppings & set(amounts(before)), set())
+        # Under the list: each topping's ingredients, and the olive oil of the one that has it.
+        under = {item["id"]: item["amount"] for item in before["off"]}
+        self.assertLessEqual(toppings, set(under))
+        self.assertEqual((amounts(before)["olive-oil"], under["olive-oil"]), ("5.5 tbsp", "185 ml"))
+        # One topping added: its ingredients are on the list, and the olive oil is one line with the whole amount.
+        after = add_up(tree.root, "en", "#list=2&r=focaccia.6&a=fresh-rosemary,garlic-clove,olive-oil")
+        self.assertEqual({key: amounts(after).get(key) for key in ("garlic-clove", "fresh-rosemary", "olive-oil", "cherry-tomato")},
+                         {"garlic-clove": "5 pcs", "fresh-rosemary": "2.5 tsp", "olive-oil": "17.83 tbsp", "cherry-tomato": None})
+        self.assertNotIn("olive-oil", {item["id"] for item in after["off"]})
+        # The page says which groups are the choice, once, in every language.
+        languages = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))["languages"]
+        one_of = tomllib.loads((ROOT / TEXTS).read_text(encoding="utf-8"))["one_of"]
+        self.assertEqual(len(set(one_of.values())), len(languages))
+        for language in languages:
+            page = Page((tree.root / language / "focaccia/index.html").read_text(encoding="utf-8"))
+            self.assertEqual(len(page.all("data-one-of")), 1, language)
+            self.assertIn(one_of[language], page.text, language)
 
     def test_the_script_writes_the_repositorys_amounts_as_the_build_did(self):
         # Opening a page must change no amount on it, whichever recipe and language.

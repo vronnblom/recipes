@@ -489,6 +489,30 @@ main {
   margin-top: 0;
 }
 
+/* The groups a cook chooses one of, such as three toppings. The rule down
+   the side shows where the choice ends, on paper too: a printer keeps a
+   border and leaves out a background. */
+.one-of {
+  margin-top: 1.5rem;
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--accent);
+}
+
+.ingredients h2 + .one-of {
+  margin-top: 0;
+}
+
+.one-of-label {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ingredients .one-of-label + h3 {
+  margin-top: 0;
+}
+
 .ingredients li {
   display: flex;
   flex-wrap: wrap;
@@ -506,6 +530,14 @@ main {
 
 .ingredient-name::first-letter {
   text-transform: uppercase;
+}
+
+/* That the cook may leave the ingredient out. It stands inside the name's
+   element, and goes to a line of its own, whole, where the two do not fit. */
+.ingredient-optional {
+  color: var(--muted);
+  font-size: 0.875rem;
+  white-space: nowrap;
 }
 
 .amount {
@@ -883,6 +915,10 @@ main {
     position: static;
     max-height: none;
     overflow: visible;
+  }
+
+  .one-of-label {
+    break-after: avoid;
   }
 
   .ingredients li,

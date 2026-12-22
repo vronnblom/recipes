@@ -1,7 +1,7 @@
 # 013. Say that an ingredient is optional or one of several to choose from
 
-- **Status:** Open
-- **Closed:** none
+- **Status:** Done
+- **Closed:** 2026-12-22
 - **Opened:** 2026-12-22
 
 A recipe file can't say that an ingredient may be left out, or that the cook chooses one of several ([recipe format](../../reference/recipe-format.md#the-recipe-file)). Each such ingredient is a line like any other, with a note that says so. The [shopping list](../../components/shopping-list.md) adds up every line, so a reader has to strike what they skip. It was found when the first recipes came through the `add-recipe` skill: `focaccia` has three toppings to choose one from, and its list holds all three; `chili-con-carne` has a seasoning the note offers "if you like".
@@ -9,3 +9,5 @@ A recipe file can't say that an ingredient may be left out, or that the cook cho
 It is close to backlog item 002, which grouped ingredients under headings (RF-23): a group could be one of several. A group holds only its `heading` so far, and a key that says so could stand beside it. An optional ingredient could be left off the list as a staple is, until the reader adds it.
 
 **What would close it:** a recipe file can mark an ingredient as optional, or a set of ingredients as one choice among several, and the recipe format says how. The recipe page shows it, and the shopping list leaves such an ingredient off until the reader adds it. `tests/test_recipe_check.py` has a recipe that passes and one that fails, and a Node test in `tests/js/` holds what the list does. A new optional key is not a breaking change to the format. What the list does with it may need an ADR, since [ADR 0008](../../adr/0008-the-shopping-list-lives-in-the-browser-with.md) says what is left off.
+
+**Done on 2026-12-22:** an ingredient can say `optional = true` (RF-25), and the groups of a recipe that share a `one_of` name are one choice (RF-26). The recipe page says "optional" after such an ingredient and "Choose one of these" above the alternatives (RF-27). The shopping list leaves these lines off until the reader adds the ingredient, which [ADR 0016](../../adr/0016-the-shopping-list-leaves-off-what-a-cook.md) decides. So the stored list and the link are version 2, which reads version 1. `focaccia`'s three toppings are one choice, and two seasonings of `chili-con-carne` are optional. Test: `test_a_recipe_with_an_optional_ingredient_and_two_alternative_groups_passes` and the cases under "An ingredient the cook may leave out" in `tests/test_recipe_check.py`; "a line that is optional, or one of several to choose from, is left off until the reader adds its ingredient" and "a list stored by version 1 is still there" in `tests/js/shopping-list.test.js`; `test_an_optional_ingredient_says_so_on_its_line` and `test_the_data_file_marks_the_lines_the_shopping_list_leaves_off` in `tests/test_build_site.py`.

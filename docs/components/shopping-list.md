@@ -42,12 +42,21 @@ The list's page fetches the data file each time it opens. Once a page of the lan
 - **A line shows the name first, then the amount** (RF-18). It shows no note and no group: a note such as "for frying" and a group such as a crust belong to one recipe, and the line is the sum of several.
 - **The items are grouped by store section,** in the order of `catalogue/sections.toml` (RF-4), and sorted by name inside a section.
 
-Two kinds of item are left off the list, and shown under it with a button that adds them:
+Three kinds of item are left off the list, and shown under it with their amount and a button that adds them:
 
-- a staple, until the reader adds it;
+- a staple, until the reader adds it (ADR 0008);
+- a line that a recipe says the cook may do without, until the reader adds its ingredient ([ADR 0016](../adr/0016-the-shopping-list-leaves-off-what-a-cook.md)). That is an optional ingredient (RF-25) and an ingredient in a group that is one of several to choose from (RF-26). The data file marks such a line with [`off`](build-script.md#the-data-file);
 - an item the reader removed.
 
-The list's page tidies the list before it draws it. It drops a recipe the site no longer has. It also drops a tick, a removal or an added staple for an ingredient that no picked recipe uses. So a tick does not come back with the next recipe that uses the ingredient.
+What is left off, and what the button does:
+
+- **Adding is by ingredient.** One addition puts every line of the ingredient on the list, from every picked recipe: a staple's, and those a recipe leaves off.
+- **An ingredient can be in both places.** `focaccia` has olive oil in its dough, for its tin and in one of its toppings. The list has the oil with what every cook needs, and the oil is under the list with what the topping needs. Once added, it is one line with the whole amount.
+- **A staple is under the list whole,** whether or not a recipe leaves a line of it off.
+- **The cross beside an item first takes back an addition.** An added staple, or the lines a recipe leaves off, go back under the list, and what the recipes need stays on it. The cross beside an item with nothing added removes the ingredient: all of it is under the list, as one line.
+- **The button under the list always adds the whole ingredient,** a removed one too.
+
+The list's page tidies the list before it draws it. It drops a recipe the site no longer has. It drops a tick, a removal or an addition for an ingredient that no picked recipe uses. So a tick does not come back with the next recipe that uses the ingredient. It also drops an addition that adds nothing: one for an ingredient that is no staple and that no picked recipe leaves a line of off.
 
 ## The servings on a recipe page
 
@@ -76,17 +85,19 @@ The list is kept in the browser's local storage, under `recipes.list`, as JSON:
 
 | Key | Holds |
 |---|---|
-| `v` | The version of the format: `1` |
+| `v` | The version of the format: `2` |
 | `recipes` | The picked recipes in the order they were picked, each with its `slug` and its `servings` |
-| `staples` | The ids of the staples the reader added |
+| `added` | The ids of the ingredients the reader added: a staple, or one with a line that a recipe leaves off |
 | `removed` | The ids of the items the reader removed |
 | `ticked` | The ids of the items the reader ticked off |
 
 ```json
-{"v":1,"recipes":[{"slug":"artsoppa","servings":6},{"slug":"pannkakor","servings":4}],"staples":["salt"],"removed":["milk"],"ticked":["egg"]}
+{"v":2,"recipes":[{"slug":"artsoppa","servings":6},{"slug":"pannkakor","servings":4}],"added":["salt"],"removed":["milk"],"ticked":["egg"]}
 ```
 
-Servings are a whole number from 1 to 99. A slug and an id have the form the [recipe format](../reference/recipe-format.md#ids-and-texts) gives them, and an entry in any other form is dropped. Text that is not a list, and a list of another version, read as an empty list.
+Servings are a whole number from 1 to 99. A slug and an id have the form the [recipe format](../reference/recipe-format.md#ids-and-texts) gives them, and an entry in any other form is dropped. Text that is not a list, and a list of a version that `parse()` does not read, read as an empty list.
+
+`parse()` reads a list of version 1 too. Version 1 has `staples` where version 2 has `added`: the ids of the staples the reader added. They are ingredients the reader added, so the list reads as the same list. The next change writes it back as version 2.
 
 The list holds no name and no amount. Those come from the data file each time, in the language of the page. So one list is the same list in every language, and a corrected recipe corrects the list.
 
@@ -95,27 +106,29 @@ The list holds no name and no amount. Those come from the data file each time, i
 A shared link is the address of the list's page with the list in its fragment:
 
 ```text
-…/sv/shopping-list.html#list=1&r=artsoppa.6,pannkakor.4&s=salt&x=milk&t=egg
+…/sv/shopping-list.html#list=2&r=artsoppa.6,pannkakor.4&a=salt&x=milk&t=egg
 ```
 
 | Key | Holds |
 |---|---|
-| `list` | The version of the format: `1`. A fragment without it is not a list. |
+| `list` | The version of the format: `2`. A fragment without it is not a list. |
 | `r` | The recipes, as `slug.servings`, joined by commas |
-| `s` | The staples the reader added, joined by commas |
+| `a` | The ingredients the reader added, joined by commas |
 | `x` | The items the reader removed |
 | `t` | The items the reader ticked off |
 
 A key with nothing to hold is left out. The list is in the fragment because a browser never sends the fragment to the server.
 
+A link of version 1 is read too. It has `s`, the staples the reader added, where version 2 has `a`. Each version has only its own key: `a` in a link of version 1, or `s` in one of version 2, is a link that was changed.
+
 `fromFragment()` reads a link whole or not at all. It never skips an entry it can't read:
 
-- **Another version is refused.** The page says that the link can't be read, and the reader's own list stays.
+- **A version it does not read is refused.** That is every version but 1 and 2. The page says that the link can't be read, and the reader's own list stays.
 - **A link that no longer has the form above is refused** in the same way: a key the format does not have, a key that appears twice, an entry that is not a slug with its servings or an id. That is what most changes and most cuts leave.
 - **A link cut between two entries reads as a shorter list.** The format has no length and no checksum, so `fromFragment()` can't tell that an entry is missing.
 - **A cut inside an entry can leave another entry.** `artsoppa.12` cut to `artsoppa.1` is the soup for one, and `t=egg` cut to `t=eg` ticks an id that no ingredient has, which the page then drops.
 
-A link with no recipe reads as an empty list: `#list=1` alone is one. Whether a recipe is still on the site is not `fromFragment()`'s to say, because only the data file knows.
+A link with no recipe reads as an empty list: `#list=2` alone is one. Whether a recipe is still on the site is not `fromFragment()`'s to say, because only the data file knows.
 
 `linkAnswer()` decides what opening a link does, once the data file has loaded. It tidies both lists first, so a recipe the site no longer has decides nothing:
 
@@ -137,7 +150,9 @@ The stored list and the link each carry the version, `VERSION` in `shopping-list
 
 - **Raise it** when either changes shape: a key is added, removed or renamed, or what a value means changes.
 - **The new version reads the old one, or refuses it.** It never misreads it. A reader has lists in storage and links in old messages.
-- **A test holds each case.** `tests/js/shopping-list.test.js` reads a list and a link of the current version, and refuses another.
+- **Version 2 reads version 1.** The two differ in one key, which the sections above name. The comment at the top of `shopping-list.js` says what each version does with an older one.
+- **A test holds each case.** `tests/js/shopping-list.test.js` reads a list and a link of the current version and of version 1, and refuses another.
+- **Two more places write a link out with its version:** the links that `tests/test_build_site.py` adds up, and the steps of [Preview the site](../guides/preview-the-site.md#5-check-the-shopping-list). Change them with `VERSION`.
 - **A catalogue id and a slug never change** ([recipe format](../reference/recipe-format.md#ids-and-texts)). A list names both. One that names an id the site no longer has skips it.
 
 ## Settings
@@ -146,7 +161,7 @@ These are constants in `shopping-list.js`. No file sets them.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `VERSION` | `1` | The version of the stored list and of the link |
+| `VERSION` | `2` | The version of the stored list and of the link |
 | `STORAGE_KEY` | `recipes.list` | Where the list is kept in local storage. The start page's script keeps the language under `recipes.language`. The list's script writes `recipes.probe` and removes it at once, to learn whether storage works. |
 | `MAX_SERVINGS` | `99` | The most servings a reader can set for a recipe, on its page or on the list |
 
@@ -184,4 +199,9 @@ node --test tests/js/*.test.js
 - **The list is sorted by the browser's rules for the page's language,** not by letter code as the [index](build-script.md#pitfalls) is. So the two can order the same names differently.
 - **A sum in two units is rounded to two decimals of the larger.** 1 l and 1 tsp are shown as `1 l`, and the teaspoon is gone. That is close enough to shop by, and not to cook by.
 - **`0.01` can stand for less.** Two decimals hold nothing under 0.005, and an amount scaled below that is written as `0.01`, on the list and on a recipe page (RF-21). The page then shows more than the recipe needs, and never nothing. Both `number()` functions write it, and `tests/numbers.json` holds the case for the two. No recipe on the site gets there at any servings a reader can set.
+- **The list can't tell two alternatives apart.** Adding is by ingredient, so an ingredient in two alternatives of one choice is added with the amounts of both. `focaccia` has dried oregano in two of its toppings, and the list then shows twice what one topping needs (ADR 0016).
+- **A line with no mark is needed.** `totals()` takes a line for one that is left off only when the data file says `off` is `true`. A build that stops writing the mark puts every topping back on the list, and no error shows it. `test_the_shopping_list_script_leaves_off_what_the_data_file_marks` adds up a built data file.
+- **The cross relies on a tidy list.** `remove()` takes back an addition before it removes anything. An addition that adds nothing would make the first press of the cross seem to do nothing, so `tidy()` drops such an addition, and the page tidies the list before each time it draws it.
+- **A page with the old script reads a list of version 2 as empty.** That is a page that was open when the site changed. It reloads by itself when the new [service worker](offline.md#how-it-works) takes over, so the two meet only for that moment. A recipe picked on such a page in that moment starts a new list.
+- **A list of version 1 looks different once read.** A line that a recipe now leaves off was on that list, and is under it now. Its tick is kept, and shows again when the reader adds the ingredient.
 - **Only the ingredients' amounts are scaled.** A step or a note is a text, so an amount in it stays that of the recipe's own servings. Backlog item 018 is about it.

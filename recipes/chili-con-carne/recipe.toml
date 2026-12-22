@@ -67,12 +67,7 @@ id = "black-pepper"
 
 [[ingredients]]
 id = "italian-salad-seasoning"
-
-[ingredients.note]
-sv = "om du vill"
-fi = "halutessasi"
-en = "if you like"
-ru = "по желанию"
+optional = true
 
 [[ingredients]]
 id = "baked-beans"
@@ -87,12 +82,13 @@ ru = "2 банки"
 
 [[ingredients]]
 id = "dried-oregano"
+optional = true
 
 [ingredients.note]
-sv = "kanske lite"
-fi = "ehkä hieman"
-en = "maybe a little"
-ru = "немного, по желанию"
+sv = "lite"
+fi = "hieman"
+en = "a little"
+ru = "немного"
 
 [[steps]]
 sv = "Skala och hacka 1 gul lök och 1 klyfta vitlök och fräs i en gryta."

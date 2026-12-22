@@ -432,12 +432,27 @@ class Checker:
             if not isinstance(group, dict):
                 self.error(f.rel, line, f"{what}: must be a table (RF-23)")
                 continue
-            self.unknown_keys(f, line, f"{what}: ", group, ("heading",))
+            self.unknown_keys(f, line, f"{what}: ", group, ("heading", "one_of"))
             if "heading" not in group:
                 self.error(f.rel, line, f"{what}: no heading (RF-23)")
             else:
                 self.texts(f, line, f"{what}: heading", group["heading"])
+            if "one_of" in group and not self.choice(groups, key):
+                self.error(f.rel, line, f"{what}: one_of {group['one_of']!r} {ID_FORM} (RF-26)")
+        # One alternative is no choice: a page would ask the cook to choose one of one.
+        names = [self.choice(groups, key) for key in groups]
+        for key, name in zip(groups, names):
+            if name and names.count(name) == 1:
+                self.error(f.rel, found[key], f"group '{key}': one_of '{name}' is on no other group: "
+                                              "the cook chooses between at least two (RF-26)")
         return found
+
+    @staticmethod
+    def choice(groups: dict, key: str) -> str | None:
+        """The name of the choice a group is an alternative of, where it has one in the form of an id (RF-26)."""
+        group = groups.get(key)
+        name = group.get("one_of") if isinstance(group, dict) else None
+        return name if isinstance(name, str) and ID_RE.match(name) else None
 
     def large_enough(self, f: TomlFile, line: int, what: str, quantity: float, unit: str) -> None:
         """A quantity must not be shown as 0, in its own unit or in one a language shows it in (RF-15)."""
@@ -472,9 +487,12 @@ class Checker:
             return
         # A page starts a new list under a heading wherever the group changes, so
         # a group met twice, or a line with no group below a heading, would be
-        # shown under a heading that is not its own.
+        # shown under a heading that is not its own. In the same way it starts a
+        # choice wherever the choice changes, so the groups of one stand together.
         used: list[str] = []
         last = None
+        tables = f.data.get("groups")
+        choices: list[str | None] = []  # the choice of each group in `used`, in the order of the list
         for i, item in enumerate(items, start=1):
             line = f.item_line("ingredients", i)
             what = f"ingredient {i}"
@@ -482,7 +500,7 @@ class Checker:
                 self.error(f.rel, line, f"{what}: must be a table (RF-14)")
                 continue
             # No other key: a name written here would be the free-text ingredient ADR 0007 rules out.
-            self.unknown_keys(f, line, f"{what}: ", item, ("id", "quantity", "unit", "note", "group"))
+            self.unknown_keys(f, line, f"{what}: ", item, ("id", "quantity", "unit", "note", "group", "optional"))
             if "id" not in item:
                 self.error(f.rel, line, f"{what}: no id (RF-14)")
             elif not known(item["id"], self.c.ingredients):
@@ -497,6 +515,8 @@ class Checker:
                 self.large_enough(f, line, what, item["quantity"], item["unit"])
             if "note" in item:
                 self.texts(f, line, f"{what}: note", item["note"])
+            if not isinstance(item.get("optional", False), bool):
+                self.error(f.rel, line, f"{what}: optional must be true or false (RF-25)")
             group = item.get("group")
             if "group" not in item:
                 if used:
@@ -507,6 +527,12 @@ class Checker:
             elif group != last and group in used:
                 self.error(f.rel, line, f"{what}: group '{group}' has ingredients further up: "
                                         "a group's ingredients must stand together (RF-23)")
+            elif group not in used:
+                choice = self.choice(tables, group)
+                if choice and choice in choices and choices[-1] != choice:
+                    self.error(f.rel, line, f"{what}: group '{group}' is one of '{choice}', which has a group further up: "
+                                            "the groups of a choice must stand together (RF-26)")
+                choices.append(choice)
             if "group" in item:
                 last = group
                 used.append(group)

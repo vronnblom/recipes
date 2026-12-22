@@ -7,6 +7,12 @@
 //
 // The stored list and the link each carry VERSION. Raise it when either
 // changes shape, and say here what the new version does with an old one.
+//
+// Version 2 reads version 1. Version 1 kept the staples the reader added, as
+// "staples" in the stored list and as s in a link. Version 2 keeps every
+// ingredient the reader added, as "added" and as a: a staple, or one that a
+// recipe says the cook may do without (ADR 0016). A staple the reader added
+// is one of these, so a version-1 list reads as the same list.
 (function (root, factory) {
   "use strict";
   if (typeof module === "object" && module.exports) {
@@ -17,17 +23,19 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var VERSION = 1;
+  var VERSION = 2;
   var STORAGE_KEY = "recipes.list";
   var MAX_SERVINGS = 99;
   // The form of a slug and of a catalogue id (RF-2, RF-8). Nothing else is
   // read from a link or from storage, so neither can carry markup.
   var ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
   // The lists of ingredient ids in a list, each with its key in a link.
-  var ID_LISTS = [["staples", "s"], ["removed", "x"], ["ticked", "t"]];
+  var ID_LISTS = [["added", "a"], ["removed", "x"], ["ticked", "t"]];
+  // What version 1 called the first of them. It has no other difference.
+  var ADDED_V1 = ["staples", "s"];
 
   function empty() {
-    return { v: VERSION, recipes: [], staples: [], removed: [], ticked: [] };
+    return { v: VERSION, recipes: [], added: [], removed: [], ticked: [] };
   }
 
   function copy(state) {
@@ -36,7 +44,7 @@
       recipes: state.recipes.map(function (recipe) {
         return { slug: recipe.slug, servings: recipe.servings };
       }),
-      staples: state.staples.slice(),
+      added: state.added.slice(),
       removed: state.removed.slice(),
       ticked: state.ticked.slice(),
     };
@@ -105,19 +113,28 @@
     return next;
   }
 
+  // The cross beside an item. It first takes back what the reader added: a
+  // staple, or the lines a recipe leaves off, goes back under the list, and
+  // what the recipes need of the ingredient stays. Only then does it remove
+  // the ingredient, all of it. tidy() keeps "added" to the ids that add
+  // something, so the cross never seems to do nothing.
   function remove(state, id) {
     var next = copy(state);
-    next.removed = withId(next.removed, id);
-    next.staples = without(next.staples, id);
+    if (next.added.indexOf(id) !== -1) {
+      next.added = without(next.added, id);
+    } else {
+      next.removed = withId(next.removed, id);
+    }
     return next;
   }
 
-  // Puts an item on the list: a staple, or one the reader removed. tidy()
-  // forgets the id again when the ingredient turns out not to be a staple.
+  // Puts an ingredient on the list, all of it: a staple, one with lines that
+  // are left off, or one the reader removed. tidy() forgets the id again when
+  // the ingredient turns out to be none of the first two.
   function putOn(state, id) {
     var next = copy(state);
     next.removed = without(next.removed, id);
-    next.staples = withId(next.staples, id);
+    next.added = withId(next.added, id);
     return next;
   }
 
@@ -154,8 +171,35 @@
     return number(isScaled(own, servings) ? quantity * servings / own : quantity, mark);
   }
 
-  // What the picked recipes need of each ingredient: the quantity in each
-  // dimension, in that dimension's base unit, and the units it was written in.
+  // Adds a line's quantity to the sums of its ingredient: one sum for each
+  // dimension, in that dimension's base unit, with the unit it is shown in.
+  function addTo(sums, data, line, unit, scale) {
+    var sum = null;
+    for (var i = 0; i < sums.length; i += 1) {
+      if (sums[i].dimension === unit.dimension) {
+        sum = sums[i];
+      }
+    }
+    if (!sum) {
+      // Quantities add up within a dimension and are never converted
+      // between two (RF-20): 2 tbsp and 50 g of butter stay two amounts.
+      sum = { dimension: unit.dimension, base: 0, unit: line.unit };
+      sums.push(sum);
+    }
+    sum.base += line.quantity * unit.factor * scale;
+    // Written in two units, the sum is shown in the larger: 2.5 dl and
+    // 1 tbsp are 2.65 dl, not 17.67 tbsp.
+    if (unit.factor > data.units[sum.unit].factor) {
+      sum.unit = line.unit;
+    }
+  }
+
+  // What the picked recipes use of each ingredient, as three sets of sums:
+  // "all" for every line, "needed" for the lines every cook needs, and
+  // "extra" for the lines a recipe leaves off the list, which the data file
+  // marks with off: an optional ingredient, and one in a group that is one
+  // of several to choose from (ADR 0016). hasNeeded and hasExtra say whether
+  // there is a line of the kind, because a line with no quantity has no sum.
   function totals(data, state) {
     var byId = Object.create(null);
     var order = [];
@@ -170,36 +214,22 @@
           return;
         }
         if (!byId[line.id]) {
-          byId[line.id] = [];
+          byId[line.id] = { id: line.id, all: [], needed: [], extra: [], hasNeeded: false, hasExtra: false };
           order.push(line.id);
         }
+        var total = byId[line.id];
+        var extra = line.off === true;
+        total[extra ? "hasExtra" : "hasNeeded"] = true;
         var unit = own(data.units, line.unit);
         if (line.quantity === undefined || !unit) {
           return; // To taste, or to serve: the name alone (RF-15).
         }
-        var sums = byId[line.id];
-        var sum = null;
-        for (var i = 0; i < sums.length; i += 1) {
-          if (sums[i].dimension === unit.dimension) {
-            sum = sums[i];
-          }
-        }
-        if (!sum) {
-          // Quantities add up within a dimension and are never converted
-          // between two (RF-20): 2 tbsp and 50 g of butter stay two amounts.
-          sum = { dimension: unit.dimension, base: 0, unit: line.unit };
-          sums.push(sum);
-        }
-        sum.base += line.quantity * unit.factor * scale;
-        // Written in two units, the sum is shown in the larger: 2.5 dl and
-        // 1 tbsp are 2.65 dl, not 17.67 tbsp.
-        if (unit.factor > data.units[sum.unit].factor) {
-          sum.unit = line.unit;
-        }
+        addTo(total.all, data, line, unit, scale);
+        addTo(extra ? total.extra : total.needed, data, line, unit, scale);
       });
     });
     return order.map(function (id) {
-      return { id: id, sums: byId[id] };
+      return byId[id];
     });
   }
 
@@ -221,6 +251,14 @@
 
   // The list a reader sees: the picked recipes, the items to buy grouped by
   // store section in the order of the shop (RF-4), and what is left off.
+  //
+  // Under the list, each with a button that adds it (ADR 0008, ADR 0016):
+  //     an ingredient the reader removed, whole;
+  //     a staple the reader has not added, whole;
+  //     the lines a recipe leaves off, of an ingredient the reader has not
+  //     added. What the recipes need of that ingredient is on the list
+  //     meanwhile, so it can be in both places. Once added it is on the
+  //     list whole, as one line.
   function addUp(data, state) {
     var recipes = [];
     state.recipes.forEach(function (entry) {
@@ -233,15 +271,25 @@
     var off = [];
     totals(data, state).forEach(function (total) {
       var ingredient = data.ingredients[total.id];
-      var item = { id: total.id, name: ingredient.name, amount: amountText(data, total.sums) };
-      var added = state.staples.indexOf(total.id) !== -1;
-      if (state.removed.indexOf(total.id) !== -1 || (ingredient.staple && !added)) {
-        item.staple = Boolean(ingredient.staple);
-        off.push(item);
-        return;
+      function leaveOff(sums) {
+        off.push({ id: total.id, name: ingredient.name, amount: amountText(data, sums), staple: Boolean(ingredient.staple) });
       }
-      item.ticked = state.ticked.indexOf(total.id) !== -1;
-      (bySection[ingredient.section] = bySection[ingredient.section] || []).push(item);
+      function putOnList(sums) {
+        var item = { id: total.id, name: ingredient.name, amount: amountText(data, sums),
+                     ticked: state.ticked.indexOf(total.id) !== -1 };
+        (bySection[ingredient.section] = bySection[ingredient.section] || []).push(item);
+      }
+      var added = state.added.indexOf(total.id) !== -1;
+      if (state.removed.indexOf(total.id) !== -1 || (ingredient.staple && !added)) {
+        leaveOff(total.all);
+      } else if (added || !total.hasExtra) {
+        putOnList(total.all);
+      } else {
+        if (total.hasNeeded) {
+          putOnList(total.needed);
+        }
+        leaveOff(total.extra);
+      }
     });
     function byName(a, b) {
       return a.name.localeCompare(b.name, data.language) || (a.id < b.id ? -1 : 1);
@@ -256,9 +304,11 @@
   }
 
   // The list without what it no longer holds: a recipe the site has dropped,
-  // and a tick, a removal or an added staple for an ingredient that no picked
+  // and a tick, a removal or an addition for an ingredient that no picked
   // recipe uses. Without this, a tick would come back with the next recipe
-  // that uses the ingredient.
+  // that uses the ingredient. An addition is also dropped when it adds
+  // nothing: the ingredient is no staple, and no picked recipe leaves a line
+  // of it off. remove() relies on that.
   function tidy(state, data) {
     var next = copy(state);
     next.recipes = next.recipes.filter(function (entry) {
@@ -266,15 +316,15 @@
     });
     var used = Object.create(null);
     totals(data, next).forEach(function (total) {
-      used[total.id] = true;
+      used[total.id] = total;
     });
     function inUse(id) {
-      return used[id] === true;
+      return used[id] !== undefined;
     }
     next.removed = next.removed.filter(inUse);
     next.ticked = next.ticked.filter(inUse);
-    next.staples = next.staples.filter(function (id) {
-      return inUse(id) && data.ingredients[id].staple;
+    next.added = next.added.filter(function (id) {
+      return inUse(id) && (Boolean(data.ingredients[id].staple) || used[id].hasExtra);
     });
     return next;
   }
@@ -294,9 +344,9 @@
     return JSON.stringify(copy(state));
   }
 
-  // Reads what stringify() wrote. Anything else is an empty list: text that
-  // is not a list, and a list of another version. There is one version so
-  // far. The one that follows it reads version 1 here, or leaves it behind.
+  // Reads what stringify() wrote, in this version or in version 1, whose list
+  // is the same but for the name of what the reader added. Anything else is
+  // an empty list: text that is not a list, and a list of another version.
   function parse(text) {
     var stored;
     try {
@@ -304,7 +354,7 @@
     } catch (error) {
       return empty();
     }
-    if (!stored || typeof stored !== "object" || stored.v !== VERSION || !Array.isArray(stored.recipes)) {
+    if (!stored || typeof stored !== "object" || (stored.v !== VERSION && stored.v !== 1) || !Array.isArray(stored.recipes)) {
       return empty();
     }
     var state = empty();
@@ -316,15 +366,15 @@
       }
     });
     ID_LISTS.forEach(function (pair) {
-      state[pair[0]] = ids(stored[pair[0]]);
+      state[pair[0]] = ids(stored[stored.v === 1 && pair[0] === "added" ? ADDED_V1[0] : pair[0]]);
     });
     return state;
   }
 
   // The link ---------------------------------------------------------------------
   // The list as the fragment of a link, without the #:
-  //     list=1&r=artsoppa.6,pannkakor.4&s=salt&x=milk&t=egg
-  // list is the version, r the recipes with their servings, s the staples
+  //     list=2&r=artsoppa.6,pannkakor.4&a=salt&x=milk&t=egg
+  // list is the version, r the recipes with their servings, a the ingredients
   // the reader added, x what they removed and t what they ticked off. It goes
   // in the fragment because a browser never sends that to the server.
   function toFragment(state) {
@@ -344,10 +394,11 @@
 
   // Reads a link's fragment. Returns null when it holds no list, { state }
   // when it holds one, and { error } when it holds one that can't be read:
-  // "version" for a list of another version, "format" for one that is cut
-  // short or changed. A list is never half read: one entry that can't be
-  // read refuses the link. A cut that leaves entries of the right form
-  // reads as the list those entries make.
+  // "version" for a list of a version this one does not read, "format" for
+  // one that is cut short or changed. A link of version 1 is read: it has s
+  // where this version has a. A list is never half read: one entry that
+  // can't be read refuses the link. A cut that leaves entries of the right
+  // form reads as the list those entries make.
   function fromFragment(fragment) {
     var text = String(fragment || "").replace(/^#/, "");
     if (!/(^|&)list=/.test(text)) {
@@ -363,7 +414,8 @@
     if (doubled) {
       return { error: "format" };
     }
-    if (params.get("list") !== String(VERSION)) {
+    var version = params.get("list");
+    if (version !== String(VERSION) && version !== "1") {
       return { error: "version" };
     }
     var state = empty();
@@ -380,11 +432,12 @@
       });
     }
     ID_LISTS.forEach(function (pair) {
-      known[pair[1]] = true;
-      if (!params.has(pair[1])) {
+      var key = version === "1" && pair[0] === "added" ? ADDED_V1[1] : pair[1];
+      known[key] = true;
+      if (!params.has(key)) {
         return;
       }
-      var listed = params.get(pair[1]).split(",");
+      var listed = params.get(key).split(",");
       state[pair[0]] = ids(listed);
       fine = fine && state[pair[0]].length === listed.length;
     });

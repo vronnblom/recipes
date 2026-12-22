@@ -53,9 +53,13 @@ A recipe measures only in the [units](../reference/recipe-format.md#units) the c
 
 A page writes a group's heading once, above that group's lines (RF-23). So the lines of one group follow each other in the recipe file, and every line with no group stands above the first line that has one. Move the lines, or give the line that stands alone a group of its own.
 
-### It says 'group' is not a site language
+### It says 'group' or 'optional' is not a site language
 
-The `group` stands below the ingredient's `[ingredients.note]`, so it is read as a text of the note. Move it up, to the ingredient's `id`.
+The `group` or the `optional` stands below the ingredient's `[ingredients.note]`, so it is read as a text of the note. Move it up, to the ingredient's `id`.
+
+### It says a one_of is on no other group, or that the groups of a choice must stand together
+
+The groups that share a `one_of` name are the alternatives of one choice, and a page shows them together under one sentence (RF-26). So at least two groups have the name, spelled the same, and their ingredients follow each other in the recipe file with no other group between them. Give a second group the name, move the groups, or take the `one_of` away from a group that is no alternative.
 
 ### It says a photo is over the limit
 
@@ -183,6 +187,16 @@ The list's page fetches its data file each time it opens. Without a connection t
 ### The page says copying did not work
 
 The browser refused to copy. It does that on a page that is not served over https or from `localhost`, and when it is set to refuse. The text is in the box under the buttons: select it and copy it yourself.
+
+### An ingredient of a recipe is not on my list
+
+Look under **Left off the list**. A staple is there until you add it. So is an ingredient that the recipe says you may leave out, and each ingredient of the alternatives it lets you choose between, such as its toppings ([Use the shopping list](../guides/use-the-shopping-list.md#4-add-what-you-lack-and-remove-what-you-have)). Choose **Add** beside what you want.
+
+A list you made before the site left these off still has its recipes. What is optional has moved under the list.
+
+### The list shows less of an ingredient than the recipe
+
+The recipe uses the ingredient twice: once for every cook, and once in a part you may leave out or choose. The list has the first amount, and the rest is under **Left off the list**. Add it there, and the list shows the whole amount.
 
 ### An item I ticked off has come back unticked
 
