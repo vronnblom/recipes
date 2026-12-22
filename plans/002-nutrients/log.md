@@ -52,3 +52,57 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
     - `figured()` in `tests/test_recipe_check.py` gives the small collection figures: the milk with the weight of a decilitre, and an egg with a piece that has `eaten`. The collection's own files have none, so the other tests' line numbers hold;
     - a piece weighs `g` × `eaten` / 100 where it has `eaten`, and a volume weighs its millilitres / 100 × `weights.dl.g`, by the unit's `factor` (RF-33 and the Weights section). The build has to work both out: nothing does yet.
 - **Follow-ups:** backlog item 020, figures for an ingredient with alcohol in it.
+
+## WS 2: The figures and the weights of every ingredient (2026-12-22)
+
+- **PR:** [#29](https://github.com/vronnblom/recipes/pull/29)
+- **Landed:**
+  - **47 of the 49 ingredients have figures.** The 44 new entries are in `catalogue/ingredients.toml`, each written as WS 1's entries are:
+    - 39 from Matvaretabellen 2026;
+    - four from Livsmedelsdatabasen, which Matvaretabellen lacks or has without a figure: `red-onion` (4947), `salt-pork` (991), `processed-cheese` (85) and `vegetable-stock-cube` (535);
+    - one from FoodData Central's SR Legacy: `pepperoni` (174575). Matvaretabellen's pepperoni has no figure for vitamin C.
+  - **Two have none,** each with the reason in a comment above its entry:
+    - `whole-allspice`: the Nordic tables have no allspice, and FoodData Central's "Spices, allspice, ground" has no sugars. An entry is never partial (RF-29);
+    - `italian-salad-seasoning`: no table has the blend.
+  - **The weights.** Every one is `from = "table"`, from Matvaretabellen, and none has `eaten`.
+    - 16 of the 19 ingredients a recipe measures by volume have the weight of a decilitre. `instant-yeast`, `dried-marjoram` and `sea-salt-flakes` have none.
+    - 9 of the 13 a recipe counts have the weight of a piece. `bay-leaf`, `vegetable-stock-cube`, `kalamata-olive` and `whole-allspice` have none.
+    - Ten more entries have the table's decilitre though no recipe measures them by volume yet, as WS 1's onion and egg have.
+  - **For the owner to weigh,** the six measures a sum still lacks: a level teaspoon of `instant-yeast`, of `dried-marjoram` and of `sea-salt-flakes`, a `bay-leaf`, a `vegetable-stock-cube`, and a pitted `kalamata-olive`. The pull request lists them first, and then the foods where several fit, such as the mince, the milk and the butter.
+  - **How the figures were checked.** One script read each food from the table's file and wrote the entry. It wrote WS 1's three entries as they stand. A second pass read each committed figure and weight from the tables' raw values again: no figure differs. The recipe check passes, and so do the 122 tests and the 60 Node tests.
+  - **The site is unchanged.** Built from the commit before and from this one, the two folders are the same, file for file.
+  - **The editions hold.** The three files are the editions `catalogue/food-tables.toml` names. The four foods of Livsmedelsdatabasen carry the date 2026-06-29.
+  - **What a sum will not count,** worked out by a script outside the repository, for WS 4 to compare with:
+    - `artsoppa`: dried marjoram, mustard;
+    - `chili-con-carne`: salt, black pepper, and the two optional lines;
+    - `focaccia`: instant yeast, sea salt flakes, and the three toppings;
+    - `lohikeitto`: whole allspice, bay leaf, fresh dill;
+    - `pannkakor`: jam;
+    - `purjolokssoppa`: water, vegetable stock cube, salt, white pepper;
+    - `tacopaj`: salt, red onion, pepperoni.
+- **Deviations:**
+  - **Matvaretabellen has dried yellow peas,** as 06.029 "Peas, yellow, uncooked". ADR 0017's Context says it lacks them. The entry takes them from the first table, as the decision says. The decision is untouched, so the ADR is not rewritten (P-3).
+  - **A decilitre worked out from a teaspoon.** Matvaretabellen weighs a teaspoon and no decilitre for a herb or a spice. RF-32 allows a weight worked out from another measure of volume. Five entries have 20 of the table's teaspoons: `fresh-rosemary`, `dried-thyme`, `dried-oregano`, `chili-powder` and `baking-powder`. The table's teaspoon holds 5 ml in each of the 16 foods that have both measures. Its tablespoon holds from 10 to 27 ml, so no weight is worked out from one.
+  - **A piece under another name.** `garlic-clove` has the table's clove of 3 g, `taco-seasoning-packet` its package of 35 g, and `potato` its medium piece of 55 g: `purjolokssoppa`, the one recipe that counts potatoes, asks for medium-sized ones.
+  - **A weight the table gives, and the entry leaves out.** `sea-salt-flakes` has the figures of the table's sea salt, and not its decilitre of 130 g, which is of fine salt. `kalamata-olive` has no piece: the table weighs a small olive and a large one, and no recipe says which.
+  - **Three docs pages changed,** where the plan names none:
+    - `docs/guides/add-a-recipe.md` says how a weight is taken from Matvaretabellen in the three cases above. It said "never its spoon", which five entries would have contradicted;
+    - `docs/reference/recipe-format.md`: the example of an entry with no figures was `salt`, which has figures now. A test holds the examples to the catalogue, and failed. The example is `whole-allspice`. No rule changed;
+    - `docs/architecture.md` said that most ingredients have no figures.
+  - **A food that lacks one figure counts as a food the table lacks.** ADR 0017 and the format's page say "the first table that has the food", and the guide adds that the food must have every figure. `pepperoni` and `vegetable-stock-cube` pass over Matvaretabellen for that reason.
+  - **The `docs-consistency-reviewer` read the change.** Its findings that held were fixed in the same pull request: the stale sentence in `architecture.md`, the guide's example of a herb the owner weighs, a comment on `potato`, the catalogue's header on a figure that is worked out, and how the owner's teaspoons become a decilitre.
+  - **No entry in the CHANGELOG.** The site shows nothing new, and WS 1's entry for the catalogue's figures stands.
+  - **Foods whose figures may surprise:**
+    - `butter`: both butters of Matvaretabellen have 10 µg of vitamin D in 100 g, which is added in Norway. ADR 0017 takes the first table that has the food;
+    - `kalamata-olive`: no table names one. The entry has Matvaretabellen's black olives in oil, at 1,432 kJ and 36 g of fat, which is high for an olive in brine;
+    - `wheat-flour` and `bread-flour` share one food, 05.010, with 12.1 g of protein;
+    - `vegetable-stock-cube` has the figures of a stock paste or powder for large kitchens. Matvaretabellen's stock powder has no figure for folate.
+- **Notes for the next workstage:**
+  - **The tables' files are gone with the session,** as before. WS 3 needs none of them: it reads the catalogue.
+  - **Figures have up to two decimals.** Matvaretabellen's have at most one. Livsmedelsdatabasen's have two (`vitamin_d = 0.48`), and FoodData Central's too (`iron = 1.33`). The function that writes a figure has to round, not only format.
+  - **A figure can be large:** `dried-thyme` has 123.6 mg of iron and `instant-yeast` 2,340 µg of folate. The page's table needs room for four digits, and salt has `salt = 98.3`.
+  - **Rows without figures** are `whole-allspice` and `italian-salad-seasoning`. 13 entries have figures and no weight at all, and one food serves two entries.
+  - **The three tables all have a figure on the page now,** so each needs its credit. FoodData Central has one entry, `pepperoni`: a test of "no credit for a table that no figure comes from" needs a planted catalogue.
+  - **When the owner's weights come,** each is `from = "scale"`. A decilitre is 20 level teaspoons. If the owner names another food for an entry, take every figure of it, and its weights, from the table again.
+  - **The example on the contract page** shows `whole-allspice` as the entry with no figures. If it gets figures, the test fails until the example names another.
+- **Follow-ups:** none. The six measures to weigh are the owner's, in the pull request.
