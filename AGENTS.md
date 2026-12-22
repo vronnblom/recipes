@@ -70,7 +70,7 @@ Each invariant is a principle in [docs/reference/principles.md](docs/reference/p
 - **The output folder:** `OUT` in `tools/build_site.py`, `.gitignore` and the Pages workflow ([ADR 0006](docs/adr/0006-build-the-site-with-a-standard-library-python.md)).
 - **New unit:** add it to `catalogue/units.toml` and to the [Units](docs/reference/recipe-format.md#units) table.
 - **New food table:** read its licence on its own site first. Then `catalogue/food-tables.toml`, the [Food tables](docs/reference/recipe-format.md#food-tables) table, the [guide](docs/guides/add-a-recipe.md#look-up-an-ingredients-figures) and the [LICENSE](LICENSE) ([ADR 0017](docs/adr/0017-nutrient-figures-come-from-open-food-tables-a.md)).
-- **The list of figures, or how far they may stray:** `FIGURES` and the margins in `tools/recipe_check.py` and its tests, the [Figures](docs/reference/recipe-format.md#figures) table, every ingredient that has figures, and the guide.
+- **The list of figures, or how far they may stray:** `FIGURES` and the margins in `tools/recipe_check.py` and its tests, the [Figures](docs/reference/recipe-format.md#figures) table, every ingredient that has figures, the guide, and the foods that the [recipe checker](docs/components/recipe-checker.md#pitfalls)'s page and troubleshooting say fail.
 - **A food table's new edition:** its `edition` and `credit`, the figures taken from it, and its line in the LICENSE.
 - **New site language:** add it to `site.toml`, then to every text the recipe check and the build name.
 - **New decision:** add an ADR with `python3 tools/scaffold.py adr "Title"`, and supersede the old ADR if there is one.

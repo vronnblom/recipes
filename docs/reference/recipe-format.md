@@ -12,9 +12,7 @@ The other words are in the [glossary](../glossary.md).
 - **Fact:** a value with no language, such as a quantity. It is written once.
 - **Dimension:** what a unit measures: `volume`, `mass` or `count`.
 - **Original language:** the site language a recipe was first written in. The other languages are translations of it.
-- **Table:** on this page, a TOML table: a set of keys under one header, or between braces. A food composition table is always called a food table.
-- **Food table:** a published list of foods with the energy and the nutrients of each. An ingredient's figures come from one ([ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md)).
-- **Figure:** the energy, or the amount of one nutrient, in 100 g of a food.
+- **Table:** on this page, a TOML table: a set of keys under one header, or between braces. A food composition table is called a food table here, and never a table alone.
 
 ## Files
 
@@ -85,7 +83,7 @@ The units a recipe may use. The docs checker fails on a unit in `catalogue/units
 
 ### Food tables
 
-`food-tables.toml` holds one entry for each food table an ingredient may take its figures from, in the order they are tried: an ingredient takes its figures from the first one that has its food (ADR 0017). A food table's fields are facts: each is written once, as the food table writes it.
+`food-tables.toml` holds one entry for each food table an ingredient may take its figures from, in the order they are tried: an ingredient takes its figures from the first one that has its food ([ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md)). A food table's fields are facts: each is written once, as the food table writes it.
 
 | Key | Needed | Holds |
 |---|---|---|
@@ -119,7 +117,7 @@ An ingredient MAY have figures: the energy and the nutrients of 100 g of its foo
   - `energy_kj` MUST fit what the grams give, at 37 kJ for a gram of `fat`, 17 kJ for a gram of `carbohydrate` or of `protein`, and 8 kJ for a gram of `fibre`. The two MUST NOT differ by more than a quarter of the larger, or by more than 100 kJ where that is more.
   - `saturated_fat` MUST NOT be more than 0.5 g above `fat`, and `sugars` MUST NOT be more than 2 g above `carbohydrate`.
 
-The figures. The list is closed: the site shows these, and nothing else of a food table is committed (ADR 0017).
+The figures. The list is closed: no other figure of a food table is committed (ADR 0017).
 
 | Figure | Unit | What it is |
 |---|---|---|
@@ -143,7 +141,7 @@ The figures. The list is closed: the site shows these, and nothing else of a foo
 
 A figure is written as its food table rounds it. Where a food table lacks a figure, an entry MAY work it out from other figures of the same food, such as `salt` from sodium, or `carbohydrate` from a carbohydrate that counts the fibre (ADR 0017). [Add a recipe](../guides/add-a-recipe.md#look-up-an-ingredients-figures) says which figure of each food table is which.
 
-The margins of RF-31 are wide, because each food table works its energy out in its own way, and rounds. They were set so that the three food tables' own foods pass. They catch a decimal mark in the wrong place, not a wrong last digit. The [recipe checker](../components/recipe-checker.md#pitfalls)'s page names the foods they refuse.
+The margins of RF-31 are wide, because each food table works its energy out in its own way, and rounds. They were set from the three food tables' own foods, so that nearly all of those pass. They catch a decimal mark in the wrong place, not a wrong last digit. The [recipe checker](../components/recipe-checker.md#pitfalls)'s page names the foods they refuse.
 
 ### Weights
 
@@ -249,9 +247,9 @@ The format carries no version number. Every file that uses it is in this reposit
   - a new optional key;
   - a new ingredient, store section or tag;
   - figures or a weight for an ingredient that had none, or a figure renewed from a later edition of its food table;
-  - a new food table, with its row in the table above;
+  - a new food table, with its row under [Food tables](#food-tables);
   - removing an ingredient that no recipe names. Its id is not used again (RF-2);
-  - a new unit, with its row in the table above.
+  - a new unit, with its row under [Units](#units).
 - **A new site language** is one code in `languages` and one more entry in every text. The checker lists every text that lacks it. The site's own texts need the entry too, and the [build script](../components/build-script.md#the-sites-own-texts) lists those.
 
 ## Examples

@@ -39,7 +39,7 @@ A page shows a quantity with at most two decimals, so one under 0.005 would be s
 
 ### It says an ingredient is not in the catalogue
 
-A recipe names an ingredient by its id, and the id has to be in `catalogue/ingredients.toml` (RF-14). Look for the ingredient there under another id first: yellow onion is `onion`. If it is not there, add it, with its name in every site language and its store section.
+A recipe names an ingredient by its id, and the id has to be in `catalogue/ingredients.toml` (RF-14). Look for the ingredient there under another id first: yellow onion is `onion`. If it is not there, add it, with its name in every site language, its store section and, where a food table has the food, its [figures](../guides/add-a-recipe.md#look-up-an-ingredients-figures).
 
 ### It says a text has no entry for a language
 
@@ -81,7 +81,9 @@ Such an ingredient stays without figures: remove `food` and `per_100g`. Never ch
 
 A weight says where it came from: `from = "table"` for the ingredient's food table, `from = "scale"` for the owner's scale (RF-32). Only `dl` and `pcs` have a weight. A spoon follows from the decilitre.
 
-`eaten` is for a piece whose weight includes what is not eaten, such as an egg weighed in its shell (RF-33). A food table whose `pieces` is `eaten` already weighs the piece without it, so an entry with that table's weight has no `eaten`: the shell would come off twice.
+`eaten` is for a piece whose weight includes what is not eaten, such as an egg weighed in its shell (RF-33). A food table whose `pieces` is `eaten` already weighs the piece without it, so an entry with that table's weight has no `eaten`: the shell would come off twice. A food table whose `pieces` is `whole` weighs the piece with it, and an entry with that weight needs `eaten`.
+
+`eaten` goes with `pcs` only, never with `dl`. It is the food table's figure for the food, and `from = "table"` names that table too, so both need the ingredient's `food`.
 
 ### It says a photo is over the limit
 

@@ -39,7 +39,7 @@ PHOTO_TYPES = (".jpg", ".jpeg", ".png", ".webp")
 RECIPE_KEYS = {"original_language", "servings", "active_minutes", "total_minutes", "tags", "photos",
                "source", "title", "description", "groups", "ingredients", "steps", "notes"}
 # The figures an ingredient has for 100 g of its food, each with its unit. The list is closed
-# (RF-30): the site shows these and no others, and nothing else of a food table is committed (ADR 0017).
+# (RF-30): no other figure of a food table is committed (ADR 0017).
 FIGURES = {
     "energy_kj": "kJ", "energy_kcal": "kcal",
     "fat": "g", "saturated_fat": "g", "carbohydrate": "g", "sugars": "g", "fibre": "g", "protein": "g", "salt": "g",
@@ -50,7 +50,7 @@ FIGURES = {
 ENERGY = {"fat": 37, "carbohydrate": 17, "protein": 17, "fibre": 8}
 KJ_PER_KCAL = 4.184
 # How far figures may stray and still be one food's (RF-31). Each table works its energy out in its
-# own way, and rounds: the tolerances were set so that the three tables' own foods pass. They catch
+# own way, and rounds: the tolerances were set so that nearly all of the three tables' own foods pass. They catch
 # a decimal mark in the wrong place, not a wrong last digit.
 ENERGIES_AGREE = (0.05, 10)  # kJ against kcal: a twentieth of the kJ, or 10 kJ where that is more
 ENERGY_FITS = (0.25, 100)  # kJ against what the grams give: a quarter of the larger, or 100 kJ where that is more

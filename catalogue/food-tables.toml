@@ -7,8 +7,10 @@
 #
 # The figures are the tables' own, not the repository owner's. Each table's
 # licence was read on the table's own site on the day in licence_read, and
-# credit holds the words it asks to be named by. Nothing else of a table is
-# in the repository: no file of it, and no figure the site does not show.
+# credit holds the words it asks to be named by. Of a table the repository
+# holds only those words and what ingredients.toml takes from it: the
+# figures the recipe format names, a weight, and the part of a piece that is
+# eaten. No file of a table is committed, and no other figure.
 #
 # A table joins by a pull request that records its licence as read on its
 # site. No table joins on a memory of its licence.

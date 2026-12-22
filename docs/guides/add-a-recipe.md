@@ -47,9 +47,9 @@ The skill:
 
 Where your original says "a tin" and gives no size, the skill asks you what the tin holds. Read it off the package, or say what you buy. The skill never guesses a size and never takes a usual one.
 
-Where no food table weighs a measure the recipe uses, such as a stock cube or a teaspoon of a dried herb, the skill asks you to weigh it. It never guesses a weight. You may answer later: the ingredient goes in without that weight.
+Where an ingredient's food table does not weigh a measure the recipe uses, such as a stock cube or a decilitre of a dried herb, the skill asks you to weigh it. It never guesses a weight. You may answer later: the ingredient goes in without that weight.
 
-The pull request lists what the skill converted, estimated, marked or had to ask about.
+The pull request lists what the skill converted, estimated, marked or had to ask about, and the food it chose for each new ingredient.
 
 ## 4. Review the pull request
 
@@ -95,7 +95,7 @@ An ingredient of the catalogue may hold the energy and the nutrients of 100 g of
 ### Find the food
 
 1. **Take the food tables in the order of `catalogue/food-tables.toml`.** The first one that has the food gives every figure of the ingredient. Never take one figure from one table and another from the next.
-2. **Fetch the table's data into a temporary folder outside the repository,** and delete it at the end. Nothing of a table is committed but the figures, the table's id and the food's id.
+2. **Fetch the table's data into a temporary folder outside the repository,** and delete it at the end. Of a table, only what [SECURITY.md](../../SECURITY.md#what-must-never-be-committed) allows is committed.
    - **Matvaretabellen** has every food in one file. Its [page for programs](https://www.matvaretabellen.no/en/api/) names it.
    - **Livsmedelsdatabasen** has a list of its foods and the figures of one food at a time. Its [page on open data](https://www.livsmedelsverket.se/om-oss/psidata/livsmedelsdatabasen) names both.
    - **FoodData Central** has a file for each of its collections on its [download page](https://fdc.nal.usda.gov/download-datasets). Take SR Legacy, or Foundation Foods.
@@ -106,7 +106,7 @@ An ingredient of the catalogue may hold the energy and the nutrients of 100 g of
 
 ### Write the figures
 
-Write `food` with the table's id in `catalogue/food-tables.toml` and the table's own id of the food, in quotes. Then write every figure of the [list](../reference/recipe-format.md#figures) into `per_100g`, in its unit, as the table rounds it. Energy is a whole number.
+Write `food` with the table's id in `catalogue/food-tables.toml` and the table's own id of the food, in quotes. Then write every figure of the [list](../reference/recipe-format.md#figures) into `per_100g`, in its unit, as the table rounds it.
 
 Most figures stand in a table under their own name. These do not:
 
@@ -120,7 +120,7 @@ Most figures stand in a table under their own name. These do not:
 | `vitamin_d` | Its own | Its own | The one in micrograms, not the one in IU |
 | `folate` | Its own | The total | The total, not the one in DFE |
 
-A figure you work out is rounded to one decimal. List each one in the pull request.
+Energy is written as a whole number. Any other figure you work out is rounded to one decimal. List each one in the pull request.
 
 Then run the recipe check. It refuses figures that can't be true together (RF-31), which is nearly always a decimal mark in the wrong place: compare each figure with the table once more. A few foods fail with their true figures, such as one with alcohol in it. [Troubleshooting](../operations/troubleshooting.md#it-says-that-figures-disagree-or-that-the-energy-is-far-from-what-they-give) says which. Such an ingredient gets no figures. Never change a figure to make it pass.
 
@@ -131,7 +131,7 @@ An ingredient needs a weight only for a measure that a recipe of the repository 
 1. **Take the weight from the ingredient's food table, where it gives one,** and write `from = "table"`.
    - **Matvaretabellen** gives the weight of a decilitre and of a piece for most foods. Take the decilitre, never its spoon: every spoon follows from the decilitre. Its piece is of what is eaten, so the weight has no `eaten`.
    - **Livsmedelsdatabasen** gives none.
-   - **FoodData Central** gives US measures. Work the decilitre out from the largest measure of volume it gives: a US cup is 2.37 dl, a US tablespoon 14.8 ml and a US teaspoon 4.93 ml. Round to a whole gram, or to one decimal under 10 g. For a piece, read the words beside the weight. Where they say that the weight is without the shell or the skin, or the food has neither, the weight has no `eaten`. Where they do not say, the weight is not this table's to give: the owner weighs the piece. Its file does not say how much of a food is eaten.
+   - **FoodData Central** gives US measures. Work the decilitre out from the largest measure of volume it gives: a US cup is the 2.37 dl that the skill converts a recipe's cup by, a US tablespoon is 14.8 ml and a US teaspoon 4.93 ml. Round to a whole gram, or to one decimal under 10 g. For a piece, read the words beside the weight. Where they say that the weight is without the shell or the skin, or the food has neither, the weight has no `eaten`. Where they do not say, the weight is not this table's to give: the owner weighs the piece. Its file does not say how much of a food is eaten.
 2. **Otherwise the owner weighs it.** Ask for the weight of the measure, and wait, or list it in the pull request as still to weigh. The owner's weight is written with `from = "scale"`. A piece the owner weighed whole, such as an onion in its skin, gets `eaten`: the percent of the food that is eaten, where the ingredient's food table gives it. Where the table gives none, the owner weighs the piece as it is eaten.
 3. **Never write a weight from memory,** from a general table of densities or from a website that is not the ingredient's food table. An ingredient with no weight for a measure is left out of the sum of a recipe that measures it so (ADR 0018), which is better than a guess.
 4. **A weight never converts an amount.** A recipe is still written down as [ADR 0015](../adr/0015-a-tin-or-a-packet-is-written-by.md) says: a source's cup of flour stays a volume, whatever a decilitre of flour weighs.
