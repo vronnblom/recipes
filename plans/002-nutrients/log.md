@@ -255,3 +255,65 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
   - **The six measures of WS 2 are still the owner's to weigh.** A weight changes the estimates and the lists of what is not counted, and no test names either for a recipe of the repository.
   - **A recipe may have no estimate.** `test_the_repository_builds` takes the recipes that have one from the built pages. Do not ask every recipe for one.
 - **Follow-ups:** none. Whether a printed recipe keeps its estimate is the owner's to answer in the pull request.
+
+## WS 5: The whole recipe, scaled with the servings (2026-12-22)
+
+- **PR:** [#32](https://github.com/vronnblom/recipes/pull/32)
+- **Landed:**
+  - **A second column in the estimate,** for the whole recipe, beside the one for one serving, in both tables. `Site.estimate` writes it for the recipe's own servings, and a page without scripts keeps it.
+  - **What the script scales from.** Each number of the whole recipe stands in an element of its own, with the sum in `data-figure`, and `data-whole-number` on the energy's two. The figures for one serving carry nothing. All of it is inside the estimate's section.
+  - **The script.** `figure()` and `scaledFigure()` in `site/static/shopping-list.js` write a figure for other servings, and `drawServings()` in `shopping-list-page.js` writes each one again when the servings change. Nothing is stored for it, and `VERSION` stays.
+  - **Three site texts** in four languages: the new `estimate_whole_recipe`, `estimate_notice`, whose first sentence no longer says "for one serving", and `servings_notice`, which no longer says "only". The pull request lists the three for the owner to read.
+  - **D-7 holds, and D-10 is the review's to read.** The tests were written first: three Node tests and three tests in `tests/test_build_site.py`, with four more changed. Three of 63 Node tests and nine of 145 others failed before the code. The checks now run 145 tests and 63 Node tests, all green.
+    - The whole recipe of the pancakes with three eggs is worked out by hand in a comment, and found on the page in both languages, with each sum in `data-figure`.
+    - `tests/figures.json` has 33 cases, and the tests of the build and of the script both read it.
+    - The script is run on every figure of the repository's 28 recipe pages, at each recipe's own servings: it writes what the build wrote.
+  - **What the whole recipe holds,** read on the seven built pages in English, for each recipe's own servings:
+    - `artsoppa`, for 6: 13367 kJ / 3181 kcal;
+    - `chili-con-carne`, for 4: 6157 kJ / 1476 kcal;
+    - `focaccia`, for 6: 7083 kJ / 1692 kcal;
+    - `lohikeitto`, for 4: 9848 kJ / 2367 kcal;
+    - `pannkakor`, for 4: 4932 kJ / 1176 kcal;
+    - `purjolokssoppa`, for 4: 2861 kJ / 680 kcal;
+    - `tacopaj`, for 4: 13484 kJ / 3244 kcal.
+
+    The figures for one serving are those of WS 4's entry.
+  - **Checked by hand** (D-7), in Chromium, by script, with screenshots that the session read:
+    - `lohikeitto` in English, 1280 pixels wide. Two steps up, from 4 servings to 6: the whole recipe goes from 9848 kJ / 2367 kcal to 14772 kJ / 3550 kcal, the amounts change, and every figure for one serving stays. A reload keeps the servings, the amounts and both columns. Two steps down, and every figure is what the build wrote. At one serving the two columns say the same;
+    - picked for the shopping list at 6 servings and opened again: the page opens at 6, with the whole recipe for 6;
+    - all 28 recipe pages at 320, 360, 412, 480 and 1280 pixels wide, with the closed table open: one step up and one down leaves every figure as the build wrote it, and at 99 servings nothing is wider than its box;
+    - without scripts the page shows the recipe's own figures in both columns;
+    - a dark colour scheme in Swedish, and the wide table in English, Finnish and Russian;
+    - the print preview: the estimate is left out, as before, so a recipe at other servings prints as it did.
+  - **Docs:** the component page `docs/components/nutrients.md`, with a new section for the whole recipe at other servings, and the pages the PR lists.
+- **Deviations:**
+  - **What the script scales from is not always the nearest float.** The notes of WS 4 say to write the sum as a float. A sum that ends exactly on a tie can have its nearest float on the other side of it: 1.45 g is written `1.5`, and the float `1.45` holds less and is written `1.4`. `scales_from()` then takes the next float, so that the script writes what the build wrote. The test with 1450 g of milk has the case: its salt is 1.45 g.
+  - **Both `figure()` functions round the number a float holds,** as both `number()` functions do. The script's uses `toFixed()`, which rounds that number and takes a tie up. So a figure at other servings can be a last digit off what a build of the recipe at those servings would write, where the scaled sum ends on a tie. The component page's Pitfalls say so.
+  - **On a phone the table is not laid out as a table.** The plan's own check found it, as WS 4's notes foresaw: at 320 pixels the Russian table was 20 pixels wider than the window, and in every language the two numbers stood with nothing between them. The Russian table needs a window of some 410 pixels. Under 30rem each row is a grid: the figure's name on a line of its own, and its two numbers under it, each under its column's heading.
+  - **The table's parts name their roles,** with `role` on the table, its rows and its cells. Some browsers forget what a table is when its rows are laid out as something else, and the oldest phones are the narrowest.
+  - **The energy's stroke stays with its first number,** by a space that no line breaks at. Where the two numbers part, the first line ends in the stroke. The page of the ingredients' figures writes its energy by the same function, and gets the same.
+  - **The table may be 32rem wide,** where it was 26rem: three columns in 26rem wrapped "of which saturates" in English.
+  - **The heading of the new column names no number of servings.** The column follows the servings on the page, and "for 6 servings" would need a word that changes its form with the number, in four languages. The servings stand among the facts and in the control.
+  - **The words are the session's:** "Whole recipe", "Hela receptet", "Koko resepti" and "На весь рецепт". The notice's first sentence is the plan's "An estimate", with the rest as the owner read it.
+  - **On paper the estimate is still left out.** The owner merged WS 4 with that, and said nothing more of it. So the plan's check that "a recipe at other servings prints as it shows" holds for the amounts, and has nothing of the estimate to look at.
+  - **The three paragraphs on the page of the ingredients' figures are unchanged.** They say nothing of the whole recipe, and nothing wrong.
+  - **Files beyond the plan's list:** `site/templates/estimate.html` and `site/static/site.css`, `tests/figures.json`, backlog item 021, and among the docs `docs/architecture.md`, `README.md`, `docs/glossary.md`, `docs/operations/troubleshooting.md` and `docs/guides/README.md`. `site/templates/recipe.html` is unchanged: the script finds the figures from the element that already has the recipe's own servings.
+  - **The notice above the method lost a word.** `servings_notice` said "Only the amounts in the ingredient list are recalculated", which this workstage made untrue: the whole recipe's figures are recalculated too. The text is outside the plan's scope, and the owner chose its words. Each language now starts without "only", and the rest is as it was.
+  - **No ADR.** ADR 0018 decides what the sum counts and what a page says, and the whole recipe is that sum.
+  - **WS 4 merged as #31,** so its row is Done. The status stays at WS 4/5 until this one merges, and is In review then.
+  - **The `docs-consistency-reviewer` read the change.** Its findings that held were fixed in the same pull request:
+    - four places said that the servings change only the amounts: `servings_notice` itself, its row on the build script's page, and two sentences on the shopping list's page;
+    - the preview guide had "at one serving the two columns say the same" in the step that returns to the recipe's own servings, and without the tie that the component page names. It is a step of its own now;
+    - `data-figure` was said to have a point whatever the language. A very small sum is written as `5e-05`, which a script reads all the same;
+    - the component page did not say that the page of the ingredients' figures gives `figure()` floats. It has the pitfall now, with backlog item 021;
+    - the CHANGELOG had two entries for one estimate. They are one;
+    - smaller ones: six summaries that named one column, the row of the shopping list in `architecture.md`, two comments in the scripts and the tests, and the Change together line, which now names `Site.estimate` and `scaledFigure`;
+    - a comment in the Node tests cited a criterion of task 001's plan, which no durable file may (P-5). It was there before this workstage.
+  - **A finding left as it is:** `nutrition_how_sum` ends with the sum divided by the recipe's servings, and does not say "for one serving". AGENTS.md has these texts say what ADR 0018 decides, and the owner has read them.
+- **Notes for the next workstage:** this is the last one. For the task review:
+  - **D-3's last part is the review's:** reading "Not counted" on the seven built pages. WS 4's entry has the seven lists.
+  - **D-9 and D-10 are shown by the review's reading,** of the skill and its guide against ADR 0017, and of the docs against what was built.
+  - **The review reads every figure again from the food tables** (the plan's "Who checks the figures"). The tables' files are fetched anew, outside the repository: WS 1's notes say where from.
+  - **Two things wait for the owner, and neither holds the review up:** the six measures to weigh (WS 2's entry), and whether a printed recipe keeps its estimate (WS 4's entry). A weight changes the estimates, and no test names one for a recipe of the repository.
+  - **No test runs `shopping-list-page.js`.** Section 9 of the preview guide has the steps this entry's check followed.
+- **Follow-ups:** backlog item 021, round a figure of the catalogue as the catalogue writes it. No figure is shown wrongly today.

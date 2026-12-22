@@ -17,8 +17,8 @@ an index or a recipe page ──► the button picks the recipe ──► local 
 
 Two scripts do the work, and every page of a language loads both:
 
-- **`shopping-list.js` is the list without the page.** It holds what a list is, how it adds up, how it is stored, put in a link and written as text, and how an amount on a recipe page is scaled. It never touches the document or the browser's storage, so Node tests all of it.
-- **`shopping-list-page.js` is the part a reader sees.** It shows the buttons, keeps the count in the header, scales the amounts on a recipe page, draws the list's page and reads and writes local storage. No test runs it.
+- **`shopping-list.js` is the list without the page.** It holds what a list is, how it adds up, how it is stored, put in a link and written as text, and how an amount on a recipe page and a figure of its estimate are scaled. It never touches the document or the browser's storage, so Node tests all of it.
+- **`shopping-list-page.js` is the part a reader sees.** It shows the buttons, keeps the count in the header, scales the amounts and the whole recipe's figures on a recipe page, draws the list's page and reads and writes local storage. No test runs it.
 
 The page's words are not in the scripts. The build writes each [site text](build-script.md#the-sites-own-texts) into the page, and the repeated parts (a picked recipe, a store section, an item) as `<template>` elements. The script copies a template and fills in a name or an amount as text, never as markup.
 
@@ -62,7 +62,7 @@ The list's page tidies the list before it draws it. It drops a recipe the site n
 
 A recipe page has a control for the servings, the stepper, beside the button that picks the recipe. It sets the servings of the whole page, whether or not the recipe is on the list:
 
-- **The amounts, the servings among the facts and the stepper always agree,** on paper too. So the facts say which servings the amounts are for.
+- **The amounts, the servings among the facts, the stepper and what the estimate says the whole recipe holds always agree.** So the facts say which servings the amounts are for. On paper the first three agree, and the estimate is left out.
 - **A picked recipe opens at the list's servings.** A change on its page changes the list, and the other way round.
 - **A recipe that is not on the list opens at its own servings.** A change to them is kept in the browser's history entry for that visit, and nowhere else. So it survives a reload, which the page can do by itself ([offline use](offline.md#how-it-works)), and the Back button. Opening the recipe again starts from its own servings.
 
@@ -73,9 +73,11 @@ A recipe page has a control for the servings, the stepper, beside the button tha
 - **For the recipe's own servings** the amount is what the build wrote.
 - **An amount scaled far down is `0.01`, never `0`.** 0.1 tsp for 24 servings is `0.01 tsp` for one.
 
-Nothing else on the page is scaled. The estimate of what one serving holds is for one serving at any servings. A step, a note of the recipe and a note on an ingredient are texts (RF-13), and keep the amounts they were written with: at twice its servings, `focaccia` lists 250 g of potato, and its first step still says to weigh out 125 g. So the page has a notice above the method, the site text `servings_notice`. It says that only the ingredients' amounts are changed, and names the recipe's own servings.
+`scaledFigure()` writes each figure of the whole recipe in the page's [estimate](nutrients.md#the-whole-recipe-at-other-servings) the same way, as a figure is written and not as an amount: a trace is `0` there.
 
-- **The notice shows while the servings differ from the recipe's own,** and at no other time. `isScaled()` decides it, and `scaled()` goes by the same answer, so the notice is there whenever an amount has changed.
+Nothing else on the page is scaled. The estimate's figures for one serving are the same at any servings. A step, a note of the recipe and a note on an ingredient are texts (RF-13), and keep the amounts they were written with: at twice its servings, `focaccia` lists 250 g of potato, and its first step still says to weigh out 125 g. So the page has a notice above the method, the site text `servings_notice`. It says that the ingredients' amounts are changed and that an amount in such a text is not, and names the recipe's own servings.
+
+- **The notice shows while the servings differ from the recipe's own,** and at no other time. `isScaled()` decides it, and `scaled()` and `scaledFigure()` go by the same answer, so the notice is there whenever an amount has changed.
 - **The build writes it hidden.** Without scripts the page keeps the recipe's own amounts, and has nothing to say.
 - **A scaled recipe is printed with it.**
 
@@ -169,13 +171,14 @@ These are constants in `shopping-list.js`. No file sets them.
 
 | Path | What |
 |---|---|
-| `site/static/shopping-list.js` | The list without the page: adding up, scaling an amount, the stored list, the link and the text |
-| `site/static/shopping-list-page.js` | The buttons, the count in the header, the servings and amounts on a recipe page, and the list's page |
+| `site/static/shopping-list.js` | The list without the page: adding up, scaling an amount and a figure, the stored list, the link and the text |
+| `site/static/shopping-list-page.js` | The buttons, the count in the header, the servings, the amounts and the whole recipe's figures on a recipe page, and the list's page |
 | `site/templates/list.html` | The list's page, with its texts and its `<template>` elements |
 | `site/templates/pick.html` | The button that picks a recipe, on an index and on a recipe page |
 | `site/templates/stepper.html` | The control that sets a recipe's servings, on its page and on the list's |
 | `tests/js/shopping-list.test.js` | The Node tests of `shopping-list.js` |
 | `tests/numbers.json` | Numbers and how a page writes them, for the tests of the script and of the build |
+| `tests/figures.json` | The same for a figure of energy or of a nutrient ([nutrients](nutrients.md#how-a-figure-is-written)) |
 | `tests/test_build_site.py` | The list's page as the build writes it, and the script run on the built data file. The cases that run the script are skipped where Node is not installed. |
 
 Run the Node tests from the repository root. They use Node's own test runner and install nothing:
@@ -204,4 +207,4 @@ node --test tests/js/*.test.js
 - **The cross relies on a tidy list.** `remove()` takes back an addition before it removes anything. An addition that adds nothing would make the first press of the cross seem to do nothing, so `tidy()` drops such an addition, and the page tidies the list before each time it draws it.
 - **A page with the old script reads a list of version 2 as empty.** That is a page that was open when the site changed. It reloads by itself when the new [service worker](offline.md#how-it-works) takes over, so the two meet only for that moment. A recipe picked on such a page in that moment starts a new list.
 - **A list of version 1 looks different once read.** A line that a recipe now leaves off was on that list, and is under it now. Its tick is kept, and shows again when the reader adds the ingredient.
-- **Only the ingredients' amounts are scaled.** A step or a note is a text, so an amount in it stays that of the recipe's own servings. Backlog item 018 is about it.
+- **A step and a note are not scaled.** Each is a text, so an amount in it stays that of the recipe's own servings. Backlog item 018 is about it.

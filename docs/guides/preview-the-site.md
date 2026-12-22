@@ -77,7 +77,7 @@ No test runs the script that shows the [shopping list](../components/shopping-li
 
 When you change the format of the stored list, check that a list of the version before it survives. Store one in the browser's developer tools, under local storage and `recipes.list`, as [the stored list](../components/shopping-list.md#the-stored-list) describes that version, and reload. The recipes and the ticks are still there.
 
-The same script scales the amounts on a recipe page:
+The same script scales the amounts on a recipe page, and the whole recipe's figures in its estimate ([section 9](#9-check-a-recipes-estimate)):
 
 1. Open a recipe that is not on the list, and change its servings. The amounts change, and the servings among the facts and beside the buttons are the same number. A notice above the method names the recipe's own servings. Go back to the recipe's own servings: every amount is as it was, and the notice is gone. Change them once more and reload: the page keeps what you set, with the notice.
 2. Do the same in Russian, which shows `dl` as `ml`.
@@ -137,13 +137,17 @@ No test can tell how the page of the [ingredients' figures](../components/nutrie
 
 ## 9. Check a recipe's estimate
 
-No test can tell how the [estimate](../components/nutrients.md#the-estimate-on-a-recipe-page) on a recipe page looks, so check it by hand when you change `site/templates/estimate.html`, a site text it shows or the stylesheet.
+No test can tell how the [estimate](../components/nutrients.md#the-estimate-on-a-recipe-page) on a recipe page looks, and none runs the script that writes the whole recipe's figures again. So check it by hand when you change `site/templates/estimate.html`, a site text it shows, the stylesheet or `site/static/shopping-list-page.js`.
 
-1. Open a recipe. Under it, above the source, a table shows the energy and the figures of a food label for one serving, with the notice under it.
+1. Open a recipe. Under it, above the source, a table shows the energy and the figures of a food label in two columns, for one serving and for the whole recipe, with the notice under it.
 2. Read the notice against the recipe. It names each ingredient that has no amount, no figures or no weight for its measure. A recipe with an optional ingredient or a choice, such as `focaccia`, has the sentence that those are not counted.
 3. Choose **Vitamins and minerals**. Eight more figures open under the table.
-4. Choose **+** beside the servings. The amounts change, and the figures do not: they are for one serving.
-5. Choose the link at the end of the notice. It leads to the page of the ingredients' figures, in the same language.
-6. Make the window 320 pixels wide, or choose a small phone in the browser's developer tools. The table is no wider than the window, in every site language. In Russian the energy's two numbers stand on two lines.
-7. Open the print preview. The estimate and its notice are left out, and the recipe has as many sheets as it had.
-8. Switch scripts off and reload. The figures and the notice are there all the same.
+4. Choose **+** beside the servings. The amounts change, and so do the figures of the whole recipe, in both tables. The figures for one serving stay.
+5. Reload the page. The servings, the amounts and both columns are as they were before the reload.
+6. Choose **−** until the servings are the recipe's own again. Every figure is what it was when the page opened.
+7. Choose **−** down to one serving. The two columns say the same. A figure that ends exactly on a tie may differ by its last digit.
+8. Choose the link at the end of the notice. It leads to the page of the ingredients' figures, in the same language.
+9. Make the window 320 pixels wide, or choose a small phone in the browser's developer tools. Each figure's name stands on a line of its own, with its two numbers under it, each under the heading of its column. Nothing is wider than the window, in every site language, at 99 servings too.
+10. Make the window wider than 480 pixels. The table has three columns again, and is no wider than its box in any site language.
+11. Open the print preview. The estimate and its notice are left out, and the recipe has as many sheets as it had.
+12. Switch scripts off and reload. The figures and the notice are there all the same, for the recipe's own servings.

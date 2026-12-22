@@ -10,6 +10,8 @@ const assert = require("node:assert/strict");
 const list = require("../../site/static/shopping-list.js");
 // Numbers and how a page writes them. The build script's tests read the same table.
 const numbers = require("../numbers.json");
+// Figures of energy and of nutrients and how a page writes them. The build script's tests read this table too.
+const figures = require("../figures.json");
 
 // A data file as tools/build_site.py writes it, cut down. English shows dl
 // as ml here, as Russian does on the site.
@@ -123,7 +125,7 @@ test("servings scale the amounts", () => {
   assert.equal(item(result, "milk").amount, "9 dl");
   assert.equal(item(result, "flour").amount, "3.75 dl");
   assert.equal(item(result, "butter").amount, "3 tbsp");
-  // One recipe scaled and the other not, as D-5 asks.
+  // One recipe scaled and the other not.
   const two = list.addUp(data(), picked(["pancakes", 8], ["soup", 2]));
   assert.equal(item(two, "milk").amount, "14 dl");
 });
@@ -658,4 +660,54 @@ test("the list as text holds what is on the list, and nothing that is left off",
     "- Wheat flour 5 dl",
     "",
   ].join("\n"));
+});
+
+// The estimate on a recipe page ----------------------------------------------------
+test("a figure is written as the build writes it", () => {
+  // tests/test_build_site.py holds figure() in tools/build_site.py to the same table: a recipe page shows
+  // the figures of both, the build's for one serving and the script's for the whole recipe.
+  assert.ok(figures.some(({ whole }) => whole), "the table holds an energy");
+  assert.ok(figures.some(({ value, whole }) => value === 0.25 && !whole), "the table holds an exact tie");
+  assert.ok(figures.some(({ value }) => value === 12.5), "the table holds an exact tie from 10 up");
+  assert.ok(figures.some(({ value, text }) => value === 9.96 && text === "10"), "the table holds a figure that is rounded up to 10");
+  assert.ok(figures.some(({ value, text }) => value === 1.45 && text === "1.4"), "the table holds a float just under a tie");
+  assert.ok(figures.some(({ value, text }) => value > 0 && text === "0"), "the table holds a trace");
+  assert.deepEqual([...new Set(figures.map(({ mark }) => mark))].sort(), [",", "."]);
+  for (const { value, mark, whole, text } of figures) {
+    assert.equal(list.figure(value, mark, Boolean(whole)), text, JSON.stringify({ value, whole }));
+  }
+});
+
+test("a scaled figure is written as the build writes an unscaled one", () => {
+  // Energy is a whole number. Any other figure is one from 10 up, and has one decimal below 10.
+  assert.equal(list.scaledFigure(2662.704, 4, 8, ",", true), "5325");
+  assert.equal(list.scaledFigure(2662.704, 4, 1, ".", true), "666");
+  assert.equal(list.scaledFigure(39.42624, 4, 6, ",", false), "59");
+  assert.equal(list.scaledFigure(39.42624, 4, 1, ",", false), "9,9");
+  assert.equal(list.scaledFigure(39.42624, 4, 1, ".", false), "9.9");
+  assert.equal(list.scaledFigure(1.28328, 4, 6, ",", false), "1,9");
+  assert.equal(list.scaledFigure(4.158, 4, 99, ".", false), "103");
+  // A figure may cross 10 either way, and it loses or gains its decimal there.
+  assert.equal(list.scaledFigure(8, 4, 5, ".", false), "10");
+  assert.equal(list.scaledFigure(12, 4, 3, ",", false), "9");
+  assert.equal(list.scaledFigure(13, 4, 3, ",", false), "9,8");
+  // An exact tie goes up: 37.5, 12.5 and 0.25. The product comes first, because 3 / 6 times 25 would do
+  // as well, and 49 / 6 has no exact form: 0.75 for 49 is 6.125.
+  assert.equal(list.scaledFigure(25, 4, 6, ".", false), "38");
+  assert.equal(list.scaledFigure(25, 6, 3, ",", true), "13");
+  assert.equal(list.scaledFigure(0.5, 6, 3, ".", false), "0.3");
+  assert.equal(list.scaledFigure(0.75, 6, 49, ".", false), "6.1");
+  // A trace is 0: a figure is not an amount a cook measures out, which is never written as 0.
+  assert.equal(list.scaledFigure(0.1, 24, 1, ".", false), "0");
+  assert.equal(list.scaled(0.1, 24, 1, "."), "0.01");
+});
+
+test("scaled to the recipe's own servings, a figure is what the build wrote", () => {
+  // The page keeps the build's figures until a reader sets other servings, and gets them back at the recipe's own.
+  for (const { value, mark, whole, text } of figures) {
+    for (let servings = 1; servings <= list.MAX_SERVINGS; servings += 1) {
+      assert.equal(list.scaledFigure(value, servings, servings, mark, Boolean(whole)), text, value + " for " + servings);
+    }
+  }
+  assert.notEqual(list.scaledFigure(2662.704, 4, 5, ".", true), list.scaledFigure(2662.704, 4, 4, ".", true));
 });

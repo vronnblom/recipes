@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import tomllib
 import unittest
+from fractions import Fraction
 from html.parser import HTMLParser
 from pathlib import Path
 from unittest import mock
@@ -54,6 +55,12 @@ SCALE = """
 const list = require(process.argv[1]);
 const rows = JSON.parse(require("fs").readFileSync(0, "utf8"));
 console.log(JSON.stringify(rows.map(([quantity, own, mark]) => list.scaled(quantity, own, own, mark))));
+"""
+# The same for the figures of the whole recipe in each page's estimate.
+SCALE_FIGURES = """
+const list = require(process.argv[1]);
+const rows = JSON.parse(require("fs").readFileSync(0, "utf8"));
+console.log(JSON.stringify(rows.map(([value, own, mark, whole]) => list.scaledFigure(value, own, own, mark, whole))));
 """
 # Adds up a built data file with the site's own script, as a reader's browser does.
 ADD_UP = """
@@ -104,10 +111,26 @@ def estimate(page: str) -> str | None:
     return found[0] if found else None
 
 
+def estimate_rows(page: str) -> list[tuple[str, str, str]]:
+    """Each row of a recipe page's estimate as it stands: the figure's name, its cell for one serving, and its cell for the whole recipe."""
+    return re.findall(r'<tr[^>]*><th scope="row"[^>]*>([^<]*)</th>\s*<td[^>]*>(.*?)</td>\s*<td[^>]*>(.*?)</td></tr>', estimate(page) or "")
+
+
 def estimated(page: str) -> dict[str, str]:
     """Each figure of a recipe page's estimate by its name, as the page writes it for one serving."""
-    rows = re.findall(r'<tr[^>]*><th scope="row">([^<]*)</th>\s*<td>([^<]*)</td></tr>', estimate(page) or "")
-    return {html.unescape(name): html.unescape(value).replace("\u00a0", " ") for name, value in rows}
+    return {html.unescape(name): html.unescape(value).replace("\u00a0", " ") for name, value, _ in estimate_rows(page)}
+
+
+def estimated_whole(page: str) -> dict[str, str]:
+    """The same for the whole recipe, at the recipe's own servings: what a reader sees before a script runs."""
+    return {html.unescape(name): Page(value).text for name, _, value in estimate_rows(page)}
+
+
+def figures_scaled_from(page: str) -> list[tuple[float, bool, str]]:
+    """Each number of a recipe page's estimate that the script scales: what it scales from, whether it
+    is written as a whole number, and what the build wrote."""
+    return [(float(value), bool(whole), text) for value, whole, text
+            in re.findall(r'<span data-figure="([^"]*)"( data-whole-number)?>([^<]*)</span>', estimate(page) or "")]
 
 
 def said_under(page: str) -> str:
@@ -905,7 +928,7 @@ class BuildSiteTest(unittest.TestCase):
 
     def test_a_figure_is_written_as_the_language_writes_it(self):
         # Energy as a whole number. Any other figure as a whole number from 10 up, and with one decimal below 10.
-        # The cases are a table of their own, as those of a quantity are, so that a script can be held to them too.
+        # The cases are a table of their own, as those of a quantity are, and tests/js/ holds the script's figure() to the same table.
         cases = json.loads(FIGURES.read_text(encoding="utf-8"))
         for row in cases:
             self.assertEqual(build_site.figure(row["value"], row["mark"], row.get("whole", False)), row["text"], row)
@@ -983,11 +1006,11 @@ class BuildSiteTest(unittest.TestCase):
             html = site.page(f"{language}/pannkakor/index.html")
             section = estimate(html)
             self.assertIn(f'<h2 id="estimate-heading">{heading}</h2>', section, language)
-            # The figures of a food label are a table, with what its column is for.
+            # The figures of a food label are a table, with what each column is for.
             tables = re.findall(r"<table\b.*?</table>", section, re.S)
             self.assertEqual([len(re.findall(r"<tr\b", table)) for table in tables], [1 + 8, 1 + 8], language)
             for table in tables:
-                self.assertIn(f'<th scope="col">{column}</th>', table, language)
+                self.assertIn(f'<td role="cell"></td><th scope="col" role="columnheader">{column}</th>', table, language)
             # The vitamins and the minerals stand under them, closed until a reader opens them.
             closed, = re.findall(r"<details\b([^>]*)>(.*?)</details>", section, re.S)
             self.assertNotIn("open", closed[0].split(), language)
@@ -995,10 +1018,15 @@ class BuildSiteTest(unittest.TestCase):
             self.assertNotIn(tables[0], closed[1], language)
             self.assertIn(tables[1], closed[1], language)
             # A number keeps its unit beside it, and a part stands under its whole.
-            self.assertIn("<td>121\u00a0µg\u00a0RAE</td>", section, language)
-            self.assertEqual(len(re.findall(r'<tr class="figure-part">', section)), 2, language)
-            # The build writes every figure: nothing here is a script's to write.
+            self.assertIn('<td role="cell">121\u00a0µg\u00a0RAE</td>', section, language)
+            self.assertEqual(len(re.findall(r'<tr class="figure-part" role="row">', section)), 2, language)
+            # The energy's two numbers may part where they do not fit on a line, and the stroke stays with the first.
+            self.assertIn('<td role="cell">666\u00a0kJ\u00a0/ 159\u00a0kcal</td>', section, language)
+            # No amount of the recipe stands here, and a figure for one serving is nothing a script writes:
+            # it is the same whatever servings a reader sets.
             self.assertEqual(Page(section).all("data-quantity"), [], language)
+            for _, serving, _ in estimate_rows(html):
+                self.assertNotIn("<", serving, language)
             # The estimate stands after the recipe itself, and before its source.
             self.assertLess(html.index('class="method"'), html.index('class="estimate"'), language)
             self.assertLess(html.index('class="estimate"'), html.index('class="source"'), language)
@@ -1006,6 +1034,118 @@ class BuildSiteTest(unittest.TestCase):
         self.assertIn("eggs 3 pcs", Page(english).text)
         self.assertNotIn("618", english)
         self.assertNotIn("166", english)
+
+    def test_a_recipe_page_shows_the_estimate_for_the_whole_recipe(self):
+        # The same pancakes for four. The whole recipe holds the sum itself, before it is divided:
+        #   energy        2662.704   2663 kJ        637.1568   637 kcal
+        #   fat           39.42624   39 g           saturated fat  19.2036   19 g
+        #   carbohydrate  28.30896   28 g           sugars         the same  28 g
+        #   fibre         0          0 g            protein        42.6336   43 g
+        #   salt          1.28328    1.3 g          vitamin A      482.64    483 µg RAE
+        #   vitamin D     4.158      4.2 µg         vitamin B12    4.63416   4.6 µg
+        #   vitamin C     0          0 mg           folate         143.9976  144 µg
+        #   calcium       802.176    802 mg         iron           3.3264    3.3 mg
+        #   potassium     1203.108   1203 mg
+        site = self.site
+        figured(site)
+        site.append(RECIPE, '\n[[ingredients]]\nid = "egg"\nquantity = 3\nunit = "pcs"\n')
+        self.built()
+        english = site.page("en/pannkakor/index.html")
+        self.assertEqual(estimated_whole(english), {
+            "Energy": "2663 kJ / 637 kcal", "Fat": "39 g", "of which saturates": "19 g", "Carbohydrate": "28 g",
+            "of which sugars": "28 g", "Fibre": "0 g", "Protein": "43 g", "Salt": "1.3 g",
+            "Vitamin A": "483 µg RAE", "Vitamin D": "4.2 µg", "Vitamin B12": "4.6 µg", "Vitamin C": "0 mg", "Folate": "144 µg",
+            "Calcium": "802 mg", "Iron": "3.3 mg", "Potassium": "1203 mg"})
+        swedish = site.page("sv/pannkakor/index.html")
+        self.assertEqual({name: estimated_whole(swedish)[name] for name in ("Energi", "Salt", "Vitamin D", "Vitamin B12", "Järn")},
+                         {"Energi": "2663 kJ / 637 kcal", "Salt": "1,3 g", "Vitamin D": "4,2 µg", "Vitamin B12": "4,6 µg", "Järn": "3,3 mg"})
+        # What the script scales from is the sum, not rounded, in the order of the rows. Only the energy's
+        # two numbers are written whole whatever their size.
+        sums = [2662.704, 637.1568, 39.42624, 19.2036, 28.30896, 28.30896, 0, 42.6336, 1.28328,
+                482.64, 4.158, 4.63416, 0, 143.9976, 802.176, 3.3264, 1203.108]
+        for language, serving, whole in (("sv", "Per portion", "Hela receptet"), ("en", "Per serving", "Whole recipe")):
+            html = site.page(f"{language}/pannkakor/index.html")
+            found = figures_scaled_from(html)
+            self.assertEqual([value for value, _, _ in found], sums, language)
+            self.assertEqual([number for _, number, _ in found], [True, True] + [False] * 15, language)
+            # Each table says what its two columns are for.
+            section = estimate(html)
+            tables = re.findall(r"<table\b.*?</table>", section, re.S)
+            self.assertEqual(len(tables), 2, language)
+            for table in tables:
+                self.assertIn(f'<tr role="row"><td role="cell"></td><th scope="col" role="columnheader">{serving}</th> '
+                              f'<th scope="col" role="columnheader">{whole}</th></tr>', table, language)
+            # The script writes the number alone: the unit and the no-break space stand beside it.
+            self.assertIn('<td role="cell"><span data-figure="482.64">483</span>\u00a0µg\u00a0RAE</td>', section, language)
+            self.assertIn('<td role="cell"><span data-figure="2662.704" data-whole-number>2663</span>\u00a0kJ\u00a0/ '
+                          '<span data-figure="637.1568" data-whole-number>637</span>\u00a0kcal</td>', section, language)
+            # On a phone the stylesheet lays a row out as a grid, so each part of both tables names its role.
+            parts = Page(section)
+            roles = {"table": "table", "thead": "rowgroup", "tbody": "rowgroup", "tr": "row", "td": "cell"}
+            for tag, attrs in parts.tags:
+                if tag in roles or tag == "th":
+                    wanted = roles.get(tag) or {"col": "columnheader", "row": "rowheader"}[attrs["scope"]]
+                    self.assertEqual(attrs.get("role"), wanted, f"{language}: <{tag}>")
+            self.assertEqual(len([tag for tag, _ in parts.tags if tag == "tr"]), 2 * (1 + 8), language)
+            # The script finds the figures from the element that has the recipe's own servings and the mark,
+            # and nothing outside the estimate is a figure for it.
+            page = Page(html)
+            self.assertEqual(len(page.all("data-own-servings")), 1, language)
+            self.assertEqual(len(page.all("data-figure")), 17, language)
+            self.assertEqual(len(Page(section).all("data-figure")), 17, language)
+            self.assertLess(html.index("data-own-servings"), html.index("data-figure"), language)
+            self.assertLess(html.rindex("data-figure"), html.index("</article>"), language)
+        # Without scripts the page keeps these: they are for the recipe's own servings, and other servings
+        # of the recipe hold other figures for one serving and the same for the whole recipe.
+        site.replace(RECIPE, "servings = 4", "servings = 2")
+        self.built()
+        html = site.page("en/pannkakor/index.html")
+        self.assertEqual(estimated(html)["Energy"], "1331 kJ / 319 kcal")
+        self.assertEqual(estimated_whole(html)["Energy"], "2663 kJ / 637 kcal")
+        self.assertEqual([value for value, _, _ in figures_scaled_from(html)], sums)
+        # No other page has a figure for the script.
+        for rel in ("en/index.html", f"en/{NUTRITION}", "en/shopping-list.html"):
+            self.assertEqual(Page(site.page(rel)).all("data-figure"), [], rel)
+
+    def test_the_script_writes_for_the_recipes_own_servings_what_the_build_wrote(self):
+        # The build adds up in fractions, and a script scales from a float. A sum that ends exactly on a
+        # tie may have a float just under it: 1.45 is one, and is written 1.4 where the sum is 1.5.
+        self.assertEqual(build_site.figure(Fraction(29, 20), "."), "1.5")
+        self.assertEqual(build_site.figure(1.45, "."), "1.4")
+        self.assertEqual(build_site.figure(build_site.scales_from(Fraction(29, 20), False), "."), "1.5")
+        # A float that is written as the sum is stays as it is, and so does a sum that a float holds.
+        for value in (Fraction("2662.704"), Fraction(1, 3), Fraction(25, 2), Fraction(0), Fraction("9.94"), Fraction("0.05")):
+            for whole in (False, True):
+                self.assertEqual(build_site.scales_from(value, whole), float(value), value)
+        # The other way: a sum just under a tie that a float holds, which the nearest float would take up to.
+        under = Fraction(25, 2) - Fraction(1, 10 ** 20)
+        self.assertEqual(float(under), 12.5)
+        self.assertEqual(build_site.figure(under, "."), "12")
+        self.assertEqual(build_site.figure(build_site.scales_from(under, False), "."), "12")
+        self.assertLess(12.5 - build_site.scales_from(under, False), 1e-14)
+        # 9.95 is 10, and its float is 9.9: the float taken is 10 too.
+        for value, whole in ((Fraction(29, 20), False), (under, False), (Fraction(17, 2) - Fraction(1, 10 ** 20), True),
+                             (Fraction("9.95"), False), (Fraction("0.15"), False)):
+            self.assertEqual(build_site.figure(build_site.scales_from(value, whole), ".", whole), build_site.figure(value, ".", whole))
+        # On a page: 1450 g of milk hold 14.5 × 0.1 g of salt, which is 1.45 g, and 14.5 × 3.4 = 49.3 g of protein.
+        site = self.site
+        figured(site)
+        site.replace(RECIPE, 'id = "milk"\nquantity = 6\nunit = "dl"', 'id = "milk"\nquantity = 1450\nunit = "g"')
+        self.built()
+        for language, salt in (("sv", "1,5 g"), ("en", "1.5 g")):
+            html = site.page(f"{language}/pannkakor/index.html")
+            self.assertEqual(estimated_whole(html)["Salt"], salt, language)
+            self.assertEqual(estimated_whole(html)["Protein"], "49 g", language)
+            mark = Page(html).all("data-own-servings")[0]["data-decimal-mark"]
+            found = figures_scaled_from(html)
+            self.assertEqual(len(found), 17, language)
+            # figure() in the script writes what figure() in the build writes, case by case (tests/figures.json),
+            # so this is what the script writes at the recipe's own servings.
+            for value, whole, text in found:
+                self.assertEqual(build_site.figure(value, mark, whole), text, f"{language}: {value}")
+            # The number alone: the script writes no unit. The energy's 913.5 kcal is a tie that a float holds.
+            self.assertIn((1.4500000000000002, False, salt.split()[0]), found, language)
+            self.assertIn((913.5, True, "914"), found, language)
 
     def test_the_estimate_says_what_it_is_and_what_it_leaves_out(self):
         # ADR 0018: no figures of a recipe without the notice, which names what is not counted.
@@ -1015,7 +1155,7 @@ class BuildSiteTest(unittest.TestCase):
         self.built()
         # The flour has no figures and the salt has no quantity: each is named, in the order of the recipe.
         self.assertEqual(said_under(site.page("en/pannkakor/index.html")),
-                         "An estimate for one serving, worked out from the raw ingredients. Cooking changes some of the figures. "
+                         "An estimate, worked out from the raw ingredients. Cooking changes some of the figures. "
                          "Not counted: wheat flour, salt. This is not dietary advice. How the figures are worked out")
         texts = tomllib.loads(site.read(TEXTS))
         for language, names in (("sv", "vetemjöl, salt"), ("en", "wheat flour, salt")):
@@ -1127,7 +1267,7 @@ class BuildSiteTest(unittest.TestCase):
         html = other.page("en/pannkakor/index.html")
         # The three eggs alone: (1.6632 × 620) / 4 = 257.796 kJ and (1.6632 × 149) / 4 = 61.9542 kcal.
         self.assertEqual(estimated(html)["Energy"], "258 kJ / 62 kcal")
-        self.assertEqual(said_under(html), "An estimate for one serving, worked out from the raw ingredients. Cooking changes some of the "
+        self.assertEqual(said_under(html), "An estimate, worked out from the raw ingredients. Cooking changes some of the "
                                        "figures. Not counted: wheat flour, salt. " + texts["estimate_do_without"]["en"]
                                        + " This is not dietary advice. How the figures are worked out")
 
@@ -1702,6 +1842,8 @@ class RepositoryTest(unittest.TestCase):
             for slug in with_estimate[language]:
                 html = (tree.root / language / slug / "index.html").read_text(encoding="utf-8")
                 self.assertEqual(len(estimated(html)), len(recipe_check.FIGURES) - 1, f"{language}/{slug}")
+                self.assertEqual(list(estimated_whole(html)), list(estimated(html)), f"{language}/{slug}")
+                self.assertEqual(len(figures_scaled_from(html)), len(recipe_check.FIGURES), f"{language}/{slug}")
                 said = said_under(html)
                 for key in ("estimate_notice", "estimate_no_advice", "estimate_how"):
                     self.assertIn(texts[key][language], said, f"{language}/{slug}: {key}")
@@ -1782,6 +1924,27 @@ class RepositoryTest(unittest.TestCase):
                 written.append(text)
         self.assertGreater(len(rows), 100)
         proc = subprocess.run([NODE, "-e", SCALE, str(tree.root / "static/shopping-list.js")], input=json.dumps(rows),
+                              capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(json.loads(proc.stdout), written)
+
+    def test_the_script_writes_the_repositorys_figures_as_the_build_did(self):
+        # Opening a page must change no figure of its estimate, whichever recipe and language.
+        if not NODE:
+            self.skipTest("node is not installed")
+        tree = Tree()
+        self.addCleanup(tree.close)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(build_site.main(["--root", str(ROOT), "--out", str(tree.root)]), 0)
+        rows, written = [], []
+        for path in sorted(tree.root.glob("*/*/index.html")):
+            html = path.read_text(encoding="utf-8")
+            page = Page(html).all("data-own-servings")[0]
+            for value, whole, text in figures_scaled_from(html):
+                rows.append([value, int(page["data-own-servings"]), page["data-decimal-mark"], whole])
+                written.append(text)
+        self.assertGreater(len(rows), 100)
+        proc = subprocess.run([NODE, "-e", SCALE_FIGURES, str(tree.root / "static/shopping-list.js")], input=json.dumps(rows),
                               capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(json.loads(proc.stdout), written)
