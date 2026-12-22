@@ -23,3 +23,4 @@ Every item in [items/](README.md) has one row, in number order. The title and st
 | 017 | [Choose a store and show each item's shelf on the shopping list](items/017-choose-a-store-and-show-each-item-s.md) | Open |
 | 018 | [Scale the amounts written in a recipe's steps and notes](items/018-scale-the-amounts-written-in-a-recipe-s.md) | Done |
 | 019 | [Leave what is not eaten out of a recipe's nutrient sum](items/019-leave-what-is-not-eaten-out-of-a.md) | Open |
+| 020 | [Give an ingredient with alcohol its energy and nutrients](items/020-give-an-ingredient-with-alcohol-its-energy-and.md) | Open |

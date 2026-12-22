@@ -23,6 +23,7 @@ RECIPE = "recipes/pannkakor/recipe.toml"
 PHOTO = "recipes/pannkakor/pannkakor.jpg"
 INGREDIENTS = "catalogue/ingredients.toml"
 UNITS = "catalogue/units.toml"
+TABLES = "catalogue/food-tables.toml"
 ADDRESS_FORM = "address must be one https:// address that ends in /, with no query, fragment or space"
 
 FILES = {
@@ -79,6 +80,27 @@ name = { sv = "vetemjöl", en = "wheat flour" }
 section = "pantry"
 staple = true
 name = { sv = "salt", en = "salt" }
+""",
+    # Two food tables: one whose weight of a piece is of what is eaten, and one that does not say.
+    TABLES: """\
+[nordic]
+name = "Nordic table"
+address = "https://example.test/nordic/"
+licence = "CC BY 4.0"
+licence_address = "https://example.test/by/"
+licence_read = 2026-12-22
+credit = "Nordic table 2026. Example Food Agency."
+edition = "2026"
+pieces = "eaten"
+
+[western]
+name = "Western table"
+address = "https://example.test/western/"
+licence = "CC0 1.0"
+licence_address = "https://example.test/zero/"
+licence_read = 2026-12-22
+credit = "Example Department of Agriculture. Western table."
+edition = "2018-04"
 """,
     RECIPE: """\
 original_language = "sv"
@@ -202,6 +224,43 @@ def chosen(c: Tree) -> None:
 def in_choice(*changes: tuple[str, str]) -> callable:
     """A fault planted in the recipe once it has its choice and its optional ingredient."""
     return lambda c: (chosen(c), *(c.replace(RECIPE, old, new) for old, new in changes))
+
+
+MILK = """\
+food = { table = "nordic", id = "01.001" }
+per_100g = { energy_kj = 264, energy_kcal = 63, fat = 3.5, saturated_fat = 2.3, carbohydrate = 4.5, sugars = 4.5, fibre = 0, protein = 3.4, salt = 0.1, vitamin_a = 31, vitamin_d = 0, vitamin_b12 = 0.4, vitamin_c = 0, folate = 5, calcium = 115, iron = 0, potassium = 157 }
+weights = { dl = { g = 103, from = "table" } }
+"""
+
+# An egg weighed whole on the scale, with the part of it that its food table says is eaten.
+EGG = """
+[egg]
+section = "dairy"
+name = { sv = "ägg", en = "eggs" }
+food = { table = "nordic", id = "02.001" }
+per_100g = { energy_kj = 620, energy_kcal = 149, fat = 10.7, saturated_fat = 3, carbohydrate = 0.3, sugars = 0.3, fibre = 0, protein = 13, salt = 0.4, vitamin_a = 175, vitamin_d = 2.5, vitamin_b12 = 1.3, vitamin_c = 0, folate = 68, calcium = 55, iron = 2, potassium = 140 }
+weights = { pcs = { g = 63, from = "scale", eaten = 88 } }
+"""
+
+
+def figured(c: Tree) -> None:
+    """Give the catalogue figures (RF-29 to RF-33): the milk gets them, and an egg joins with its own.
+
+    The flour and the salt keep none, as an ingredient may. The files of the
+    small collection stay as they are, so the line numbers of the other cases hold.
+    """
+    c.replace(INGREDIENTS, 'name = { sv = "mjölk", en = "milk" }\n', 'name = { sv = "mjölk", en = "milk" }\n' + MILK)
+    c.append(INGREDIENTS, EGG)
+
+
+def in_figures(*changes: tuple[str, str], rel: str = INGREDIENTS) -> callable:
+    """A fault planted in the catalogue once it has its figures."""
+    return lambda c: (figured(c), *(c.replace(rel, old, new) for old, new in changes))
+
+
+def in_tables(*changes: tuple[str, str]) -> callable:
+    """A fault planted in the food tables, beside a catalogue with figures."""
+    return in_figures(*changes, rel=TABLES)
 
 
 # (name, mutation, expected message fragment)
@@ -361,6 +420,83 @@ CASES = [
     ("shown as, for a language the site lacks", lambda c: c.replace(UNITS, 'show_as = { en = "ml" }', 'show_as = { ru = "ml" }'),
      "dl: show_as: 'ru' is not a site language (RF-7)"),
     ("catalogue file that is missing", lambda c: c.delete("catalogue/tags.toml"), "catalogue/tags.toml:1: the file is missing"),
+    # The food tables (RF-28).
+    ("food table with no licence", in_tables(('licence = "CC BY 4.0"\n', "")), f"{TABLES}:1: nordic: no licence (RF-28)"),
+    ("food table with no way to be named", in_tables(('credit = "Nordic table 2026. Example Food Agency."\n', "")), f"{TABLES}:1: nordic: no credit (RF-28)"),
+    ("food table with an empty name", in_tables(('name = "Western table"', 'name = " "')), f"{TABLES}:11: western: name is empty (RF-28)"),
+    ("food table with no edition", in_tables(('edition = "2026"\n', "")), "nordic: no edition (RF-28)"),
+    ("food table whose edition is a number", in_tables(('edition = "2026"', "edition = 2026")), "nordic: edition is empty (RF-28)"),
+    ("food table whose address is no web address", in_tables(('address = "https://example.test/nordic/"', 'address = "example.test"')),
+     "nordic: address must be one web address that starts with http:// or https:// (RF-28)"),
+    ("food table with no address of its licence", in_tables(('licence_address = "https://example.test/by/"\n', "")), "nordic: no licence_address (RF-28)"),
+    ("food table whose licence was read on no date", in_tables(("licence_read = 2026-12-22\n", "")), "nordic: no licence_read (RF-28)"),
+    ("food table whose licence was read at a time that is no date", in_tables(("licence_read = 2026-12-22", 'licence_read = "last week"')),
+     "nordic: licence_read must be a date, such as 2026-12-22 (RF-28)"),
+    ("food table that weighs a piece in a way the format does not name", in_tables(('pieces = "eaten"', 'pieces = "peeled"')),
+     'nordic: pieces must be "eaten" or "whole" (RF-28)'),
+    ("food table with a key of its own", in_tables(('edition = "2026"', 'edition = "2026"\ncountry = "NO"')), "nordic: unknown key 'country' (RF-17)"),
+    ("food table id in upper case", in_tables(("[western]", "[Western]")), f"{TABLES}:11: the id 'Western' must be lower-case ASCII"),
+    ("food tables file that is missing", lambda c: c.delete(TABLES), f"{TABLES}:1: the file is missing (RF-17)"),
+    # An ingredient's food (RF-29).
+    ("figures with no food", in_figures(('food = { table = "nordic", id = "01.001" }\n', "")), f"{INGREDIENTS}:1: milk: food and per_100g go together (RF-29)"),
+    ("food with no figures", in_figures((EGG.splitlines()[5] + "\n", "")), "egg: food and per_100g go together (RF-29)"),
+    ("food that is not a table", in_figures(('food = { table = "nordic", id = "01.001" }', 'food = "nordic 01.001"')),
+     "milk: food must name a food table and the food's id in it (RF-29)"),
+    ("food with no table", in_figures(('food = { table = "nordic", id = "01.001" }', 'food = { id = "01.001" }')), "milk: food: no table (RF-29)"),
+    ("food from a table the catalogue lacks", in_figures(('table = "nordic", id = "01.001"', 'table = "fineli", id = "01.001"')),
+     f"milk: food: table 'fineli' is not in {TABLES} (RF-29)"),
+    ("food with no id", in_figures(('food = { table = "nordic", id = "01.001" }', 'food = { table = "nordic" }')), "milk: food: no id (RF-29)"),
+    ("food whose id is a number", in_figures(('id = "01.001"', "id = 1001")), "milk: food: id must be a text that is not empty (RF-29)"),
+    ("food with a key of its own", in_figures(('id = "01.001" }', 'id = "01.001", name = "Milk, whole" }')), "milk: food: unknown key 'name' (RF-17)"),
+    # The figures (RF-30).
+    ("figures that lack one", in_figures((", iron = 0, potassium = 157", ", potassium = 157")), "milk: per_100g: no iron (RF-30)"),
+    ("figure the format does not name", in_figures(("potassium = 157 }", "potassium = 157, zinc = 0.4 }")), "milk: per_100g: 'zinc' is not a figure (RF-30)"),
+    ("figures that are not a table", in_figures((MILK.splitlines()[1], "per_100g = 264")), "milk: per_100g must hold the figures (RF-30)"),
+    ("figure that is not a number", in_figures(("protein = 3.4", 'protein = "3,4"')), "milk: per_100g: protein must be a number, zero or above (RF-30)"),
+    ("figure below zero", in_figures(("vitamin_b12 = 0.4", "vitamin_b12 = -0.4")), "milk: per_100g: vitamin_b12 must be a number, zero or above (RF-30)"),
+    ("figure that is true", in_figures(("calcium = 115", "calcium = true")), "milk: per_100g: calcium must be a number, zero or above (RF-30)"),
+    ("figure without end", in_figures(("folate = 5", "folate = inf")), "milk: per_100g: folate must be a number, zero or above (RF-30)"),
+    ("more than 100 g of salt in 100 g", in_figures(("salt = 0.1", "salt = 101")), "milk: per_100g: salt 101 is more than 100 g in 100 g (RF-30)"),
+    # Figures that can't be true together (RF-31).
+    ("energy in kJ and in kcal that disagree", in_figures(("energy_kcal = 63", "energy_kcal = 36")),
+     "milk: per_100g: energy_kj 264 and energy_kcal 36 disagree: 1 kcal is 4.184 kJ (RF-31)"),
+    ("energy far above what the figures give", in_figures(("fat = 10.7", "fat = 1.07")),
+     "egg: per_100g: energy_kj 620 is far from the 266 kJ that its fat, carbohydrate, fibre and protein give (RF-31)"),
+    ("energy far below what the figures give", in_figures(("carbohydrate = 4.5, sugars = 4.5", "carbohydrate = 45, sugars = 4.5")),
+     "milk: per_100g: energy_kj 264 is far from the 952 kJ that its fat, carbohydrate, fibre and protein give (RF-31)"),
+    ("saturated fat above fat", in_figures(("saturated_fat = 2.3", "saturated_fat = 23")), "milk: per_100g: saturated_fat 23 is above fat 3.5 (RF-31)"),
+    ("sugars above carbohydrate", in_figures(("sugars = 4.5", "sugars = 45")), "milk: per_100g: sugars 45 is above carbohydrate 4.5 (RF-31)"),
+    # The weight of a decilitre and of a piece (RF-32).
+    ("weight that is not above zero", in_figures(("g = 103", "g = 0")), "milk: weights: dl: g must be a number above zero (RF-32)"),
+    ("weight that is not a number", in_figures(("g = 63", 'g = "63"')), f"{INGREDIENTS}:17: egg: weights: pcs: g must be a number above zero (RF-32)"),
+    ("weight for a unit that has none", in_figures(('weights = { dl = { g = 103, from = "table" } }', 'weights = { tbsp = { g = 15, from = "table" } }')),
+     "milk: weights: 'tbsp' has no weight of its own: a weight is for dl or pcs (RF-32)"),
+    ("weight that does not say where it came from", in_figures(('{ g = 103, from = "table" }', "{ g = 103 }")), "milk: weights: dl: no from (RF-32)"),
+    ("weight from somewhere the format does not name", in_figures(('{ g = 103, from = "table" }', '{ g = 103, from = "memory" }')),
+     'milk: weights: dl: from must be "table" or "scale" (RF-32)'),
+    ("weight that is only a number", in_figures(('dl = { g = 103, from = "table" }', "dl = 103")), "milk: weights: dl must hold g and from (RF-32)"),
+    ("weights that are not a table", in_figures(('weights = { dl = { g = 103, from = "table" } }', "weights = 103")),
+     "milk: weights must hold the weight of dl or of pcs (RF-32)"),
+    ("weight from the table of an ingredient that names no food",
+     lambda c: c.replace(INGREDIENTS, 'name = { sv = "vetemjöl", en = "wheat flour" }', 'name = { sv = "vetemjöl", en = "wheat flour" }\nweights = { dl = { g = 60, from = "table" } }'),
+     f'{INGREDIENTS}:5: wheat-flour: weights: dl: from is "table", and the ingredient names no food (RF-32)'),
+    ("weight with a key of its own", in_figures(('{ g = 103, from = "table" }', '{ g = 103, from = "table", note = "full" }')),
+     "milk: weights: dl: unknown key 'note' (RF-17)"),
+    # The part of a piece that is eaten (RF-33).
+    ("eaten above the whole piece", in_figures(("eaten = 88", "eaten = 188")),
+     "egg: weights: pcs: eaten must be a number above zero and at most 100 (RF-33)"),
+    ("eaten of zero", in_figures(("eaten = 88", "eaten = 0")), "egg: weights: pcs: eaten must be a number above zero and at most 100 (RF-33)"),
+    ("eaten on the weight of a decilitre", in_figures(('{ g = 103, from = "table" }', '{ g = 103, from = "table", eaten = 90 }')),
+     "milk: weights: dl: eaten goes with the weight of a piece only (RF-33)"),
+    ("eaten in an ingredient that names no food",
+     lambda c: c.replace(INGREDIENTS, 'name = { sv = "vetemjöl", en = "wheat flour" }',
+                         'name = { sv = "vetemjöl", en = "wheat flour" }\nweights = { pcs = { g = 60, from = "scale", eaten = 90 } }'),
+     "wheat-flour: weights: pcs: eaten is a food table's figure, and the ingredient names no food (RF-33)"),
+    ("eaten beside a table's weight that is already of what is eaten", in_figures(('from = "scale", eaten = 88', 'from = "table", eaten = 88')),
+     "egg: weights: pcs: eaten must be left out: the weight of a piece in 'nordic' is of what is eaten (RF-33)"),
+    ("no eaten beside a table's weight of the whole piece",
+     lambda c: (figured(c), c.replace(TABLES, 'pieces = "eaten"', 'pieces = "whole"'), c.replace(INGREDIENTS, 'from = "scale", eaten = 88', 'from = "table"')),
+     "egg: weights: pcs: no eaten: the weight of a piece in 'nordic' is of the whole piece (RF-33)"),
     # The settings.
     ("no languages", lambda c: c.replace("site.toml", 'languages = ["sv", "en"]', "languages = []"), "site.toml:1: languages must list at least one language code (RF-1)"),
     ("language that is not a code", lambda c: c.replace("site.toml", '"en"', '"English"'), "languages: 'English' is not a code of two or three lower-case letters (RF-1)"),
@@ -406,6 +542,100 @@ class RecipeCheckTest(unittest.TestCase):
                     self.assertIn(expected, out)
                 finally:
                     c.close()
+
+    def test_a_catalogue_with_figures_passes(self):
+        c = Collection()
+        try:
+            figured(c)
+            code, out = c.check()
+            self.assertEqual((code, out), (0, "recipe_check: OK (1 recipe(s), 4 ingredient(s))\n"))
+            collection = recipe_check.load(c.root)[0]
+            self.assertEqual(list(collection.food_tables), ["nordic", "western"])
+            self.assertEqual(collection.food_tables["nordic"]["credit"], "Nordic table 2026. Example Food Agency.")
+            milk, egg = collection.ingredients["milk"], collection.ingredients["egg"]
+            self.assertEqual(milk["food"], {"table": "nordic", "id": "01.001"})
+            self.assertEqual(list(milk["per_100g"]), list(recipe_check.FIGURES))
+            self.assertEqual(milk["weights"], {"dl": {"g": 103, "from": "table"}})
+            self.assertEqual(egg["weights"], {"pcs": {"g": 63, "from": "scale", "eaten": 88}})
+            # An ingredient may have no figures (RF-29).
+            self.assertNotIn("per_100g", collection.ingredients["wheat-flour"])
+        finally:
+            c.close()
+
+    def test_a_weight_from_the_scale_needs_no_food(self):
+        # The owner may weigh a decilitre before any table has the food (RF-32).
+        c = Collection()
+        try:
+            c.replace(INGREDIENTS, 'name = { sv = "vetemjöl", en = "wheat flour" }',
+                      'name = { sv = "vetemjöl", en = "wheat flour" }\nweights = { dl = { g = 60, from = "scale" } }')
+            code, out = c.check()
+            self.assertEqual(code, 0, out)
+        finally:
+            c.close()
+
+    def test_a_table_may_weigh_the_whole_piece_or_not_say(self):
+        # 'nordic' weighs what is eaten, so its weight stands alone. 'western' does not say, so an
+        # entry may go either way. A table that weighs the whole piece needs the part that is eaten (RF-33).
+        for table, pieces, weight in (("nordic", "eaten", '{ g = 55, from = "table" }'),
+                                      ("western", None, '{ g = 50, from = "table" }'),
+                                      ("western", None, '{ g = 57, from = "table", eaten = 88 }'),
+                                      ("nordic", "whole", '{ g = 63, from = "table", eaten = 88 }'),
+                                      ("nordic", "whole", '{ g = 63, from = "table", eaten = 100 }')):
+            with self.subTest(table=table, pieces=pieces, weight=weight):
+                c = Collection()
+                try:
+                    figured(c)
+                    c.replace(INGREDIENTS, 'food = { table = "nordic", id = "02.001" }', f'food = {{ table = "{table}", id = "02.001" }}')
+                    c.replace(INGREDIENTS, '{ g = 63, from = "scale", eaten = 88 }', weight)
+                    if pieces == "whole":
+                        c.replace(TABLES, 'pieces = "eaten"', 'pieces = "whole"')
+                    code, out = c.check()
+                    self.assertEqual(code, 0, out)
+                finally:
+                    c.close()
+
+    def test_the_tables_own_figures_pass(self):
+        # The tolerances of RF-31 were set from the three tables' foods: each table works its energy
+        # out in its own way, and rounds. These are the shapes that stray furthest and are still right:
+        # an oil, whose kcal are 9 for a gram where its kJ are 37; a spice whose table counts fibre as
+        # carbohydrate; a food with a trace of saturated fat beside a fat rounded to 0; and one whose
+        # sugars were measured apart from its carbohydrate.
+        for name, figures in (
+                ("oil", "energy_kj = 3700, energy_kcal = 900, fat = 100, saturated_fat = 7, carbohydrate = 0, sugars = 0, fibre = 0, protein = 0"),
+                ("spice", "energy_kj = 1100, energy_kcal = 263, fat = 8.7, saturated_fat = 2.6, carbohydrate = 50.5, sugars = 0, fibre = 21.6, protein = 6.1"),
+                ("fruit", "energy_kj = 1250, energy_kcal = 295, fat = 0, saturated_fat = 0.3, carbohydrate = 66, sugars = 66, fibre = 9, protein = 3"),
+                ("sausage", "energy_kj = 1000, energy_kcal = 241, fat = 20, saturated_fat = 8, carbohydrate = 0.5, sugars = 2.3, fibre = 0, protein = 14"),
+                ("water", "energy_kj = 0, energy_kcal = 0, fat = 0, saturated_fat = 0, carbohydrate = 0, sugars = 0, fibre = 0, protein = 0"),
+                ("vinegar", "energy_kj = 76, energy_kcal = 18, fat = 0, saturated_fat = 0, carbohydrate = 0.04, sugars = 0.04, fibre = 0, protein = 0")):
+            with self.subTest(name):
+                c = Collection()
+                try:
+                    figured(c)
+                    c.replace(INGREDIENTS, MILK.splitlines()[1].split(", salt")[0], "per_100g = { " + figures)
+                    code, out = c.check()
+                    self.assertEqual(code, 0, out)
+                finally:
+                    c.close()
+
+    def test_the_figures_on_the_contract_page_are_the_checkers(self):
+        # The list is closed, and stands twice: in the check and on the page (RF-30).
+        page = (ROOT / CONTRACT).read_text(encoding="utf-8")
+        section = page.split("### Figures\n", 1)[1].split("\n## ", 1)[0].split("\n### ", 1)[0]
+        rows = re.findall(r"^\| `(\w+)` \| ([^|]+?) \|", section, re.M)
+        self.assertEqual(dict(rows), recipe_check.FIGURES)
+        self.assertEqual([key for key, _ in rows], list(recipe_check.FIGURES))
+        self.assertEqual(len(recipe_check.FIGURES), 17)
+
+    def test_the_repository_says_whose_the_figures_are(self):
+        # The LICENSE reserves the owner's rights, and the figures are the tables' (ADR 0017).
+        licence = " ".join((ROOT / "LICENSE").read_text(encoding="utf-8").split())
+        tables = recipe_check.load(ROOT)[0].food_tables
+        self.assertTrue(tables)
+        for key, table in tables.items():
+            with self.subTest(key):
+                self.assertIn(table["name"], licence)
+                self.assertIn(table["licence"], licence)
+                self.assertIn(table["address"], licence)
 
     def test_a_quantity_just_large_enough_to_show_passes(self):
         # 0.005 is the smallest that two decimals do not round to 0 (RF-21): a page writes it as 0.01.
@@ -560,6 +790,7 @@ class RecipeCheckTest(unittest.TestCase):
             self.assertEqual(collection.languages, ["sv", "en"])
             self.assertEqual(collection.address, "https://example.test/recipes/")
             self.assertEqual(list(collection.sections), ["dairy", "pantry"])
+            self.assertEqual(collection.food_tables["western"]["licence"], "CC0 1.0")
             self.assertEqual(collection.units["dl"]["factor"], 100)
             self.assertTrue(collection.ingredients["salt"]["staple"])
             self.assertEqual(collection.recipes["pannkakor"]["title"]["en"], "Pancakes")
@@ -589,12 +820,19 @@ class RecipeCheckTest(unittest.TestCase):
             alternatives = [key for key, group in collection.recipes["brod"]["groups"].items() if "one_of" in group]
             self.assertEqual(len(alternatives), 2)
             self.assertEqual([item["id"] for item in collection.recipes["brod"]["ingredients"] if item.get("optional")], ["sea-salt-flakes"])
-            # The catalogue entries shown are the catalogue's own.
-            catalogue = collection.ingredients | collection.units
-            self.assertEqual(len(entries), 2)
+            # The catalogue entries shown are the catalogue's own: an ingredient, one with
+            # its figures and its weights, a unit and a food table.
+            catalogue = collection.ingredients | collection.units | collection.food_tables
+            self.assertEqual(len(entries), 4)
+            shown = {}
             for entry in entries:
                 for key, value in tomllib.loads(entry).items():
                     self.assertEqual(value, catalogue[key], key)
+                    shown[key] = value
+            with_figures = [key for key, value in shown.items() if "per_100g" in value]
+            self.assertEqual(len(with_figures), 1)
+            self.assertEqual(set(shown[with_figures[0]]["weights"]), {"dl", "pcs"})
+            self.assertIn(shown[with_figures[0]]["food"]["table"], shown)
         finally:
             t.close()
 

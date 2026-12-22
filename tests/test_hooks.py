@@ -149,16 +149,17 @@ class SessionStartTest(unittest.TestCase):
         f = HookFixture()
         try:
             header = "| Task | Title | Status | Plan | Notes |\n|---|---|---|---|---|\n"
+            # Numbers the repository's own table does not reach: a planted task must not be taken for a real one.
             f.replace("docs/roadmap/status.md", header,
-                      header + "| 001 | Add a cache | In progress (WS 1/3) | — | |\n| 002 | Later | Not started | — | |\n")
+                      header + "| 901 | Add a cache | In progress (WS 1/3) | — | |\n| 902 | Later | Not started | — | |\n")
             # Planted beside the repository's own records, whatever those are.
             proposed = f.scaffold("adr", "Try a thing").split("/")[-1][:4]
             f.scaffold("backlog", "Tidy the guides")
             open_items = sum(row.endswith(("| Open |", "| Decided |")) for row in f.read("docs/backlog/backlog.md").splitlines())
             proc = f.hook("session_start.py", {"hook_event_name": "SessionStart"})
             self.assertEqual(proc.returncode, 0, proc.stderr)
-            self.assertIn("task 001 Add a cache: In progress (WS 1/3) -> next: /implement-task 001", proc.stdout)
-            self.assertNotIn("task 002", proc.stdout)
+            self.assertIn("task 901 Add a cache: In progress (WS 1/3) -> next: /implement-task 901", proc.stdout)
+            self.assertNotIn("task 902", proc.stdout)
             self.assertRegex(proc.stdout, rf"ADRs still Proposed \(only their Deciders accept them\): .*\b{proposed}\b")
             self.assertIn(f"Backlog: {open_items} open item(s)", proc.stdout)
         finally:

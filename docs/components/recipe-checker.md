@@ -8,7 +8,8 @@
 site.toml ──► the site languages, the site's address and the photo limit
                  │   wrong languages: stop here, because no text can be judged without them
                  ▼
-catalogue/ ──► sections, tags, units, ingredients: ids, names, sections, dimensions
+catalogue/ ──► sections, tags, units, food tables, ingredients: ids, names, sections,
+               dimensions, and an ingredient's figures and weights
                  │
                  ▼
 recipes/ ────► each folder: the slug, recipe.toml against the catalogue, the photos,
@@ -49,9 +50,9 @@ The checker reads the site languages, the site's address and the photo limit fro
 |---|---|
 | `tools/recipe_check.py` | The checker, and how a page writes a quantity: `number()`, `hundredths()` and `shown_as()` |
 | `site.toml` | The settings it reads |
-| `catalogue/` | The store sections, tags, units and ingredients |
+| `catalogue/` | The store sections, tags, units, food tables and ingredients |
 | `recipes/` | One folder per recipe |
-| `tests/test_recipe_check.py` | Each rule exercised with one planted fault in a small collection, and the examples on the contract page checked against the repository's catalogue |
+| `tests/test_recipe_check.py` | Each rule exercised with one planted fault in a small collection, and the examples and the list of figures on the contract page checked against the repository's catalogue and the checker |
 | `tests/numbers.json`, `tests/test_build_site.py` | Numbers and how a page writes them, and the test that holds `number()` to them |
 
 ## Pitfalls
@@ -64,4 +65,9 @@ The checker reads the site languages, the site's address and the photo limit fro
 - **The tests use two site languages, not the site's four.** A check that names a language in the code passes on the repository and fails there.
 - **How a page writes a quantity stands here, for the build script too.** `number()` writes it, `hundredths()` rounds it, and `shown_as()` converts it into the unit a language shows (RF-20, RF-21). The check refuses a quantity that they would show as `0` (RF-15), so it must round as a page does. A second copy of the rounding in the build script could let through a quantity that a page then shows as `0`.
 - **A quantity is judged in each unit a language shows it in.** 0.4 ml passes as it is written, and fails where a language shows `ml` as `dl`: it would be `0 dl` there. The message names the language and the unit.
+- **It reads a figure, and never the food table.** It makes no network call ([ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md)). So it can't tell whether a figure is the table's, whether the food stands for the ingredient, or whether a weight was ever weighed. Those stay with the review of the pull request.
+- **Figures are judged together, with wide margins (RF-31).** The margins are constants at the top of the checker. They were set from the foods of the three food tables: every food of Matvaretabellen without alcohol passes, and all but one of a sample of 258 from Livsmedelsdatabasen. They catch a decimal mark in the wrong place. A wrong last digit passes.
+- **A few foods fail RF-31 with their true figures.** A food with alcohol in it gets energy from what the format has no figure for (backlog item 020). So does a sweetener that gives no energy. FoodData Central works its energy out by other factors, and about 20 of its 5,800 foods without alcohol fail: cocoa powder, oat bran, seed gums and the like. Such an ingredient stays without figures.
+- **The list of figures stands twice:** `FIGURES` in the checker and the table on the contract page. A test holds the two together.
+- **The small collection of the tests has no figures.** `figured()` in `tests/test_recipe_check.py` gives it some, so that the line numbers of the other cases hold.
 - **An entry nobody uses is not a problem.** The checker does not report an ingredient, a tag or a unit that no recipe names.

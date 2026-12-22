@@ -70,6 +70,8 @@ CASES = [
     ("undocumented tool", lambda f: f.write("tools/extra.py", "print('x')\n"), "tool: `tools/extra.py` is not named in docs/architecture.md"),
     ("undocumented skill", lambda f: f.write(".claude/skills/new/SKILL.md", "---\nname: brand-new\ndescription: x\n---\n\n# New\n"), "skill: `brand-new` is not named"),
     ("undocumented unit", lambda f: f.append("catalogue/units.toml", "\n[cup]\ndimension = \"volume\"\n"), "unit: `cup` is not named in docs/reference/recipe-format.md"),
+    ("undocumented food table", lambda f: f.append("catalogue/food-tables.toml", "\n[fineli]\nname = \"Fineli\"\n"),
+     "food table: `fineli` is not named in docs/reference/recipe-format.md"),
     ("undocumented site text", lambda f: f.append("site/texts.toml", "\n[greeting]\nsv = \"Hej\"\n"), "site text: `greeting` is not named in docs/components/build-script.md"),
     ("impossible review date", lambda f: f.set_last_reviewed("docs/architecture.md", "2026-02-30"), "docs/architecture.md:1: last_reviewed 2026-02-30 is not a real date"),
     ("undocumented setting", lambda f: f.append("tools/docs_check.toml", "\n[mystery]\nx = 1\n"), "checker setting: `mystery` is not named"),

@@ -31,6 +31,7 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 - A recipe page shown for other servings than the recipe's own says that the method and the notes still give the amounts of the recipe's own servings, and names them. It is printed with the recipe ([guide](docs/guides/use-the-site.md#6-cook-for-more-or-fewer), backlog item 018).
 - A recipe says which ingredients you may leave out, and which parts you choose one of, such as the three toppings of the focaccia. The shopping list leaves these off until you add them ([guide](docs/guides/use-the-shopping-list.md#4-add-what-you-lack-and-remove-what-you-have), [ADR 0016](docs/adr/0016-the-shopping-list-leaves-off-what-a-cook.md), backlog item 013).
 - The decisions for showing the energy and the nutrients of a recipe: where the figures come from, and what a recipe's sum counts and says. They are ADRs 0017 and 0018 in the [ADR index](docs/adr/README.md#index). The site does not show the figures yet.
+- The catalogue can hold the energy and the nutrients of an ingredient, from a named food table, and what a decilitre and a piece of it weigh. The recipe check refuses figures that can't be true together, and the `add-recipe` skill looks them up for a new ingredient ([recipe format](docs/reference/recipe-format.md#figures), [guide](docs/guides/add-a-recipe.md#look-up-an-ingredients-figures)).
 
 ### Changed
 

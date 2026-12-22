@@ -8,14 +8,16 @@ The words this repository uses, and the words it avoids. Use a term exactly as i
 | agent file | `AGENTS.md`, `CLAUDE.md`, or a nested `CLAUDE.md` in a subfolder. It holds the rules and pointers an agent needs every session. | prompt file |
 | backlog item | One piece of open work, in its own file in `docs/backlog/items/`, with a number that never changes. | ticket |
 | build script | `tools/build_site.py`, which turns the recipe files into the pages of the site ([build-script](components/build-script.md)). | — |
-| catalogue | The four files in `catalogue/`: the ingredient catalogue, the store sections, the tags and the units. Its fields are in the [recipe format](reference/recipe-format.md#the-catalogue). | — |
+| catalogue | The five files in `catalogue/`: the ingredient catalogue, the store sections, the tags, the units and the food tables. Its fields are in the [recipe format](reference/recipe-format.md#the-catalogue). | — |
 | choice | A set of a recipe's groups that the cook chooses one of, such as three toppings. Each of them is an alternative. The groups share a `one_of` name ([recipe format](reference/recipe-format.md#the-recipe-file)). The shopping list [leaves them off](components/shopping-list.md#adding-up) at first. | — |
 | contract page | A page in `docs/reference/` that other code or people rely on. It has a Status line, and RFC 2119 keywords mark what is required. | — |
 | Definition of Done | The checklist a change must meet, items `DOD-1`… in [CONTRIBUTING.md](../CONTRIBUTING.md#definition-of-done). | — |
+| figure | The energy, or the amount of one nutrient, in 100 g of an ingredient's food. The list of figures is closed ([recipe format](reference/recipe-format.md#figures)). | — |
+| food table | A published food composition table: a list of foods with the energy and the nutrients of each, such as Matvaretabellen. An ingredient's figures come from one whose licence allows it ([ADR 0017](adr/0017-nutrient-figures-come-from-open-food-tables-a.md)). The catalogue [lists them](reference/recipe-format.md#food-tables). On the recipe format's page it is never called a table alone: a table there is a TOML table. | — |
 | group | A part of a recipe's ingredients that has a heading of its own, such as a crust or a filling ([recipe format](reference/recipe-format.md#the-recipe-file)). | — |
 | home | The one page that owns a fact. Every other page links to it. | — |
 | index | On the site, the first page of a language: its recipes, with the search and the tag filter. In `docs/`, the page that lists a folder's pages. | — |
-| ingredient catalogue | The list of every ingredient a recipe may name: its id, its name in each site language, its store section and whether it is a staple ([ADR 0007](adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). | — |
+| ingredient catalogue | The list of every ingredient a recipe may name: its id, its name in each site language, its store section and whether it is a staple ([ADR 0007](adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). An ingredient may also have the figures of its food and its weights ([ADR 0017](adr/0017-nutrient-figures-come-from-open-food-tables-a.md)). | — |
 | optional ingredient | An ingredient of a recipe that the cook may leave out. Its line in the recipe file says `optional = true` ([recipe format](reference/recipe-format.md#the-recipe-file)). The shopping list [leaves it off](components/shopping-list.md#adding-up) at first. | — |
 | principle | A numbered rule (`P-1`…) in [principles.md](reference/principles.md). Code and docs cite it by its id. | — |
 | process record | A plan, log, review or audit. It records how work went, not what is true now. | — |
@@ -33,4 +35,5 @@ The words this repository uses, and the words it avoids. Use a term exactly as i
 | tag | A label from a closed list in the catalogue, with a name in each site language. A tag filters the same recipes in every language. | — |
 | tier | How much process a piece of work gets: core, planned or staged ([ADR 0004](adr/0004-work-tiers.md)). | — |
 | unit | A measure from the closed list in the catalogue: its dimension (volume, mass or count), its size and its label in each site language. | — |
+| weight | In the catalogue: what a decilitre or a piece of an ingredient weighs, from its food table or from the owner's scale. It serves the estimate of a recipe's nutrients, and never converts an amount ([recipe format](reference/recipe-format.md#weights)). | — |
 | workstage | One reviewable part of a planned task. It has one session and one pull request. | — |

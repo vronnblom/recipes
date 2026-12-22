@@ -120,6 +120,13 @@ glob = "catalogue/units.toml"
 pattern = '^\[([\w-]+)\]'
 page = "docs/reference/recipe-format.md"
 
+# The list of food tables is closed too (ADR 0017): one joins with its licence read, and its row on the contract page.
+[[coverage]]
+name = "food table"
+glob = "catalogue/food-tables.toml"
+pattern = '^\[([\w-]+)\]'
+page = "docs/reference/recipe-format.md"
+
 # A site text the component page does not name is one nobody knows the use of.
 [[coverage]]
 name = "site text"
