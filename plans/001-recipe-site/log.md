@@ -321,3 +321,31 @@ An addition to the WS 5 entry above, which was written while the docs consistenc
   - **The phone check has no detail.** If the review wants the phone and the browser named, the owner has them.
   - **The docs consistency reviewer reads the change** while this entry is written. What it finds is fixed in the same pull request, in a commit after this one.
 - **Follow-ups:** backlog items 013, an ingredient that is optional or one of several, and 014, how a recipe counts a tin, a packet or a tub. Item 002 names the two recipes that have parts, and item 007 says that it needs an ADR which supersedes ADR 0011.
+
+## WS 6, after the consistency review (2026-12-22)
+
+An addition to the WS 6 entry above, which was written while the docs consistency reviewer read the change. Where the two differ, this entry holds.
+
+- **PR:** [#15](https://github.com/vronnblom/recipes/pull/15)
+- **Landed:**
+  - **The butter rule is an ADR of its own,** [ADR 0013](../../docs/adr/0013-only-us-butter-is-converted-from-volume-to.md), and not the addendum the entry above names. The reviewer read the addendum as more than a clarification: it granted an exception and added a rule. The ADR README says that an addendum decides nothing, and that a doubt means a new ADR. ADR 0013 holds what the owner chose, in the same words: the site converts nothing between two dimensions, the skill writes US butter in grams, and it takes a source's own metric figure. The addendum to ADR 0007 now only says what that ADR is about, and points at ADR 0013.
+  - **ADR 0011 is held to the code.** The session read each lead in `tools/build_site.py`, the worker's template and `offline.js` before it changed the ADR:
+    - the version is a hash of the copy's files and of the worker's template, not of the files alone;
+    - a changed worker, not only a changed version, fetches the site again. A changed photo does that (backlog item 008);
+    - a preview on `localhost` has a worker too;
+    - the tests of the build hold the worker's list and its version, so "nothing tests the worker but a browser" was too wide;
+    - a first page's photo is kept only if it had loaded (backlog item 011).
+  - **ADR 0011 no longer says how ADR 0008 is to be read.** The addendum to ADR 0008 says what "works without a connection" means, and points at ADR 0011.
+  - **ADR 0012 is held to the code** in three places: what an address of an unknown form does, what the search finds, and that the page's script drops a tag the index has no button for.
+  - **Citations the reviewer found incomplete:** SECURITY.md and the glossary name ADRs 0011 and 0012, and `tests/js/search.test.js` names ADR 0012. A comment in `tools/build_site.py` cited ADR 0011 for where the worker stands, which that ADR does not say.
+  - **Smaller:** the skill cites RF-15 for what it says, `AGENTS.md` has a Change together line for ADR 0013, backlog item 002 points at item 013, and the CHANGELOG entry names three ADRs.
+  - The docs check, the recipe check, 90 Python tests and 43 Node tests pass.
+- **Deviations:**
+  - **ADR 0013 is Accepted, though the owner chose the form of an addendum.** The owner accepted the decision itself in the session. The form follows the ADR README. The owner is told so at the end of the session, and can ask for the addendum back before the merge.
+  - **ADR 0011 does not supersede ADR 0008.** The reviewer read "a photo is kept once it is shown" as a narrowing of ADR 0008, which by the ADR README would be a new ADR that supersedes it and restates all of it. The owner chose a new ADR for offline use with a pointer in ADR 0008. This session reads ADR 0008's line as a promise about the pages and the list, which ADR 0011 keeps. The task review may read it otherwise.
+  - **Three leads were left as they are:**
+    - `site/static/search.js` and `search-page.js` state the never-sent rule without naming ADR 0012. A change to either changes the copy's version for a comment, as the entry above says of `offline.js`;
+    - ADR 0006 says "the browser's script" in the singular, and is Accepted;
+    - backlog item 007 counts 32 files for three recipes, which was true when it was measured.
+- **Notes for the next workstage:** none beyond the entry above.
+- **Follow-ups:** none.

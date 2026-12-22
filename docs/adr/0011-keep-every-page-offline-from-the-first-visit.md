@@ -23,12 +23,12 @@ A service worker keeps the copy. GitHub Pages serves files and runs no code ([AD
 ## Decision
 
 - **The first visit keeps every page of the site,** in every site language, with each language's data file and the static files. From then on a page opens from the copy, with or without a connection.
-- **A photo is kept when a page first shows it,** on a recipe's page or on an index. A photo that was never shown is missing without a connection. Where ADR 0008 says the site works without a connection, read it with this.
-- **The copy has a version** that changes when a file in it changes, and only then. The build writes it into the worker.
-- **A changed site replaces the copy at the next page a reader opens.** The new worker fetches the site again and takes over at once. A page that was shown from the older copy reloads itself once.
+- **A photo is kept when a page first shows it,** on a recipe's page or on an index. A photo that was never shown is missing without a connection.
+- **The copy has a version:** a hash of the files in it and of the worker's own template. The build writes it into the worker, so a changed site is a changed worker.
+- **A changed worker replaces the copy at the next page a reader opens.** It fetches the site again and takes over at once. A page that was shown from the older copy reloads itself once.
 - **The reload must not lose what the reader was doing.** The shopping list is in local storage, and a search is in the address.
 - **The worker answers only for addresses inside the site,** and asks no other host for anything (ADR 0005).
-- **Without a worker the site works as before,** and every page needs a connection: without scripts, in a browser without service workers, or on a page not served over https.
+- **Without a worker the site works as before,** and every page needs a connection: without scripts, in a browser without service workers, or on a page that is served neither over https nor from `localhost`.
 - The files, the names of the caches and the pitfalls are on the [offline use](../components/offline.md) page, which is their home. This ADR fixes what is kept and when it is renewed.
 
 ## Consequences
@@ -41,12 +41,14 @@ A service worker keeps the copy. GitHub Pages serves files and runs no code ([AD
   - A photo is missing without a connection until its page has been shown once.
   - A first visit fetches the pages of every language, and a reader uses one. That grows with the recipes times the languages (backlog item 007).
   - A page can reload itself once while it is being read, after a change to the site.
-  - Nothing tests the worker but a browser.
+  - A changed photo changes the worker too, so the pages are fetched again when only a photo changed (backlog item 008).
+  - A photo on the first page of a first visit is kept only if it had loaded when the worker took over (backlog item 011).
+  - Only a browser tests what the worker does. The tests of the build hold its list of files and its version.
 - **Must change together from now on:**
   - the worker's template, `Site.worker` in `tools/build_site.py`, `site/static/offline.js` and the offline use page;
   - a new file of the built site and the worker's list of files.
 - **What a later change could accidentally break:**
   - Fetching every photo at the first visit, or fewer pages than every page, without a new ADR. Either changes what a reader can count on without a connection.
-  - A version that changes with every build, which makes every reader fetch the site again after every merge. One that stays the same when a file changes leaves readers with the old site.
+  - A worker that differs after every build, which makes every reader fetch the site again after every merge. A version that stays the same when a file changes leaves readers with the old site.
   - Something on a page that a reload loses, such as a field that is kept nowhere.
   - A page that depends on a file the worker's list lacks.

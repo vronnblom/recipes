@@ -55,6 +55,7 @@ Each invariant is a principle in [docs/reference/principles.md](docs/reference/p
 - **The recipe format:** [recipe-format](docs/reference/recipe-format.md), `tools/recipe_check.py` and its tests, `tools/build_site.py`, every recipe file, and the `add-recipe` skill, which writes one ([ADR 0007](docs/adr/0007-one-recipe-file-holds-every-language-ingredients-have.md), [ADR 0009](docs/adr/0009-recipes-are-added-by-the-add-recipe-skill.md)).
 - **New recipe:** follow [Add a recipe](docs/guides/add-a-recipe.md): the recipe file, the catalogue entries it needs, and a pull request (ADR 0009).
 - **What may be committed:** a new ADR, [SECURITY.md](SECURITY.md), the `add-recipe` skill and its guide (ADR 0010).
+- **How a source's amount is converted:** a new ADR that supersedes [ADR 0013](docs/adr/0013-only-us-butter-is-converted-from-volume-to.md), the `add-recipe` skill and its guide.
 - **New site text:** add it to `site/texts.toml` in every site language, to `TEXT_KEYS` in `tools/build_site.py`, and to the table in [build-script](docs/components/build-script.md#the-sites-own-texts).
 - **A template, the stylesheet or a script no test runs** (`language.js`, `shopping-list-page.js`, `search-page.js`, `offline.js`, the service worker): build the site and look at it in a browser ([Preview the site](docs/guides/preview-the-site.md)). No check can tell whether a page looks right.
 - **What a search finds a recipe by:** `Site.index` in `tools/build_site.py`, `site/static/search.js` and its tests, and [search](docs/components/search.md) (ADR 0012).

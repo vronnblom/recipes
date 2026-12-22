@@ -54,3 +54,4 @@ A bug fix, a refactor or a new field does not need one. A decision about one bac
 | [0010](0010-source-material-is-never-committed-web-recipes-are.md) | Source material is never committed; web recipes are rewritten and linked | Accepted |
 | [0011](0011-keep-every-page-offline-from-the-first-visit.md) | Keep every page offline from the first visit, and a photo once it is shown | Accepted |
 | [0012](0012-the-search-runs-in-the-browser-and-sends.md) | The search runs in the browser and sends nothing a reader types | Accepted |
+| [0013](0013-only-us-butter-is-converted-from-volume-to.md) | Only US butter is converted from volume to mass when a recipe is written down | Accepted |

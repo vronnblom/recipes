@@ -42,8 +42,9 @@ STATIC = "site/static"
 MARKER = ".build_site"
 
 PAGE_TEMPLATES = ("page", "start", "index", "search", "card", "recipe", "pick", "stepper", "list")
-# The service worker, which the build fills in like a page and writes at the
-# top of the site: a worker answers only for the folder it is in (ADR 0011).
+# The service worker, which keeps the site for use without a connection
+# (ADR 0011). The build fills it in like a page and writes it at the top of
+# the site: a worker answers only for the folder it is in.
 WORKER = "sw.js"
 PHOTOS = "photos"
 # The shopping list's page and its data file, in each language's folder. A slug
