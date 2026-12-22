@@ -51,9 +51,9 @@ Proposed in this plan, and not asked one by one. Approving the plan settles them
 | 1 | Recipe format, ingredient catalogue and recipe checker | Done | [#3](https://github.com/vronnblom/recipes/pull/3) |
 | 2 | Build script, pages and the Pages workflow | Done | [#5](https://github.com/vronnblom/recipes/pull/5) |
 | 3 | Shopping list | Done | [#7](https://github.com/vronnblom/recipes/pull/7) |
-| 4 | The add-recipe skill | In review | [#8](https://github.com/vronnblom/recipes/pull/8) |
+| 4 | The add-recipe skill | Done | [#8](https://github.com/vronnblom/recipes/pull/8) |
 | 5 | Finding recipes, offline use and print | Done | [#9](https://github.com/vronnblom/recipes/pull/9) |
-| 6 | Show D-7 and settle what the review left with the owner | Not started | — |
+| 6 | Show D-7 and settle what the review left with the owner | In review | [#15](https://github.com/vronnblom/recipes/pull/15) |
 
 ### WS 1: Recipe format, ingredient catalogue and recipe checker
 
