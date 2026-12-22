@@ -4,7 +4,7 @@ The website is public. The repository may be private, and is treated as public a
 
 ## Reporting a problem
 
-Report a vulnerability privately, with **Report a vulnerability** on the repository's Security tab on GitHub. Do not open a public issue.
+Reporting is for people who have access to the repository. If you have access and find a vulnerability, tell the owner privately. Never report one in a public issue.
 
 ## What must never be committed
 
