@@ -1,4 +1,4 @@
-<!-- last_reviewed: 2026-12-21; review_every: 180 -->
+<!-- last_reviewed: 2026-12-22; review_every: 180 -->
 # Search
 
 The search lets a reader find a recipe on an index: by a word of its title or of an ingredient, and by tag. It runs in the reader's browser, on what the [build script](build-script.md) wrote into the index. It must never send what a reader types anywhere: it calls no service, and it keeps the search in the address's fragment, which a browser does not send to the server ([ADR 0012](../adr/0012-the-search-runs-in-the-browser-and-sends.md)). [Use the site](../guides/use-the-site.md) is the guide for readers.
@@ -9,7 +9,7 @@ The search lets a reader find a recipe on an index: by a word of its title or of
 the build writes into each card of an index:
     data-search    the title, then each ingredient's name, one on each line
     data-tags      the recipe's tags, by id
-and above the cards the search, hidden: a box, and a button for each tag in use
+and above the cards the search, hidden: a box under its label, and a button for each tag in use
         │
         ▼
 search-page.js shows the search, and on each letter and each button:
@@ -92,5 +92,6 @@ node --test tests/js/*.test.js
 - **No test runs `search-page.js`.** Check the search in a browser when you change it, a template or the stylesheet: [Preview the site](../guides/preview-the-site.md#6-check-the-search).
 - **The script and the templates name the same attributes,** such as `data-search-form`, `data-card` and `data-tag`. Rename one in both places. A part the script can't find stops the script.
 - **A new word in the search is a site text.** It needs the [three places](build-script.md#pitfalls) every site text needs, its `$name` in `search.html`, and its key in `SEARCH_TEXTS` in the build script. Never write a word in a script.
+- **The box's label is a `<label>` above the box, never a `placeholder`.** A label wraps on a narrow screen, and a text inside the box is cut short there, in the longest language first. The label names the box for a screen reader too, so the box has no `aria-label`. `test_the_search_box_has_a_label_a_reader_sees_whole` holds that.
 - **The number of recipes follows its label,** as in "Recipes shown: 2". Russian and Finnish change a noun's form after a number, so the texts have no sentence with the number inside it.
 - **The fragment of an index is the search's, and the fragment of the shopping list's page is the list's.** The two pages never read each other's. A fragment on an index that is not a search must not end one: a Node test holds `carries()` to that, for the skip link's `#content`.

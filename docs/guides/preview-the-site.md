@@ -84,15 +84,16 @@ The same script scales the amounts on a recipe page:
 
 No test runs the script that shows the [search](../components/search.md), so check it by hand when you change `site/static/search-page.js`, a template or the stylesheet. [Use the site](use-the-site.md#2-find-a-recipe) says what a reader sees.
 
-1. Open an index. The search box and a button for each tag are above the recipes.
-2. Type a word of a title, then a word of an ingredient, in capitals and without the marks on its letters. The recipes that match stay, and a line says how many are shown.
-3. Type a word that nothing matches. The page says that no recipe matches.
-4. Choose **Show all**, then a tag, then a second tag. Only the recipes that carry both stay.
-5. Open a recipe and go back. The index is as you left it, and its address ends in `#tags=` and the tags.
-6. Choose another language in the language switcher. The same tags are chosen there.
-7. On a recipe page, choose one of its tags. The index opens with that tag chosen.
-8. Do the same in a language that is not written in Latin letters, such as Russian.
-9. Switch scripts off and open an index. It shows every recipe, and no search.
+1. Open an index. The search box, with its label above it, and a button for each tag are above the recipes.
+2. Make the window 320 pixels wide, or choose a small phone in the browser's developer tools. The label shows whole, in every site language.
+3. Type a word of a title, then a word of an ingredient, in capitals and without the marks on its letters. The recipes that match stay, and a line says how many are shown.
+4. Type a word that nothing matches. The page says that no recipe matches.
+5. Choose **Show all**, then a tag, then a second tag. Only the recipes that carry both stay.
+6. Open a recipe and go back. The index is as you left it, and its address ends in `#tags=` and the tags.
+7. Choose another language in the language switcher. The same tags are chosen there.
+8. On a recipe page, choose one of its tags. The index opens with that tag chosen.
+9. Do the same in a language that is not written in Latin letters, such as Russian.
+10. Switch scripts off and open an index. It shows every recipe, and no search.
 
 ## 7. Check offline use and print
 

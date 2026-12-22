@@ -303,8 +303,8 @@ fi = "Ostoslistaa ei voitu ladata. Tarkista yhteys ja lataa sivu uudelleen."
 en = "The shopping list could not be loaded. Check the connection and reload the page."
 ru = "Не удалось загрузить список покупок. Проверьте подключение и обновите страницу."
 
-# The search on an index. The one text is what a screen reader calls the box
-# and what the box shows while it is empty.
+# The search on an index. The one text is the label above the box, which is
+# also what a screen reader calls the box.
 [search_label]
 sv = "Sök på titel eller ingrediens"
 fi = "Hae nimellä tai ainesosalla"

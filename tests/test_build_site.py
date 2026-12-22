@@ -123,6 +123,8 @@ class Page(HTMLParser):
         self.words: list[str] = []
         self.scripts: list[tuple[dict, str]] = []  # (attributes, what the script holds)
         self._script: dict | None = None
+        self.labels: list[tuple[str | None, str]] = []  # (the id of what it names, its words)
+        self._label: list[str] | None = None
         self.feed(html)
         self.close()
         self.text = " ".join(" ".join(self.words).replace("\u00a0", " ").split())
@@ -135,12 +137,20 @@ class Page(HTMLParser):
                 self.links.append((tag, attrs[name], attrs))
         if tag == "script":
             self._script = attrs
+        if tag == "label":
+            self._label = []
+            self.labels.append((attrs.get("for"), ""))
 
     def handle_endtag(self, tag):
         if tag == "script":
             self._script = None
+        if tag == "label" and self._label is not None:
+            self.labels[-1] = (self.labels[-1][0], " ".join("".join(self._label).split()))
+            self._label = None
 
     def handle_data(self, data):
+        if self._label is not None:
+            self._label.append(data)
         # What a script holds is not a word a reader sees.
         if self._script is None:
             self.words.append(data)
@@ -686,6 +696,18 @@ class BuildSiteTest(unittest.TestCase):
             self.assertEqual(["hidden" in attrs for attrs in page.all("data-search-none")], [True])
         # No other page has the search.
         self.assertEqual(Page(site.page("en/pannkakor/index.html")).all("data-search-form"), [])
+
+    def test_the_search_box_has_a_label_a_reader_sees_whole(self):
+        site = self.built()
+        for language, text in (("sv", "Sök på titel eller ingrediens"), ("en", "Search by title or ingredient")):
+            page = Page(site.page(f"{language}/index.html"))
+            box, = page.all("data-search-input")
+            # A label of its own may wrap on a narrow screen. A text inside the box is cut short there.
+            self.assertEqual(page.labels, [(box.get("id"), text)], language)
+            self.assertTrue(box.get("id"), language)
+            self.assertNotIn("placeholder", box, language)
+            # The label is the one name of the box, for a screen reader too.
+            self.assertNotIn("aria-label", box, language)
 
     def test_an_index_without_recipes_has_no_search(self):
         shutil.rmtree(self.site.path("recipes"))
