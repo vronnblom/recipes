@@ -49,6 +49,7 @@ Without scripts, in a browser without service workers, or on a page that is not 
 | `404.html`, where the build writes one | The same | The same. The worker does not answer a wrong address with it: see [Pitfalls](#pitfalls). |
 | Every page of a language, as its folder's address: `sv/`, `sv/artsoppa/` | When a page of the language is first opened, and again when the version changes | The same |
 | `<language>/shopping-list.html` and `<language>/shopping-list.json` | With the language's other pages | The same |
+| `<language>/nutrition.html`, the page of the [ingredients' figures](nutrients.md) | With the language's other pages | The same |
 | A photo | When a page first shows it | The cache `recipes:<address>:photos`, under the photo's address with `?v=` and its hash |
 
 `<address>` is the address the worker is served at. Every site on a host shares that host's caches, so the names start with this site's own.

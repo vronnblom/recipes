@@ -145,7 +145,7 @@ The margins of RF-31 are wide, because each food table works its energy out in i
 
 ### Weights
 
-An ingredient MAY have `weights`: what a decilitre and a piece of it weigh. A weight serves the estimate of a recipe's nutrients, and nothing else (ADR 0017). No amount is shown, added up or converted by it: RF-20 holds whatever weights the catalogue has.
+An ingredient MAY have `weights`: what a decilitre and a piece of it weigh. A weight serves the estimate of a recipe's nutrients, and nothing else (ADR 0017). No amount is shown, added up or converted by it: RF-20 holds whatever weights the catalogue has. The site shows a weight itself, beside the ingredient's figures ([nutrients](../components/nutrients.md#how-it-works)).
 
 | Key | Holds |
 |---|---|

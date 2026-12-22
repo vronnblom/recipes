@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-22; review_every: 180 -->
 # Architecture
 
-How the parts of the repository fit together. The parts are the documentation system with its checks, the recipes with theirs, the `add-recipe` skill that writes a recipe, the build script that turns the recipes into the published site, and what runs in a reader's browser: the shopping list, the search and the service worker. [Not built yet](#not-built-yet) lists what is decided and has no code.
+How the parts of the repository fit together. The parts are the documentation system with its checks, the recipes with theirs, the `add-recipe` skill that writes a recipe, the build script that turns the recipes into the published site with the page of the ingredients' figures, and what runs in a reader's browser: the shopping list, the search and the service worker. [Not built yet](#not-built-yet) lists what is decided and has no code.
 
 ## Components
 
@@ -13,7 +13,8 @@ How the parts of the repository fit together. The parts are the documentation sy
 | Recipe files and the catalogue | Hold each recipe once, in every site language, with ingredients named by catalogue id. The catalogue also holds the figures of an ingredient's food, with the food table they come from. | [recipe-format](reference/recipe-format.md) |
 | The recipe checker | Refuses a setting, a catalogue entry or a recipe file that breaks the recipe format. | [recipe-checker](components/recipe-checker.md) |
 | The `add-recipe` skill | Turns a photo, typed text or a link into a recipe file, its catalogue entries and a pull request. It is a procedure a Claude Code session follows, not a tool. | [add-a-recipe](guides/add-a-recipe.md) |
-| The build script | Writes the site from the recipe files: a start page, a page for an address that does not exist, a notice for a page that is not kept offline, and an index, a page per recipe and the shopping list's page in each site language. | [build-script](components/build-script.md) |
+| The build script | Writes the site from the recipe files: a start page, a page for an address that does not exist, a notice for a page that is not kept offline, and an index, a page per recipe, the shopping list's page and the page of the ingredients' figures in each site language. | [build-script](components/build-script.md) |
+| The ingredients' figures | A page in each site language that shows the energy and the nutrients of 100 g of each ingredient, with the food table they come from and its credit. The build script writes it from the catalogue. | [nutrients](components/nutrients.md) |
 | The shopping list | Adds up the ingredients of the recipes a reader picks, in the browser, from the data file the build script writes. Also scales the amounts on a recipe page. | [shopping-list](components/shopping-list.md) |
 | The search | Finds a recipe on an index by a word of its title or of an ingredient, and by tag, in the browser. | [search](components/search.md) |
 | The service worker | Keeps a copy of the site in a reader's browser, in the languages the reader has opened, so that these work without a connection. | [offline](components/offline.md) |
@@ -121,6 +122,6 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 
 Each part gets its row under Components when it exists.
 
-- The energy and the nutrients of a recipe: a page of the ingredients' figures, and an estimate on each recipe page ([ADR 0017](adr/0017-nutrient-figures-come-from-open-food-tables-a.md), [ADR 0018](adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)). The catalogue can hold an ingredient's [figures](reference/recipe-format.md#figures) and weights, and the recipe checker checks them. Nothing reads them yet. [status.md](roadmap/status.md) has the task.
+- The energy and the nutrients of a recipe: an estimate on each recipe page, for one serving and for the whole recipe ([ADR 0017](adr/0017-nutrient-figures-come-from-open-food-tables-a.md), [ADR 0018](adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)). The catalogue has the ingredients' [figures](reference/recipe-format.md#figures) and weights, and the site shows them for each ingredient on [a page of their own](components/nutrients.md). Nothing adds them up for a recipe yet. [status.md](roadmap/status.md) has the task.
 - A generator for indexes. The ADR and backlog indexes are written by hand, through `scaffold.py`, and the checker holds them to the files.
 - A check that a page's words match the code. That stays with review.

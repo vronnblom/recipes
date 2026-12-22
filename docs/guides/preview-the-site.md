@@ -121,3 +121,16 @@ Check the print stylesheet when you change the stylesheet or a recipe's template
 1. Open a recipe and choose Print in the browser. The preview shows the recipe without the header, the languages and the buttons, with the ingredients beside the method. A recipe with a choice, such as `focaccia`, has a rule down the side of its alternatives.
 2. Each step has its number, in a ring. A printer leaves out a background, so nothing may be told by one.
 3. Do the same on the shopping list. It shows the recipes, and each item with a box to tick.
+
+## 8. Check the ingredients' figures
+
+No test can tell how the page of the [ingredients' figures](../components/nutrients.md) looks, so check it by hand when you change `site/templates/nutrition.html`, `site/templates/food.html`, a site text it shows or the stylesheet.
+
+1. Open an index and choose the link under the recipes. The page opens in the same language, and the language switcher stays on it.
+2. Choose a name in the list of ingredients. The page jumps to that ingredient's entry, which has a border in the accent colour.
+3. Read an entry against `catalogue/ingredients.toml`: the energy on one line in both units, the figures in the order of a food label, the food and its food table, and the weights.
+4. Choose the food table's name in an entry. The page jumps to that food table's credit, which leads to the food table and to its licence.
+5. Find an ingredient with no figures, such as `whole-allspice`. Its entry says that it has none.
+6. Make the window 320 pixels wide, or choose a small phone in the browser's developer tools. No entry is wider than the window, in every site language. In Russian the energy's numbers stand on a line of their own, under its name.
+7. Open the print preview. The first sheet has the texts and the food tables, with each address written out. The entries start on the next sheet, three across, and none is cut in two.
+8. Stop the server and reload the page. It opens from the browser's copy, like every other page of the language.

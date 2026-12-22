@@ -106,3 +106,71 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
   - **When the owner's weights come,** each is `from = "scale"`. A decilitre is 20 level teaspoons. If the owner names another food for an entry, take every figure of it, and its weights, from the table again.
   - **The example on the contract page** shows `whole-allspice` as the entry with no figures. If it gets figures, the test fails until the example names another.
 - **Follow-ups:** none. The six measures to weigh are the owner's, in the pull request.
+
+## WS 3: The page of the ingredients' figures (2026-12-22)
+
+- **PR:** [#30](https://github.com/vronnblom/recipes/pull/30)
+- **Landed:**
+  - **The page,** `<language>/nutrition.html` in each site language, which `Site.nutrition` writes. It has three parts: how the figures of a recipe are estimated, the credit of each food table that a figure comes from, and the ingredients. D-4 holds.
+  - **An entry for each of the 49 ingredients,** in the order of their names in the language, under a list of the names that leads to each:
+    - the figures for 100 g, as a food label lists them: the energy on one line in kJ and kcal, saturated fat under fat, sugars under carbohydrate, and the vitamins and the minerals under a heavier rule;
+    - the food table's name and the food's id there. The name leads to the food table's credit;
+    - what a decilitre and a piece weigh, each with where the weight came from;
+    - `whole-allspice` and `italian-salad-seasoning` say that they have no figures.
+  - **The credits** of the three food tables, each with its name and address, the words it asks to be named by, its edition, and its licence with the licence's address. A food table that no figure comes from is not named.
+  - **How a figure is written:** `figure()` in `tools/build_site.py`, with 29 cases in `tests/figures.json`. Energy is a whole number. Any other figure has one decimal below 10, and is a whole number from 10 up. An exact tie goes up, and 9.96 is 10.
+  - **39 site texts** in four languages: 17 of the page, 16 names of figures and 6 units. The build asks for one for each figure, unit, measure and origin of a weight that `recipe_check` names, so a figure the format gains stops the build until it has its words.
+  - **A link to the page** under the recipes of each index.
+  - **The tests were written first:** nine new tests in `tests/test_build_site.py`, and eight changed. 17 of 131 failed before the build wrote the page. The checks now run 131 tests and 60 Node tests, all green.
+  - **Docs:** a component page, `docs/components/nutrients.md`, and the pages the PR lists.
+  - **Checked by hand,** in Chromium, by script, with screenshots that the session read:
+    - 1280 pixels wide in English, Swedish and Russian: three entries across;
+    - 320 pixels wide in Finnish, Russian and English: one entry across, and no element wider than the window in any of the four languages;
+    - a dark colour scheme, in Swedish;
+    - A4 in the print preview, in English and Russian: the texts and the credits on the first sheet, with each address written out, and the entries from the second sheet, three across, none cut in two;
+    - without a connection: the page opens from the browser's copy after one recipe page was opened, the link under an index leads to it, a name leads to its entry and a food table's name to its credit.
+- **Deviations:**
+  - **An entry for each ingredient, and not one table with a row for each.** The plan's own check found it: seventeen columns fit neither a screen of 320 pixels nor a sheet of A4. The plan has an amendment for D-4.
+  - **The figures of an entry are a list of lines, not a table.** A first version had a table in each entry. Its column of numbers took the width of the energy's two numbers, so "of which saturates" wrapped in a wide entry, and the Russian energy stood 9 pixels outside a 320-pixel window. Now a figure is a line of its own, and its number goes under its name where the two do not fit.
+  - **The three paragraphs name no recipe page.** The plan has them "say nothing of a recipe page before" WS 4. The session read that as: they say how the figures of a recipe are estimated, and not where a reader sees the estimate.
+  - **A catalogue with no figures has no credits at all,** and no heading for them. The small collection of the tests is one.
+  - **Added beyond the plan's scope,** each small:
+    - the list of names above the entries: on a phone the 49 entries are some 30 screens;
+    - where a weight came from, in brackets after it. The plan's page shows "its weights";
+    - a piece is shown at the weight of what is eaten of it (RF-33), which is the weight a sum will use;
+    - the page's `canonical` and `alternate` links and its `og:` tags, as a recipe page has;
+    - two entries in troubleshooting, for a reader.
+  - **The Russian weight of a decilitre is "100 мл весят".** A Russian page shows `dl` as `ml`. The site text says so by itself: nothing ties it to `show_as` in the catalogue, and the component page's Pitfalls say so.
+  - **A trace is written as 0.** `number()` never writes an amount above zero as 0. `figure()` writes 0.04 as 0: a figure is not an amount a cook measures out. The catalogue has no figure between 0 and 0.05 today.
+  - **A weight is written by `number()`,** with up to two decimals, and not by `figure()`: it is an amount.
+  - **Each entry is an item of a list.** A first version made each one a named section, which a screen reader lists as a landmark, 49 times.
+  - **A placeholder of a template can't be called `name`.** `Site.template` takes the template's name by that word, and the build ended with an internal error. The entry has `$ingredient`, and the build script's Pitfalls say so.
+  - **Files beyond the plan's list:** `site/templates/index.html` and `site/templates/food.html`, `tests/figures.json` as the table of cases, and the docs.
+  - **The glossary has no new word.** Figure, food table and weight are there. Its row for a weight now says that the site shows one.
+  - **The `docs-consistency-reviewer` read the change.** Its findings that held were fixed in the same pull request:
+    - the component page said that no script runs on the page, which loads the four scripts of every page of a language;
+    - the CHANGELOG still said that the site does not show the figures;
+    - the recipe format's page and the glossary said what a weight is for, and not that the site now shows it. Each has a sentence for it, and the component page has a pitfall: a shown weight converts nothing;
+    - the reader's guide put the list of names at the top of the page, and called a food table a table;
+    - smaller ones on the build script's page, the recipe checker's page, the guides' index, the component page's Settings and two comments.
+  - **Pages beyond the plan's list of docs,** for those findings: `docs/reference/recipe-format.md` (one sentence, and no rule), `docs/glossary.md`, `docs/components/recipe-checker.md`, `docs/guides/README.md` and `docs/operations/troubleshooting.md`.
+  - **A finding left as it is:** the site text says "each ingredient of the recipes", and the page lists the catalogue, which may hold an ingredient that no recipe names. A reader does not know the catalogue, and all 49 are in a recipe today.
+  - **The docs checker's own tests fail while a site text is not on the build script's page:** 53 of 131, until the page named all 39.
+- **Notes for the next workstage:**
+  - **What WS 4 can reuse** in `tools/build_site.py`:
+    - `figure(value, mark, whole)` writes a figure, and `Site.figures` shows how a line is put together: `LABEL_FIGURES` are the main figures, `ENERGY` the two that share a line, `PART_OF` the two that stand under another, and `UNIT_TEXTS` and `figure_text()` give the site texts;
+    - `weight_of(weight)` gives the grams of a measure, with `eaten`. A volume weighs its unit's `factor` / 100 times `weight_of(weights["dl"])`. Nothing works that out yet;
+    - `NUTRITION_PAGE`, and `link(f"{language}/{NUTRITION_PAGE}", folder)` for the notice's link.
+  - **A recipe page has room for a real table,** with a column for one serving and, from WS 5, one for the whole recipe. The entries here are lists because 49 of them stand side by side.
+  - **The credits must be a link away** from every page that shows a figure (ADR 0017). The notice's link to this page does that.
+  - **Sentences that stop being true in WS 4,** each saying that a recipe page shows no figures:
+    - the second paragraph of `docs/components/nutrients.md`, and "It shows no figure of a recipe" on the build script's page;
+    - the item under "Not built yet" in `docs/architecture.md`, and the two rows of the README's "What is decided";
+    - the last assertion of `test_the_figures_page_is_in_its_language`, which holds that no recipe page links to this page.
+  - **The three paragraphs may name the recipe page from WS 4.** They are `nutrition_how_sum`, `nutrition_how_left_out` and `nutrition_how_estimate`. The owner has read them in this pull request, so say in the next one what changed.
+  - **The helpers in `tests/test_build_site.py`:** `entries(page)` gives each entry by the ingredient's id, `floured(site)` gives the flour figures from the second food table, and `figured(site)` is WS 1's. With `figured`, the milk has the weight of a decilitre and the egg a piece with `eaten`: the pancakes' flour has no figures, and their salt has no quantity.
+  - **`test_every_link_resolves_under_the_base_path` builds without figures.** With figures the page has links to the food tables, which leave the site. `test_the_figures_page_is_kept_and_its_links_hold` sets those apart.
+  - **Write a site text's row on the build script's page with the text.** The docs check fails on a key that the page does not name, and 53 tests fail with it.
+  - **On paper** the entries start a sheet of their own (`.foods` in the `@media print` part). Whether a recipe on paper keeps its figures is WS 4's to settle with the owner.
+  - **The six measures of WS 2 are still the owner's to weigh.** The page shows a weight as soon as the catalogue has it.
+- **Follow-ups:** none.

@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-22; review_every: 180 -->
 # Build script
 
-`tools/build_site.py` turns the recipe files into the website: a start page, and for each site language an index, a page per recipe and the [shopping list](shopping-list.md)'s page ([ADR 0006](../adr/0006-build-the-site-with-a-standard-library-python.md)). It also writes [the page for an address that does not exist](#the-page-for-an-address-that-does-not-exist), [the notice for a page that is not kept](#the-notice-for-a-page-that-is-not-kept), what the [search](search.md) finds a recipe by, and the service worker that keeps the site [in a reader's browser](offline.md). The Pages workflow runs it on every push to `main` and publishes what it writes ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)). It needs only Python 3.11 or later. It writes to the output folder, and to a temporary folder beside it that it removes. A build that fails leaves the output folder as it was, so half a site is never published.
+`tools/build_site.py` turns the recipe files into the website: a start page, and for each site language an index, a page per recipe, the [shopping list](shopping-list.md)'s page and the page of the [ingredients' figures](nutrients.md) ([ADR 0006](../adr/0006-build-the-site-with-a-standard-library-python.md)). It also writes [the page for an address that does not exist](#the-page-for-an-address-that-does-not-exist), [the notice for a page that is not kept](#the-notice-for-a-page-that-is-not-kept), what the [search](search.md) finds a recipe by, and the service worker that keeps the site [in a reader's browser](offline.md). The Pages workflow runs it on every push to `main` and publishes what it writes ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)). It needs only Python 3.11 or later. It writes to the output folder, and to a temporary folder beside it that it removes. A build that fails leaves the output folder as it was, so half a site is never published.
 
 ## How it works
 
@@ -20,6 +20,7 @@ a new folder beside the output folder:
     <language>/<slug>/index.html     a recipe in a language
     <language>/shopping-list.html    the shopping list's page
     <language>/shopping-list.json    the shopping list's data file
+    <language>/nutrition.html        the page of the ingredients' figures
     photos/<slug>/<photo>            each photo a recipe lists, copied as it is
     static/                          site/static/, copied as it is
     sw.js                            the service worker, which names every file above
@@ -41,11 +42,12 @@ python3 tools/build_site.py
 
 What a page shows:
 
-- **The same recipe has the same address in every language** but for the language's folder: `sv/artsoppa/` and `fi/artsoppa/` ([ADR 0007](../adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). The language switcher on a recipe leads to that recipe in each language. On an index it leads to the other indexes, and on the shopping list's page to that page.
+- **The same recipe has the same address in every language** but for the language's folder: `sv/artsoppa/` and `fi/artsoppa/` ([ADR 0007](../adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). The language switcher on a recipe leads to that recipe in each language. On an index it leads to the other indexes, and on the shopping list's page and on the page of the ingredients' figures to that page.
 - **Every page of a language** has a link to the shopping list in its header. It loads the script that remembers a chosen language, the list's two scripts, and the script that registers the [service worker](offline.md).
-- **An index** lists the recipes by title in its language, each with its main photo, its description, its total time, its tags and the button that picks it for the shopping list. Above them it has the [search](search.md): a box, and a button for each tag that a recipe carries. Each recipe's card holds what the search finds it by.
+- **An index** lists the recipes by title in its language, each with its main photo, its description, its total time, its tags and the button that picks it for the shopping list. Above them it has the [search](search.md): a box, and a button for each tag that a recipe carries. Each recipe's card holds what the search finds it by. Under them it has a link to the page of the ingredients' figures.
 - **A recipe page** shows its main photo under the heading, and any other photo after the notes. Under its facts it has the same button, with a control for the servings, which also sets the servings and the amounts [the page shows](shopping-list.md#the-servings-on-a-recipe-page). The build writes the recipe's own, and a page without scripts keeps them. Above the method it has a notice that the method and the notes are written for the recipe's own servings. The build writes it hidden, and the script shows it while the page's servings differ. Each of its tags is a link to the index, filtered by that tag.
 - **The shopping list's page** holds the list's texts and no list. The list's script draws the list in the reader's browser: [shopping list](shopping-list.md#how-it-works).
+- **The page of the ingredients' figures** shows what 100 g of each ingredient of the catalogue holds, and names the food tables the figures come from: [nutrients](nutrients.md#how-it-works). It shows no figure of a recipe.
 - **The page for an address that does not exist** says in every site language that the page was not found, and links to each index: [below](#the-page-for-an-address-that-does-not-exist).
 - **The notice for a page that is not kept** says so in every site language, and links to each index: [below](#the-notice-for-a-page-that-is-not-kept).
 - **An ingredient line** shows the name, then the amount, then the note, in the unit and with the decimal mark of the language. The rules are RF-18 to RF-21 in the [recipe format](../reference/recipe-format.md#how-an-ingredient-is-shown).
@@ -53,7 +55,7 @@ What a page shows:
 - **A group of ingredients** has its heading above its lines, as a list of its own under the section's heading (RF-23, RF-24). The groups show on the recipe page only: the recipe data, the search and the [data file](#the-data-file) hold the ingredients as one list.
 - **The groups a cook chooses one of** stand together in a box, under the site text `one_of` (RF-26, RF-27). A rule down the side of the box shows where the choice ends, on paper too. A screen reader gets the box as a group with that text for its name.
 - **A time** is shown in hours and minutes: 840 minutes is `14 h`.
-- **On paper** a recipe page and the shopping list's page leave out the header and the buttons. A recipe keeps its main photo and no other, shows the ingredients beside the method, and writes out a web source's address. A recipe at other servings than its own keeps the notice that says so. The rules are the `@media print` part of the stylesheet.
+- **On paper** every page of a language leaves out the header and the buttons. A recipe keeps its main photo and no other, shows the ingredients beside the method, and writes out a web source's address. A recipe at other servings than its own keeps the notice that says so. The page of the ingredients' figures writes out the address of each food table and of its licence, and starts its entries on a sheet of their own. The rules are the `@media print` part of the stylesheet.
 - **The source** stands at the end of every recipe page ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)). A web recipe links to its address, and the link's words are the source's `title`, or the host's name without one.
 
 ## Links
@@ -115,13 +117,13 @@ The head of a page holds what a program reads and a reader does not see. Its ful
 
 | In the head | On | Holds |
 |---|---|---|
-| `<link rel="canonical">` | The start page, an index, a recipe page | The page's own address |
-| `<link rel="alternate" hreflang="…">` | The same pages | The page's address in each site language. `x-default` is the page for a reader whose language the site lacks: the start page for the start page and an index, and the recipe in the first site language for a recipe. |
-| `<meta property="og:…">` | An index, a recipe page | What a link shows when it is sent in a message: the title, the description, the site's name, the address and, on a recipe, the main photo |
+| `<link rel="canonical">` | The start page, an index, a recipe page, the page of the ingredients' figures | The page's own address |
+| `<link rel="alternate" hreflang="…">` | The same pages | The page's address in each site language. `x-default` is the page for a reader whose language the site lacks: the start page for the start page and an index, and the page in the first site language for a recipe and for the ingredients' figures. |
+| `<meta property="og:…">` | An index, a recipe page, the page of the ingredients' figures | What a link shows when it is sent in a message: the title, the description, the site's name, the address and, on a recipe, the main photo |
 | `<script type="application/ld+json">` | A recipe page | The recipe as schema.org's `Recipe`. It is written without `address` too, and then lacks its `url` and `image`. |
 | `<meta name="robots" content="noindex">` | The shopping list's page, the notice for a page that is not kept | Nothing to find: a reader's list is in their own browser, and the notice is for a reader without a connection |
 
-The recipe data holds the title, the description, the servings, the total time, the tags' names, the steps, and each ingredient as a line of text in the order a page shows it (RF-18, RF-20, RF-21). It holds every ingredient, and does not say which one is optional or which groups are alternatives. It names the source as the page does ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)): a web recipe's address or a book as `isBasedOn`, and a person who is named as `author`.
+The recipe data holds the title, the description, the servings, the total time, the tags' names, the steps, and each ingredient as a line of text in the order a page shows it (RF-18, RF-20, RF-21). It holds every ingredient, and does not say which one is optional or which groups are alternatives. It holds no figure of energy or of a nutrient ([ADR 0018](../adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)). It names the source as the page does ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)): a web recipe's address or a book as `isBasedOn`, and a person who is named as `author`.
 
 A browser does not run the recipe data. The build writes `<`, `>` and `&` in it as JSON escapes, so no text of a recipe can end the script.
 
@@ -157,7 +159,7 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `servings_notice` | What a recipe page says above the method while its servings differ from the recipe's own: only the ingredients' amounts are changed, and an amount in a step, in a note of the recipe or in a note on an ingredient is for the recipe's own servings. The build puts those servings where `{servings}` stands, and stops on an entry without it. |
 | `hours_short`, `minutes_short` | The abbreviations after a time |
 | `decimal_mark` | How the language writes a number: `,` or `.` (RF-21) |
-| `ingredients`, `method`, `notes` | The headings on a recipe page |
+| `ingredients`, `method`, `notes` | The headings on a recipe page. `ingredients` is also the heading above the entries on the page of the ingredients' figures. |
 | `optional` | What an ingredient line says, in brackets after the name, when the cook may leave the ingredient out (RF-27) |
 | `one_of` | The sentence above the groups of ingredients that a cook chooses one of (RF-27) |
 | `source` | The label before a recipe's source |
@@ -186,6 +188,25 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `search_shown` | The label before the number of recipes that a search shows. The number follows the label, as in a recipe's facts. |
 | `search_reset` | The button that ends a search and shows every recipe |
 | `search_none` | A search that no recipe matches |
+| `nutrition_title` | The title and the heading of the page of the [ingredients' figures](nutrients.md), and the link to it under an index's recipes |
+| `nutrition_intro` | The sentences under that heading: what the figures are of. They are also the page's description for a search engine. |
+| `nutrition_how` | The heading above how the figures of a recipe are estimated |
+| `nutrition_how_sum`, `nutrition_how_left_out`, `nutrition_how_estimate` | The three paragraphs under it: how an amount becomes a weight and the weights a sum, what the sum leaves out, and that it is an estimate and not dietary advice (ADR 0018) |
+| `nutrition_sources`, `nutrition_sources_text` | The heading above the food tables, and the sentences that say the figures are the food tables' own, rounded and worked out ([ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md)) |
+| `nutrition_edition`, `nutrition_licence` | The labels before a food table's edition and its licence |
+| `nutrition_per_100g` | What stands above an ingredient's figures: that they are for 100 g |
+| `nutrition_none` | The entry of an ingredient that has no figures |
+| `nutrition_source` | Where an ingredient's figures come from. The build puts the food table's name where `{table}` stands and the food's id where `{id}` stands, and stops on an entry without either. |
+| `nutrition_weight_dl`, `nutrition_weight_pcs` | The words before what a decilitre and a piece of an ingredient weigh. The weight follows them. The Russian entry names the decilitre as 100 ml. |
+| `nutrition_from_table`, `nutrition_from_scale` | Where a weight came from, in brackets after it: the ingredient's food table, or the owner's scale |
+| `figure_energy` | The name of the energy, which a page shows on one line in both units |
+| `figure_fat`, `figure_carbohydrate`, `figure_fibre`, `figure_protein`, `figure_salt` | The names of the figures of a food label |
+| `figure_saturated_fat`, `figure_sugars` | The names of the two figures that are part of another. Each says so, and stands under fat or under carbohydrate. |
+| `figure_vitamin_a`, `figure_vitamin_d`, `figure_vitamin_b12`, `figure_vitamin_c`, `figure_folate` | The names of the vitamins |
+| `figure_calcium`, `figure_iron`, `figure_potassium` | The names of the minerals |
+| `unit_kj`, `unit_kcal`, `unit_g`, `unit_mg`, `unit_ug`, `unit_ug_rae` | The units of the figures: kilojoules, kilocalories, grams, milligrams, micrograms, and micrograms of retinol activity equivalents for vitamin A. `unit_g` also follows a weight. |
+
+The build asks for a `figure_…` text that names each figure of the [recipe format](../reference/recipe-format.md#figures), where the two energies share one, for one `unit_…` text for each of their units, and one text for each measure that has a weight and for each place a weight comes from. So a figure the format gains stops the build until it has its name.
 
 The docs checker fails on a key in `site/texts.toml` that this page does not name.
 
@@ -219,6 +240,7 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 | `site/templates/sw.js` | The service worker. The build fills in its version and its lists of files, and writes it as `sw.js` at the top of the site ([offline use](offline.md#files)). |
 | `site/templates/recipe.html` | A recipe page |
 | `site/templates/list.html`, `site/templates/pick.html`, `site/templates/stepper.html` | The shopping list's page, the button that picks a recipe, and the control for the servings ([shopping list](shopping-list.md#files)) |
+| `site/templates/nutrition.html`, `site/templates/food.html` | The page of the ingredients' figures, and one ingredient's entry on it ([nutrients](nutrients.md#files)) |
 | `site/static/site.css` | The stylesheet |
 | `site/static/language.js` | The start page's script, which also remembers a chosen language |
 | `site/static/shopping-list.js`, `site/static/shopping-list-page.js` | The shopping list's scripts. The build copies them and never runs them. |
@@ -228,14 +250,15 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 | `.github/workflows/pages.yml` | The Pages workflow: it builds, uploads `_site/` and deploys |
 | `tests/test_build_site.py` | The build exercised on a small collection with two site languages, and on the repository's own recipes |
 | `tests/numbers.json` | Numbers and how a page writes them, which the Node tests read too |
+| `tests/figures.json` | Figures of energy and of nutrients, and how a page writes them ([nutrients](nutrients.md#how-a-figure-is-written)) |
 
-A template is filled by Python's `string.Template`: `$name` is a place the script fills. The script escapes every text it puts there, and builds the repeated parts (the lists of ingredients with their groups' headings and the box around a choice, a step, a tag) itself. The service worker's template is filled the same way, with JSON.
+A template is filled by Python's `string.Template`: `$name` is a place the script fills. The script escapes every text it puts there, and builds the repeated parts (the lists of ingredients with their groups' headings and the box around a choice, a step, a tag, a line of an ingredient's figures, a food table's credit) itself. The service worker's template is filled the same way, with JSON.
 
 ## Pitfalls
 
 - **`number()` stands in `tools/recipe_check.py` and in `site/static/shopping-list.js`,** and a recipe page shows both. An exact tie goes up in each, where Python's own rounding goes to the even digit, and an amount above zero is never written as `0` (RF-21). Add a case to `tests/numbers.json`, which the tests of both read. The build's own stands with the [recipe checker](recipe-checker.md#pitfalls), which judges a quantity by the same rounding.
 - **A link that starts with `/` works on a preview and breaks on the published site,** which is served under `/recipes/`. The build fails on one, and `test_every_link_resolves_under_the_base_path` resolves every link under that path.
-- **A page beside the recipes needs a dot in its name.** A slug is any lower-case word, so a page at `<language>/list/` would take the address of a recipe called `list`. A slug can't hold a dot, so `<language>/shopping-list.html` and `<language>/shopping-list.json` are safe.
+- **A page beside the recipes needs a dot in its name.** A slug is any lower-case word, so a page at `<language>/list/` would take the address of a recipe called `list`. A slug can't hold a dot, so `<language>/shopping-list.html`, `<language>/shopping-list.json` and `<language>/nutrition.html` are safe.
 - **A new site text needs three places:** `site/texts.toml`, `TEXT_KEYS` in the script, and the table above. The build names the first two when they disagree, and the docs checker the third.
 - **A `$` in a template starts a placeholder.** Write `$$` for a dollar sign. A placeholder the script does not fill stops the build.
 - **The output folder is emptied before each build.** The script leaves a `.build_site` file in a folder it wrote, and refuses to empty a folder without one. Never point `--out` at a folder you keep things in.
@@ -252,5 +275,6 @@ A template is filled by Python's `string.Template`: `$name` is a place the scrip
 - **The tests use two site languages, not the site's four.** A build that names a language in the code passes on the repository and fails there.
 - **No test runs the start page's script.** Check it by hand in a browser when you change it: [Preview the site](../guides/preview-the-site.md#3-check-the-start-page). The same holds for `search-page.js`, `offline.js` and the service worker, each with its own steps in that guide.
 - **A recipe page shows every ingredient, and the list does not.** An optional ingredient and each alternative of a choice have their lines on the page, and the page's script scales them all. Only the data file marks them, for the list. `test_an_optional_ingredient_and_a_choice_change_nothing_a_search_reads` holds the recipe data and the search to the whole list.
+- **A placeholder of a template can't be called `name`.** `Site.template` takes the template's own name by that word, so the build fails with an internal error. The entry of an ingredient has `$ingredient`.
 - **A template can hide a part with `hidden`,** for a script to show. The stylesheet's rule for `[hidden]` keeps it hidden whatever its class says.
 - **The build can't tell whether a page looks right.** Look at it in a browser before you merge a change to a template or the stylesheet.

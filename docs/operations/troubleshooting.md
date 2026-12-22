@@ -180,6 +180,14 @@ The link carries a search: its address ends in `#tags=` or `#q=`. Choose **Show 
 
 The servings were changed, and only the ingredients' amounts change with them. A step and a note keep the amounts of the servings the recipe is written for, and a notice above the method says so: [Use the site](../guides/use-the-site.md#6-cook-for-more-or-fewer).
 
+### An ingredient has no energy or nutrients
+
+Its entry on the page of the ingredients' figures says that it has no figures. The catalogue has none for it, most often because no food table has the food with every figure: [Use the site](../guides/use-the-site.md#8-look-up-what-an-ingredient-holds). [Add a recipe](../guides/add-a-recipe.md#look-up-an-ingredients-figures) says how an ingredient gets its figures.
+
+### A figure differs from the one on a packet
+
+The figures are a food table's, for a food of that kind, and a page rounds them. They are not the figures of one product. The page names the food table and the food under each ingredient.
+
 ## Shopping list
 
 ### My list is gone

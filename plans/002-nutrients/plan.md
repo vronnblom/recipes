@@ -68,8 +68,8 @@ Each workstage is one pull request that leaves the site publishable. No page sho
 | WS | Title | Status | PR |
 |---|---|---|---|
 | 1 | The catalogue's fields for figures, tables and weights, and the recipe check | Done | [#28](https://github.com/vronnblom/recipes/pull/28) |
-| 2 | The figures and the weights of every ingredient | In review | [#29](https://github.com/vronnblom/recipes/pull/29) |
-| 3 | The page of the ingredients' figures | Not started | — |
+| 2 | The figures and the weights of every ingredient | Done | [#29](https://github.com/vronnblom/recipes/pull/29) |
+| 3 | The page of the ingredients' figures | In review | [#30](https://github.com/vronnblom/recipes/pull/30) |
 | 4 | The estimate for one serving on a recipe page | Not started | — |
 | 5 | The whole recipe, scaled with the servings | Not started | — |
 
@@ -194,4 +194,9 @@ Each workstage is one pull request that leaves the site publishable. No page sho
 
 ## Amendments
 
-Changes to the plan after it was approved, dated, each with its reason. None yet.
+Changes to the plan after it was approved, dated, each with its reason.
+
+### 2026-12-22: The page has an entry for each ingredient, not a row of one table
+
+- **Change:** where D-4 and WS 3 say "a row per ingredient" and "its row", read "an entry per ingredient" and "its entry". The page of the ingredients' figures gives each ingredient an entry of its own, with a line for each figure. Nothing else of D-4 changes: the page still lists every ingredient with its figures for 100 g, its food table and food, and its weights.
+- **Reason:** WS 3 asks for the page to be checked on a narrow screen and on paper, where "a table of seventeen figures has to stay readable". One table with a row for each ingredient needs a column for each figure, and seventeen columns fit neither a screen of 320 pixels nor a sheet of A4. No decision changes: ADR 0017 asks that the figures be shown with their food table, and not how.
