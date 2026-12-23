@@ -1,7 +1,7 @@
 # 015. Offer the site as an Android application
 
-- **Status:** Open
-- **Closed:** none
+- **Status:** Done
+- **Closed:** 2026-12-23
 - **Opened:** 2026-12-22
 
 The recipes are read in a browser and nowhere else. The site has no web app manifest and no icon: `site/templates/` and `site/static/` hold neither, and the [build script](../../components/build-script.md) writes none. So an Android phone has nothing to install. A reader opens the site in a browser tab, with the address bar above it, and finds no entry for it among the phone's applications. The owner asked for an Android application on 2026-12-22.
@@ -15,3 +15,5 @@ There are three ways, and each costs more than the one before:
 Which way to take is a decision that later changes must respect, so it needs an ADR. It is not yet said what the application should do that the site can't. If there is such a thing, it decides between the first two ways and the third.
 
 **What would close it:** an ADR that names the way is accepted. A reader on an Android phone can install the recipes, open them from the phone's applications with no address bar, and read a recipe and the shopping list with and without a connection. For a site that installs, a test in `tests/test_build_site.py` shows that the built site holds the manifest and its icons, that every page links the manifest, and that the service worker's list of shared files holds them ([pitfalls](../../components/offline.md#pitfalls)). No check can tell whether a phone offers to install it, so it is also tried on a phone.
+
+**Done on 2026-12-23:** the item became task 004 in [status.md](../../roadmap/status.md), which carries the work from here: its plan holds what would close this item as its Done when criteria, and all its tests. The owner chose the third way, an application with code of its own, and said what it does that the site can't: everything is on the phone from the install, the shopping list is a widget on the home screen, and a timer from a recipe's step rings. The ADR this item asks for is [ADR 0021](../../adr/0021-a-native-android-application-packs-the-recipes-and.md): the application is written natively, packs the recipes and asks no host for anything. A list that a reader keeps in a browser moves to it by the list's link. [ADR 0022](../../adr/0022-releases-of-this-repository-carry-the-application-signed.md) says how a reader gets the application and where its signing key is kept, and [ADR 0023](../../adr/0023-the-estimate-counts-what-every-cook-needs-on.md) supersedes ADR 0018 so that the application shows a recipe's estimate. Test: none of its own; the task's review shows each criterion.

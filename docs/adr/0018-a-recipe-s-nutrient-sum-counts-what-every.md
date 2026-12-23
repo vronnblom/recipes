@@ -1,6 +1,6 @@
 # 0018. A recipe's nutrient sum counts what every cook needs, and says it is an estimate
 
-- **Status:** Accepted
+- **Status:** Superseded by [0023](0023-the-estimate-counts-what-every-cook-needs-on.md)
 - **Date:** 2026-12-22
 - **Deciders:** the repository's owner
 - **Supersedes:** none

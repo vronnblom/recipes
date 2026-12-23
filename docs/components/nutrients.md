@@ -3,14 +3,14 @@
 
 The site shows the energy and the nutrients of food in two places:
 
-- **A recipe page** shows an estimate of what one serving holds and of what the whole recipe holds, with a notice that says what the figures are and what they leave out ([ADR 0018](../adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)).
+- **A recipe page** shows an estimate of what one serving holds and of what the whole recipe holds, with a notice that says what the figures are and what they leave out ([ADR 0023](../adr/0023-the-estimate-counts-what-every-cook-needs-on.md)).
 - **The page of the ingredients' figures,** in each site language, shows what 100 g of each ingredient holds. The figures are the catalogue's, which takes them from food tables ([ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md)).
 
 The [build script](build-script.md) writes both whole. One script changes a figure: on a recipe page, the shopping list's script writes the whole recipe's figures again for the servings a reader sets ([below](#the-whole-recipe-at-other-servings)). Three rules hold wherever a figure is shown:
 
 - **No figure of a food table without that food table's credit,** on the page or a link away (ADR 0017).
-- **No figures of a recipe without the notice** (ADR 0018).
-- **No claim from a figure:** no share of a daily intake, no word such as "healthy", and no colour on a number (ADR 0018).
+- **No figures of a recipe without the notice** (ADR 0023).
+- **No claim from a figure:** no share of a daily intake, no word such as "healthy", and no colour on a number (ADR 0023).
 
 ## How it works
 
@@ -24,7 +24,7 @@ site/texts.toml ───────────────► the name and th
 
 The page of the ingredients' figures has three parts, in this order:
 
-- **How the figures of a recipe are estimated,** in three paragraphs: how an amount becomes a weight, what is left out of the sum, and that the result is an estimate and not dietary advice. The words are the site texts `nutrition_how_sum`, `nutrition_how_left_out` and `nutrition_how_estimate`, and they say what ADR 0018 decides.
+- **How the figures of a recipe are estimated,** in three paragraphs: how an amount becomes a weight, what is left out of the sum, and that the result is an estimate and not dietary advice. The words are the site texts `nutrition_how_sum`, `nutrition_how_left_out` and `nutrition_how_estimate`, and they say what ADR 0023 decides.
 - **Where the figures come from:** each food table that a figure of the catalogue comes from, in the order of `catalogue/food-tables.toml`. A food table has its name as a link to its address, the words it asks to be named by, its edition, and its licence as a link to the licence's text. All of these are the catalogue's, as the [recipe format](../reference/recipe-format.md#food-tables) describes them, and are the same in every language. A sentence above them says that the figures were rounded and worked out from the food tables' own. A food table that no figure comes from is not named, and a catalogue with no figures has no such part.
 - **The ingredients:** a list of every ingredient's name, each a link to its entry, and then the entries, under the site text `ingredients` as their heading. Both are in the order of the names in the language. An ingredient that no recipe names has its entry too.
 
@@ -42,7 +42,7 @@ Each index has a link to the page, under its recipes. The [search](search.md) do
 
 `Site.sum` adds up what a recipe holds, and `Site.estimate` writes it for one serving and for the whole recipe. The estimate stands under the recipe, above its source.
 
-A line of the recipe is counted when all of these hold (ADR 0018):
+A line of the recipe is counted when all of these hold (ADR 0023):
 
 - **Every cook needs it.** `Site.left_off` says which lines a cook may do without: an optional one (RF-25), and one in a group that is one of several (RF-26). It is the rule that leaves a line off the [shopping list](shopping-list.md#adding-up).
 - **It has a quantity** (RF-15).
@@ -82,7 +82,7 @@ The notice has up to four parts, in this order. The [build script](build-script.
 
 The link leads to the page of the ingredients' figures: to how the figures are worked out, and to the credits of the food tables.
 
-The estimate is on the recipe's own page only. The recipe data, the search, and the shopping list with its data file hold no figure of a recipe (ADR 0018). On paper a recipe is printed without its estimate: with it, a recipe that fits one sheet needs a second.
+On the site, the estimate is on the recipe's own page only. The recipe data, the search, and the shopping list with its data file hold no figure of a recipe (ADR 0023). On paper a recipe is printed without its estimate: with it, a recipe that fits one sheet needs a second.
 
 ### The whole recipe at other servings
 
@@ -152,12 +152,12 @@ Neither page has a setting of its own. What they show comes from these:
 
 ## Pitfalls
 
-- **The figures and the notice are one template.** `estimate.html` holds both, so a page can't get the one without the other. A new place that shows a recipe's figures needs the notice too, and ADR 0018 keeps them out of the recipe data, the search and the shopping list.
-- **A line that is left out must be named, or covered by a sentence.** `Site.sum` gives every line that is not counted either to `left_out`, which the notice names, or to `do_without`, which it has a sentence for. A new reason to leave a line out needs its words in the notice (ADR 0018).
+- **The figures and the notice are one template.** `estimate.html` holds both, so a page can't get the one without the other. A new place that shows a recipe's figures needs the notice too, and ADR 0023 keeps them out of the recipe data, the search and the shopping list.
+- **A line that is left out must be named, or covered by a sentence.** `Site.sum` gives every line that is not counted either to `left_out`, which the notice names, or to `do_without`, which it has a sentence for. A new reason to leave a line out needs its words in the notice (ADR 0023).
 - **A line a cook may do without is not named.** The notice would otherwise put olive oil among what `focaccia` does not count, for its toppings, while the dough's olive oil is counted.
 - **An ingredient can be named though one of its lines is counted.** A recipe with salt by the teaspoon in one line, and salt to taste in another, names the salt.
-- **A recipe with no line that can be counted has no estimate,** and may be published so (ADR 0018). The repository's tests hold the notice to the recipes that have one, and ask only that the same recipes have one in every language.
-- **"For one serving" is by the recipe's own servings.** The servings a reader sets on the page change the amounts and the whole recipe's figures, and never these. Dividing by the reader's servings would change what one serving holds (ADR 0018).
+- **A recipe with no line that can be counted has no estimate,** and may be published so (ADR 0023). The repository's tests hold the notice to the recipes that have one, and ask only that the same recipes have one in every language.
+- **"For one serving" is by the recipe's own servings.** The servings a reader sets on the page change the amounts and the whole recipe's figures, and never these. Dividing by the reader's servings would change what one serving holds (ADR 0023).
 - **`figure()` stands in `tools/build_site.py` and in `site/static/shopping-list.js`,** and a recipe page shows both. Each rounds the number a float holds, and an exact tie goes up. Change them together, and add a case to `tests/figures.json`, which the tests of both read.
 - **What the script scales from is not always the float nearest to the sum.** A sum that ends exactly on a tie may have its nearest float on the other side of it: 1.45 g is written `1.5`, and the float `1.45` as `1.4`. `scales_from()` then takes the next float, so that opening a page changes no figure on it. `test_the_script_writes_for_the_recipes_own_servings_what_the_build_wrote` holds the case, and `test_the_script_writes_the_repositorys_figures_as_the_build_did` runs the script on every figure of the repository's recipes.
 - **A figure at other servings can be a last digit off the build's.** The script scales a float, and a build of the recipe at those servings would add up fractions. The two differ only where the scaled sum ends on a tie.
@@ -177,7 +177,7 @@ Neither page has a setting of its own. What they show comes from these:
 - **The page of the ingredients' figures has no table with a column for each figure.** Seventeen figures across fit neither a phone nor a sheet of paper. So each ingredient is an entry of its own, with a line for each figure, and no line sets the width of another. Where a name and its number do not fit on a line, the number goes to a line of its own: the Russian energy does on a phone.
 - **A weight is shown, and converts nothing.** The page of the ingredients' figures says what a decilitre and a piece weigh, so that a reader can see what an estimate goes by. No amount of a recipe is shown in grams by it, on any page: ADR 0017 rules that out, and no check would see it.
 - **The Russian weight of a decilitre is for 100 ml.** A Russian page shows `dl` as `ml` (`show_as` in `catalogue/units.toml`), so the site text `nutrition_weight_dl` names the same measure in millilitres. The text and the catalogue do not follow each other: change them together.
-- **The words on how a recipe's figures are estimated are ADR 0018's.** They name what a sum counts and what it leaves out. A change to either needs an ADR, and then these texts.
+- **The words on how a recipe's figures are estimated are ADR 0023's.** They name what a sum counts and what it leaves out. A change to either needs an ADR, and then these texts.
 - **An entry's id starts with `ingredient-`, and a credit's with `table-`.** An ingredient may be called `content`, which is the id of the page's main part.
 - **The link check reads no fragment.** A link to `#ingredient-…` or `#table-…` that names no id opens the page and goes nowhere. `test_the_figures_page_is_kept_and_its_links_hold` holds each one to an id on the page.
 - **The entries are sorted by letter code, not by a language's alphabet,** as an index sorts its recipes ([build script](build-script.md#pitfalls)).

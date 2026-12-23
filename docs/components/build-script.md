@@ -125,7 +125,7 @@ The head of a page holds what a program reads and a reader does not see. Its ful
 | `<script type="application/ld+json">` | A recipe page | The recipe as schema.org's `Recipe`. It is written without `address` too, and then lacks its `url` and `image`. |
 | `<meta name="robots" content="noindex">` | The shopping list's page, the notice for a page that is not kept | Nothing to find: a reader's list is in their own browser, and the notice is for a reader without a connection |
 
-The recipe data holds the title, the description, the servings, the total time, the tags' names, the steps, and each ingredient as a line of text in the order a page shows it (RF-18, RF-20, RF-21). It holds every ingredient, and does not say which one is optional or which groups are alternatives. It holds no figure of energy or of a nutrient ([ADR 0018](../adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)). It names the source as the page does ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)): a web recipe's address or a book as `isBasedOn`, and a person who is named as `author`.
+The recipe data holds the title, the description, the servings, the total time, the tags' names, the steps, and each ingredient as a line of text in the order a page shows it (RF-18, RF-20, RF-21). It holds every ingredient, and does not say which one is optional or which groups are alternatives. It holds no figure of energy or of a nutrient ([ADR 0023](../adr/0023-the-estimate-counts-what-every-cook-needs-on.md)). It names the source as the page does ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)): a web recipe's address or a book as `isBasedOn`, and a person who is named as `author`.
 
 A browser does not run the recipe data. The build writes `<`, `>` and `&` in it as JSON escapes, so no text of a recipe can end the script.
 
@@ -198,7 +198,7 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `nutrition_title` | The title and the heading of the page of the [ingredients' figures](nutrients.md), and the link to it under an index's recipes |
 | `nutrition_intro` | The sentences under that heading: what the figures are of. They are also the page's description for a search engine. |
 | `nutrition_how` | The heading above how the figures of a recipe are estimated |
-| `nutrition_how_sum`, `nutrition_how_left_out`, `nutrition_how_estimate` | The three paragraphs under it: how an amount becomes a weight and the weights a sum, what the sum leaves out, and that it is an estimate and not dietary advice (ADR 0018) |
+| `nutrition_how_sum`, `nutrition_how_left_out`, `nutrition_how_estimate` | The three paragraphs under it: how an amount becomes a weight and the weights a sum, what the sum leaves out, and that it is an estimate and not dietary advice (ADR 0023) |
 | `nutrition_sources`, `nutrition_sources_text` | The heading above the food tables, and the sentences that say the figures are the food tables' own, rounded and worked out ([ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md)) |
 | `nutrition_edition`, `nutrition_licence` | The labels before a food table's edition and its licence |
 | `nutrition_per_100g` | What stands above an ingredient's figures: that they are for 100 g |
@@ -210,7 +210,7 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `estimate_per_serving` | The heading of the first column of figures: that they are for one serving |
 | `estimate_whole_recipe` | The heading of the second column: that its figures are for the whole recipe. It names no number of servings, because the column follows the servings on the page. |
 | `estimate_more` | What a reader chooses to open the vitamins and the minerals, which are closed at first |
-| `estimate_notice` | The start of the notice under the figures: that they are an estimate, worked out from the raw ingredients, and that cooking changes some of them. It covers both columns, so it names neither ([ADR 0018](../adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)) |
+| `estimate_notice` | The start of the notice under the figures: that they are an estimate, worked out from the raw ingredients, and that cooking changes some of them. It covers both columns, so it names neither ([ADR 0023](../adr/0023-the-estimate-counts-what-every-cook-needs-on.md)) |
 | `estimate_not_counted` | The ingredients that the estimate leaves out for lack of a quantity, of figures or of a weight, on a recipe that has one. The build puts their names where `{names}` stands, with a comma between them, and stops on an entry without it. |
 | `estimate_do_without` | That an optional ingredient and the alternatives of a choice are not counted. Only a recipe that has one of them shows it. |
 | `estimate_no_advice` | The notice's last sentence: that the estimate is not dietary advice |
@@ -306,6 +306,6 @@ A template is filled by Python's `string.Template`: `$name` is a place the scrip
 - **No test runs the start page's script.** Check it by hand in a browser when you change it: [Preview the site](../guides/preview-the-site.md#3-check-the-start-page). The same holds for `shopping-list-page.js`, `search-page.js`, `offline.js` and the service worker, each with its own steps in that guide.
 - **A recipe page shows every ingredient, and the list does not.** An optional ingredient and each alternative of a choice have their lines on the page, and the page's script scales them all. Only the data file marks them, for the list. `test_an_optional_ingredient_and_a_choice_change_nothing_a_search_reads` holds the recipe data and the search to the whole list.
 - **A placeholder of a template can't be called `name`.** `Site.template` takes the template's own name by that word, so the build fails with an internal error. The entry of an ingredient has `$ingredient`.
-- **A recipe page is the same with and without the catalogue's figures, but for its estimate.** No amount, no line and nothing in its head changes with them ([ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md), ADR 0018). `test_the_repositorys_figures_change_no_amount_and_nothing_a_program_reads` builds the site both ways and compares.
+- **A recipe page is the same with and without the catalogue's figures, but for its estimate.** No amount, no line and nothing in its head changes with them ([ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md), ADR 0023). `test_the_repositorys_figures_change_no_amount_and_nothing_a_program_reads` builds the site both ways and compares.
 - **A template can hide a part with `hidden`,** for a script to show. The stylesheet's rule for `[hidden]` keeps it hidden whatever its class says.
 - **The build can't tell whether a page looks right.** Look at it in a browser before you merge a change to a template or the stylesheet.

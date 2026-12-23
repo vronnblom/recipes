@@ -18,7 +18,7 @@ Every item in [items/](README.md) has one row, in number order. The title and st
 | 012 | [Show the whole label of the search box on a narrow screen](items/012-show-the-whole-label-of-the-search-box.md) | Done |
 | 013 | [Say that an ingredient is optional or one of several to choose from](items/013-say-that-an-ingredient-is-optional-or-one.md) | Done |
 | 014 | [Settle how a recipe counts a tin, a packet or a tub](items/014-settle-how-a-recipe-counts-a-tin-a.md) | Done |
-| 015 | [Offer the site as an Android application](items/015-offer-the-site-as-an-android-application.md) | Open |
+| 015 | [Offer the site as an Android application](items/015-offer-the-site-as-an-android-application.md) | Done |
 | 016 | [Show the energy and the nutrients of an ingredient and of a recipe](items/016-show-the-energy-and-the-nutrients-of-an.md) | Done |
 | 017 | [Choose a store and show each item's shelf on the shopping list](items/017-choose-a-store-and-show-each-item-s.md) | Done |
 | 018 | [Scale the amounts written in a recipe's steps and notes](items/018-scale-the-amounts-written-in-a-recipe-s.md) | Done |

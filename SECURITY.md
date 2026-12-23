@@ -8,7 +8,7 @@ Reporting is for people who have access to the repository. If you have access an
 
 ## What must never be committed
 
-- Secrets: tokens, passwords, private keys and signing keys.
+- Secrets: tokens, passwords, private keys and signing keys. The signing key of the Android application is never typed or pasted into a Claude Code session, a pull request or an issue either ([ADR 0022](docs/adr/0022-releases-of-this-repository-carry-the-application-signed.md)).
 - Real personal data. A person a recipe came from is named only with a name they agreed to. A store in `catalogue/stores.toml` stands under its real name, which says where the owner shops: that is the owner's own to publish, and a store's entry names no other person ([ADR 0020](docs/adr/0020-the-list-follows-a-chosen-store-s-shelves.md)).
 - Source material: the photo, scan, screenshot, note or page a recipe was made from. It is not attached to an issue or a pull request either ([ADR 0010](docs/adr/0010-source-material-is-never-committed-web-recipes-are.md)).
 - Text and photos copied from a book or a website.
