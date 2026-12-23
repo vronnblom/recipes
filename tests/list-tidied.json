@@ -1,0 +1,109 @@
+[
+  {
+    "name": "tidying drops what the list no longer holds: a recipe the site has dropped, and a tick, a removal or an addition for an ingredient that no picked recipe uses",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "gone", "servings": 3}],
+             "added": ["salt", "jam"], "removed": ["onion"], "ticked": ["egg"], "store": null},
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": ["salt"], "removed": [], "ticked": ["egg"], "store": null}
+  },
+  {
+    "name": "a tidy list stays as it is",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": ["salt"], "removed": [], "ticked": ["egg"], "store": null},
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": ["salt"], "removed": [], "ticked": ["egg"], "store": null}
+  },
+  {
+    "name": "tidying keeps what the reader added while a picked recipe leaves a line of it off",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "bread", "servings": 4}],
+             "added": ["garlic", "oil", "jam", "flour", "salt"], "removed": [], "ticked": [], "store": null},
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "bread", "servings": 4}],
+              "added": ["garlic", "oil", "jam", "salt"], "removed": [], "ticked": [], "store": null}
+  },
+  {
+    "name": "an addition that adds nothing is dropped: no picked recipe leaves a line of it off, and it is no staple",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}],
+             "added": ["garlic", "oil", "jam", "flour", "salt"], "removed": [], "ticked": [], "store": null},
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": ["salt"], "removed": [], "ticked": [], "store": null}
+  },
+  {
+    "name": "a tick for an id that no ingredient has is dropped",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": ["eg"], "store": null},
+    "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null}
+  },
+  {
+    "name": "a tick for an ingredient that is left off is kept for when the reader adds it",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "bread", "servings": 4}],
+             "added": ["salt"], "removed": ["milk"], "ticked": ["egg", "tomato"], "store": null},
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "bread", "servings": 4}],
+              "added": ["salt"], "removed": ["milk"], "ticked": ["egg", "tomato"], "store": null}
+  },
+  {
+    "name": "a list whose recipes are all gone has nothing left",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "borscht", "servings": 4}], "added": ["salt"], "removed": ["milk"], "ticked": ["egg"], "store": null},
+    "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+  },
+  {
+    "name": "an ingredient the site no longer has is dropped from every mark",
+    "data": "en-gone",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}],
+             "added": ["unknown"], "removed": ["unknown"], "ticked": ["unknown"], "store": null},
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": null}
+  },
+  {
+    "name": "tidying keeps each mark of a list with a store the site has: the first store",
+    "data": "stocked",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "corner-shop"},
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+              "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "corner-shop"}
+  },
+  {
+    "name": "tidying keeps each mark of a list with a store the site has: the second store",
+    "data": "stocked",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "big-market"},
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+              "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "big-market"}
+  },
+  {
+    "name": "a store the site no longer has is dropped, and nothing else is lost",
+    "data": "stocked",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "old-shop"},
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+              "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": null}
+  },
+  {
+    "name": "a site with no store has none to keep",
+    "data": "stocked-none",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "corner-shop"},
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+              "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": null}
+  },
+  {
+    "name": "a data file from before the stores has none to keep",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "corner-shop"},
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+              "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": null}
+  },
+  {
+    "name": "a list with no recipe keeps a store the site has",
+    "data": "stocked",
+    "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+    "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": "corner-shop"}
+  },
+  {
+    "name": "a list with no recipe loses a store the site lacks",
+    "data": "stocked",
+    "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": "old-shop"},
+    "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+  }
+]

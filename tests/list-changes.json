@@ -1,0 +1,295 @@
+[
+  {
+    "name": "picking a recipe puts it on the list with its servings",
+    "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "do": [["pick", "pancakes", 4]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "a second recipe comes after the first",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": null},
+    "do": [["pick", "soup", 2]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+              "added": [], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "picking a recipe again changes its servings and keeps its place",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+             "added": [], "removed": [], "ticked": [], "store": null},
+    "do": [["pick", "pancakes", 8]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 8}, {"slug": "soup", "servings": 2}],
+              "added": [], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "dropping a recipe takes it off the list",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 8}, {"slug": "soup", "servings": 2}],
+             "added": [], "removed": [], "ticked": [], "store": null},
+    "do": [["drop", "pancakes"]],
+    "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "dropping the last recipe leaves a list with nothing to buy",
+    "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "do": [["drop", "soup"]],
+    "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "empty": true
+  },
+  {
+    "name": "dropping a recipe that is not on the list changes nothing",
+    "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "do": [["drop", "pancakes"]],
+    "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "dropping a recipe keeps what was ticked, added and removed: tidying drops what no recipe uses",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+             "added": ["salt"], "removed": ["onion"], "ticked": ["egg"], "store": null},
+    "do": [["drop", "soup"]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": ["salt"], "removed": ["onion"], "ticked": ["egg"], "store": null},
+    "empty": false
+  },
+  {
+    "name": "servings stay a whole number from 1 to the largest allowed: 0 is 1",
+    "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "do": [["pick", "soup", 0]],
+    "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 1}], "added": [], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "servings stay a whole number from 1 to the largest allowed: less than 0 is 1",
+    "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "do": [["pick", "soup", -3]],
+    "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 1}], "added": [], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "servings stay a whole number from 1 to the largest allowed: 2.4 is 2",
+    "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "do": [["pick", "soup", 2.4]],
+    "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "servings stay a whole number from 1 to the largest allowed: 2.5 is 3",
+    "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "do": [["pick", "soup", 2.5]],
+    "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 3}], "added": [], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "servings stay a whole number from 1 to the largest allowed: 99 is the largest",
+    "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "do": [["pick", "soup", 99]],
+    "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 99}], "added": [], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "servings stay a whole number from 1 to the largest allowed: 100 is 99",
+    "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "do": [["pick", "soup", 100]],
+    "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 99}], "added": [], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "servings stay a whole number from 1 to the largest allowed: 1000 is 99",
+    "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "do": [["pick", "soup", 1000]],
+    "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 99}], "added": [], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "an item can be ticked off",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": null},
+    "do": [["tick", "egg", true]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg"], "store": null},
+    "empty": false
+  },
+  {
+    "name": "a ticked item is ticked once, however often it is ticked",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg"], "store": null},
+    "do": [["tick", "milk", true], ["tick", "egg", true]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg", "milk"], "store": null},
+    "empty": false
+  },
+  {
+    "name": "a tick can be taken back",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg", "milk"], "store": null},
+    "do": [["tick", "egg", false]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["milk"], "store": null},
+    "empty": false
+  },
+  {
+    "name": "taking back a tick that is not there changes nothing",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": null},
+    "do": [["tick", "egg", false]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "the cross beside an item removes it",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": null},
+    "do": [["remove", "milk"]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": ["milk"], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "an item is removed once, however often its cross is pressed",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": ["milk"], "ticked": [], "store": null},
+    "do": [["remove", "milk"]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": ["milk"], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "the button under the list adds a staple",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+             "added": [], "removed": [], "ticked": [], "store": null},
+    "do": [["putOn", "salt"]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+              "added": ["salt"], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "an ingredient is added once, however often its button is pressed",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+             "added": ["salt"], "removed": [], "ticked": [], "store": null},
+    "do": [["putOn", "salt"]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+              "added": ["salt"], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "the cross beside an added staple takes the addition back, and removes nothing",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+             "added": ["salt"], "removed": [], "ticked": [], "store": null},
+    "do": [["remove", "salt"]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+              "added": [], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "the button under the list puts back an item the reader removed",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": ["milk"], "ticked": [], "store": null},
+    "do": [["putOn", "milk"]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": ["milk"], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "the cross first takes back what the reader added: what the recipes need stays on the list",
+    "list": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": ["oil"], "removed": [], "ticked": [], "store": null},
+    "do": [["remove", "oil"]],
+    "gives": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "the cross once more removes the ingredient, all of it",
+    "list": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": ["oil"], "removed": [], "ticked": [], "store": null},
+    "do": [["remove", "oil"], ["remove", "oil"]],
+    "gives": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": [], "removed": ["oil"], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "the cross beside each of two added ingredients takes both back",
+    "list": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": ["garlic", "jam"], "removed": [], "ticked": [], "store": null},
+    "do": [["remove", "jam"], ["remove", "garlic"]],
+    "gives": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "a removed ingredient that is added again is on the list whole",
+    "list": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": [], "removed": ["oil"], "ticked": [], "store": null},
+    "do": [["putOn", "oil"]],
+    "gives": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": ["oil"], "removed": [], "ticked": [], "store": null},
+    "empty": false
+  },
+  {
+    "name": "a tick stays when its ingredient is added or removed",
+    "list": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": [], "removed": [], "ticked": ["oil"], "store": null},
+    "do": [["putOn", "oil"], ["remove", "oil"], ["remove", "oil"]],
+    "gives": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": [], "removed": ["oil"], "ticked": ["oil"], "store": null},
+    "empty": false
+  },
+  {
+    "name": "choosing a store",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": null},
+    "do": [["chooseStore", "corner-shop"]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+              "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "corner-shop"},
+    "empty": false
+  },
+  {
+    "name": "another store takes the first one's place",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "corner-shop"},
+    "do": [["chooseStore", "big-market"]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+              "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "big-market"},
+    "empty": false
+  },
+  {
+    "name": "a store chosen and then none gives the list as before",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "corner-shop"},
+    "do": [["chooseStore", null]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+              "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": null},
+    "empty": false
+  },
+  {
+    "name": "the empty choice is no store",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "corner-shop"},
+    "do": [["chooseStore", ""]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+              "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": null},
+    "empty": false
+  },
+  {
+    "name": "only an id is a store: a name is none",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "corner-shop"},
+    "do": [["chooseStore", "Corner Shop"]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+              "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": null},
+    "empty": false
+  },
+  {
+    "name": "only an id is a store: markup is none",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "corner-shop"},
+    "do": [["chooseStore", "<b>"]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+              "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": null},
+    "empty": false
+  },
+  {
+    "name": "only an id is a store: an id with a hyphen at its end is none",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "corner-shop"},
+    "do": [["chooseStore", "corner-shop-"]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+              "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": null},
+    "empty": false
+  },
+  {
+    "name": "every other change keeps the store",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+             "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+    "do": [["pick", "pancakes", 8], ["drop", "soup"], ["putOn", "jam"], ["remove", "butter"], ["tick", "flour", true]],
+    "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 8}],
+              "added": ["jam"], "removed": ["butter"], "ticked": ["flour"], "store": "corner-shop"},
+    "empty": false
+  },
+  {
+    "name": "a list with no recipe keeps its store, and has nothing to buy",
+    "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "big-market"},
+    "do": [["drop", "soup"]],
+    "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": "big-market"},
+    "empty": true
+  }
+]

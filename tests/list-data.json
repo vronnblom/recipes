@@ -1,0 +1,365 @@
+{
+  "en": {
+    "language": "en",
+    "decimal_mark": ".",
+    "sections": [{"id": "produce", "name": "Fruit and vegetables"}, {"id": "dairy", "name": "Dairy"}, {"id": "pantry", "name": "Dry goods"}],
+    "units": {
+      "ml": {"dimension": "volume", "factor": 1, "label": "ml"},
+      "tsp": {"dimension": "volume", "factor": 5, "label": "tsp"},
+      "tbsp": {"dimension": "volume", "factor": 15, "label": "tbsp"},
+      "dl": {"dimension": "volume", "factor": 100, "label": "dl"},
+      "g": {"dimension": "mass", "factor": 1, "label": "g"},
+      "kg": {"dimension": "mass", "factor": 1000, "label": "kg"},
+      "pcs": {"dimension": "count", "factor": 1, "label": "pcs"}
+    },
+    "ingredients": {
+      "milk": {"name": "milk", "section": "dairy", "staple": false},
+      "egg": {"name": "eggs", "section": "dairy", "staple": false},
+      "butter": {"name": "butter", "section": "dairy", "staple": false},
+      "flour": {"name": "wheat flour", "section": "pantry", "staple": false},
+      "onion": {"name": "onion", "section": "produce", "staple": false},
+      "jam": {"name": "jam", "section": "pantry", "staple": false},
+      "salt": {"name": "salt", "section": "pantry", "staple": true},
+      "oil": {"name": "olive oil", "section": "pantry", "staple": false},
+      "seeds": {"name": "sesame seeds", "section": "pantry", "staple": false},
+      "garlic": {"name": "garlic cloves", "section": "produce", "staple": false},
+      "tomato": {"name": "cherry tomatoes", "section": "produce", "staple": false}
+    },
+    "recipes": {
+      "pancakes": {"title": "Pancakes", "servings": 4, "ingredients": [
+        {"id": "flour", "quantity": 2.5, "unit": "dl"},
+        {"id": "milk", "quantity": 6, "unit": "dl"},
+        {"id": "egg", "quantity": 3, "unit": "pcs"},
+        {"id": "butter", "quantity": 2, "unit": "tbsp"},
+        {"id": "salt", "quantity": 0.5, "unit": "tsp"},
+        {"id": "jam"}
+      ]},
+      "soup": {"title": "Onion soup", "servings": 2, "ingredients": [
+        {"id": "onion", "quantity": 4, "unit": "pcs"},
+        {"id": "milk", "quantity": 2, "unit": "dl"},
+        {"id": "butter", "quantity": 50, "unit": "g"},
+        {"id": "flour", "quantity": 1, "unit": "tbsp"},
+        {"id": "salt", "quantity": 1, "unit": "tsp"}
+      ]},
+      "bread": {"title": "Flatbread", "servings": 4, "ingredients": [
+        {"id": "flour", "quantity": 5, "unit": "dl"},
+        {"id": "oil", "quantity": 2, "unit": "tbsp"},
+        {"id": "salt", "quantity": 1, "unit": "tsp"},
+        {"id": "seeds", "quantity": 1, "unit": "tbsp", "off": true},
+        {"id": "garlic", "quantity": 2, "unit": "pcs", "off": true},
+        {"id": "oil", "quantity": 1, "unit": "dl", "off": true},
+        {"id": "tomato", "quantity": 8, "unit": "pcs", "off": true},
+        {"id": "salt", "quantity": 0.5, "unit": "tsp", "off": true},
+        {"id": "jam", "off": true}
+      ]}
+    }
+  },
+  "en-comma": {"like": "en", "but": {"decimal_mark": ","}},
+  "en-ml": {"like": "en", "but": {"decimal_mark": ",", "units": {"dl": {"show_as": "ml"}}}},
+  "en-thirds": {
+    "like": "en",
+    "but": {
+      "recipes": {
+        "soup": {"servings": 3, "ingredients": [{"id": "onion", "quantity": 1, "unit": "pcs"}, {"id": "egg", "quantity": 15, "unit": "pcs"}]}
+      }
+    }
+  },
+  "en-feast": {
+    "like": "en",
+    "but": {
+      "units": {"dl": {"show_as": "ml"}},
+      "recipes": {
+        "soup": {"title": "Soup for a feast", "servings": 24, "ingredients": [
+          {"id": "butter", "quantity": 0.1, "unit": "tsp"},
+          {"id": "flour", "quantity": 0.1, "unit": "g"},
+          {"id": "milk", "quantity": 0.1, "unit": "dl"}
+        ]}
+      }
+    }
+  },
+  "en-feast-comma": {
+    "like": "en",
+    "but": {
+      "decimal_mark": ",",
+      "recipes": {
+        "soup": {"title": "Soup for a feast", "servings": 24, "ingredients": [
+          {"id": "butter", "quantity": 0.1, "unit": "tsp"},
+          {"id": "flour", "quantity": 0.1, "unit": "g"},
+          {"id": "milk", "quantity": 0.1, "unit": "dl"}
+        ]}
+      }
+    }
+  },
+  "en-litre": {
+    "like": "en",
+    "but": {
+      "units": {"l": {"dimension": "volume", "factor": 1000, "label": "l"}},
+      "recipes": {"soup": {"ingredients": [{"id": "milk", "quantity": 1, "unit": "l"}, {"id": "milk", "quantity": 1, "unit": "tsp"}]}}
+    }
+  },
+  "en-gone": {
+    "like": "en",
+    "but": {
+      "recipes": {
+        "pancakes": {
+          "ingredients": [
+            {"id": "flour", "quantity": 2.5, "unit": "dl"},
+            {"id": "milk", "quantity": 6, "unit": "dl"},
+            {"id": "egg", "quantity": 3, "unit": "pcs"},
+            {"id": "butter", "quantity": 2, "unit": "tbsp"},
+            {"id": "salt", "quantity": 0.5, "unit": "tsp"},
+            {"id": "jam"},
+            {"id": "unknown", "quantity": 1, "unit": "dl"}
+          ]
+        }
+      }
+    }
+  },
+  "en-choices": {
+    "like": "en",
+    "but": {
+      "recipes": {
+        "pancakes": {
+          "ingredients": [
+            {"id": "flour", "quantity": 2.5, "unit": "dl"},
+            {"id": "milk", "quantity": 6, "unit": "dl"},
+            {"id": "egg", "quantity": 3, "unit": "pcs"},
+            {"id": "butter", "quantity": 2, "unit": "tbsp"},
+            {"id": "salt", "quantity": 0.5, "unit": "tsp"},
+            {"id": "jam"},
+            {"id": "seeds", "quantity": 1, "unit": "tbsp", "off": true}
+          ]
+        },
+        "soup": {
+          "ingredients": [
+            {"id": "onion", "quantity": 4, "unit": "pcs"},
+            {"id": "butter", "quantity": 50, "unit": "g", "off": true},
+            {"id": "seeds", "quantity": 1, "unit": "tsp", "off": true}
+          ]
+        }
+      }
+    }
+  },
+  "en-names": {
+    "like": "en",
+    "but": {
+      "ingredients": {
+        "corn-flour": {"name": "corn flour", "section": "pantry", "staple": false},
+        "cornflakes": {"name": "cornflakes", "section": "pantry", "staple": false},
+        "corn": {"name": "corn", "section": "pantry", "staple": false}
+      },
+      "recipes": {
+        "breakfast": {"title": "Breakfast", "servings": 2, "ingredients": [
+          {"id": "cornflakes", "quantity": 2, "unit": "dl"},
+          {"id": "corn-flour", "quantity": 1, "unit": "tbsp"},
+          {"id": "corn", "quantity": 100, "unit": "g"},
+          {"id": "milk", "quantity": 3, "unit": "dl"}
+        ]}
+      }
+    }
+  },
+  "stocked": {
+    "like": "en",
+    "but": {
+      "stores": [
+        {
+          "id": "corner-shop",
+          "name": "Corner Shop",
+          "checked": "2026-12-20",
+          "from": "walk",
+          "walk": ["B4", "12", "3"],
+          "shelves": {"flour": "B4", "salt": "B4", "onion": "12", "milk": "3", "butter": "3"}
+        },
+        {
+          "id": "big-market",
+          "name": "Big Market",
+          "checked": "2026-11-02",
+          "from": "site",
+          "address": "https://example.test/big-market/",
+          "credit": "Shelves: Big Market.",
+          "walk": ["1", "2", "3"],
+          "shelves": {"milk": "1", "egg": "1", "onion": "2", "jam": "3", "salt": "3"}
+        }
+      ]
+    }
+  },
+  "stocked-none": {"like": "en", "but": {"stores": []}},
+  "stocked-plain": {
+    "like": "en",
+    "but": {
+      "stores": [
+        {
+          "id": "corner-shop",
+          "name": "Corner Shop",
+          "checked": "2026-12-20",
+          "from": "walk",
+          "walk": ["B4", "12", "3"],
+          "shelves": {"flour": "B4", "salt": "B4", "onion": "12", "milk": "3", "butter": "3"}
+        },
+        {
+          "id": "big-market",
+          "name": "Big Market",
+          "checked": "2026-11-02",
+          "from": "site",
+          "address": "https://example.test/big-market/",
+          "walk": ["1", "2", "3"],
+          "shelves": {"milk": "1", "egg": "1", "onion": "2", "jam": "3", "salt": "3"}
+        }
+      ]
+    }
+  },
+  "stocked-odd": {
+    "like": "en",
+    "but": {
+      "stores": [
+        {
+          "id": "corner-shop",
+          "name": "Corner Shop",
+          "checked": "2026-12-20",
+          "from": "walk",
+          "walk": ["B4", "12", "3"],
+          "shelves": {"flour": "B4", "salt": "B4", "onion": "12", "milk": "99", "butter": 3}
+        },
+        {
+          "id": "big-market",
+          "name": "Big Market",
+          "checked": "2026-11-02",
+          "from": "site",
+          "address": "https://example.test/big-market/",
+          "credit": "Shelves: Big Market.",
+          "walk": ["1", "2", "3"],
+          "shelves": {"milk": "1", "egg": "1", "onion": "2", "jam": "3", "salt": "3"}
+        }
+      ]
+    }
+  },
+  "sv": {
+    "language": "sv",
+    "decimal_mark": ",",
+    "sections": [{"id": "produce", "name": "Frukt och grönt"}, {"id": "dairy", "name": "Mejeri och ägg"}, {"id": "pantry", "name": "Skafferi"}],
+    "units": {
+      "tbsp": {"dimension": "volume", "factor": 15, "label": "msk"},
+      "dl": {"dimension": "volume", "factor": 100, "label": "dl"},
+      "pcs": {"dimension": "count", "factor": 1, "label": "st"}
+    },
+    "ingredients": {
+      "orange": {"name": "apelsin", "section": "produce", "staple": false},
+      "zucchini": {"name": "zucchini", "section": "produce", "staple": false},
+      "bramble": {"name": "åkerbär", "section": "produce", "staple": false},
+      "apple": {"name": "äpple", "section": "produce", "staple": false},
+      "herbs": {"name": "örter", "section": "produce", "staple": false},
+      "egg": {"name": "ägg", "section": "dairy", "staple": false},
+      "oats": {"name": "havregryn", "section": "pantry", "staple": false},
+      "oil": {"name": "olja", "section": "pantry", "staple": true}
+    },
+    "recipes": {
+      "paj": {"title": "Sommarpaj", "servings": 4, "ingredients": [
+        {"id": "zucchini", "quantity": 1, "unit": "pcs"},
+        {"id": "apple", "quantity": 3, "unit": "pcs"},
+        {"id": "orange", "quantity": 2, "unit": "pcs"},
+        {"id": "bramble", "quantity": 2.5, "unit": "dl"},
+        {"id": "egg", "quantity": 2, "unit": "pcs"},
+        {"id": "oats", "quantity": 2, "unit": "dl"},
+        {"id": "oil", "quantity": 2, "unit": "tbsp"},
+        {"id": "herbs", "quantity": 1, "unit": "tbsp", "off": true}
+      ]}
+    },
+    "stores": [
+      {
+        "id": "hornbutiken",
+        "name": "Hörnbutiken",
+        "checked": "2026-12-20",
+        "from": "walk",
+        "walk": ["2", "1"],
+        "shelves": {"egg": "2", "herbs": "1", "apple": "1", "bramble": "1", "zucchini": "1", "orange": "1"}
+      }
+    ]
+  },
+  "fi": {
+    "language": "fi",
+    "decimal_mark": ",",
+    "sections": [
+      {"id": "produce", "name": "Hedelmät ja vihannekset"},
+      {"id": "fish", "name": "Kala ja äyriäiset"},
+      {"id": "dairy", "name": "Maitotuotteet ja munat"},
+      {"id": "pantry", "name": "Kuivatuotteet"}
+    ],
+    "units": {
+      "tsp": {"dimension": "volume", "factor": 5, "label": "tl"},
+      "tbsp": {"dimension": "volume", "factor": 15, "label": "rkl"},
+      "g": {"dimension": "mass", "factor": 1, "label": "g"},
+      "pcs": {"dimension": "count", "factor": 1, "label": "kpl"}
+    },
+    "ingredients": {
+      "pineapple": {"name": "ananas", "section": "produce", "staple": false},
+      "apple": {"name": "omena", "section": "produce", "staple": false},
+      "herbs": {"name": "yrtit", "section": "produce", "staple": false},
+      "shellfish": {"name": "äyriäiset", "section": "fish", "staple": false},
+      "butter": {"name": "voi", "section": "dairy", "staple": false},
+      "wasabi": {"name": "wasabi", "section": "pantry", "staple": false},
+      "oil": {"name": "öljy", "section": "pantry", "staple": true}
+    },
+    "recipes": {
+      "salaatti": {"title": "Äyriäissalaatti", "servings": 2, "ingredients": [
+        {"id": "shellfish", "quantity": 300, "unit": "g"},
+        {"id": "pineapple", "quantity": 1, "unit": "pcs"},
+        {"id": "apple", "quantity": 2, "unit": "pcs"},
+        {"id": "butter", "quantity": 1, "unit": "tbsp"},
+        {"id": "oil", "quantity": 2, "unit": "tbsp"},
+        {"id": "herbs", "quantity": 1, "unit": "tbsp", "off": true},
+        {"id": "wasabi", "quantity": 0.5, "unit": "tsp", "off": true}
+      ]}
+    }
+  },
+  "ru": {
+    "language": "ru",
+    "decimal_mark": ",",
+    "sections": [
+      {"id": "dairy", "name": "Молочные продукты и яйца"},
+      {"id": "frozen", "name": "Замороженные продукты"},
+      {"id": "pantry", "name": "Бакалея"}
+    ],
+    "units": {
+      "ml": {"dimension": "volume", "factor": 1, "label": "мл"},
+      "tbsp": {"dimension": "volume", "factor": 15, "label": "ст. л."},
+      "dl": {"dimension": "volume", "factor": 100, "label": "дл", "show_as": "ml"},
+      "g": {"dimension": "mass", "factor": 1, "label": "г"},
+      "pcs": {"dimension": "count", "factor": 1, "label": "шт."}
+    },
+    "ingredients": {
+      "blackberry": {"name": "ежевика", "section": "frozen", "staple": false},
+      "meatballs": {"name": "ёжики", "section": "frozen", "staple": false},
+      "dace": {"name": "елец", "section": "frozen", "staple": false},
+      "jelly": {"name": "желе", "section": "pantry", "staple": false},
+      "raisins": {"name": "изюм", "section": "pantry", "staple": false},
+      "toffee": {"name": "ирис", "section": "pantry", "staple": false},
+      "yogurt": {"name": "йогурт", "section": "dairy", "staple": false},
+      "egg": {"name": "яйца", "section": "dairy", "staple": false}
+    },
+    "recipes": {
+      "uzhin": {"title": "Ужин", "servings": 4, "ingredients": [
+        {"id": "meatballs", "quantity": 500, "unit": "g"},
+        {"id": "dace", "quantity": 2, "unit": "pcs"},
+        {"id": "egg", "quantity": 1, "unit": "pcs"}
+      ]},
+      "desert": {"title": "Десерт", "servings": 4, "ingredients": [
+        {"id": "yogurt", "quantity": 2.5, "unit": "dl"},
+        {"id": "blackberry", "quantity": 200, "unit": "g"},
+        {"id": "jelly", "quantity": 1, "unit": "dl"},
+        {"id": "toffee", "quantity": 50, "unit": "g"},
+        {"id": "egg", "quantity": 2, "unit": "pcs"},
+        {"id": "raisins", "quantity": 1, "unit": "tbsp", "off": true}
+      ]}
+    },
+    "stores": [
+      {
+        "id": "u-doma",
+        "name": "Магазин у дома",
+        "checked": "2026-12-20",
+        "from": "walk",
+        "walk": ["7", "3"],
+        "shelves": {"yogurt": "3", "toffee": "3", "raisins": "3", "jelly": "3", "meatballs": "7", "dace": "7", "blackberry": "7"}
+      }
+    ]
+  }
+}

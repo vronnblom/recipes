@@ -17,7 +17,7 @@ an index or a recipe page ──► the button picks the recipe ──► local 
 
 Two scripts do the work, and every page of a language loads both:
 
-- **`shopping-list.js` is the list without the page.** It holds what a list is, how it adds up, how it follows a chosen store, how it is stored, put in a link and written as text, how an amount on a recipe page and a figure of its estimate are scaled, and how the day a store was checked is written. It never touches the document or the browser's storage, so Node tests all of it.
+- **`shopping-list.js` is the list without the page.** It holds what a list is, how it adds up, how it follows a chosen store, how it is stored, put in a link and written as text, how an amount on a recipe page and a figure of its estimate are scaled, and how the day a store was checked is written. It never touches the document or the browser's storage, so Node tests all of it, against [tables of cases](#the-tables-of-cases).
 - **`shopping-list-page.js` is the part a reader sees.** It shows the buttons, keeps the count in the header, scales the amounts and the whole recipe's figures on a recipe page, draws the list's page with its [choice of a store](#the-store-on-the-lists-page), and reads and writes local storage. No test runs it.
 
 The page's words are not in the scripts. The build writes each [site text](build-script.md#the-sites-own-texts) into the page, and the repeated parts (a picked recipe, a store section, an item, a line of a store's walk, an item that is left off) as `<template>` elements. The script copies a template and fills in a name or an amount as text, never as markup. A store's name, a shelf and the words a store's terms ask for come from the data file, and are written as text too.
@@ -87,7 +87,7 @@ The list's page has a choice of store above the items, under the heading of what
 - **A site with no store shows no choice.** The build writes the choice hidden, and the script shows it only when the data file has a store. A data file from before the stores has none.
 - **Choosing stores the choice and draws the list again.** `chooseStore()` takes the value of the `<select>`. "No store" has the empty value, which chooses none.
 - **Under the choice the page says what it knows of the chosen store:** the day its shelves were last checked whole (RF-35), and where they come from (RF-36). There is one site text for each value of a store's `from`. For a store's own site the text is a link to the site's `address`, which is a web address (RF-36), and the store's `credit` follows where it has one. The link loads nothing from the store's site, and does not tell the site which page it was followed from.
-- **`dateText()` in `shopping-list.js` writes the day,** in the page's language and with the month in letters: `Dec 20, 2026`. In numbers alone English writes the month first, and `3/4/2026` is then another day to most readers. It writes the data file's day in every time zone. Text that is no day is written as it is. Node tests it.
+- **`dateText()` in `shopping-list.js` writes the day,** as the browser writes one for the page's language, and asks for the month in letters: `Dec 20, 2026`. In numbers alone English writes the month first, and `3/4/2026` is then another day to most readers. Finnish gets numbers all the same, `20.12.2026`, which reads one way there. It writes the data file's day in every time zone. Text that is no day is written as it is. `tests/store-dates.json` holds every month in each site language.
 - **The walk is one list with no heading.** A line of it is a line of the list with its shelf in a box, in front of the name. A screen reader says the site text `list_shelf` before the shelf. The shelves stand in one column, as wide as the longest label of the walk.
 - **The items with no shelf follow under a heading,** the site text `list_store_rest`, each under its store section. The store sections are then marked as one level under that heading.
 - **The choice stands with the items.** A list with nothing to buy shows neither, and keeps its store.
@@ -218,9 +218,40 @@ The stored list and the link each carry the version, `VERSION` in `shopping-list
 - **Raise it** when either changes shape: a key is added, removed or renamed, or what a value means changes.
 - **The new version reads the old one, or refuses it.** It never misreads it. A reader has lists in storage and links in old messages.
 - **Version 3 reads versions 1 and 2.** Version 3 added the store, and version 2 renamed one key, which the sections above name. The comment at the top of `shopping-list.js` says what each version does with an older one.
-- **A test holds each case.** `tests/js/shopping-list.test.js` reads a list and a link of the current version and of each earlier one, and refuses another.
+- **A table holds each case.** `tests/list-stored.json` and `tests/list-links.json` hold a list and a link of the current version and of each earlier one, and one of the next version, which is refused. A test fails when a version has none.
+- **Every list in the [tables of cases](#the-tables-of-cases) carries the version,** and the Node tests refuse one that carries another. Raising `VERSION` changes each of them.
 - **Two more places write a link out with its version:** the links that `tests/test_build_site.py` adds up, and the steps of [Preview the site](../guides/preview-the-site.md#5-check-the-shopping-list). Change them with `VERSION`.
 - **A catalogue id and a slug never change** ([recipe format](../reference/recipe-format.md#ids-and-texts)). A list names both. One that names an id the site no longer has skips it.
+
+## The tables of cases
+
+The cases of each rule of `shopping-list.js` are in a table: a JSON file in `tests/`. The [application](../glossary.md) writes these rules again in Kotlin, and its tests are to read the same files, so the two are held to the same cases ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). `tests/js/shopping-list.test.js` reads each table and runs the script on it. A case says what goes in and what comes out, and nothing of how.
+
+| Table | Rule | One row or case |
+|---|---|---|
+| `tests/numbers.json` | `number()`: how a quantity is written (RF-21). The build's tests read it too. | `value`, `mark`, and the `text` |
+| `tests/figures.json` | `figure()`: how a [figure is written](nutrients.md#how-a-figure-is-written). The build's tests read it too. | `value`, `mark`, `whole` for an energy, and the `text` |
+| `tests/scaled-amounts.json` | `scaled()` and `isScaled()`: an amount on a recipe page [at other servings](#the-servings-on-a-recipe-page) | `quantity`, the recipe's `own` servings, the `servings` set, `mark`, the `text`, and `scaled`: whether the page is scaled at all |
+| `tests/scaled-figures.json` | `scaledFigure()`: a figure of the whole recipe at other servings | `value`, `own`, `servings`, `mark`, `whole`, and the `text` |
+| `tests/list-data.json` | No rule: the data files that the tables below add up from | A name, and a data file as the [build writes one](build-script.md#the-data-file) |
+| `tests/list-changes.json` | `pick()`, `drop()`, `tick()`, `remove()`, `putOn()` and `chooseStore()` | A `list`, the changes to `do` in order, the list that this `gives`, and whether it is `empty`: has no recipe |
+| `tests/list-added-up.json` | `addUp()`: [adding up](#adding-up), what is left off, and [a chosen store](#a-chosen-store) | The `data` file's name, a `list`, and all that `addUp()` `gives` |
+| `tests/list-tidied.json` | `tidy()` | `data`, a `list`, and the list that tidying `gives` |
+| `tests/list-stored.json` | `empty()`, `stringify()` and `parse()`: [the stored list](#the-stored-list) | `new` is a new list. `written` has a `list` and what is `stored`, as JSON. `read` has a stored `text`, or `null` where nothing is stored, and the list it `gives`. |
+| `tests/list-links.json` | `toFragment()`, `fromFragment()` and `same()`: [the link](#the-link) | `written` has a `list` and its `fragment`. `read` has a `fragment` and its `list`. `refused` has a `fragment` and its `error`. `no_list` has fragments that hold no list. `same` has two `lists`, and whether they are the `same`. |
+| `tests/list-link-answers.json` | `linkAnswer()` | `data`, the reader's list as `mine`, the link's as `linked`, and the `answer` |
+| `tests/list-as-text.json` | `capital()` and `asText()`: [the list as text](#the-list-as-text) | `capital` has a name `as_written` in the data file, a `language` and the `text`. `text` has `data`, a `list`, a `title`, and the `lines` of the text. |
+| `tests/store-dates.json` | `dateText()`: the day a [store was checked](#the-store-on-the-lists-page) | `checked`, `language`, and the `text` |
+
+What holds for every table:
+
+- **A case with a `name` is one test,** and the name says what the case shows. A table without names is rows, and one test reads them all.
+- **A list is written whole, as [the stored list](#the-stored-list) holds it,** with its version and every key.
+- **A data file is named, and never written into a case.** A file of `tests/list-data.json` with `like` is the file of that name with the changes of `but` laid over it: an object is merged key by key, and any other value takes the place of the old one. `en` has no stores, as a data file from before the stores, and `stocked` is `en` with two.
+- **`do` holds each change as a list:** the function's name, then what it is given after the list. `["tick", "egg", true]` ticks the eggs.
+- **A text is its `lines`, joined by a line feed.** The last line is empty, because the text ends with a line feed.
+- **The data files are in each site language,** with names that start with å, ä, ö, ё and й. The order of the names on a list and a name's capital letter are the browser's for the language, and another implementation has rules of its own for both.
+- **The test file keeps what tests JavaScript itself:** a slug, an id or a store called `constructor`, a store or servings of a type that JSON can't write, and the time zone of the machine.
 
 ## Settings
 
@@ -242,9 +273,9 @@ These are constants in `shopping-list.js`. No file sets them.
 | `site/static/site.css` | The look of the list's page: the shelves as one column, and the list on paper |
 | `site/templates/pick.html` | The button that picks a recipe, on an index and on a recipe page |
 | `site/templates/stepper.html` | The control that sets a recipe's servings, on its page and on the list's |
-| `tests/js/shopping-list.test.js` | The Node tests of `shopping-list.js` |
-| `tests/numbers.json` | Numbers and how a page writes them, for the tests of the script and of the build |
-| `tests/figures.json` | The same for a figure of energy or of a nutrient ([nutrients](nutrients.md#how-a-figure-is-written)) |
+| `tests/js/shopping-list.test.js` | The Node tests of `shopping-list.js`: they run the script on each table of cases, and hold what tests JavaScript itself |
+| `tests/numbers.json`, `tests/figures.json`, `tests/scaled-….json`, `tests/list-….json`, `tests/store-dates.json` | [The tables of cases](#the-tables-of-cases) |
+| `tests/test_tables.py` | The test that every table is read by the Node tests, and named on this page or the [search](search.md#the-table-of-cases)'s |
 | `tests/test_build_site.py` | The list's page as the build writes it, and the script run on the built data file. The cases that run the script are skipped where Node is not installed. |
 
 Run the Node tests from the repository root. They use Node's own test runner and install nothing:
@@ -255,6 +286,10 @@ node --test tests/js/*.test.js
 
 ## Pitfalls
 
+- **A rule changes in its table first** (ADR 0021). Add the case to the table, see the Node tests fail, then change the script. A case written into the test file holds the script alone, and the application is never held to it.
+- **A row holds the keys its test reads, and no other.** The Node tests fail on a key that they do not read, on a part of a table that they do not know, and on a table with no row. So a case that is written in a new form fails until a test reads it. `tests/test_tables.py` fails on a table that no Node test reads.
+- **A scaled amount is the number its float holds, not the one a reader works out by hand.** 0.75 for ten servings is `0.07` for one and `0.23` for three, though 0.075 and 0.225 are both ties. `scaled()` and `scaledFigure()` multiply before they divide, and `tests/scaled-amounts.json` and `tests/scaled-figures.json` hold rows that the other order gets wrong. Another implementation does the arithmetic in the same order, or differs in the last digit.
+- **The order of names, a capital letter and a store's day are Node's in the tables.** Node writes them as a browser does, from the language rules it was built with. A newer Node may write a month another way: the row then fails with no change to the script, and the table changes first.
 - **The data file and the script change together** (ADR 0008). `test_the_data_file_is_what_the_shopping_list_script_reads` adds up a built data file with the script, and fails when one moves without the other. It is skipped where Node is not installed, and CI runs it.
 - **No test runs `shopping-list-page.js`.** Check the list in a browser when you change it, a template or the stylesheet: [Preview the site](../guides/preview-the-site.md#5-check-the-shopping-list).
 - **The script and a template name the same attributes.** The script finds its parts by `data-` attributes, such as `data-pick` and `data-list-template`. Rename one in both places. A part the script can't find stops the script. `test_the_shopping_list_s_script_finds_its_parts_on_the_pages` reads the names out of the script and looks for each on a page. It can't tell whether the script fills the part.
@@ -270,7 +305,7 @@ node --test tests/js/*.test.js
 - **The script makes three addresses the build can't check:** the data file's, which the page names in `data-list`, a recipe's, which is its slug and a `/`, and the `address` of a chosen store's own site, which the recipe check holds to a web address (RF-36). The last is a link to another host. It loads nothing until a reader follows it. The [link check](build-script.md#links) reads only `href` and `src` in the built pages.
 - **Copying needs a page served over https, or from `localhost`.** Elsewhere the browser refuses, and the page shows the text to copy by hand.
 - **A new word on the list's page is a site text.** It needs the [three places](build-script.md#pitfalls) every site text needs, and its `$name` in `list.html`. The build fills `list.html` with every text whose key starts with `list_`. Never write a word in a script.
-- **The list is sorted by the browser's rules for the page's language,** not by letter code as the [index](build-script.md#pitfalls) is. So the two can order the same names differently.
+- **The list is sorted by the browser's rules for the page's language,** not by letter code as the [index](build-script.md#pitfalls) is. So the two can order the same names differently. `tests/list-added-up.json` holds the order in each site language: å, ä and ö after z in Swedish, ä and ö after z and w after v in Finnish, ё with е and й after и in Russian, and a name of two words before a longer word that starts like it.
 - **A sum in two units is rounded to two decimals of the larger.** 1 l and 1 tsp are shown as `1 l`, and the teaspoon is gone. That is close enough to shop by, and not to cook by.
 - **`0.01` can stand for less.** Two decimals hold nothing under 0.005, and an amount scaled below that is written as `0.01`, on the list and on a recipe page (RF-21). The page then shows more than the recipe needs, and never nothing. Both `number()` functions write it, and `tests/numbers.json` holds the case for the two. No recipe on the site gets there at any servings a reader can set.
 - **The list can't tell two alternatives apart.** Adding is by ingredient, so an ingredient in two alternatives of one choice is added with the amounts of both. `focaccia` has dried oregano in two of its toppings, and the list then shows twice what one topping needs (ADR 0016).

@@ -1,0 +1,1381 @@
+[
+  {
+    "name": "the same ingredient from two recipes appears once, with the amounts added: dl and tbsp add up in the larger unit, tbsp and g stay apart, and a staple is left off",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+             "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 4}, {"slug": "soup", "title": "Onion soup", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Fruit and vegetables", "items": [{"id": "onion", "name": "onion", "amount": "4 pcs", "ticked": false}]},
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "8 dl", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "2.65 dl", "ticked": false}
+        ]}
+      ],
+      "off": [{"id": "salt", "name": "salt", "amount": "1.5 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "servings scale the amounts, and a count is rounded up to whole pieces",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 6}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "3 tbsp", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "5 pcs", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "9 dl", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "3.75 dl", "ticked": false}
+        ]}
+      ],
+      "off": [{"id": "salt", "name": "salt", "amount": "0.75 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "one recipe is scaled and the other is not",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 8}, {"slug": "soup", "servings": 2}],
+             "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 8}, {"slug": "soup", "title": "Onion soup", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Fruit and vegetables", "items": [{"id": "onion", "name": "onion", "amount": "4 pcs", "ticked": false}]},
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "4 tbsp + 50 g", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "6 pcs", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "14 dl", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "5.15 dl", "ticked": false}
+        ]}
+      ],
+      "off": [{"id": "salt", "name": "salt", "amount": "2 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "a recipe for one: less than a whole piece is one piece",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 1}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 1}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "0.5 tbsp", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "1 pcs", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "1.5 dl", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "0.63 dl", "ticked": false}
+        ]}
+      ],
+      "off": [{"id": "salt", "name": "salt", "amount": "0.13 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "an ingredient with no quantity shows its name alone, and a store section with nothing to buy is left out",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 4}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2 tbsp", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "6 dl", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "2.5 dl", "ticked": false}
+        ]}
+      ],
+      "off": [{"id": "salt", "name": "salt", "amount": "0.5 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "the items come out grouped by store section, in the order of the shop",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "soup", "title": "Onion soup", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Fruit and vegetables", "items": [{"id": "onion", "name": "onion", "amount": "4 pcs", "ticked": false}]},
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "50 g", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "2 dl", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [{"id": "flour", "name": "wheat flour", "amount": "1 tbsp", "ticked": false}]}
+      ],
+      "off": [{"id": "salt", "name": "salt", "amount": "1 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "a list with no recipe has nothing to buy",
+    "data": "en",
+    "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {"recipes": [], "store": null, "walk": [], "sections": [], "off": []}
+  },
+  {
+    "name": "a staple the reader added is on the list",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+             "added": ["salt"], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 4}, {"slug": "soup", "title": "Onion soup", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Fruit and vegetables", "items": [{"id": "onion", "name": "onion", "amount": "4 pcs", "ticked": false}]},
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "8 dl", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "salt", "name": "salt", "amount": "1.5 tsp", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "2.65 dl", "ticked": false}
+        ]}
+      ],
+      "off": []
+    }
+  },
+  {
+    "name": "an item the reader removes is left off",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": ["milk"], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 4}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2 tbsp", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "2.5 dl", "ticked": false}
+        ]}
+      ],
+      "off": [{"id": "milk", "name": "milk", "amount": "6 dl", "staple": false}, {"id": "salt", "name": "salt", "amount": "0.5 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "an item the reader put back is on the list",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": ["milk"], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 4}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2 tbsp", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "6 dl", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "2.5 dl", "ticked": false}
+        ]}
+      ],
+      "off": [{"id": "salt", "name": "salt", "amount": "0.5 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "an item can be ticked off, and stays on the list",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg"], "store": null},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 4}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2 tbsp", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": true},
+          {"id": "milk", "name": "milk", "amount": "6 dl", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "2.5 dl", "ticked": false}
+        ]}
+      ],
+      "off": [{"id": "salt", "name": "salt", "amount": "0.5 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "a line that is optional, or one of several to choose from, is left off until the reader adds its ingredient",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "bread", "title": "Flatbread", "servings": 4}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "oil", "name": "olive oil", "amount": "2 tbsp", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "5 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "oil", "name": "olive oil", "amount": "1 dl", "staple": false},
+        {"id": "salt", "name": "salt", "amount": "1.5 tsp", "staple": true},
+        {"id": "seeds", "name": "sesame seeds", "amount": "1 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "adding an ingredient puts its left-off lines on the list, and takes them from under it",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": ["garlic", "jam"], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "bread", "title": "Flatbread", "servings": 4}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Fruit and vegetables", "items": [{"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "ticked": false}]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "oil", "name": "olive oil", "amount": "2 tbsp", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "5 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "oil", "name": "olive oil", "amount": "1 dl", "staple": false},
+        {"id": "salt", "name": "salt", "amount": "1.5 tsp", "staple": true},
+        {"id": "seeds", "name": "sesame seeds", "amount": "1 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "servings scale what is under the list too",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "bread", "servings": 8}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "bread", "title": "Flatbread", "servings": 8}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "oil", "name": "olive oil", "amount": "4 tbsp", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "10 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "16 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "4 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "oil", "name": "olive oil", "amount": "2 dl", "staple": false},
+        {"id": "salt", "name": "salt", "amount": "3 tsp", "staple": true},
+        {"id": "seeds", "name": "sesame seeds", "amount": "2 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "an ingredient with lines of both kinds is one line with the whole amount once added",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": ["oil"], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "bread", "title": "Flatbread", "servings": 4}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "oil", "name": "olive oil", "amount": "1.3 dl", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "5 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "salt", "name": "salt", "amount": "1.5 tsp", "staple": true},
+        {"id": "seeds", "name": "sesame seeds", "amount": "1 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "a removed ingredient with lines of both kinds is under the list whole, as one line",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": [], "removed": ["oil"], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "bread", "title": "Flatbread", "servings": 4}],
+      "store": null,
+      "walk": [],
+      "sections": [{"id": "pantry", "name": "Dry goods", "items": [{"id": "flour", "name": "wheat flour", "amount": "5 dl", "ticked": false}]}],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "oil", "name": "olive oil", "amount": "1.3 dl", "staple": false},
+        {"id": "salt", "name": "salt", "amount": "1.5 tsp", "staple": true},
+        {"id": "seeds", "name": "sesame seeds", "amount": "1 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "a tick is for the ingredient: with what is needed on the list",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": [], "removed": [], "ticked": ["oil"], "store": null},
+    "gives": {
+      "recipes": [{"slug": "bread", "title": "Flatbread", "servings": 4}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "oil", "name": "olive oil", "amount": "2 tbsp", "ticked": true},
+          {"id": "flour", "name": "wheat flour", "amount": "5 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "oil", "name": "olive oil", "amount": "1 dl", "staple": false},
+        {"id": "salt", "name": "salt", "amount": "1.5 tsp", "staple": true},
+        {"id": "seeds", "name": "sesame seeds", "amount": "1 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "a tick is for the ingredient: with every line on the list",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": ["oil"], "removed": [], "ticked": ["oil"], "store": null},
+    "gives": {
+      "recipes": [{"slug": "bread", "title": "Flatbread", "servings": 4}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "oil", "name": "olive oil", "amount": "1.3 dl", "ticked": true},
+          {"id": "flour", "name": "wheat flour", "amount": "5 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "salt", "name": "salt", "amount": "1.5 tsp", "staple": true},
+        {"id": "seeds", "name": "sesame seeds", "amount": "1 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "a staple with a line that is left off is on the list whole once added",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": ["salt"], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "bread", "title": "Flatbread", "servings": 4}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "oil", "name": "olive oil", "amount": "2 tbsp", "ticked": false},
+          {"id": "salt", "name": "salt", "amount": "1.5 tsp", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "5 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "oil", "name": "olive oil", "amount": "1 dl", "staple": false},
+        {"id": "seeds", "name": "sesame seeds", "amount": "1 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "a tick for an ingredient that is left off does not show: the ingredient is under the list",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "bread", "servings": 4}],
+             "added": ["salt"], "removed": ["milk"], "ticked": ["egg", "tomato"], "store": null},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 6}, {"slug": "bread", "title": "Flatbread", "servings": 4}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "3 tbsp", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "5 pcs", "ticked": true}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "oil", "name": "olive oil", "amount": "2 tbsp", "ticked": false},
+          {"id": "salt", "name": "salt", "amount": "2.25 tsp", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "8.75 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "milk", "name": "milk", "amount": "9 dl", "staple": false},
+        {"id": "oil", "name": "olive oil", "amount": "1 dl", "staple": false},
+        {"id": "seeds", "name": "sesame seeds", "amount": "1 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "a tick for an ingredient that is left off shows once the reader adds it",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "tomato"], "removed": ["milk"], "ticked": ["egg", "tomato"], "store": null},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 6}, {"slug": "bread", "title": "Flatbread", "servings": 4}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Fruit and vegetables", "items": [{"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "ticked": true}]},
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "3 tbsp", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "5 pcs", "ticked": true}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "oil", "name": "olive oil", "amount": "2 tbsp", "ticked": false},
+          {"id": "salt", "name": "salt", "amount": "2.25 tsp", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "8.75 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "milk", "name": "milk", "amount": "9 dl", "staple": false},
+        {"id": "oil", "name": "olive oil", "amount": "1 dl", "staple": false},
+        {"id": "seeds", "name": "sesame seeds", "amount": "1 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "what one recipe needs is on the list, and what another leaves off is under it",
+    "data": "en-choices",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [
+        {"slug": "pancakes", "title": "Pancakes", "servings": 4},
+        {"slug": "soup", "title": "Onion soup", "servings": 2},
+        {"slug": "bread", "title": "Flatbread", "servings": 4}
+      ],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Fruit and vegetables", "items": [{"id": "onion", "name": "onion", "amount": "4 pcs", "ticked": false}]},
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2 tbsp", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "6 dl", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "oil", "name": "olive oil", "amount": "2 tbsp", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "7.5 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "butter", "name": "butter", "amount": "50 g", "staple": false},
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "oil", "name": "olive oil", "amount": "1 dl", "staple": false},
+        {"id": "salt", "name": "salt", "amount": "2 tsp", "staple": true},
+        {"id": "seeds", "name": "sesame seeds", "amount": "2.33 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "adding is by ingredient, across every picked recipe",
+    "data": "en-choices",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["seeds", "butter"], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [
+        {"slug": "pancakes", "title": "Pancakes", "servings": 4},
+        {"slug": "soup", "title": "Onion soup", "servings": 2},
+        {"slug": "bread", "title": "Flatbread", "servings": 4}
+      ],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Fruit and vegetables", "items": [{"id": "onion", "name": "onion", "amount": "4 pcs", "ticked": false}]},
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "6 dl", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "oil", "name": "olive oil", "amount": "2 tbsp", "ticked": false},
+          {"id": "seeds", "name": "sesame seeds", "amount": "2.33 tbsp", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "7.5 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "oil", "name": "olive oil", "amount": "1 dl", "staple": false},
+        {"id": "salt", "name": "salt", "amount": "2 tsp", "staple": true}
+      ]
+    }
+  },
+  {
+    "name": "an amount is shown in the unit of the language, with its decimal mark",
+    "data": "en-ml",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+             "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 4}, {"slug": "soup", "title": "Onion soup", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Fruit and vegetables", "items": [{"id": "onion", "name": "onion", "amount": "4 pcs", "ticked": false}]},
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "800 ml", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "265 ml", "ticked": false}
+        ]}
+      ],
+      "off": [{"id": "salt", "name": "salt", "amount": "1,5 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "an amount is written with the decimal mark of the language",
+    "data": "en-comma",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 6}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "3 tbsp", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "5 pcs", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "9 dl", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "3,75 dl", "ticked": false}
+        ]}
+      ],
+      "off": [{"id": "salt", "name": "salt", "amount": "0,75 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "a count is rounded up to whole pieces: a third of a piece is one",
+    "data": "en-thirds",
+    "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 1}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "soup", "title": "Onion soup", "servings": 1}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Fruit and vegetables", "items": [{"id": "onion", "name": "onion", "amount": "1 pcs", "ticked": false}]},
+        {"id": "dairy", "name": "Dairy", "items": [{"id": "egg", "name": "eggs", "amount": "5 pcs", "ticked": false}]}
+      ],
+      "off": []
+    }
+  },
+  {
+    "name": "a count is rounded up to whole pieces: a sum that is whole stays as it is",
+    "data": "en-thirds",
+    "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 3}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "soup", "title": "Onion soup", "servings": 3}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Fruit and vegetables", "items": [{"id": "onion", "name": "onion", "amount": "1 pcs", "ticked": false}]},
+        {"id": "dairy", "name": "Dairy", "items": [{"id": "egg", "name": "eggs", "amount": "15 pcs", "ticked": false}]}
+      ],
+      "off": []
+    }
+  },
+  {
+    "name": "a count is rounded up to whole pieces: a sum that is whole but for the arithmetic stays as it is",
+    "data": "en-thirds",
+    "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 25}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "soup", "title": "Onion soup", "servings": 25}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Fruit and vegetables", "items": [{"id": "onion", "name": "onion", "amount": "9 pcs", "ticked": false}]},
+        {"id": "dairy", "name": "Dairy", "items": [{"id": "egg", "name": "eggs", "amount": "125 pcs", "ticked": false}]}
+      ],
+      "off": []
+    }
+  },
+  {
+    "name": "a count is rounded up to whole pieces: at the most servings",
+    "data": "en-thirds",
+    "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 99}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "soup", "title": "Onion soup", "servings": 99}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Fruit and vegetables", "items": [{"id": "onion", "name": "onion", "amount": "33 pcs", "ticked": false}]},
+        {"id": "dairy", "name": "Dairy", "items": [{"id": "egg", "name": "eggs", "amount": "495 pcs", "ticked": false}]}
+      ],
+      "off": []
+    }
+  },
+  {
+    "name": "the sum for a recipe scaled far down is never 0",
+    "data": "en-feast",
+    "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 1}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "soup", "title": "Soup for a feast", "servings": 1}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "0.01 tsp", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "0.42 ml", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [{"id": "flour", "name": "wheat flour", "amount": "0.01 g", "ticked": false}]}
+      ],
+      "off": []
+    }
+  },
+  {
+    "name": "the sum for a recipe scaled far down is never 0, with a comma",
+    "data": "en-feast-comma",
+    "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 1}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "soup", "title": "Soup for a feast", "servings": 1}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "0,01 tsp", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "0,01 dl", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [{"id": "flour", "name": "wheat flour", "amount": "0,01 g", "ticked": false}]}
+      ],
+      "off": []
+    }
+  },
+  {
+    "name": "a sum just large enough for two decimals is written as it is",
+    "data": "en-feast",
+    "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "soup", "title": "Soup for a feast", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "0.01 tsp", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "0.83 ml", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [{"id": "flour", "name": "wheat flour", "amount": "0.01 g", "ticked": false}]}
+      ],
+      "off": []
+    }
+  },
+  {
+    "name": "a small amount can vanish into a large one",
+    "data": "en-litre",
+    "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "soup", "title": "Onion soup", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [{"id": "dairy", "name": "Dairy", "items": [{"id": "milk", "name": "milk", "amount": "1 l", "ticked": false}]}],
+      "off": []
+    }
+  },
+  {
+    "name": "a small amount shows again when the sum is large enough",
+    "data": "en-litre",
+    "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "soup", "title": "Onion soup", "servings": 4}],
+      "store": null,
+      "walk": [],
+      "sections": [{"id": "dairy", "name": "Dairy", "items": [{"id": "milk", "name": "milk", "amount": "2.01 l", "ticked": false}]}],
+      "off": []
+    }
+  },
+  {
+    "name": "a recipe or an ingredient the site no longer has is skipped",
+    "data": "en-gone",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "gone", "servings": 2}],
+             "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 4}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2 tbsp", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "6 dl", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "2.5 dl", "ticked": false}
+        ]}
+      ],
+      "off": [{"id": "salt", "name": "salt", "amount": "0.5 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "with a store chosen, the items that have a shelf there come in the order of its walk, and the rest under their store sections",
+    "data": "stocked",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+             "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 4}, {"slug": "soup", "title": "Onion soup", "servings": 2}],
+      "store": {"id": "corner-shop", "name": "Corner Shop", "checked": "2026-12-20", "from": "walk"},
+      "walk": [
+        {"id": "flour", "name": "wheat flour", "amount": "2.65 dl", "ticked": false, "shelf": "B4"},
+        {"id": "onion", "name": "onion", "amount": "4 pcs", "ticked": false, "shelf": "12"},
+        {"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false, "shelf": "3"},
+        {"id": "milk", "name": "milk", "amount": "8 dl", "ticked": false, "shelf": "3"}
+      ],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [{"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": false}]},
+        {"id": "pantry", "name": "Dry goods", "items": [{"id": "jam", "name": "jam", "amount": "", "ticked": false}]}
+      ],
+      "off": [{"id": "salt", "name": "salt", "amount": "1.5 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "the items of one shelf come by name",
+    "data": "stocked",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+             "added": ["salt"], "removed": [], "ticked": [], "store": "corner-shop"},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 4}, {"slug": "soup", "title": "Onion soup", "servings": 2}],
+      "store": {"id": "corner-shop", "name": "Corner Shop", "checked": "2026-12-20", "from": "walk"},
+      "walk": [
+        {"id": "salt", "name": "salt", "amount": "1.5 tsp", "ticked": false, "shelf": "B4"},
+        {"id": "flour", "name": "wheat flour", "amount": "2.65 dl", "ticked": false, "shelf": "B4"},
+        {"id": "onion", "name": "onion", "amount": "4 pcs", "ticked": false, "shelf": "12"},
+        {"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false, "shelf": "3"},
+        {"id": "milk", "name": "milk", "amount": "8 dl", "ticked": false, "shelf": "3"}
+      ],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [{"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": false}]},
+        {"id": "pantry", "name": "Dry goods", "items": [{"id": "jam", "name": "jam", "amount": "", "ticked": false}]}
+      ],
+      "off": []
+    }
+  },
+  {
+    "name": "a store section with every item in the walk is left out",
+    "data": "stocked",
+    "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+    "gives": {
+      "recipes": [{"slug": "soup", "title": "Onion soup", "servings": 2}],
+      "store": {"id": "corner-shop", "name": "Corner Shop", "checked": "2026-12-20", "from": "walk"},
+      "walk": [
+        {"id": "flour", "name": "wheat flour", "amount": "1 tbsp", "ticked": false, "shelf": "B4"},
+        {"id": "onion", "name": "onion", "amount": "4 pcs", "ticked": false, "shelf": "12"},
+        {"id": "butter", "name": "butter", "amount": "50 g", "ticked": false, "shelf": "3"},
+        {"id": "milk", "name": "milk", "amount": "2 dl", "ticked": false, "shelf": "3"}
+      ],
+      "sections": [],
+      "off": [{"id": "salt", "name": "salt", "amount": "1 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "a shelf that no item stands on leaves no gap",
+    "data": "stocked",
+    "list": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+    "gives": {
+      "recipes": [{"slug": "bread", "title": "Flatbread", "servings": 4}],
+      "store": {"id": "corner-shop", "name": "Corner Shop", "checked": "2026-12-20", "from": "walk"},
+      "walk": [{"id": "flour", "name": "wheat flour", "amount": "5 dl", "ticked": false, "shelf": "B4"}],
+      "sections": [{"id": "pantry", "name": "Dry goods", "items": [{"id": "oil", "name": "olive oil", "amount": "2 tbsp", "ticked": false}]}],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "oil", "name": "olive oil", "amount": "1 dl", "staple": false},
+        {"id": "salt", "name": "salt", "amount": "1.5 tsp", "staple": true},
+        {"id": "seeds", "name": "sesame seeds", "amount": "1 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "another store has another walk, and other items with no shelf",
+    "data": "stocked",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+             "added": [], "removed": [], "ticked": [], "store": "big-market"},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 4}, {"slug": "soup", "title": "Onion soup", "servings": 2}],
+      "store": {
+        "id": "big-market",
+        "name": "Big Market",
+        "checked": "2026-11-02",
+        "from": "site",
+        "address": "https://example.test/big-market/",
+        "credit": "Shelves: Big Market."
+      },
+      "walk": [
+        {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": false, "shelf": "1"},
+        {"id": "milk", "name": "milk", "amount": "8 dl", "ticked": false, "shelf": "1"},
+        {"id": "onion", "name": "onion", "amount": "4 pcs", "ticked": false, "shelf": "2"},
+        {"id": "jam", "name": "jam", "amount": "", "ticked": false, "shelf": "3"}
+      ],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [{"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false}]},
+        {"id": "pantry", "name": "Dry goods", "items": [{"id": "flour", "name": "wheat flour", "amount": "2.65 dl", "ticked": false}]}
+      ],
+      "off": [{"id": "salt", "name": "salt", "amount": "1.5 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "the words a store's terms ask for are named only where the store has them",
+    "data": "stocked-plain",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+             "added": [], "removed": [], "ticked": [], "store": "big-market"},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 4}, {"slug": "soup", "title": "Onion soup", "servings": 2}],
+      "store": {"id": "big-market", "name": "Big Market", "checked": "2026-11-02", "from": "site", "address": "https://example.test/big-market/"},
+      "walk": [
+        {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": false, "shelf": "1"},
+        {"id": "milk", "name": "milk", "amount": "8 dl", "ticked": false, "shelf": "1"},
+        {"id": "onion", "name": "onion", "amount": "4 pcs", "ticked": false, "shelf": "2"},
+        {"id": "jam", "name": "jam", "amount": "", "ticked": false, "shelf": "3"}
+      ],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [{"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false}]},
+        {"id": "pantry", "name": "Dry goods", "items": [{"id": "flour", "name": "wheat flour", "amount": "2.65 dl", "ticked": false}]}
+      ],
+      "off": [{"id": "salt", "name": "salt", "amount": "1.5 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "with no store chosen the list is the same in a data file with stores",
+    "data": "stocked",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+             "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 4}, {"slug": "soup", "title": "Onion soup", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Fruit and vegetables", "items": [{"id": "onion", "name": "onion", "amount": "4 pcs", "ticked": false}]},
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "8 dl", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "2.65 dl", "ticked": false}
+        ]}
+      ],
+      "off": [{"id": "salt", "name": "salt", "amount": "1.5 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "a list with a mark of each kind, in a data file from before the stores",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": null},
+    "gives": {
+      "recipes": [
+        {"slug": "pancakes", "title": "Pancakes", "servings": 4},
+        {"slug": "soup", "title": "Onion soup", "servings": 2},
+        {"slug": "bread", "title": "Flatbread", "servings": 4}
+      ],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": true},
+          {"id": "milk", "name": "milk", "amount": "8 dl", "ticked": true}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "oil", "name": "olive oil", "amount": "1.3 dl", "ticked": false},
+          {"id": "salt", "name": "salt", "amount": "3 tsp", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "7.65 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "onion", "name": "onion", "amount": "4 pcs", "staple": false},
+        {"id": "seeds", "name": "sesame seeds", "amount": "1 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "a list with a mark of each kind, in a data file with stores and none chosen",
+    "data": "stocked",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": null},
+    "gives": {
+      "recipes": [
+        {"slug": "pancakes", "title": "Pancakes", "servings": 4},
+        {"slug": "soup", "title": "Onion soup", "servings": 2},
+        {"slug": "bread", "title": "Flatbread", "servings": 4}
+      ],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": true},
+          {"id": "milk", "name": "milk", "amount": "8 dl", "ticked": true}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "oil", "name": "olive oil", "amount": "1.3 dl", "ticked": false},
+          {"id": "salt", "name": "salt", "amount": "3 tsp", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "7.65 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "onion", "name": "onion", "amount": "4 pcs", "staple": false},
+        {"id": "seeds", "name": "sesame seeds", "amount": "1 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "a list with a mark of each kind, in the data file of a site with no store",
+    "data": "stocked-none",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": null},
+    "gives": {
+      "recipes": [
+        {"slug": "pancakes", "title": "Pancakes", "servings": 4},
+        {"slug": "soup", "title": "Onion soup", "servings": 2},
+        {"slug": "bread", "title": "Flatbread", "servings": 4}
+      ],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": true},
+          {"id": "milk", "name": "milk", "amount": "8 dl", "ticked": true}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "oil", "name": "olive oil", "amount": "1.3 dl", "ticked": false},
+          {"id": "salt", "name": "salt", "amount": "3 tsp", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "7.65 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "onion", "name": "onion", "amount": "4 pcs", "staple": false},
+        {"id": "seeds", "name": "sesame seeds", "amount": "1 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "nothing but the order and the shelves changes with the store: the first store",
+    "data": "stocked",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "corner-shop"},
+    "gives": {
+      "recipes": [
+        {"slug": "pancakes", "title": "Pancakes", "servings": 4},
+        {"slug": "soup", "title": "Onion soup", "servings": 2},
+        {"slug": "bread", "title": "Flatbread", "servings": 4}
+      ],
+      "store": {"id": "corner-shop", "name": "Corner Shop", "checked": "2026-12-20", "from": "walk"},
+      "walk": [
+        {"id": "salt", "name": "salt", "amount": "3 tsp", "ticked": false, "shelf": "B4"},
+        {"id": "flour", "name": "wheat flour", "amount": "7.65 dl", "ticked": false, "shelf": "B4"},
+        {"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false, "shelf": "3"},
+        {"id": "milk", "name": "milk", "amount": "8 dl", "ticked": true, "shelf": "3"}
+      ],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [{"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": true}]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "oil", "name": "olive oil", "amount": "1.3 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "onion", "name": "onion", "amount": "4 pcs", "staple": false},
+        {"id": "seeds", "name": "sesame seeds", "amount": "1 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "nothing but the order and the shelves changes with the store: the second store",
+    "data": "stocked",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "big-market"},
+    "gives": {
+      "recipes": [
+        {"slug": "pancakes", "title": "Pancakes", "servings": 4},
+        {"slug": "soup", "title": "Onion soup", "servings": 2},
+        {"slug": "bread", "title": "Flatbread", "servings": 4}
+      ],
+      "store": {
+        "id": "big-market",
+        "name": "Big Market",
+        "checked": "2026-11-02",
+        "from": "site",
+        "address": "https://example.test/big-market/",
+        "credit": "Shelves: Big Market."
+      },
+      "walk": [
+        {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": true, "shelf": "1"},
+        {"id": "milk", "name": "milk", "amount": "8 dl", "ticked": true, "shelf": "1"},
+        {"id": "jam", "name": "jam", "amount": "", "ticked": false, "shelf": "3"},
+        {"id": "salt", "name": "salt", "amount": "3 tsp", "ticked": false, "shelf": "3"}
+      ],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [{"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false}]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "oil", "name": "olive oil", "amount": "1.3 dl", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "7.65 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "onion", "name": "onion", "amount": "4 pcs", "staple": false},
+        {"id": "seeds", "name": "sesame seeds", "amount": "1 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "a removed item comes back to its shelf when it is put on again",
+    "data": "stocked",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil", "onion"], "removed": [], "ticked": ["milk", "egg"], "store": "corner-shop"},
+    "gives": {
+      "recipes": [
+        {"slug": "pancakes", "title": "Pancakes", "servings": 4},
+        {"slug": "soup", "title": "Onion soup", "servings": 2},
+        {"slug": "bread", "title": "Flatbread", "servings": 4}
+      ],
+      "store": {"id": "corner-shop", "name": "Corner Shop", "checked": "2026-12-20", "from": "walk"},
+      "walk": [
+        {"id": "salt", "name": "salt", "amount": "3 tsp", "ticked": false, "shelf": "B4"},
+        {"id": "flour", "name": "wheat flour", "amount": "7.65 dl", "ticked": false, "shelf": "B4"},
+        {"id": "onion", "name": "onion", "amount": "4 pcs", "ticked": false, "shelf": "12"},
+        {"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false, "shelf": "3"},
+        {"id": "milk", "name": "milk", "amount": "8 dl", "ticked": true, "shelf": "3"}
+      ],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [{"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": true}]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "oil", "name": "olive oil", "amount": "1.3 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "seeds", "name": "sesame seeds", "amount": "1 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "a list that names a store the site no longer has adds up as one with no store chosen",
+    "data": "stocked",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}],
+             "added": ["salt", "oil"], "removed": ["onion"], "ticked": ["milk", "egg"], "store": "old-shop"},
+    "gives": {
+      "recipes": [
+        {"slug": "pancakes", "title": "Pancakes", "servings": 4},
+        {"slug": "soup", "title": "Onion soup", "servings": 2},
+        {"slug": "bread", "title": "Flatbread", "servings": 4}
+      ],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": true},
+          {"id": "milk", "name": "milk", "amount": "8 dl", "ticked": true}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "oil", "name": "olive oil", "amount": "1.3 dl", "ticked": false},
+          {"id": "salt", "name": "salt", "amount": "3 tsp", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "7.65 dl", "ticked": false}
+        ]}
+      ],
+      "off": [
+        {"id": "tomato", "name": "cherry tomatoes", "amount": "8 pcs", "staple": false},
+        {"id": "garlic", "name": "garlic cloves", "amount": "2 pcs", "staple": false},
+        {"id": "jam", "name": "jam", "amount": "", "staple": false},
+        {"id": "onion", "name": "onion", "amount": "4 pcs", "staple": false},
+        {"id": "seeds", "name": "sesame seeds", "amount": "1 tbsp", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "a list that names a store adds up as one with none where the data file has no stores",
+    "data": "en",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+             "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 4}, {"slug": "soup", "title": "Onion soup", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Fruit and vegetables", "items": [{"id": "onion", "name": "onion", "amount": "4 pcs", "ticked": false}]},
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "8 dl", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "2.65 dl", "ticked": false}
+        ]}
+      ],
+      "off": [{"id": "salt", "name": "salt", "amount": "1.5 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "a list with no recipe has nothing to buy, whatever store it names",
+    "data": "stocked",
+    "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+    "gives": {
+      "recipes": [],
+      "store": {"id": "corner-shop", "name": "Corner Shop", "checked": "2026-12-20", "from": "walk"},
+      "walk": [],
+      "sections": [],
+      "off": []
+    }
+  },
+  {
+    "name": "an item whose shelf the walk does not list is shown under its store section",
+    "data": "stocked-odd",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+             "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 4}, {"slug": "soup", "title": "Onion soup", "servings": 2}],
+      "store": {"id": "corner-shop", "name": "Corner Shop", "checked": "2026-12-20", "from": "walk"},
+      "walk": [
+        {"id": "flour", "name": "wheat flour", "amount": "2.65 dl", "ticked": false, "shelf": "B4"},
+        {"id": "onion", "name": "onion", "amount": "4 pcs", "ticked": false, "shelf": "12"}
+      ],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2 tbsp + 50 g", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "3 pcs", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "8 dl", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [{"id": "jam", "name": "jam", "amount": "", "ticked": false}]}
+      ],
+      "off": [{"id": "salt", "name": "salt", "amount": "1.5 tsp", "staple": true}]
+    }
+  },
+  {
+    "name": "a name of two words comes before a longer word that starts like it",
+    "data": "en-names",
+    "list": {"v": 3, "recipes": [{"slug": "breakfast", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "breakfast", "title": "Breakfast", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [{"id": "milk", "name": "milk", "amount": "3 dl", "ticked": false}]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "corn", "name": "corn", "amount": "100 g", "ticked": false},
+          {"id": "corn-flour", "name": "corn flour", "amount": "1 tbsp", "ticked": false},
+          {"id": "cornflakes", "name": "cornflakes", "amount": "2 dl", "ticked": false}
+        ]}
+      ],
+      "off": []
+    }
+  },
+  {
+    "name": "Swedish names: å, ä and ö come after z, in that order",
+    "data": "sv",
+    "list": {"v": 3, "recipes": [{"slug": "paj", "servings": 4}], "added": ["herbs", "oil"], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "paj", "title": "Sommarpaj", "servings": 4}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Frukt och grönt", "items": [
+          {"id": "orange", "name": "apelsin", "amount": "2 st", "ticked": false},
+          {"id": "zucchini", "name": "zucchini", "amount": "1 st", "ticked": false},
+          {"id": "bramble", "name": "åkerbär", "amount": "2,5 dl", "ticked": false},
+          {"id": "apple", "name": "äpple", "amount": "3 st", "ticked": false},
+          {"id": "herbs", "name": "örter", "amount": "1 msk", "ticked": false}
+        ]},
+        {"id": "dairy", "name": "Mejeri och ägg", "items": [{"id": "egg", "name": "ägg", "amount": "2 st", "ticked": false}]},
+        {"id": "pantry", "name": "Skafferi", "items": [
+          {"id": "oats", "name": "havregryn", "amount": "2 dl", "ticked": false},
+          {"id": "oil", "name": "olja", "amount": "2 msk", "ticked": false}
+        ]}
+      ],
+      "off": []
+    }
+  },
+  {
+    "name": "Swedish names under the list, and on one shelf of a store",
+    "data": "sv",
+    "list": {"v": 3, "recipes": [{"slug": "paj", "servings": 4}],
+             "added": [], "removed": ["apple", "egg", "zucchini"], "ticked": [], "store": "hornbutiken"},
+    "gives": {
+      "recipes": [{"slug": "paj", "title": "Sommarpaj", "servings": 4}],
+      "store": {"id": "hornbutiken", "name": "Hörnbutiken", "checked": "2026-12-20", "from": "walk"},
+      "walk": [
+        {"id": "orange", "name": "apelsin", "amount": "2 st", "ticked": false, "shelf": "1"},
+        {"id": "bramble", "name": "åkerbär", "amount": "2,5 dl", "ticked": false, "shelf": "1"}
+      ],
+      "sections": [{"id": "pantry", "name": "Skafferi", "items": [{"id": "oats", "name": "havregryn", "amount": "2 dl", "ticked": false}]}],
+      "off": [
+        {"id": "oil", "name": "olja", "amount": "2 msk", "staple": true},
+        {"id": "zucchini", "name": "zucchini", "amount": "1 st", "staple": false},
+        {"id": "egg", "name": "ägg", "amount": "2 st", "staple": false},
+        {"id": "apple", "name": "äpple", "amount": "3 st", "staple": false},
+        {"id": "herbs", "name": "örter", "amount": "1 msk", "staple": false}
+      ]
+    }
+  },
+  {
+    "name": "Finnish names: ä and ö come after z, and w after v",
+    "data": "fi",
+    "list": {"v": 3, "recipes": [{"slug": "salaatti", "servings": 2}],
+             "added": ["oil", "herbs", "wasabi"], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "salaatti", "title": "Äyriäissalaatti", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Hedelmät ja vihannekset", "items": [
+          {"id": "pineapple", "name": "ananas", "amount": "1 kpl", "ticked": false},
+          {"id": "apple", "name": "omena", "amount": "2 kpl", "ticked": false},
+          {"id": "herbs", "name": "yrtit", "amount": "1 rkl", "ticked": false}
+        ]},
+        {"id": "fish", "name": "Kala ja äyriäiset", "items": [{"id": "shellfish", "name": "äyriäiset", "amount": "300 g", "ticked": false}]},
+        {"id": "dairy", "name": "Maitotuotteet ja munat", "items": [{"id": "butter", "name": "voi", "amount": "1 rkl", "ticked": false}]},
+        {"id": "pantry", "name": "Kuivatuotteet", "items": [
+          {"id": "wasabi", "name": "wasabi", "amount": "0,5 tl", "ticked": false},
+          {"id": "oil", "name": "öljy", "amount": "2 rkl", "ticked": false}
+        ]}
+      ],
+      "off": []
+    }
+  },
+  {
+    "name": "Finnish names under the list",
+    "data": "fi",
+    "list": {"v": 3, "recipes": [{"slug": "salaatti", "servings": 2}],
+             "added": [], "removed": ["pineapple", "shellfish", "butter"], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "salaatti", "title": "Äyriäissalaatti", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Hedelmät ja vihannekset", "items": [{"id": "apple", "name": "omena", "amount": "2 kpl", "ticked": false}]}
+      ],
+      "off": [
+        {"id": "pineapple", "name": "ananas", "amount": "1 kpl", "staple": false},
+        {"id": "butter", "name": "voi", "amount": "1 rkl", "staple": false},
+        {"id": "wasabi", "name": "wasabi", "amount": "0,5 tl", "staple": false},
+        {"id": "herbs", "name": "yrtit", "amount": "1 rkl", "staple": false},
+        {"id": "shellfish", "name": "äyriäiset", "amount": "300 g", "staple": false},
+        {"id": "oil", "name": "öljy", "amount": "2 rkl", "staple": true}
+      ]
+    }
+  },
+  {
+    "name": "Russian names: ё comes with е, and й after и",
+    "data": "ru",
+    "list": {"v": 3, "recipes": [{"slug": "uzhin", "servings": 4}, {"slug": "desert", "servings": 4}],
+             "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "uzhin", "title": "Ужин", "servings": 4}, {"slug": "desert", "title": "Десерт", "servings": 4}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Молочные продукты и яйца", "items": [
+          {"id": "yogurt", "name": "йогурт", "amount": "250 мл", "ticked": false},
+          {"id": "egg", "name": "яйца", "amount": "3 шт.", "ticked": false}
+        ]},
+        {"id": "frozen", "name": "Замороженные продукты", "items": [
+          {"id": "blackberry", "name": "ежевика", "amount": "200 г", "ticked": false},
+          {"id": "meatballs", "name": "ёжики", "amount": "500 г", "ticked": false},
+          {"id": "dace", "name": "елец", "amount": "2 шт.", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Бакалея", "items": [
+          {"id": "jelly", "name": "желе", "amount": "100 мл", "ticked": false},
+          {"id": "toffee", "name": "ирис", "amount": "50 г", "ticked": false}
+        ]}
+      ],
+      "off": [{"id": "raisins", "name": "изюм", "amount": "1 ст. л.", "staple": false}]
+    }
+  },
+  {
+    "name": "Russian names under the list, and on the shelves of a store",
+    "data": "ru",
+    "list": {"v": 3, "recipes": [{"slug": "uzhin", "servings": 4}, {"slug": "desert", "servings": 4}],
+             "added": ["raisins"], "removed": ["egg", "meatballs"], "ticked": [], "store": "u-doma"},
+    "gives": {
+      "recipes": [{"slug": "uzhin", "title": "Ужин", "servings": 4}, {"slug": "desert", "title": "Десерт", "servings": 4}],
+      "store": {"id": "u-doma", "name": "Магазин у дома", "checked": "2026-12-20", "from": "walk"},
+      "walk": [
+        {"id": "blackberry", "name": "ежевика", "amount": "200 г", "ticked": false, "shelf": "7"},
+        {"id": "dace", "name": "елец", "amount": "2 шт.", "ticked": false, "shelf": "7"},
+        {"id": "jelly", "name": "желе", "amount": "100 мл", "ticked": false, "shelf": "3"},
+        {"id": "raisins", "name": "изюм", "amount": "1 ст. л.", "ticked": false, "shelf": "3"},
+        {"id": "toffee", "name": "ирис", "amount": "50 г", "ticked": false, "shelf": "3"},
+        {"id": "yogurt", "name": "йогурт", "amount": "250 мл", "ticked": false, "shelf": "3"}
+      ],
+      "sections": [],
+      "off": [
+        {"id": "meatballs", "name": "ёжики", "amount": "500 г", "staple": false},
+        {"id": "egg", "name": "яйца", "amount": "3 шт.", "staple": false}
+      ]
+    }
+  }
+]

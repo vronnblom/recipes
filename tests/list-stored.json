@@ -1,0 +1,211 @@
+{
+  "new": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+  "written": [
+    {
+      "name": "the stored list carries its version",
+      "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "soup", "servings": 2}],
+               "added": ["salt"], "removed": ["milk"], "ticked": ["egg"], "store": null},
+      "stored": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "soup", "servings": 2}],
+                 "added": ["salt"], "removed": ["milk"], "ticked": ["egg"], "store": null}
+    },
+    {
+      "name": "the stored list holds the chosen store",
+      "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "soup", "servings": 2}],
+               "added": ["salt"], "removed": ["milk"], "ticked": ["egg"], "store": "corner-shop"},
+      "stored": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "soup", "servings": 2}],
+                 "added": ["salt"], "removed": ["milk"], "ticked": ["egg"], "store": "corner-shop"}
+    },
+    {
+      "name": "a list with no recipe keeps its store: the reader chose it for the next list",
+      "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": "big-market"},
+      "stored": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": "big-market"}
+    }
+  ],
+  "read": [
+    {
+      "name": "the stored list reads back the same",
+      "text": "{\"v\":3,\"recipes\":[{\"slug\":\"pancakes\",\"servings\":6},{\"slug\":\"soup\",\"servings\":2}],\"added\":[\"salt\"],\"removed\":[\"milk\"],\"ticked\":[\"egg\"],\"store\":null}",
+      "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "soup", "servings": 2}],
+                "added": ["salt"], "removed": ["milk"], "ticked": ["egg"], "store": null}
+    },
+    {
+      "name": "the stored list with a store reads back the same",
+      "text": "{\"v\":3,\"recipes\":[{\"slug\":\"pancakes\",\"servings\":6},{\"slug\":\"soup\",\"servings\":2}],\"added\":[\"salt\"],\"removed\":[\"milk\"],\"ticked\":[\"egg\"],\"store\":\"corner-shop\"}",
+      "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "soup", "servings": 2}],
+                "added": ["salt"], "removed": ["milk"], "ticked": ["egg"], "store": "corner-shop"}
+    },
+    {
+      "name": "a stored list with no recipe and a store reads back the same",
+      "text": "{\"v\":3,\"recipes\":[],\"added\":[],\"removed\":[],\"ticked\":[],\"store\":\"big-market\"}",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": "big-market"}
+    },
+    {
+      "name": "a list with no store key is one with no store chosen",
+      "text": "{\"v\":3,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}]}",
+      "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a list with no key for what was added, removed or ticked has none",
+      "text": "{\"v\":3,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}],\"store\":\"corner-shop\"}",
+      "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "corner-shop"}
+    },
+    {
+      "name": "a store in any other form than an id's is dropped, and the rest of the list is read: \"Corner Shop\"",
+      "text": "{\"v\":3,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}],\"ticked\":[\"onion\"],\"store\":\"Corner Shop\"}",
+      "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": ["onion"], "store": null}
+    },
+    {
+      "name": "a store in any other form than an id's is dropped, and the rest of the list is read: \"<b>\"",
+      "text": "{\"v\":3,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}],\"ticked\":[\"onion\"],\"store\":\"<b>\"}",
+      "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": ["onion"], "store": null}
+    },
+    {
+      "name": "a store in any other form than an id's is dropped, and the rest of the list is read: \"\"",
+      "text": "{\"v\":3,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}],\"ticked\":[\"onion\"],\"store\":\"\"}",
+      "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": ["onion"], "store": null}
+    },
+    {
+      "name": "a store in any other form than an id's is dropped, and the rest of the list is read: 7",
+      "text": "{\"v\":3,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}],\"ticked\":[\"onion\"],\"store\":7}",
+      "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": ["onion"], "store": null}
+    },
+    {
+      "name": "a store in any other form than an id's is dropped, and the rest of the list is read: true",
+      "text": "{\"v\":3,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}],\"ticked\":[\"onion\"],\"store\":true}",
+      "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": ["onion"], "store": null}
+    },
+    {
+      "name": "a store in any other form than an id's is dropped, and the rest of the list is read: [\"corner-shop\"]",
+      "text": "{\"v\":3,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}],\"ticked\":[\"onion\"],\"store\":[\"corner-shop\"]}",
+      "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": ["onion"], "store": null}
+    },
+    {
+      "name": "a store in any other form than an id's is dropped, and the rest of the list is read: {\"id\":\"corner-shop\"}",
+      "text": "{\"v\":3,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}],\"ticked\":[\"onion\"],\"store\":{\"id\":\"corner-shop\"}}",
+      "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": ["onion"], "store": null}
+    },
+    {
+      "name": "a list stored by version 2 is still there, with no store chosen",
+      "text": "{\"v\":2,\"recipes\":[{\"slug\":\"pancakes\",\"servings\":6},{\"slug\":\"bread\",\"servings\":4}],\"added\":[\"salt\",\"oil\"],\"removed\":[\"milk\"],\"ticked\":[\"egg\"]}",
+      "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "bread", "servings": 4}],
+                "added": ["salt", "oil"], "removed": ["milk"], "ticked": ["egg"], "store": null}
+    },
+    {
+      "name": "version 2 had no store: a key of that name in such a list is not read",
+      "text": "{\"v\":2,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}],\"store\":\"corner-shop\"}",
+      "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "version 1 had no store: a key of that name in such a list is not read",
+      "text": "{\"v\":1,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}],\"store\":\"corner-shop\"}",
+      "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a list stored by version 1 is still there: its staples are what the reader added",
+      "text": "{\"v\":1,\"recipes\":[{\"slug\":\"pancakes\",\"servings\":6},{\"slug\":\"bread\",\"servings\":4}],\"staples\":[\"salt\"],\"removed\":[\"milk\"],\"ticked\":[\"egg\",\"tomato\"]}",
+      "gives": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "bread", "servings": 4}],
+                "added": ["salt"], "removed": ["milk"], "ticked": ["egg", "tomato"], "store": null}
+    },
+    {
+      "name": "version 1 has its own name for what the reader added: the later one is not read",
+      "text": "{\"v\":1,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}],\"added\":[\"salt\"]}",
+      "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "version 2 has its own name for what the reader added: the earlier one is not read",
+      "text": "{\"v\":2,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}],\"staples\":[\"salt\"]}",
+      "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "version 3 does not read the earliest name for what the reader added either",
+      "text": "{\"v\":3,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}],\"staples\":[\"salt\"]}",
+      "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "one bad entry does not lose the rest: a slug or an id of another form, servings that are no whole number from 1 to 99, and an entry that is there twice are dropped",
+      "text": "{\"v\":3,\"recipes\":[{\"slug\":\"soup\",\"servings\":2},{\"slug\":\"Not A Slug\",\"servings\":2},{\"slug\":\"pancakes\",\"servings\":\"many\"},{\"slug\":\"soup\",\"servings\":5},{\"slug\":\"bread\",\"servings\":0},{\"slug\":\"stew\",\"servings\":100},{\"slug\":\"pie\",\"servings\":2.5},\"salad\",null],\"ticked\":[\"egg\",7,\"egg\",\"<b>\"]}",
+      "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": ["egg"], "store": null}
+    },
+    {"name": "nothing is stored", "text": null, "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}},
+    {
+      "name": "a stored list that can't be read is an empty list: no text",
+      "text": "",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: text that is cut short",
+      "text": "{",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: a list of JSON and no object",
+      "text": "[]",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: a number",
+      "text": "7",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: a text",
+      "text": "\"soup\"",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: nothing, as JSON writes it",
+      "text": "null",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: a list of a version above this one",
+      "text": "{\"v\":4,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}]}",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: a list of version 0",
+      "text": "{\"v\":0,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}]}",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: a version written as text, 2",
+      "text": "{\"v\":\"2\",\"recipes\":[{\"slug\":\"soup\",\"servings\":2}]}",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: a version written as text, 3",
+      "text": "{\"v\":\"3\",\"recipes\":[{\"slug\":\"soup\",\"servings\":2}]}",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: a version that is no whole number",
+      "text": "{\"v\":3.5,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}]}",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: a list with no version",
+      "text": "{\"recipes\":[{\"slug\":\"soup\",\"servings\":2}]}",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: recipes that are no list, in version 1",
+      "text": "{\"v\":1,\"recipes\":\"soup\"}",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: recipes that are no list, in version 2",
+      "text": "{\"v\":2,\"recipes\":\"soup\"}",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: recipes that are no list, in version 3",
+      "text": "{\"v\":3,\"recipes\":\"soup\",\"store\":\"corner-shop\"}",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: no recipes at all",
+      "text": "{\"v\":3,\"store\":\"corner-shop\"}",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    }
+  ]
+}

@@ -644,7 +644,7 @@ main {
 
 /* The estimate of what one serving of a recipe holds and what the whole
    recipe holds, with the notice that says what the figures are. It makes no
-   claim from a figure: no colour on a number, and no bar (ADR 0018). */
+   claim from a figure: no colour on a number, and no bar (ADR 0023). */
 
 .estimate {
   max-width: 44rem;
@@ -1244,7 +1244,7 @@ main {
    click. A printer leaves out a background, so nothing may be told by one.
    A recipe's estimate is left off: with it, a recipe that fits one sheet
    needs a second, and the figures and their notice go together or not at
-   all (ADR 0018). */
+   all (ADR 0023). */
 
 @page {
   margin: 1.5cm;

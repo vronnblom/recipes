@@ -256,7 +256,7 @@ def weight_of(weight: dict) -> Fraction:
 
 
 class Sum(NamedTuple):
-    """What a recipe's ingredients hold together, and what of the recipe that leaves out (ADR 0018)."""
+    """What a recipe's ingredients hold together, and what of the recipe that leaves out (ADR 0023)."""
     figures: dict[str, Fraction] | None  # of the whole recipe, at its own servings. None when no line is counted.
     left_out: list[str]  # the ingredients of the lines that nothing counts, each once, in the recipe's order
     do_without: bool  # whether the recipe has a line that a cook may do without, which is not counted either
@@ -486,7 +486,7 @@ class Site:
         """Whether a cook may do without an ingredient line: the cook may leave it out
         (RF-25), or its group is one of several to choose from (RF-26). The shopping
         list leaves such a line off until the reader adds the ingredient (ADR 0016),
-        and a recipe's estimate does not count it (ADR 0018): one rule for both."""
+        and a recipe's estimate does not count it (ADR 0023): one rule for both."""
         return bool(item.get("optional")) or "one_of" in recipe.get("groups", {}).get(item.get("group"), {})
 
     def line(self, item: dict, language: str) -> str:
@@ -795,7 +795,7 @@ class Site:
         return amount / size * weight_of(weights[measure]) if measure in weights else None
 
     def sum(self, recipe: dict) -> Sum:
-        """What the whole recipe holds, by the lines that ADR 0018 counts.
+        """What the whole recipe holds, by the lines that ADR 0023 counts.
 
         A line is counted when every cook needs it, it has a quantity, its
         ingredient has figures, and the quantity is a mass or the ingredient
@@ -823,7 +823,7 @@ class Site:
 
     def estimate(self, recipe: dict, language: str, folder: str) -> Html | str:
         """What one serving of a recipe holds and what the whole recipe holds, with the notice that
-        says what the figures are (ADR 0018).
+        says what the figures are (ADR 0023).
 
         The figures of a food label are a table, and the vitamins and the
         minerals a second one that is closed until a reader opens it. The

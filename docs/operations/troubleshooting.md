@@ -296,6 +296,18 @@ A tick lasts while a picked recipe uses the ingredient. Removing the last recipe
 
 Node takes the test files, not their folder: `node --test tests/js/*.test.js`. Run it from the repository root, with Node 22 or later. Named a folder, Node fails with "Cannot find module". From another folder it finds no file and reports 0 tests.
 
+### A Node test fails on a key, a part or a table, and not on what the script gives
+
+The Node tests read each [table of cases](../components/shopping-list.md#the-tables-of-cases) and refuse what they do not read. A row with a key that its test does not know, a part of a table that no test reads and a table with no row each fail. In a table whose cases have names that stops the test file before any case runs, and in a table of rows it fails the one test that reads the rows. A list that is not written whole, with the current version, fails its own case. Write the row in the form of the rows beside it, or teach the test the new form.
+
+### The tests say that no test reads a table
+
+`tests/test_tables.py` found a JSON file in `tests/` that no file matching `tests/js/*.test.js` reads with `require("../<name>.json")`. A table that no test reads holds nothing. Read it in a Node test, and name it on the [shopping list](../components/shopping-list.md#the-tables-of-cases)'s page or the [search](../components/search.md#the-table-of-cases)'s. A JSON file that is no table of cases belongs in another folder.
+
+### A Node test fails on a store's day or on the order of names, and the script did not change
+
+`tests/store-dates.json` and the names in `tests/list-added-up.json` hold what Node writes for each site language, from the language rules that Node was built with. Another version of Node may write a month, or order two names, another way. Check which text a browser shows today. If the new text is the right one, change the table first, and then whatever else reads it ([pitfalls](../components/shopping-list.md#pitfalls)).
+
 ## Claude Code hooks
 
 ### The Stop hook keeps sending me back

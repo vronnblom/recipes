@@ -967,7 +967,7 @@ class BuildSiteTest(unittest.TestCase):
 
     # The estimate of a recipe ---------------------------------------------------
     def test_a_recipe_page_shows_the_estimate_for_one_serving(self):
-        # ADR 0018. The pancakes for four, with three eggs in them:
+        # ADR 0023. The pancakes for four, with three eggs in them:
         #   wheat flour  2.5 dl   no figures in this catalogue          not counted
         #   milk         6 dl     6 × 103 g                             = 618 g
         #   salt         a pinch  no quantity                           not counted
@@ -1156,7 +1156,7 @@ class BuildSiteTest(unittest.TestCase):
             self.assertIn((913.5, True, "914"), found, language)
 
     def test_the_estimate_says_what_it_is_and_what_it_leaves_out(self):
-        # ADR 0018: no figures of a recipe without the notice, which names what is not counted.
+        # ADR 0023: no figures of a recipe without the notice, which names what is not counted.
         site = self.site
         figured(site)
         site.append(RECIPE, '\n[[ingredients]]\nid = "egg"\nquantity = 3\nunit = "pcs"\n')
@@ -1199,7 +1199,7 @@ class BuildSiteTest(unittest.TestCase):
             self.assertNotIn(markup, section)
 
     def test_a_line_that_nothing_weighs_is_left_out_of_the_estimate_and_named(self):
-        # ADR 0018: a quantity that is no mass needs the ingredient's weight for its measure (ADR 0017).
+        # ADR 0023: a quantity that is no mass needs the ingredient's weight for its measure (ADR 0017).
         site = self.site
         figured(site)
         floured(site)
@@ -1215,7 +1215,7 @@ class BuildSiteTest(unittest.TestCase):
         self.assertIn("Not counted: wheat flour, salt, milk.", said_under(html))
 
     def test_a_line_by_weight_and_a_staple_are_counted(self):
-        # ADR 0018: a quantity that is a mass is counted as it is written, and a staple is counted as any other ingredient.
+        # ADR 0023: a quantity that is a mass is counted as it is written, and a staple is counted as any other ingredient.
         site = self.site
         figured(site)
         floured(site)
@@ -1243,7 +1243,7 @@ class BuildSiteTest(unittest.TestCase):
         self.assertEqual(estimated(site.page("en/pannkakor/index.html"))["Energy"], "982 kJ / 235 kcal")
 
     def test_what_a_cook_may_do_without_is_left_out_of_the_estimate(self):
-        # ADR 0018: an optional line and the alternatives of a choice are not counted, as the shopping list
+        # ADR 0023: an optional line and the alternatives of a choice are not counted, as the shopping list
         # leaves them off (ADR 0016). The notice says so in one sentence, and names none of them.
         site = self.site
         figured(site)
@@ -1280,7 +1280,7 @@ class BuildSiteTest(unittest.TestCase):
                                        + " This is not dietary advice. How the figures are worked out")
 
     def test_a_recipe_with_no_counted_line_shows_no_figures(self):
-        # ADR 0018. A catalogue with no figures, and one whose only figures are of a line a cook may do without.
+        # ADR 0023. A catalogue with no figures, and one whose only figures are of a line a cook may do without.
         plain = self.built()
         choice = Site()
         self.addCleanup(choice.close)
@@ -1299,7 +1299,7 @@ class BuildSiteTest(unittest.TestCase):
                 self.assertNotIn(NUTRITION, [address.rsplit("/", 1)[-1] for _, address, _ in Page(html).links], language)
 
     def test_only_a_recipe_page_shows_an_estimate(self):
-        # ADR 0018: no figures of a recipe without the notice, and none in what a program reads.
+        # ADR 0023: no figures of a recipe without the notice, and none in what a program reads.
         site = self.site
         figured(site)
         site.append(RECIPE, '\n[[ingredients]]\nid = "egg"\nquantity = 3\nunit = "pcs"\n')
@@ -1315,7 +1315,7 @@ class BuildSiteTest(unittest.TestCase):
         self.assertNotIn("666", json.dumps(data))
 
     def test_the_figures_change_nothing_but_the_estimate(self):
-        # ADR 0017: a weight converts no amount. ADR 0018: the recipe data, the search and the shopping list use no figure.
+        # ADR 0017: a weight converts no amount. ADR 0023: the recipe data, the search and the shopping list use no figure.
         site = self.built()
         rels = [path.relative_to(site.out).as_posix() for path in site.out.rglob("*")
                 if path.is_file() and path.name not in (NUTRITION, WORKER)]
@@ -2006,7 +2006,7 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual(catalogue["onion"]["per_100g"]["iron"], 0.2)
         self.assertIn("0,2 мг", Page(entries((tree.root / "ru" / NUTRITION).read_text(encoding="utf-8"))["onion"]).text)
         self.assertIn("0.2 mg", Page(entries((tree.root / "en" / NUTRITION).read_text(encoding="utf-8"))["onion"]).text)
-        # No estimate stands without its notice (ADR 0018): what it is, that it is no dietary advice, and the
+        # No estimate stands without its notice (ADR 0023): what it is, that it is no dietary advice, and the
         # link to how it is worked out, where the food tables' credits are. A recipe with no line that can be
         # counted has no estimate, and may be published so: the same recipes have one in every language.
         texts = tomllib.loads((ROOT / TEXTS).read_text(encoding="utf-8"))
@@ -2129,7 +2129,7 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual(json.loads(proc.stdout), written)
 
     def test_the_repositorys_figures_change_no_amount_and_nothing_a_program_reads(self):
-        # ADR 0017: no amount is converted. ADR 0018: the recipe data and the shopping list hold no figure.
+        # ADR 0017: no amount is converted. ADR 0023: the recipe data and the shopping list hold no figure.
         # So the site built from a catalogue with no figures and no weights differs in its estimates only.
         bare = Tree()
         self.addCleanup(bare.close)

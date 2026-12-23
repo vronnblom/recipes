@@ -115,7 +115,7 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 | `recipes/` | One folder per recipe: its recipe file and its photos ([recipe-format](reference/recipe-format.md#the-recipe-file)) |
 | `site/` | What the build script makes pages from, beside the recipes: the site's own texts, the page templates with the service worker's, and the static files, among them the shopping list's and the search's scripts ([build-script](components/build-script.md#files)) |
 | `site.toml` | The site settings: the site languages, the site's address and the photo limit |
-| `tests/` | Tests of the tools and the hooks, and in `tests/js/` the Node tests of the shopping list's and the search's scripts |
+| `tests/` | Tests of the tools and the hooks, in `tests/js/` the Node tests of the shopping list's and the search's scripts, and the [tables of cases](components/shopping-list.md#the-tables-of-cases) that those tests read |
 | `tools/` | The docs checker, its settings, the scaffolder, the recipe checker and the build script |
 
 ## Not built yet
