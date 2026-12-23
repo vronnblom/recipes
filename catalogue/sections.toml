@@ -2,7 +2,7 @@
 # no store in particular. docs/reference/recipe-format.md describes the
 # fields.
 #
-# The shopping list is grouped by them, in this order. ADR 0019 keeps that
+# The shopping list is grouped by them, in this order. ADR 0020 keeps that
 # for a list with no store chosen, and for each item that has no shelf in
 # the chosen store. stores.toml holds the stores, each with its own walk.
 

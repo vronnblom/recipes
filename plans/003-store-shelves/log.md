@@ -183,3 +183,50 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
   - **The plan's last docs step,** a reading of every page D-16 names, is still WS 4's. Three review dates wait for it: the build script's page, architecture.md and troubleshooting.
   - **The page script takes a store's `address` only as a web address.** The recipe check holds that (RF-36).
 - **Follow-ups:** none.
+
+## WS 4: The shelves of the first store (2026-12-23)
+
+- **PR:** [#38](https://github.com/vronnblom/recipes/pull/38)
+- **Landed:**
+  - **The first store,** `prisma-sello` in `catalogue/stores.toml`: Prisma Sello, with `from = "site"`, a walk of 12 shelves and a shelf for 47 of the catalogue's 49 ingredients. `checked` and `terms_read` are 2026-12-23. The entry has no `credit`: the terms ask for no words.
+  - **The two ingredients with no shelf** (D-13): `salt-pork`, for which the site lists no product in that store, and `water`, which comes from the tap.
+  - **[ADR 0020](../../docs/adr/0020-the-list-follows-a-chosen-store-s-shelves.md),** which supersedes ADR 0019. The owner accepted it on 2026-12-23. It restates ADR 0019 and changes where a shelf may come from: a store's site serves once its terms were read and the owner found nothing in them against it. The Deviations say why.
+  - **The terms, as read on the site on 2026-12-23** (D-13): the footer of `www.s-kaupat.fi` links its terms of use to the terms of S Group's digital services, updated 31.3.2026, at `https://s-etukortti.fi/digitaalisten-palveluiden-kayttoehdot`. Their one sentence on rights keeps the service's intellectual property with SOK, and gives a customer the use of their own personal data in it. They say nothing of copying the place of a product. The site's order and delivery terms say nothing of it either. The pull request quotes the sentence.
+  - **How the shelves were taken:** the site's own search gave the products that the store has for each ingredient, and the page of each product, with `storeId` in its address, gave its place there. At most five products for each ingredient were read, about 300 pages in all with the searches and the first tries. The pull request lists each shelf with one product and how many agreed.
+  - **The LICENSE and the README** say whose such shelves are, and the LICENSE names the store and its page, which the test of WS 1 holds.
+  - **The last reading of the docs** (D-16), by two readers before the store was entered and one after ADR 0020. No statement was wrong or stale before the decision changed. The gaps were fixed: three entries in troubleshooting, what the list leaves out on paper, the fifth template and the stylesheet's row on the shopping list's page, and single lines on four other pages. The build script's page, architecture.md and troubleshooting were read whole, and their review dates moved.
+  - **The checks:** `python3 -m unittest discover -s tests` runs 158 tests and `node --test tests/js/*.test.js` runs 82, all green, with the docs check and the recipe check.
+  - **Checked by hand** (the rest of D-3 and D-12), in a headless Chromium that a script drove, on a build of this branch outside the repository, 360 px wide:
+    - **The choice** shows "No store", then Prisma Sello. With none chosen the list of `lohikeitto` and `tacopaj`, each for four, has its seven store sections.
+    - **Chosen with the control,** the 21 items come in the order of the walk: seven on `22B`, three on `55`, then `54`, `52`, `51`, `50`, `49`, three on `26`, `27`, `47` and `28`. Every shelf starts at the same place, and so does every name. The widest label, `22B`, takes 42 of 360 px. Nothing is wider than the screen.
+    - **The page says** "The shelves were last checked on Dec 23, 2026. They come from the store's own website." The second sentence is a link to the store's page on its site, with `rel="noopener noreferrer"`.
+    - **A reload** keeps the store, and the stored list holds `"store":"prisma-sello"`. In Swedish, Finnish and Russian the store is still chosen, and the day reads `23 dec. 2026`, `23.12.2026` and `23 дек. 2026 г.`
+    - **An ingredient with no shelf:** with `artsoppa` and `pannkakor` the salted pork belly stands after the walk, under "No shelf noted" and its store section. Salt and water are under what is left off.
+    - **The copied text** has "Prisma Sello", each line of the walk as `- 55: Eggs 3 pcs`, then the pork under its store section, without the ticked onion.
+    - **"No store" again** gives the seven store sections as before.
+    - No page threw an error, and none asked another host for anything.
+- **Deviations:**
+  - **The decision changed, so ADR 0020 supersedes ADR 0019.** The owner named the store's site as the source. Its terms say nothing that allows copying the shelves, and under ADR 0019 that left the walk: the session said so, and prepared the list to walk with. The owner then read the terms, found nothing in them against it, and chose the site. The plan's Amendments record it.
+  - **ADR 0020 has four rules that ADR 0019 lacked,** each of which the owner accepted: a store that asks for its shelves to be taken away has them taken away; the session reads only what every visitor is shown, and a few products for each ingredient; an ingredient's shelf is the place the site gives for products of that food, and the owner says which where they differ; the order of the walk is always the owner's.
+  - **The scope grew.** The plan keeps the format out of WS 4. The sentence of RF-36 on where a shelf may come from changed, and no field and no check. So did SECURITY.md, the header of the stores' file, the guide, `AGENTS.md`, the README and the LICENSE. Every durable citation of ADR 0019 is ADR 0020 now, in the code and the tests too: about 70 places in 25 files, none of which changes what a line does.
+  - **The site's search is a second host of the same site,** `api.s-kaupat.fi`, which the site's own pages ask. It gave only which products the store has. Every place was read from a product's page on `www.s-kaupat.fi`.
+  - **The walk came as a picture.** The plan has the owner type it. The owner drew their route on a map of the store, from the chain's application. The session took the order from it and nothing else: every shelf is from the site. The picture is in no commit and no pull request.
+  - **Two questions the picture left, which the owner answered:** the middle shelves `25` to `28` are taken on the way down, between those of the left side, and the salmon fillet is the packed one on `49`, not the fish counter's.
+  - **The walk is `22B`, `55`, `54`, `52`, `51`, `50`, `25`, `49`, `26`, `27`, `47`, `28`,** which is not the order of the numbers.
+  - **Products of another kind were left out** where the site's search gave them: frozen diced red onion on `44`, dried rosemary on `26` for the fresh one, fresh thyme on `22B` for the dried one, and frozen salmon on `30`.
+  - **The address of the entry is the store's page on the site,** not the site's first page. A reader who follows the link lands on that store.
+  - **The docs reading came before the store,** while the workstage waited on the owner, and is in two commits of its own. The plan has it last. The pages the store changed were read again by the third reader.
+  - **The row of WS 3 is Done:** #37 is merged with its defaults, and the owner answered none of its five questions there.
+  - **The `docs-consistency-reviewer` read the decision.** It found no page that still states the old rule, and no citation of ADR 0019 outside the history. Its findings that held were fixed in the same pull request:
+    - a shelf was "as the store's signs write it" in the glossary, RF-37, the guide for readers and a comment, and the recipe checker's page spoke of the day of the walk only;
+    - troubleshooting gave one reason for "No shelf noted";
+    - the LICENSE said of every store from a site what is true of this one's terms;
+    - RF-36, the header and SECURITY.md lacked the rule on a store that asks, and what a session reads of a site.
+  - **Two findings of the first reading were left as they are:** the `add-recipe` skill does not say what to do with a shelf the store's walk lacks, because it is at its 80 lines and the guide holds the rule; and the guide to the site does not say that a printed recipe keeps its tags, which is no part of this task.
+- **Notes for the next workstage:** none follows. For the task review:
+  - **D-1 names ADR 0019.** Read it against ADR 0020, as the Amendments say.
+  - **D-13's evidence** is the table of the pull request, and the terms above.
+  - **D-14 and D-15** are read against ADR 0020. No script changed in this workstage but for the ADR's number in comments.
+  - **The limit of a shelf, 12 characters, was not tested by the real store:** its longest label has three.
+  - **A new ingredient's shelf in this store** comes from the owner, as the skill asks for it. The site is taken whole again only when the store is rearranged, with its terms read again on that day.
+- **Follow-ups:** none.

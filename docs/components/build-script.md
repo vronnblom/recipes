@@ -1,4 +1,4 @@
-<!-- last_reviewed: 2026-12-22; review_every: 180 -->
+<!-- last_reviewed: 2026-12-23; review_every: 180 -->
 # Build script
 
 `tools/build_site.py` turns the recipe files into the website: a start page, and for each site language an index, a page per recipe with the [estimate](nutrients.md#the-estimate-on-a-recipe-page) of what a serving and the whole recipe hold, the [shopping list](shopping-list.md)'s page and the page of the [ingredients' figures](nutrients.md) ([ADR 0006](../adr/0006-build-the-site-with-a-standard-library-python.md)). It also writes [the page for an address that does not exist](#the-page-for-an-address-that-does-not-exist), [the notice for a page that is not kept](#the-notice-for-a-page-that-is-not-kept), what the [search](search.md) finds a recipe by, and the service worker that keeps the site [in a reader's browser](offline.md). The Pages workflow runs it on every push to `main` and publishes what it writes ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)). It needs only Python 3.11 or later. It writes to the output folder, and to a temporary folder beside it that it removes. A build that fails leaves the output folder as it was, so half a site is never published.
@@ -55,7 +55,7 @@ What a page shows:
 - **A group of ingredients** has its heading above its lines, as a list of its own under the section's heading (RF-23, RF-24). The groups show on the recipe page only: the recipe data, the search and the [data file](#the-data-file) hold the ingredients as one list.
 - **The groups a cook chooses one of** stand together in a box, under the site text `one_of` (RF-26, RF-27). A rule down the side of the box shows where the choice ends, on paper too. A screen reader gets the box as a group with that text for its name.
 - **A time** is shown in hours and minutes: 840 minutes is `14 h`.
-- **On paper** every page of a language leaves out the header and the buttons. A recipe keeps its main photo and no other, shows the ingredients beside the method, and writes out a web source's address. A recipe at other servings than its own keeps the notice that says so. A recipe's estimate is left out, with its notice. The page of the ingredients' figures writes out the address of each food table and of its licence, and starts its entries on a sheet of their own. The shopping list's page has [its own](shopping-list.md#the-store-on-the-lists-page). The rules are the `@media print` part of the stylesheet.
+- **On paper** every page of a language leaves out the header and the buttons. A recipe keeps its main photo and no other, shows the ingredients beside the method, and writes out a web source's address. A recipe at other servings than its own keeps the notice that says so. A recipe's estimate is left out, with its notice. The page of the ingredients' figures writes out the address of each food table and of its licence, and starts its entries on a sheet of their own. The shopping list's page has [its own](shopping-list.md#how-it-works). The rules are the `@media print` part of the stylesheet.
 - **The source** stands at the end of every recipe page ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)). A web recipe links to its address, and the link's words are the source's `title`, or the host's name without one.
 
 ## Links
@@ -242,7 +242,7 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 
 `Site.left_off` decides which lines get `off`: one whose ingredient is optional (RF-25), and one in a group that is one of several (RF-26). The script reads only the mark, and leaves such a line off the list until the reader adds its ingredient ([ADR 0016](../adr/0016-the-shopping-list-leaves-off-what-a-cook.md)). A line without the mark is one every cook needs.
 
-`Site.store` writes a store. The list's page [offers every store](shopping-list.md#the-store-on-the-lists-page), and the script follows the one a reader's list names ([ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md), [A chosen store](shopping-list.md#a-chosen-store)):
+`Site.store` writes a store. The list's page [offers every store](shopping-list.md#the-store-on-the-lists-page), and the script follows the one a reader's list names ([ADR 0020](../adr/0020-the-list-follows-a-chosen-store-s-shelves.md), [A chosen store](shopping-list.md#a-chosen-store)):
 
 | Key | Holds |
 |---|---|
@@ -303,7 +303,7 @@ A template is filled by Python's `string.Template`: `$name` is a place the scrip
 - **The output folder, `.gitignore` and the Pages workflow name the same folder** (ADR 0006). `test_the_output_folder_is_ignored_and_is_what_pages_uploads` holds them together.
 - **The index sorts by letter code, not by a language's alphabet.** That puts å, ä and ö after z, as Swedish and Finnish do, but ä before å, and Russian ё after я.
 - **The tests use two site languages, not the site's four.** A build that names a language in the code passes on the repository and fails there.
-- **No test runs the start page's script.** Check it by hand in a browser when you change it: [Preview the site](../guides/preview-the-site.md#3-check-the-start-page). The same holds for `search-page.js`, `offline.js` and the service worker, each with its own steps in that guide.
+- **No test runs the start page's script.** Check it by hand in a browser when you change it: [Preview the site](../guides/preview-the-site.md#3-check-the-start-page). The same holds for `shopping-list-page.js`, `search-page.js`, `offline.js` and the service worker, each with its own steps in that guide.
 - **A recipe page shows every ingredient, and the list does not.** An optional ingredient and each alternative of a choice have their lines on the page, and the page's script scales them all. Only the data file marks them, for the list. `test_an_optional_ingredient_and_a_choice_change_nothing_a_search_reads` holds the recipe data and the search to the whole list.
 - **A placeholder of a template can't be called `name`.** `Site.template` takes the template's own name by that word, so the build fails with an internal error. The entry of an ingredient has `$ingredient`.
 - **A recipe page is the same with and without the catalogue's figures, but for its estimate.** No amount, no line and nothing in its head changes with them ([ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md), ADR 0018). `test_the_repositorys_figures_change_no_amount_and_nothing_a_program_reads` builds the site both ways and compares.

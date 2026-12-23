@@ -60,4 +60,5 @@ A bug fix, a refactor or a new field does not need one. A decision about one bac
 | [0016](0016-the-shopping-list-leaves-off-what-a-cook.md) | The shopping list leaves off what a cook may do without, until it is added | Accepted |
 | [0017](0017-nutrient-figures-come-from-open-food-tables-a.md) | Nutrient figures come from open food tables; a weight serves the estimate only | Accepted |
 | [0018](0018-a-recipe-s-nutrient-sum-counts-what-every.md) | A recipe's nutrient sum counts what every cook needs, and says it is an estimate | Accepted |
-| [0019](0019-the-shopping-list-follows-a-chosen-store-s.md) | The shopping list follows a chosen store's shelves, kept in the catalogue | Accepted |
+| [0019](0019-the-shopping-list-follows-a-chosen-store-s.md) | The shopping list follows a chosen store's shelves, kept in the catalogue | Superseded by [0020](0020-the-list-follows-a-chosen-store-s-shelves.md) |
+| [0020](0020-the-list-follows-a-chosen-store-s-shelves.md) | The list follows a chosen store's shelves; its site serves if no terms forbid | Accepted |

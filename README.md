@@ -17,7 +17,7 @@ A recipe gets in through a Claude Code session: send a photo, typed text or a li
 | How a recipe is stored | One file per recipe with every language in it, and ingredients named by catalogue id ([ADR 0007](docs/adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)) |
 | How the shopping list works | In the browser, with no server ([ADR 0008](docs/adr/0008-the-shopping-list-lives-in-the-browser-with.md)) |
 | What the shopping list leaves off | Staples, and what a recipe says the cook may leave out or chooses between, until the reader adds them ([ADR 0016](docs/adr/0016-the-shopping-list-leaves-off-what-a-cook.md)) |
-| Which store the shopping list follows | The one a reader chooses: its shelves are in the catalogue, from the owner's walk or from the store's own site where its terms allow it, and the list comes in the order of the walk ([ADR 0019](docs/adr/0019-the-shopping-list-follows-a-chosen-store-s.md)). The shopping list's page offers the stores of the catalogue, which has none yet. |
+| Which store the shopping list follows | The one a reader chooses: its shelves are in the catalogue, from the owner's walk or from the store's own site once its terms were read and the owner found nothing in them against it, and the list comes in the order of the walk ([ADR 0020](docs/adr/0020-the-list-follows-a-chosen-store-s-shelves.md)). The shopping list's page offers the stores of the catalogue, which has its first one. |
 | What works without a connection | Every page and the shopping list in each language you have opened a page of, and a photo once it has been shown ([ADR 0014](docs/adr/0014-keep-one-language-at-a-time-offline-and.md)) |
 | How the search works | In the browser, with nothing a reader types sent anywhere ([ADR 0012](docs/adr/0012-the-search-runs-in-the-browser-and-sends.md)) |
 | How a recipe gets in | Through the `add-recipe` skill and a pull request ([ADR 0009](docs/adr/0009-recipes-are-added-by-the-add-recipe-skill.md)) |
@@ -61,3 +61,5 @@ The first three need only Python 3.11 or later and git. The last one tests the s
 All rights reserved; see [LICENSE](LICENSE). The site is public so that it can be read, and the repository may be public too. Neither grants a right to reuse it.
 
 The figures of energy and nutrients in the catalogue are not the owner's. They come from the food tables in `catalogue/food-tables.toml`, and each stays under its table's own licence, which the LICENSE names.
+
+The shelves of a store whose entry in `catalogue/stores.toml` says `from = "site"` are not the owner's either. They are as the store's own site shows them, and the LICENSE names each such store.

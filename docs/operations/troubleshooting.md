@@ -1,4 +1,4 @@
-<!-- last_reviewed: 2026-12-22; review_every: 180 -->
+<!-- last_reviewed: 2026-12-23; review_every: 180 -->
 # Troubleshooting
 
 Each problem is a heading, written the way you would notice it. Add a heading when you meet a new one, under the part it belongs to.
@@ -24,6 +24,10 @@ The checker reads untracked files that git does not ignore. Move the scratch fil
 Exit code 2 means the checker itself failed, not your docs. A common cause is a regex in `tools/docs_check.toml` that does not compile. Read the message, fix the setting, or report the bug with the message.
 
 ## Recipe checker
+
+### It ends with "internal error"
+
+Exit code 2 means the checker itself failed, not your recipe. Report the bug with the message.
 
 ### It fails on a file I never committed
 
@@ -63,7 +67,7 @@ The groups that share a `one_of` name are the alternatives of one choice, and a 
 
 ### It says that food and per_100g go together, or that a figure is missing
 
-An ingredient has all of its figures or none (RF-29, RF-30): the food table and the food's id under `food`, and every figure of the [list](../reference/recipe-format.md#figures) under `per_100g`. A figure the food holds none of is written as `0`, not left out. Where the food table lacks a figure, [Look up an ingredient's figures](../guides/add-a-recipe.md#write-the-figures) says which ones may be worked out. Otherwise take another food, or remove both keys.
+An ingredient has all of its figures or none (RF-29, RF-30): the food table and the food's id under `food`, and every figure of the [list](../reference/recipe-format.md#figures) under `per_100g`. A figure the food holds none of is written as `0`, not left out. Where the food table lacks a figure, [Write the figures](../guides/add-a-recipe.md#write-the-figures) says which ones may be worked out. Otherwise take another food, or remove both keys.
 
 ### It says that figures disagree, or that the energy is far from what they give
 
@@ -98,6 +102,14 @@ A label that looks right and is refused holds a character that a page does not s
 ### It says a store's ingredient is not in the catalogue
 
 Each key under a store's `shelves` is the id of an ingredient in `catalogue/ingredients.toml` (RF-38). Look the id up there: the name on your notes is not the id. An ingredient that was removed from the catalogue loses its line in each store too.
+
+### It says 'walk' or another key of a store is not in the catalogue, and that the store has no walk
+
+The key stands below the store's `[<store>.shelves]`, so it is read as an ingredient's shelf there (RF-38). Move it up, above that line, to the store's `name`.
+
+### It says checked or terms_read must be a date
+
+A date is written without quotes: `checked = 2026-12-22` (RF-35, RF-36). In quotes it is a text. A shelf is the other way round, and always has quotes.
 
 ### It says a store needs an address or a terms_read, or that one goes with shelves from the store's site only
 
@@ -262,13 +274,13 @@ The choice stands above the items to buy, and shows only when the site has a sto
 
 ### A shelf on my list is wrong
 
-A store's shelves are written down on one day, from a walk through the store or from the store's own site. The page gives that day under the choice of the store. A store that has moved things since then shows old shelves, and nothing on the site learns of a move by itself (ADR 0019).
+A store's shelves are written down on one day, from a walk through the store or from the store's own site. The page gives that day under the choice of the store. A store that has moved things since then shows old shelves, and nothing on the site learns of a move by itself (ADR 0020).
 
 To correct one shelf, change its line in `catalogue/stores.toml`. The store's date stays as it is: it is the day the whole store was last checked. After a rearrangement the store is checked again whole: [A shelf that changed, and a store that was rearranged](../guides/add-a-recipe.md#a-shelf-that-changed-and-a-store-that-was-rearranged).
 
 ### An item is under "No shelf noted"
 
-The catalogue has no shelf for that ingredient in the store you chose. The item is still on the list, after the items that have a shelf, under its store section. It gets a shelf when someone writes one down: [A new ingredient's shelf](../guides/add-a-recipe.md#a-new-ingredients-shelf).
+The catalogue has no shelf for that ingredient in the store you chose. The item is still on the list, after the items that have a shelf, under its store section. The owner did not find it there, the store's site shows no one place for it, or it is new and nobody was asked yet. It gets a shelf when someone writes one down: [A new ingredient's shelf](../guides/add-a-recipe.md#a-new-ingredients-shelf).
 
 ### The store I chose is no longer chosen
 

@@ -171,7 +171,7 @@ A piece the owner weighed whole is written with the part that is eaten, such as 
 
 ### Stores
 
-`stores.toml` holds one entry for each store a reader may choose on the shopping list, in the order the list offers them ([ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md)). It MAY hold no store. A store's fields are facts: its name and its shelves are written once, as the store writes them, and are not translated.
+`stores.toml` holds one entry for each store a reader may choose on the shopping list, in the order the list offers them ([ADR 0020](../adr/0020-the-list-follows-a-chosen-store-s-shelves.md)). It MAY hold no store. A store's fields are facts: its name and its shelves are written once, as the store writes them, and are not translated.
 
 | Key | Needed | Holds |
 |---|---|---|
@@ -189,15 +189,15 @@ A piece the owner weighed whole is written with the part that is eaten, such as 
 - **RF-36.** A store MUST have `from`, which MUST be `walk` or `site`.
   - `walk` says that the repository's owner walked through the store and wrote its shelves down. Such a store MUST NOT have `address`, `terms_read` or `credit`.
   - `site` says that the shelves were taken from the store's own website. Such a store MUST have `address`, which MUST be one web address in the form of a `url` (RF-12), and `terms_read`, which MUST be a date. It MAY have `credit`, which MUST be a string that is not empty.
-  - A store's site MUST NOT be a source before its terms were read on that site and found to allow copying its shelves into a public repository. A shelf MUST NOT come from a chain's application, a map of the store, a photo of its signs or a screenshot, and MUST NOT be a guess. The checker can't check where a shelf came from, nor that `credit` holds what the terms ask for.
-- **RF-37.** A shelf is a label as the store's signs write it, such as `12` or `B4`. It MUST be a string of 1 to 12 characters on one line, with no space at either end. Each character MUST be one that a page shows, or a plain space inside the label: a tab, a no-break space and a zero-width space are neither. A store MUST have a `walk`, which MUST list at least one shelf and MUST NOT list a shelf twice. Its order MUST be the order a shopper passes the shelves in. It MUST NOT be worked out from the labels: `B4` and `12` have no order of their own. The checker can't check the order.
+  - A store's site MUST NOT be a source before its terms were read on that site and the repository's owner found nothing in them against copying its shelves into a public repository. Terms that forbid it, or that can't be read, leave the walk. A store that asks for its shelves to be taken away MUST have them taken away. [Use the store's own website](../guides/add-a-recipe.md#use-the-stores-own-website) says what a session reads of a site. A shelf MUST NOT come from a chain's application, a map of the store, a photo of its signs or a screenshot, and MUST NOT be a guess. The checker can't check where a shelf came from, nor that `credit` holds what the terms ask for.
+- **RF-37.** A shelf is a label as the store's signs or its own site write it, such as `12` or `B4`. It MUST be a string of 1 to 12 characters on one line, with no space at either end. Each character MUST be one that a page shows, or a plain space inside the label: a tab, a no-break space and a zero-width space are neither. A store MUST have a `walk`, which MUST list at least one shelf and MUST NOT list a shelf twice. Its order MUST be the order a shopper passes the shelves in. It MUST NOT be worked out from the labels: `B4` and `12` have no order of their own. The checker can't check the order.
 - **RF-38.** A store MUST have `shelves`, which MUST be a table. Each key MUST be the id of an entry in `ingredients.toml`. Its value MUST be one shelf, which the store's `walk` MUST list: the shelf the ingredient is taken from, also where the store keeps it in two places. The table MAY be empty.
 
-A shelf is never needed. An ingredient that has none in a store is one the owner did not find there, and a new ingredient may wait for its shelf. A `walk` may list a shelf that no ingredient stands on.
+A shelf is never needed. An ingredient that has none in a store is one the owner did not find there, or one the store's site shows no one place for, and a new ingredient may wait for its shelf. A `walk` may list a shelf that no ingredient stands on.
 
 A shelf is written in quotes, also where it is a number: `"12"`. Without them TOML reads a number, which is no label.
 
-ADR 0019 says what the shopping list does with the store a reader chooses. The build script writes the stores into the [data file](../components/build-script.md#the-data-file), and the list's script [follows the chosen one](../components/shopping-list.md#a-chosen-store). The list's page [offers the stores](../components/shopping-list.md#the-store-on-the-lists-page) in the order of the file. What may be committed of a store is in [SECURITY.md](../../SECURITY.md#what-must-never-be-committed), and [Write down a store's shelves](../guides/add-a-recipe.md#write-down-a-stores-shelves) says how an entry is made.
+ADR 0020 says what the shopping list does with the store a reader chooses. The build script writes the stores into the [data file](../components/build-script.md#the-data-file), and the list's script [follows the chosen one](../components/shopping-list.md#a-chosen-store). The list's page [offers the stores](../components/shopping-list.md#the-store-on-the-lists-page) in the order of the file. What may be committed of a store is in [SECURITY.md](../../SECURITY.md#what-must-never-be-committed), and [Write down a store's shelves](../guides/add-a-recipe.md#write-down-a-stores-shelves) says how an entry is made.
 
 ## The recipe file
 
@@ -260,7 +260,7 @@ The shopping list shows the sum of several recipes' lines, so it follows these a
 - it shows no group, and says of no ingredient that it is optional;
 - it rounds a count up to whole pieces;
 - it leaves off a line that is optional, or in a group that is one of several, until the reader adds its ingredient ([ADR 0016](../adr/0016-the-shopping-list-leaves-off-what-a-cook.md));
-- for a reader who chose a store, an item's line has its [shelf](#stores) in that store in front of the name ([ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md)).
+- for a reader who chose a store, an item's line has its [shelf](#stores) in that store in front of the name ([ADR 0020](../adr/0020-the-list-follows-a-chosen-store-s-shelves.md)).
 
 The [shopping list](../components/shopping-list.md#adding-up) page says how it adds up.
 

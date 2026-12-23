@@ -243,7 +243,7 @@ fi = "Poista"
 en = "Remove"
 ru = "Убрать"
 
-# The store a reader chooses for the list (ADR 0019). The label of the choice,
+# The store a reader chooses for the list (ADR 0020). The label of the choice,
 # and the choice that is no store: the list is then grouped by store section.
 [list_store]
 sv = "Butik"

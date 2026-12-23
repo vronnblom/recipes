@@ -1415,11 +1415,11 @@ class BuildSiteTest(unittest.TestCase):
         self.assertEqual(add_up(site.out, "sv", "#list=1&r=pannkakor.4&s=salt"), swedish)
         self.assertEqual(add_up(site.out, "sv", "#list=2&r=pannkakor.4&a=salt"), swedish)
         self.assertEqual(amounts(swedish), {"milk": "6 dl", "wheat-flour": "2,5 dl", "salt": ""})
-        # With no store chosen the list names none, and has no walk (ADR 0019).
+        # With no store chosen the list names none, and has no walk (ADR 0020).
         self.assertEqual((swedish["store"], swedish["walk"]), (None, []))
 
     def test_the_data_file_holds_the_stores_as_the_catalogue_has_them(self):
-        # ADR 0019: the shelves reach the list in the data file, and the list asks no other host for one.
+        # ADR 0020: the shelves reach the list in the data file, and the list asks no other host for one.
         site = self.built()
         corner = {"id": "corner-shop", "name": "Corner Shop", "checked": "2026-12-20", "from": "walk",
                   "walk": ["B4", "12", "3"], "shelves": {"wheat-flour": "B4", "milk": "3"}}
@@ -1465,7 +1465,7 @@ class BuildSiteTest(unittest.TestCase):
         self.assertEqual((store["name"], store["walk"][0], store["shelves"]["wheat-flour"]), ("Corner & <Shop>", "<B&4>", "<B&4>"))
 
     def test_the_shopping_list_script_follows_the_walk_of_a_built_store(self):
-        # ADR 0019: the stores in the data file and the script change together, as the rest of it does (ADR 0008).
+        # ADR 0020: the stores in the data file and the script change together, as the rest of it does (ADR 0008).
         if not NODE:
             self.skipTest("node is not installed")
         site = self.built()
@@ -1552,7 +1552,7 @@ class BuildSiteTest(unittest.TestCase):
         html = site.page("en/shopping-list.html")
         self.assertIn('&lt;i&gt;Checked&lt;/i&gt; <time data-store-checked></time> &amp; so on', html)
 
-    # The store on the list's page (ADR 0019) ----------------------------------
+    # The store on the list's page (ADR 0020) ----------------------------------
     def test_the_shopping_list_page_has_the_choice_of_a_store(self):
         site = self.built()
         for language, label, none in (("sv", "Butik", "Ingen butik"), ("en", "Store", "No store")):

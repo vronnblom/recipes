@@ -44,7 +44,7 @@ An ingredient that two of the alternatives use, such as a herb in two toppings, 
 
 Where the site has the shelves of a store, **To buy** has a choice, **Store**. Choose the store you shop in:
 
-- **The items come in the order you walk the store,** each with its shelf in front of its name, as the store's signs write it.
+- **The items come in the order you walk the store,** each with its shelf in front of its name, as the store's signs or its own site write it.
 - **An item whose shelf the site does not have** comes after those, under **No shelf noted**, by store section as before.
 - **Under the choice the page says when the store's shelves were last checked,** and where they come from. A store moves things. The older the day, the more often a shelf is wrong.
 

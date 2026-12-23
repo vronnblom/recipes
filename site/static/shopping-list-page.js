@@ -10,7 +10,7 @@
 // build wrote: this script copies the page's <template> elements and fills
 // in names and amounts as text, never as markup. A store's name, a shelf and
 // the words a store's terms ask for come from the data file, and are written
-// as text too (ADR 0019).
+// as text too (ADR 0020).
 (function () {
   "use strict";
 
@@ -155,7 +155,7 @@
     return row;
   }
 
-  // The choice of a store (ADR 0019). The page has the choice with "no
+  // The choice of a store (ADR 0020). The page has the choice with "no
   // store" alone, and the data file names the stores. A site with no store
   // leaves the choice hidden, and so does a data file from before the stores.
   function fillStores() {
@@ -232,7 +232,7 @@
 
     // With a store chosen, the items that have a shelf there come first, as
     // one run in the order of its walk. The rest follow under their store
-    // sections, with a heading that says why they show no shelf (ADR 0019).
+    // sections, with a heading that says why they show no shelf (ADR 0020).
     drawStore(result.store);
     var walk = part(page, "list-walk");
     walk.textContent = "";
