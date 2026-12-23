@@ -442,7 +442,7 @@ en = "What 100\u00a0g of each ingredient of the recipes holds: its energy and it
 ru = "Здесь указано, что содержится в 100\u00a0г каждого ингредиента из рецептов: энергетическая ценность и питательные вещества. Данные относятся к продукту до приготовления, без несъедобных частей, например скорлупы или кожуры."
 
 # How the energy and the nutrients of a recipe are estimated from the figures,
-# and what the estimate leaves out (ADR 0018). The three texts are one
+# and what the estimate leaves out (ADR 0023). The three texts are one
 # paragraph each. They say that it is an estimate, that cooking changes some
 # of the figures, and that it is not dietary advice: the page makes no other
 # claim from the figures.
@@ -551,7 +551,7 @@ en = "weighed in our kitchen"
 ru = "взвешено на нашей кухне"
 
 # The estimate on a recipe page: what one serving and the whole recipe hold
-# (ADR 0018). The
+# (ADR 0023). The
 # figures never stand without the notice: estimate_notice, estimate_no_advice
 # and the link estimate_how on every recipe that has an estimate, and the two
 # texts between them where a recipe leaves something out. They are short,
