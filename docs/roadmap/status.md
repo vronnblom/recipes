@@ -9,6 +9,7 @@ The status of every planned task, in one table. This is the only place a task's 
 | 001 | Build the recipe site | Done | [plan](../../plans/001-recipe-site/plan.md) | Second review, 2026-12-22: Passed with follow-ups, which are done. |
 | 002 | Show the energy and the nutrients of a recipe | Done | [plan](../../plans/002-nutrients/plan.md) | Review, 2026-12-22: Passed with follow-ups, which are backlog items 019 to 024. |
 | 003 | Choose a store and show each item's shelf on the shopping list | Done | [plan](../../plans/003-store-shelves/plan.md) | Review, 2026-12-23: Passed with follow-ups: backlog item 024, and the questions of #37 and #38 that the owner has not answered. |
+| 004 | Offer the recipes as an Android application | Not started | [plan](../../plans/004-android-app/plan.md) | Backlog item 015. The plan waits for its pull request to merge. |
 
 Create a task with `python3 tools/scaffold.py task <slug> "Title"`, which adds its row here. A Notes cell holds at most 200 characters: a blocker, or what waits on what. The detail goes in the task's `log.md`.
 
@@ -31,3 +32,4 @@ Open questions that a task must settle, so each one has an owner. Move a row out
 
 | Decision | Settled by |
 |---|---|
+| Whether the owner registers with Google's developer verification, or leads readers through the phone's own switch ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)) | WS 12 of task 004, or the day the rule reaches a downloaded file where the readers are |

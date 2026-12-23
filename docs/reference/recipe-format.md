@@ -110,7 +110,7 @@ The food tables. The docs checker fails on one in `catalogue/food-tables.toml` t
 
 ### Figures
 
-An ingredient MAY have figures: the energy and the nutrients of 100 g of its food, without what is not eaten of it, such as a shell or a skin. Whatever shows them, and whatever adds them up for a recipe, follows [ADR 0018](../adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md).
+An ingredient MAY have figures: the energy and the nutrients of 100 g of its food, without what is not eaten of it, such as a shell or a skin. Whatever shows them, and whatever adds them up for a recipe, follows [ADR 0023](../adr/0023-the-estimate-counts-what-every-cook-needs-on.md).
 
 - **RF-29.** An ingredient MUST have both `food` and `per_100g`, or neither. `food` MUST have a `table`, which MUST be the id of an entry in `food-tables.toml`, and an `id`: the food table's own id of the food, as a string that is not empty, also where the food table numbers its foods. It MUST NOT have another key. All of an ingredient's figures MUST come from that one food. The checker can't check that they do.
 - **RF-30.** `per_100g` MUST have every figure of the list below, and no other. Each MUST be a number, zero or above, in the unit the list gives. A figure in grams MUST NOT be above 100.
