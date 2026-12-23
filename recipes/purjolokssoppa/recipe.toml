@@ -76,12 +76,14 @@ en = "Peel the potatoes (at least 6 medium-sized ones) and cut them into pieces.
 ru = "Очистите картофель (не меньше 6 средних картофелин) и нарежьте кусочками. Очистите и нарежьте лук (я обычно беру одну луковицу). Промойте лук-порей и нарежьте его поперёк полосками, затем промойте и полоски."
 
 [[steps]]
+minutes = [20]
 sv = "Koka upp allt detta i lagom mycket vatten (hellre för lite än för mycket, lättare att lägga till sen). Lägg i två tärningar grönsaksbuljong och låt koka ca 20 minuter."
 fi = "Kuumenna kaikki kiehuvaksi sopivassa määrässä vettä (mieluummin liian vähän kuin liikaa, sitä on helpompi lisätä myöhemmin). Lisää kaksi kasvisliemikuutiota ja keitä noin 20 minuuttia."
 en = "Bring all of this to the boil in just enough water (rather too little than too much: it is easier to add more later). Add two vegetable stock cubes and let it boil for about 20 minutes."
 ru = "Залейте всё это водой и доведите до кипения. Воды берите сколько нужно: лучше меньше, чем больше, долить потом проще. Положите два кубика овощного бульона и варите около 20 минут."
 
 [[steps]]
+minutes = [10]
 sv = "Skär eller bryt halva Koskenlaskija-osten i bitar och lägg i dem när det är ca 10 minuter av koktiden kvar."
 fi = "Leikkaa tai murra puolikas Koskenlaskija-juusto paloiksi ja lisää palat keittoon, kun keittoaikaa on jäljellä noin 10 minuuttia."
 en = "Cut or break half the Koskenlaskija cheese into pieces and add them when about 10 minutes of the cooking time are left."

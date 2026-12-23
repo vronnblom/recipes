@@ -255,6 +255,17 @@ def in_choice(*changes: tuple[str, str]) -> callable:
     return lambda c: (chosen(c), *(c.replace(RECIPE, old, new) for old, new in changes))
 
 
+def timed(c: Tree, first: str = "[5]", second: str = "[2, 10]") -> None:
+    """Give the recipe's two steps their times (RF-39), as the recipe file writes them."""
+    c.replace(RECIPE, 'sv = "Vispa ihop."', f'minutes = {first}\nsv = "Vispa ihop."')
+    c.replace(RECIPE, 'sv = "Stek."', f'minutes = {second}\nsv = "Stek."')
+
+
+def in_times(second: str) -> callable:
+    """A fault planted in the times of the second step, beside a first step whose times are right."""
+    return lambda c: timed(c, second=second)
+
+
 MILK = """\
 food = { table = "nordic", id = "01.001" }
 per_100g = { energy_kj = 264, energy_kcal = 63, fat = 3.5, saturated_fat = 2.3, carbohydrate = 4.5, sugars = 4.5, fibre = 0, protein = 3.4, salt = 0.1, vitamin_a = 31, vitamin_d = 0, vitamin_b12 = 0.4, vitamin_c = 0, folate = 5, calcium = 115, iron = 0, potassium = 157 }
@@ -277,6 +288,7 @@ def in_stores(*changes: tuple[str, str]) -> callable:
     return lambda c: [c.replace(STORES, old, new) for old, new in changes]
 
 
+TIMES_FORM = "minutes must be a list of whole numbers above zero, at least one (RF-39)"
 ONE_LINE = "on one line, with no space at either end and no character that a page does not show"
 SHELF_FORM = f"must be 1 to 12 characters {ONE_LINE}"
 
@@ -327,6 +339,24 @@ CASES = [
     ("no steps", lambda c: c.write(RECIPE, c.read(RECIPE).split("[[steps]]")[0]), "no steps (RF-13)"),
     ("notes that are not a list", lambda c: c.replace(RECIPE, '[[notes]]\nsv = "Servera med sylt."\nen = "Serve with jam."\n', "")
      or c.replace(RECIPE, "servings = 4", 'servings = 4\nnotes = "Servera med sylt."'), "notes must be a list of texts (RF-13)"),
+    # A step's times.
+    ("time of zero", in_times("[2, 0]"), f"{RECIPE}:41: step 2: {TIMES_FORM}"),
+    ("time below zero", in_times("[-5]"), f"step 2: {TIMES_FORM}"),
+    ("time that is a fraction", in_times("[1.5]"), f"step 2: {TIMES_FORM}"),
+    ("time that is a text", in_times('["10"]'), f"step 2: {TIMES_FORM}"),
+    ("time that is true", in_times("[true]"), f"step 2: {TIMES_FORM}"),
+    ("time that is a range", in_times("[[25, 30]]"), f"step 2: {TIMES_FORM}"),
+    ("time beyond any clock", in_times("[" + "9" * 400 + "]"), f"step 2: {TIMES_FORM}"),
+    ("time outside a list", in_times("10"), f"step 2: {TIMES_FORM}"),
+    ("list of no time", in_times("[]"), f"step 2: {TIMES_FORM}"),
+    ("times on a note", lambda c: c.replace(RECIPE, 'sv = "Servera med sylt."', 'minutes = [5]\nsv = "Servera med sylt."'),
+     "note 1: 'minutes' is not a site language (RF-3)"),
+    ("times on the title", lambda c: c.replace(RECIPE, 'sv = "Pannkakor"', 'minutes = [5]\nsv = "Pannkakor"'),
+     "title: 'minutes' is not a site language (RF-3)"),
+    ("times on the recipe", lambda c: c.replace(RECIPE, "servings = 4", "servings = 4\nminutes = [5]"), f"{RECIPE}:3: unknown key 'minutes' (RF-17)"),
+    ("another key on a step", lambda c: c.replace(RECIPE, 'sv = "Stek."', 'timer = [5]\nsv = "Stek."'), "step 2: 'timer' is not a site language (RF-3)"),
+    ("step with times and a missing translation", lambda c: (timed(c), c.replace(RECIPE, 'en = "Fry."\n', "")), "step 2: no text for 'en' (RF-3)"),
+    ("step with times and no text", lambda c: c.replace(RECIPE, 'sv = "Stek."\nen = "Fry."\n', "minutes = [5]\n"), "step 2: no text for 'sv' (RF-3)"),
     # Facts.
     ("original language", lambda c: c.replace(RECIPE, 'original_language = "sv"', 'original_language = "fi"'),
      "original_language 'fi' is not a site language (RF-10)"),
@@ -870,6 +900,30 @@ class RecipeCheckTest(unittest.TestCase):
         finally:
             c.close()
 
+    def test_a_step_may_have_one_time_or_several_or_none(self):
+        c = Collection()
+        try:
+            self.assertEqual([step.get("minutes") for step in recipe_check.load(c.root)[0].recipes["pannkakor"]["steps"]], [None, None])
+            timed(c)
+            code, out = c.check()
+            self.assertEqual(code, 0, out)
+            steps = recipe_check.load(c.root)[0].recipes["pannkakor"]["steps"]
+            self.assertEqual([step["minutes"] for step in steps], [[5], [2, 10]])
+        finally:
+            c.close()
+
+    def test_the_times_of_a_step_keep_their_order_and_may_repeat(self):
+        # They come as the words name them: fry one side for 10 minutes and the other for 10 more, then 720 to rest.
+        # No time is held to total_minutes, which is 45 here: a step may name a wait the source does not count.
+        c = Collection()
+        try:
+            timed(c, second="[10, 10, 720, 2]")
+            code, out = c.check()
+            self.assertEqual(code, 0, out)
+            self.assertEqual(recipe_check.load(c.root)[0].recipes["pannkakor"]["steps"][1]["minutes"], [10, 10, 720, 2])
+        finally:
+            c.close()
+
     def test_a_recipe_may_have_two_choices_and_a_group_after_them(self):
         # Each choice's groups stand together (RF-26). A group that is no alternative may follow.
         c = Collection()
@@ -982,6 +1036,8 @@ class RecipeCheckTest(unittest.TestCase):
             self.assertIn('one_of = "', choice)
             self.assertIn("optional = true", choice)
             t.write("recipes/brod/recipe.toml", before.replace('photos = ["dillpotatis.jpg"]\n', "") + choice + "\n[[steps]]" + rest.split("[[steps]]", 1)[1])
+            # The complete example has a step whose words name a time, and one whose words name none (RF-39).
+            self.assertEqual([step.get("minutes") for step in tomllib.loads(recipe)["steps"]], [[20], None])
             # The stores shown are made up, so they stand in for the catalogue's own.
             t.write(STORES, stores)
             collection, problems = recipe_check.load(t.root)

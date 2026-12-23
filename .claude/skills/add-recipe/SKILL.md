@@ -42,7 +42,7 @@ Input: `$ARGUMENTS` and what the message carries: a photo, typed text or a link.
    - **The method and the notes** of a `book` or `web` recipe are written in your own words, in every language: the same actions, times and temperatures, in new sentences. An `own` or `person` recipe keeps its wording in its original language. Temperatures are in °C, to the nearest 5.
    - **Every text** has an entry for every language in `site.toml`. Write each one as a cook writes in that language, not word for word.
    - **`servings` is needed.** A yield in pieces, such as 24 cookies, is the servings. If the source gives neither, estimate it from the amounts.
-   - **`active_minutes` and `total_minutes`** come from the source, or are left out. **The `description`** is yours: one or two plain sentences that say what the dish is.
+   - **`active_minutes` and `total_minutes`** come from the source, or are left out. **A step's `minutes`** are the times its words name, in their order: `[90]` for an hour and a half, and a range as its shorter end. A step that gives no number for a time has none (RF-39). **The `description`** is yours: one or two plain sentences that say what the dish is.
    - **Tags** come from `catalogue/tags.toml`: each one the dish plainly is. If none fits, add none, and propose the tag in the pull request.
 5. **Match each ingredient to the catalogue** (RF-14).
    - Search the names in every language first. What a reader would buy as the same thing gets the same id: "yellow onion" is `onion`.
@@ -57,12 +57,12 @@ Input: `$ARGUMENTS` and what the message carries: a photo, typed text or a link.
    - Look at it first. If it shows a page, a screen or a person, ask before you use it.
    - Resize it and check the result as [Resize a photo](../../../docs/guides/add-a-recipe.md#resize-a-photo) says, with what the machine has. The original stays outside the repository.
    - Never use a picture from the book or the website. If you leave a photo out, tell the user why.
-7. **Proofread.** Read the file against the source once more: every ingredient, amount and step, in every language.
+7. **Proofread.** Read the file against the source once more: every ingredient, amount and step, in every language, and each step's `minutes` against its words.
 8. **Check:** run the commands under Checks in [AGENTS.md](../../../AGENTS.md#checks). [Troubleshooting](../../../docs/operations/troubleshooting.md#recipe-checker) explains the recipe checker's messages. Then build the site with `python3 tools/build_site.py --out <a folder outside the repository>`, and read the recipe's page in one language.
 9. **Commit** on the session's branch, or on a new branch `add-<slug>` if that is `main`. Before you commit, `git status` must show only `recipes/<slug>/` and `catalogue/`. The subject is `recipes: add <slug>`, and the body names the kind of source and the new catalogue entries.
 10. **Open the pull request** from the PR template, in English, with the commit's subject as its title. A recipe needs no test of its own, no entry in the [CHANGELOG](../../../CHANGELOG.md) and no docs: say so at DOD-4, DOD-5 and under Docs. Under "What and why", write:
     - the dish, the kind of source, the original language and the tags;
-    - each amount you converted or rounded, and whatever you estimated, assumed, left out or asked about;
+    - each amount you converted or rounded, and whatever you estimated, assumed, left out or asked about, and each step's times beside its words;
     - each tin, tub, carton or packet, with the size you wrote it by and whether the source or the user gave it;
     - each ingredient you marked as optional, and each choice with its groups;
     - each new catalogue entry, with its names, its store section, its shelf in each store or that it has none, whether it is a staple, and any doubt you have about it;
@@ -77,4 +77,4 @@ Input: `$ARGUMENTS` and what the message carries: a photo, typed text or a link.
 
 - [ ] The recipe file passes the recipe check, and every command under Checks in AGENTS.md passes.
 - [ ] The diff holds the recipe's folder and catalogue entries, and nothing else. No source material is in it or in the pull request.
-- [ ] The pull request is open and lists what was converted, estimated, marked as optional or a choice, and added to the catalogue, with each new ingredient's food, weights and shelf in each store.
+- [ ] The pull request is open and lists what was converted, estimated, marked as optional or a choice, and added to the catalogue, with each step's times beside its words, and each new ingredient's food, weights and shelf in each store.

@@ -39,6 +39,7 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 - The shopping list's page has a choice of store. With one chosen, the items that have a shelf there come in the order of the walk, each with its shelf, with the day the store's shelves were last checked, on paper too. The list in your browser and a shared link keep the choice ([guide](docs/guides/use-the-shopping-list.md#5-follow-a-stores-shelves), [ADR 0020](docs/adr/0020-the-list-follows-a-chosen-store-s-shelves.md)).
 - The site has its first store, Prisma Sello, with a shelf for 47 of the catalogue's 49 ingredients. The shelves are as the store's own site shows them, and the order is the owner's walk.
 - The decisions for an Android application: it is written natively, holds every recipe, language and photo, has the shopping list as a widget and timers from a recipe's steps, and asks no host for anything. It will come as a file from this repository's releases. They are ADRs 0021 to 0023 in the [ADR index](docs/adr/README.md#index), and ADR 0023 replaces ADR 0018. Nothing is built yet.
+- A recipe file can state the times of a step, for the timers of the coming Android application, and the seven recipes state theirs. The `add-recipe` skill writes them, and no page of the site changes ([recipe format](docs/reference/recipe-format.md#the-recipe-file), [ADR 0021](docs/adr/0021-a-native-android-application-packs-the-recipes-and.md)).
 
 ### Changed
 

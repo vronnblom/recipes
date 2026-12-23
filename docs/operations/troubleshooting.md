@@ -61,6 +61,14 @@ A page writes a group's heading once, above that group's lines (RF-23). So the l
 
 The `group` or the `optional` stands below the ingredient's `[ingredients.note]`, so it is read as a text of the note. Move it up, to the ingredient's `id`.
 
+### It says minutes must be a list of whole numbers
+
+A step's times are a list, also where there is one: `minutes = [20]` (RF-39). Each is in whole minutes, so an hour and a half is `[90]`. A range is written as its shorter end: 25–30 minutes is `[25]`. A step whose words name no time has no `minutes` at all, not an empty list.
+
+### It says 'minutes' is not a site language
+
+Only a step has `minutes` (RF-39). The message names the text it stands in, such as a note: move it to the `[[steps]]` whose words name the time, or remove it. On a step, the same message with a word such as `'minute'` is most often a misspelled `minutes`.
+
 ### It says a one_of is on no other group, or that the groups of a choice must stand together
 
 The groups that share a `one_of` name are the alternatives of one choice, and a page shows them together under one sentence (RF-26). So at least two groups have the name, spelled the same, and their ingredients follow each other in the recipe file with no other group between them. Give a second group the name, move the groups, or take the `one_of` away from a group that is no alternative.

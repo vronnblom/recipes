@@ -39,6 +39,8 @@ DIMENSIONS = ("volume", "mass", "count")
 PHOTO_TYPES = (".jpg", ".jpeg", ".png", ".webp")
 RECIPE_KEYS = {"original_language", "servings", "active_minutes", "total_minutes", "tags", "photos",
                "source", "title", "description", "groups", "ingredients", "steps", "notes"}
+# The key of a step's times (RF-39). A language code has two or three letters, so it can never be one.
+STEP_TIMES = "minutes"
 # The figures an ingredient has for 100 g of its food, each with its unit. The list is closed
 # (RF-30): no other figure of a food table is committed (ADR 0017).
 FIGURES = {
@@ -702,8 +704,17 @@ class Checker:
             if required and not items:
                 self.error(f.rel, f.key_line(key), f"no {key} (RF-13)")
             for i, item in enumerate(items, start=1):
-                self.texts(f, f.item_line(key, i), f"{one} {i}", item)
+                line = f.item_line(key, i)
+                if key == "steps" and isinstance(item, dict) and STEP_TIMES in item:
+                    self.times(f, line, f"{one} {i}", item[STEP_TIMES])
+                    item = {language: text for language, text in item.items() if language != STEP_TIMES}
+                self.texts(f, line, f"{one} {i}", item)
         return self.photos(f, folder)
+
+    def times(self, f: TomlFile, line: int, what: str, value: object) -> None:
+        """A step's times stand beside its texts, and are written once for every site language."""
+        if not isinstance(value, list) or not value or not all(is_number(time, whole=True) for time in value):
+            self.error(f.rel, line, f"{what}: {STEP_TIMES} must be a list of whole numbers above zero, at least one (RF-39)")
 
     def facts(self, f: TomlFile) -> None:
         data = f.data
