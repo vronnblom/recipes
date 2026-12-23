@@ -106,7 +106,7 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 | `CHANGELOG.md` | What each release changed, for its users |
 | `CLAUDE.md` | Imports `AGENTS.md` and adds what is specific to Claude Code |
 | `CONTRIBUTING.md` | Workflow, which page owns what, and the Definition of Done |
-| `LICENSE` | The licence: all rights reserved, and whose the figures of the food tables are |
+| `LICENSE` | The licence: all rights reserved, whose the figures of the food tables are, and whose the shelves of a store from its site are |
 | `README.md` | What the repository is, and where to start |
 | `SECURITY.md` | Reporting, and what must never be committed |
 | `catalogue/` | The ingredient catalogue, the store sections, the units, the tags, the food tables and the stores ([recipe-format](reference/recipe-format.md#the-catalogue)) |
