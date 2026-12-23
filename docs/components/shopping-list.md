@@ -277,6 +277,7 @@ These are constants in `shopping-list.js`. No file sets them.
 | `tests/numbers.json`, `tests/figures.json`, `tests/scaled-….json`, `tests/list-….json`, `tests/store-dates.json` | [The tables of cases](#the-tables-of-cases) |
 | `tests/test_tables.py` | The test that every table is read by the Node tests, and named on this page or the [search](search.md#the-table-of-cases)'s |
 | `tests/test_build_site.py` | The list's page as the build writes it, and the script run on the built data file. The cases that run the script are skipped where Node is not installed. |
+| `tests/test_app_data.py` | The data file as the application's data holds it, held to the file of the same build (AD-17) |
 
 Run the Node tests from the repository root. They use Node's own test runner and install nothing:
 

@@ -94,6 +94,7 @@ These are constants in `search.js`. No file sets them.
 | `tests/js/search.test.js` | The Node tests of `search.js`: they run the script on the table of cases, and hold the cases of the choice in an address |
 | `tests/search.json` | [The table of cases](#the-table-of-cases) of what a search finds |
 | `tests/test_build_site.py` | The search and the cards as the build writes them, for the small collection and for the repository's own recipes |
+| `tests/test_app_data.py` | What a search finds a recipe by in the application's data, held to the cards of the same build (AD-10) |
 
 Run the Node tests from the repository root. They use Node's own test runner and install nothing:
 

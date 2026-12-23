@@ -153,9 +153,10 @@ Every recipe names its source, and the skill never guesses that a recipe is your
 
 ### It ends with "nothing built"
 
-Each line above that one names a problem, and the output folder is as it was before.
+Each line above that one names a problem, and the output folder is as it was before. So is the folder of the application's data, where you asked for it.
 
 - A line that ends with an id such as `(RF-14)` and starts with a file of the repository is the recipe checker's. Fix the recipe file, the catalogue or `site.toml`.
+- A line that ends with `(AD-1)` or `(AD-3)` is about the application's data, which you asked for with `--app`. Each has its entry below.
 - A line that starts with `site/texts.toml` names a site text that lacks a language, or a key the [build script](../components/build-script.md#the-sites-own-texts) does not know.
 - A line that starts with `site/templates/` names a template that is missing, or one with a `$name` the build script does not fill. Write `$$` for a dollar sign.
 - A line that starts with a page, such as `sv/index.html`, names a link in a template that would break on the published site. [Links](../components/build-script.md#links) says what a link may be.

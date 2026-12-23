@@ -140,7 +140,7 @@ _app/
 
 ## The shopping list
 
-- **AD-17.** `list` MUST hold what the site's data file of the language holds, `<language>/shopping-list.json`, key for key: the [build script](../components/build-script.md#the-data-file)'s page is the home of its form. The application MUST add a list up from it as the site's script does, by the [tables of cases](../components/shopping-list.md#the-tables-of-cases). `list_address` MUST be the address of the shopping list's page in the language under the site's `address`. A link that the application writes MUST be `list_address`, then `#`, then the list as [the link](../components/shopping-list.md#the-link) writes it.
+- **AD-17.** `list` MUST hold what the site's data file of the language holds, `<language>/shopping-list.json`, key for key: the [build script](../components/build-script.md#the-data-file)'s page is the home of its form. The application MUST add a list up from it as the site's script does, by the [tables of cases](../components/shopping-list.md#the-tables-of-cases). `list_address` MUST be the address of the shopping list's page in the language under the site's `address`. A link that the application writes MUST be `list_address`, then `#`, then the list as [the link](../components/shopping-list.md#the-link) writes it. The application MUST open a store's `address` in the phone's browser, and MUST load nothing from it (ADR 0021).
 
 ## Photos
 
