@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-23; review_every: 180 -->
 # Build script
 
-`tools/build_site.py` turns the recipe files into the website: a start page, and for each site language an index, a page per recipe with the [estimate](nutrients.md#the-estimate-on-a-recipe-page) of what a serving and the whole recipe hold, the [shopping list](shopping-list.md)'s page and the page of the [ingredients' figures](nutrients.md) ([ADR 0006](../adr/0006-build-the-site-with-a-standard-library-python.md)). It also writes [the page for an address that does not exist](#the-page-for-an-address-that-does-not-exist), [the notice for a page that is not kept](#the-notice-for-a-page-that-is-not-kept), what the [search](search.md) finds a recipe by, and the service worker that keeps the site [in a reader's browser](offline.md). The Pages workflow runs it on every push to `main` and publishes what it writes ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)). It needs only Python 3.11 or later. It writes to the output folder, and to a temporary folder beside it that it removes. A build that fails leaves the output folder as it was, so half a site is never published.
+`tools/build_site.py` turns the recipe files into the website: a start page, and for each site language an index, a page per recipe with the [estimate](nutrients.md#the-estimate-on-a-recipe-page) of what a serving and the whole recipe hold, the [shopping list](shopping-list.md)'s page and the page of the [ingredients' figures](nutrients.md) ([ADR 0006](../adr/0006-build-the-site-with-a-standard-library-python.md)). It also writes [the page for an address that does not exist](#the-page-for-an-address-that-does-not-exist), [the notice for a page that is not kept](#the-notice-for-a-page-that-is-not-kept), what the [search](search.md) finds a recipe by, and the service worker that keeps the site [in a reader's browser](offline.md). The Pages workflow runs it on every push to `main` and publishes what it writes ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)). It needs only Python 3.11 or later. It writes to the output folder, and to a temporary folder beside it that it removes. A build that fails leaves the output folder as it was, so half a site is never published. When it is asked to, it also writes [the application's data](#the-applications-data), which is no part of the site, into a folder of its own ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)).
 
 ## How it works
 
@@ -29,7 +29,10 @@ a new folder beside the output folder:
 every link in every page is checked: stop on a broken one, and delete the new folder
         │
         ▼
-the new folder takes the place of the output folder
+with --app, a second new folder gets the application's data: nothing of it is in the first
+        │
+        ▼
+each new folder takes the place of its own: the output folder, and the folder of the application's data
 ```
 
 Run it from the repository root:
@@ -54,7 +57,7 @@ What a page shows:
 - **An optional ingredient** says so in brackets after its name, with the site text `optional` (RF-25, RF-27). The words stand inside the name's element, so that they wrap with the name on a narrow screen.
 - **A group of ingredients** has its heading above its lines, as a list of its own under the section's heading (RF-23, RF-24). The groups show on the recipe page only: the recipe data, the search and the [data file](#the-data-file) hold the ingredients as one list.
 - **The groups a cook chooses one of** stand together in a box, under the site text `one_of` (RF-26, RF-27). A rule down the side of the box shows where the choice ends, on paper too. A screen reader gets the box as a group with that text for its name.
-- **A time** is shown in hours and minutes: 840 minutes is `14 h`. A step's own times (RF-39) are on no page and in no file of the site ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)).
+- **A time** is shown in hours and minutes: 840 minutes is `14 h`. A step's own times (RF-39) are on no page and in no file of the site (ADR 0021). They are in the application's data.
 - **On paper** every page of a language leaves out the header and the buttons. A recipe keeps its main photo and no other, shows the ingredients beside the method, and writes out a web source's address. A recipe at other servings than its own keeps the notice that says so. A recipe's estimate is left out, with its notice. The page of the ingredients' figures writes out the address of each food table and of its licence, and starts its entries on a sheet of their own. The shopping list's page has [its own](shopping-list.md#how-it-works). The rules are the `@media print` part of the stylesheet.
 - **The source** stands at the end of every recipe page ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)). A web recipe links to its address, and the link's words are the source's `title`, or the host's name without one.
 
@@ -133,6 +136,7 @@ A browser does not run the recipe data. The build writes `<`, `>` and `&` in it 
 
 - Each problem is one line. A problem in a recipe is the [recipe checker](recipe-checker.md#output)'s own line. A problem in a site text or a template starts with `<path>:<line>:`, and a broken link with the page it is on.
 - The last line is `build_site: OK (<n> page(s), <m> recipe(s), <k> language(s)) in <folder>`, or `build_site: <n> error(s), nothing built`.
+- With `--app`, the line before the last is `build_site: the application's data, version <v>, in <folder>`.
 - The exit code is 0 when the site was built and 1 when it was not. It is 2 when the script itself failed, with the message on standard error.
 
 ## Settings
@@ -141,6 +145,7 @@ A browser does not run the recipe data. The build writes `<`, `>` and `&` in it 
 |---|---|---|
 | `--root DIR` | the repository the script is in | The folder that holds `site.toml`, `catalogue/`, `recipes/` and `site/`. The tests use it. |
 | `--out DIR` | `_site/` in the root | The output folder. The build empties it first, and refuses a folder that holds files it did not write. |
+| `--app [DIR]` | not written | Also write [the application's data](#the-applications-data). Without `DIR` it goes to `_app/` in the root. The build empties that folder first, as it does the output folder, and refuses one that is the output folder, inside it or around it. |
 
 The site languages, their order and the site's `address` come from `site.toml`, which the [recipe format](../reference/recipe-format.md#settings) describes.
 
@@ -228,7 +233,7 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 
 ## The data file
 
-`<language>/shopping-list.json` holds what the shopping list adds up from, in that language ([ADR 0008](../adr/0008-the-shopping-list-lives-in-the-browser-with.md)). It changes together with the script that reads it, `site/static/shopping-list.js`. The [shopping list](shopping-list.md#adding-up) page says how the script adds it up.
+`<language>/shopping-list.json` holds what the shopping list adds up from, in that language ([ADR 0008](../adr/0008-the-shopping-list-lives-in-the-browser-with.md)). It changes together with the script that reads it, `site/static/shopping-list.js`. The [shopping list](shopping-list.md#adding-up) page says how the script adds it up. The [application's data](#the-applications-data) holds the same file whole, as `list` in each language's file (AD-17).
 
 | Key | Holds |
 |---|---|
@@ -254,6 +259,43 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 
 The [recipe format](../reference/recipe-format.md#stores) says what each field means. A store's fields are facts, and not translated (RF-34), so every language's data file holds the same stores. `terms_read` stays in the catalogue: no page shows the day a site's terms were read.
 
+## The application's data
+
+The Android application packs the recipes when it is built, and shows no page of the site (ADR 0021). So the build writes everything a page shows a second time, as data: the application's data. Its form is a contract, and [application data](../reference/application-data.md) is its home. This section says how the build writes it.
+
+Ask for it from the repository root:
+
+```bash
+python3 tools/build_site.py --app
+```
+
+The build then writes the site as always, and `_app/` beside it:
+
+```text
+_app/
+    data.json                the version of the form, the site's address and the languages
+    <language>.json          everything the application shows in a language
+    photos/<slug>/<photo>    each photo a recipe lists, copied as it is
+```
+
+- **The site is the same with it and without it.** Nothing of the data is in the output folder, and the service worker's lists name none of it (AD-1). The Pages workflow runs the build with no argument, so it never writes the data.
+- **The data needs the site's `address`** (AD-3). The application writes a shopping list's link to the published site. Without `address` in `site.toml` the build stops, and writes no site either.
+- **A page and the data come from the same function.** What a reader of the site sees and what a reader of the application sees must not differ, so neither is worked out twice:
+
+  | In a language's file | Written by | With what a page uses |
+  |---|---|---|
+  | `texts` | `Site.app` | The site texts but for `APP_WRITTEN` and `SITE_ONLY` (AD-7) |
+  | `tags` | `Site.app` | `Site.used_tags`, which gives an index its buttons |
+  | A recipe | `Site.app_recipe` | `Site.time`, and `Site.found_by`, which gives a card what a search finds it by |
+  | A recipe's `ingredients` | `Site.app_recipe`, `Site.app_line` | `Site.parts`, which lays the lines out in groups and choices, and `Site.amount` |
+  | A recipe's `source` | `Site.app_source` | The site texts that `Site.source` fills |
+  | A recipe's `estimate` | `Site.app_estimate` | `Site.sum`, `Site.serving`, `Site.figure_rows` and `Site.left_out` |
+  | `nutrition` | `Site.app_food` | `Site.tables`, `Site.foods`, `Site.figure_rows` and `Site.weights` |
+  | `list` | `Site.app` | `Site.data`: the [data file](#the-data-file) as it is |
+
+- **A text is plain there.** A page escapes a text, and the data holds it as the files write it (AD-5). `filled()` fills a site text's placeholders as plain text, where `fill()` does it for a page.
+- **`APP_VERSION` is the version of the form.** [Versioning](../reference/application-data.md#versioning) says when it rises.
+
 ## Files
 
 | Path | What |
@@ -277,8 +319,10 @@ The [recipe format](../reference/recipe-format.md#stores) says what each field m
 | `site/static/search.js`, `site/static/search-page.js` | The search's scripts, which only an index loads |
 | `site/static/offline.js` | The script that registers the service worker |
 | `_site/` | The output folder. Git ignores it. |
+| `_app/` | The folder of the application's data, which only `--app` writes. Git ignores it. |
 | `.github/workflows/pages.yml` | The Pages workflow: it builds, uploads `_site/` and deploys |
 | `tests/test_build_site.py` | The build exercised on a small collection with two site languages, and on the repository's own recipes |
+| `tests/test_app_data.py` | The application's data, rule by rule, held to the pages of the same build, and the examples of its contract page |
 | `tests/numbers.json` | Numbers and how a page writes them, which the Node tests read too ([tables of cases](shopping-list.md#the-tables-of-cases)) |
 | `tests/figures.json` | Figures of energy and of nutrients, and how a page writes them, which the Node tests read too ([nutrients](nutrients.md#how-a-figure-is-written)) |
 
@@ -289,10 +333,10 @@ A template is filled by Python's `string.Template`: `$name` is a place the scrip
 - **`number()` stands in `tools/recipe_check.py` and in `site/static/shopping-list.js`,** and a recipe page shows both. An exact tie goes up in each, where Python's own rounding goes to the even digit, and an amount above zero is never written as `0` (RF-21). Add a case to `tests/numbers.json`, which the tests of both read. The build's own stands with the [recipe checker](recipe-checker.md#pitfalls), which judges a quantity by the same rounding.
 - **A link that starts with `/` works on a preview and breaks on the published site,** which is served under `/recipes/`. The build fails on one, and `test_every_link_resolves_under_the_base_path` resolves every link under that path.
 - **A page beside the recipes needs a dot in its name.** A slug is any lower-case word, so a page at `<language>/list/` would take the address of a recipe called `list`. A slug can't hold a dot, so `<language>/shopping-list.html`, `<language>/shopping-list.json` and `<language>/nutrition.html` are safe.
-- **A new site text needs three places:** `site/texts.toml`, `TEXT_KEYS` in the script, and the table above. The build names the first two when they disagree, and the docs checker the third.
+- **A new site text needs three places:** `site/texts.toml`, `TEXT_KEYS` in the script, and the table above. The build names the first two when they disagree, and the docs checker the third. It is in the application's data from then on. A text that the application must not get as it is, because the build fills it in or because only a page in a browser shows it, also needs its place in `APP_WRITTEN` or `SITE_ONLY`, and in AD-7.
 - **A `$` in a template starts a placeholder.** Write `$$` for a dollar sign. A placeholder the script does not fill stops the build.
-- **The output folder is emptied before each build.** The script leaves a `.build_site` file in a folder it wrote, and refuses to empty a folder without one. Never point `--out` at a folder you keep things in.
-- **A build that is killed leaves its temporary folder,** `_site.<letters>/`, beside the output folder. Git ignores it. Delete it.
+- **The output folder is emptied before each build,** and so is the folder of the application's data. The script leaves a `.build_site` file in a folder it wrote, and refuses to empty a folder without one. Never point `--out` or `--app` at a folder you keep things in.
+- **A build that is killed leaves its temporary folder,** `_site.<letters>/`, beside the output folder, and `_app.<letters>/` where it was writing the application's data. Git ignores both. Delete them.
 - **The link check reads only `href` and `src`.** It can't see what a script fetches, or what the stylesheet loads with `url()` or `@import`. Whether a page loads nothing from another host (ADR 0005) stays with review for those. The shopping list's script fetches the data file, and links to a recipe and to a chosen store's own site: [shopping list](shopping-list.md#pitfalls). The notice's links are checked as they stand at the top of the site, and only a browser tests them deeper down. The address of the service worker is in a `data-worker` attribute, which `test_every_page_of_a_language_registers_the_service_worker` resolves instead.
 - **The site's address is written in other places beside `site.toml`:** the README, the [preview guide](../guides/preview-the-site.md#4-check-it-under-the-sites-path) and, as an example, the recipe format. The tests have another host and the same path, `/recipes/`, as this page has. Change them together when the address changes, with a new ADR that supersedes ADR 0005, which names the address. A wrong `address` misleads a search engine, and leaves `404.html` without its stylesheet and with links that lead away from the site. No other page depends on it.
 - **The link check does not read an `og:` tag or the recipe data.** Their addresses are in `content` and in a script. `test_a_recipe_page_describes_the_recipe_to_a_search_engine` holds them to the site's address.
@@ -301,6 +345,9 @@ A template is filled by Python's `string.Template`: `$name` is a place the scrip
 - **A file the build writes after the service worker is not kept for offline use.** `Site.worker` lists what is in the output folder when it runs, so it runs last. `test_the_service_workers_file_list_matches_the_built_tree` compares its lists with the tree.
 - **A `$` in the service worker's template starts a placeholder too.** Write `$$`, in a comment as well.
 - **The output folder, `.gitignore` and the Pages workflow name the same folder** (ADR 0006). `test_the_output_folder_is_ignored_and_is_what_pages_uploads` holds them together.
+- **The application's data must never reach the folder that Pages serves** (ADR 0021). There it would be published, and kept by every reader's service worker. The build refuses a folder for it that is the output folder, inside it or around it, and `test_the_datas_folder_is_ignored_and_pages_does_not_ask_for_it` holds the workflows to asking for none.
+- **A change to what a page shows is a change to the application's data.** Change the function that both read, and the data follows. A page that works something out in its own markup gives the application nothing: the tests in `tests/test_app_data.py` hold the data to the pages, and each rule of the contract to a case.
+- **A folder given to `--app` or `--out` that is not a whole path is read from where the script is run,** not from the root. With no folder, `--app` writes to `_app/` in the root.
 - **The index sorts by letter code, not by a language's alphabet.** That puts å, ä and ö after z, as Swedish and Finnish do, but ä before å, and Russian ё after я.
 - **The tests use two site languages, not the site's four.** A build that names a language in the code passes on the repository and fails there.
 - **No test runs the start page's script.** Check it by hand in a browser when you change it: [Preview the site](../guides/preview-the-site.md#3-check-the-start-page). The same holds for `shopping-list-page.js`, `search-page.js`, `offline.js` and the service worker, each with its own steps in that guide.

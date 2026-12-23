@@ -103,7 +103,7 @@ node --test tests/js/*.test.js
 
 ## Pitfalls
 
-- **The build and the script agree on the card's two attributes.** `data-search` holds one name on each line, and `data-tags` holds ids with spaces between them. `test_the_search_data_holds_every_title_and_ingredient_name` holds what the build writes, and the Node test makes the same form from the table's cards. Change the two together.
+- **The build and the script agree on the card's two attributes.** `data-search` holds one name on each line, and `data-tags` holds ids with spaces between them. `test_the_search_data_holds_every_title_and_ingredient_name` holds what the build writes, and the Node test makes the same form from the table's cards. Change the two together. `Site.found_by` gives the names, to a card and to the [application's data](../reference/application-data.md#a-recipe), which holds them as a list (AD-10).
 - **A word is never found across two names,** because a word holds no white space and each name is on its own line. Joining the names with nothing between them would let `laxpotatis` find a recipe with salmon and potatoes. A case of `tests/search.json` holds that.
 - **What a search finds changes in the table first** (ADR 0021). A case written into the test file holds the script alone. The Node test fails on a row with a key that it does not read, and on a part of the table that it does not know.
 - **The marks are taken from every letter, in every language.** So å, ä and ö read as a and o, and й reads as и. A search finds a little more than was typed, and never less.

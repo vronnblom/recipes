@@ -82,7 +82,7 @@ The notice has up to four parts, in this order. The [build script](build-script.
 
 The link leads to the page of the ingredients' figures: to how the figures are worked out, and to the credits of the food tables.
 
-On the site, the estimate is on the recipe's own page only. The recipe data, the search, and the shopping list with its data file hold no figure of a recipe (ADR 0023). On paper a recipe is printed without its estimate: with it, a recipe that fits one sheet needs a second.
+On the site, the estimate is on the recipe's own page only. The recipe data, the search, and the shopping list with its data file hold no figure of a recipe (ADR 0023). The [application's data](../reference/application-data.md#a-recipe) holds a recipe's estimate as one object with every paragraph of its notice (AD-15), and the ingredients' figures with the food tables' credits (AD-16). Both are written from what the pages are written from, and a figure stands nowhere else in it (AD-19). On paper a recipe is printed without its estimate: with it, a recipe that fits one sheet needs a second.
 
 ### The whole recipe at other servings
 
@@ -136,7 +136,7 @@ Neither page has a setting of its own. What they show comes from these:
 
 | Path | What |
 |---|---|
-| `tools/build_site.py` | `Site.nutrition`, `Site.food`, `Site.figures` and `Site.credits` write the page of the ingredients' figures, and `Site.sum`, `Site.grams` and `Site.estimate` a recipe's estimate. `Site.figure_lines` writes the lines of figures for both, `figure()` one figure, `scales_from()` gives what a script scales a figure from, `weight_of()` gives the weight of a measure, and `exact()` reads a number as it is written. |
+| `tools/build_site.py` | `Site.nutrition`, `Site.food`, `Site.figures` and `Site.credits` write the page of the ingredients' figures, and `Site.sum`, `Site.grams` and `Site.estimate` a recipe's estimate. `Site.figure_rows` gives the rows of figures for both, and `Site.figure_lines` their markup. `Site.left_out` gives the notice's sentences on what is not counted, `Site.weights` an ingredient's weights and `Site.tables` the food tables to credit. `figure()` writes one figure, `scales_from()` gives what a script scales a figure from, `weight_of()` gives the weight of a measure, and `exact()` reads a number as it is written. `Site.app_estimate` and `Site.app_food` write the same into the application's data. |
 | `site/static/shopping-list.js` | `figure()` and `scaledFigure()`, which write a figure of the whole recipe for other servings |
 | `site/static/shopping-list-page.js` | Writes the whole recipe's figures again when the page's servings change |
 | `site/templates/estimate.html` | The estimate on a recipe page, with its notice |
@@ -153,7 +153,7 @@ Neither page has a setting of its own. What they show comes from these:
 
 ## Pitfalls
 
-- **The figures and the notice are one template.** `estimate.html` holds both, so a page can't get the one without the other. A new place that shows a recipe's figures needs the notice too, and ADR 0023 keeps them out of the recipe data, the search and the shopping list.
+- **The figures and the notice are one template.** `estimate.html` holds both, so a page can't get the one without the other. In the application's data they are one object for the same reason, and the notice's texts are not among its `texts`. A new place that shows a recipe's figures needs the notice too, and ADR 0023 keeps them out of the recipe data, the search and the shopping list.
 - **A line that is left out must be named, or covered by a sentence.** `Site.sum` gives every line that is not counted either to `left_out`, which the notice names, or to `do_without`, which it has a sentence for. A new reason to leave a line out needs its words in the notice (ADR 0023).
 - **A line a cook may do without is not named.** The notice would otherwise put olive oil among what `focaccia` does not count, for its toppings, while the dough's olive oil is counted.
 - **An ingredient can be named though one of its lines is counted.** A recipe with salt by the teaspoon in one line, and salt to taste in another, names the salt.

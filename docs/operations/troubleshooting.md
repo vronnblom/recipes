@@ -166,7 +166,15 @@ Exit code 2 means the build script itself failed, not your recipe. Report the bu
 
 ### It says the folder holds files this script did not write
 
-The build empties its output folder first, so it refuses a folder it did not write itself. Name another folder with `--out`, or empty the folder yourself.
+The build empties its output folder first, so it refuses a folder it did not write itself. Name another folder with `--out`, or empty the folder yourself. The same holds for the folder of the application's data, which `--app` names.
+
+### It says the application's data needs 'address'
+
+You ran the build with `--app`, and `site.toml` has no `address`. The application writes a shopping list's link to the published site, so its data is not written without the site's address (AD-3 in the [application data](../reference/application-data.md#the-folder)). Set `address` (RF-22), or build without `--app`: the site needs none.
+
+### It says the application's data and the site need two folders
+
+The folder you gave `--app` is the output folder, or one of the two is inside the other. The application's data is no part of the site, and inside the output folder it would be published with it (AD-1). Name a folder beside the output folder, or leave the folder out: `--app` alone writes to `_app/`.
 
 ### A link opens a list of files instead of a page
 

@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-23; review_every: 180 -->
 # Architecture
 
-How the parts of the repository fit together. The parts are the documentation system with its checks, the recipes with theirs, the `add-recipe` skill that writes a recipe, the build script that turns the recipes into the published site with the estimate of what a serving and the whole recipe hold and the page of the ingredients' figures, and what runs in a reader's browser: the shopping list, the search and the service worker. [Not built yet](#not-built-yet) lists what is decided and has no code.
+How the parts of the repository fit together. The parts are the documentation system with its checks, the recipes with theirs, the `add-recipe` skill that writes a recipe, the build script that turns the recipes into the published site with the estimate of what a serving and the whole recipe hold and the page of the ingredients' figures, and what runs in a reader's browser: the shopping list, the search and the service worker. The build script also writes the data of an Android application that is not built yet. [Not built yet](#not-built-yet) lists what is decided and has no code.
 
 ## Components
 
@@ -14,6 +14,7 @@ How the parts of the repository fit together. The parts are the documentation sy
 | The recipe checker | Refuses a setting, a catalogue entry or a recipe file that breaks the recipe format. | [recipe-checker](components/recipe-checker.md) |
 | The `add-recipe` skill | Turns a photo, typed text or a link into a recipe file, its catalogue entries and a pull request. It is a procedure a Claude Code session follows, not a tool. | [add-a-recipe](guides/add-a-recipe.md) |
 | The build script | Writes the site from the recipe files: a start page, a page for an address that does not exist, a notice for a page that is not kept offline, and an index, a page per recipe, the shopping list's page and the page of the ingredients' figures in each site language. A recipe page has an estimate of the energy and the nutrients of one serving and of the whole recipe. | [build-script](components/build-script.md) |
+| The application's data | Everything the site shows, written a second time as data for the Android application to pack: the recipes in each site language, the photos, what a search finds, what the shopping list adds up from, each recipe's estimate with its notice, and the ingredients' figures. The build script writes it only when asked, outside the folder that is published ([ADR 0021](adr/0021-a-native-android-application-packs-the-recipes-and.md)). | [application-data](reference/application-data.md) |
 | The nutrients | An estimate on each recipe page of what one serving and the whole recipe hold, with a notice that names what it leaves out. The whole recipe's figures follow the servings a reader sets. A page in each site language shows the energy and the nutrients of 100 g of each ingredient, with the food table they come from and its credit. | [nutrients](components/nutrients.md) |
 | The shopping list | Adds up the ingredients of the recipes a reader picks, in the browser, from the data file the build script writes. Follows the walk of the store a reader chooses, with each item's shelf ([ADR 0020](adr/0020-the-list-follows-a-chosen-store-s-shelves.md)). Also scales the amounts on a recipe page, and the whole recipe's figures in its estimate. | [shopping-list](components/shopping-list.md) |
 | The search | Finds a recipe on an index by a word of its title or of an ingredient, and by tag, in the browser. | [search](components/search.md) |
@@ -28,7 +29,7 @@ The tools in `tools/`:
 - `tools/docs_check.py` checks the docs. Its settings are in `tools/docs_check.toml`.
 - `tools/scaffold.py` creates ADRs, backlog items and planned tasks.
 - `tools/recipe_check.py` checks the site settings, the catalogue and the recipe files.
-- `tools/build_site.py` builds the site into `_site/`. It reads the recipes through the recipe checker, and its own texts and templates from `site/`.
+- `tools/build_site.py` builds the site into `_site/`. It reads the recipes through the recipe checker, and its own texts and templates from `site/`. With `--app` it also writes the application's data into `_app/`.
 
 The shopping list and the search are not tools: their scripts are in `site/static/`, and the build copies them into the site. The service worker is a template in `site/templates/`, which the build fills with the lists of the site's files.
 
@@ -72,6 +73,14 @@ main ──► Pages workflow: build_site.py ──► _site/ ──► GitHub P
 
 A build that fails deploys nothing, and the published site stays as it was.
 
+The application's data takes another way, and never reaches GitHub Pages. Nothing packs it yet:
+
+```text
+a checkout ──► build_site.py --app ──► _site/, as above
+                    │
+                    └────────────────► _app/ ──► the Android application's build, which is not built yet
+```
+
 A reader's shopping list never reaches the repository or any server:
 
 ```text
@@ -101,7 +110,7 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 | `.editorconfig` | Editor settings: UTF-8, LF, final newline |
 | `.gitattributes` | LF line endings for every text file |
 | `.github/` | The CI workflow, the Pages workflow, the PR template and the issue templates |
-| `.gitignore` | Build output, such as `_site/`, and local files. Committed docs never link into ignored paths. |
+| `.gitignore` | Build output, such as `_site/` and `_app/`, and local files. Committed docs never link into ignored paths. |
 | `AGENTS.md` | Rules and pointers for every coding agent |
 | `CHANGELOG.md` | What each release changed, for its users |
 | `CLAUDE.md` | Imports `AGENTS.md` and adds what is specific to Claude Code |
@@ -122,6 +131,6 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 
 Each part gets its row under Components when it exists.
 
-- The Android application. It is written natively, packs the recipes when it is built and asks no host for anything ([ADR 0021](adr/0021-a-native-android-application-packs-the-recipes-and.md)). The build script will write its data, and its code will be in `android/`. A release of this repository will carry it, signed with a key that is kept as a secret ([ADR 0022](adr/0022-releases-of-this-repository-carry-the-application-signed.md)). [status.md](roadmap/status.md) says how far it is.
+- The Android application. It is written natively, packs the recipes when it is built and asks no host for anything ([ADR 0021](adr/0021-a-native-android-application-packs-the-recipes-and.md)). The build script writes [its data](reference/application-data.md) already, and nothing reads it yet. Its code will be in `android/`. A release of this repository will carry it, signed with a key that is kept as a secret ([ADR 0022](adr/0022-releases-of-this-repository-carry-the-application-signed.md)). [status.md](roadmap/status.md) says how far it is.
 - A generator for indexes. The ADR and backlog indexes are written by hand, through `scaffold.py`, and the checker holds them to the files.
 - A check that a page's words match the code. That stays with review.

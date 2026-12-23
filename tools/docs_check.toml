@@ -89,6 +89,12 @@ cite = '\bRF-(\d+)\b'
 define_file = "docs/reference/recipe-format.md"
 define = '^- \*\*RF-(\d+)\.\*\*'
 
+[[ids]]
+name = "application data rule"
+cite = '\bAD-(\d+)\b'
+define_file = "docs/reference/application-data.md"
+define = '^- \*\*AD-(\d+)\.\*\*'
+
 # Everything of a kind must be named on the page that owns it.
 [[coverage]]
 name = "tool"

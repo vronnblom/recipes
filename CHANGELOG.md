@@ -40,6 +40,7 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 - The site has its first store, Prisma Sello, with a shelf for 47 of the catalogue's 49 ingredients. The shelves are as the store's own site shows them, and the order is the owner's walk.
 - The decisions for an Android application: it is written natively, holds every recipe, language and photo, has the shopping list as a widget and timers from a recipe's steps, and asks no host for anything. It will come as a file from this repository's releases. They are ADRs 0021 to 0023 in the [ADR index](docs/adr/README.md#index), and ADR 0023 replaces ADR 0018. Nothing is built yet.
 - A recipe file can state the times of a step, for the timers of the coming Android application, and the seven recipes state theirs. The `add-recipe` skill writes them, and no page of the site changes ([recipe format](docs/reference/recipe-format.md#the-recipe-file), [ADR 0021](docs/adr/0021-a-native-android-application-packs-the-recipes-and.md)).
+- `python3 tools/build_site.py --app` also writes the data that the coming Android application will pack: every recipe, language and photo, with all that a page of the site shows. The site is the same with it and without it, and nothing reads it yet ([application data](docs/reference/application-data.md)).
 
 ### Changed
 
