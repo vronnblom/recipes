@@ -77,4 +77,4 @@ Input: `$ARGUMENTS` and what the message carries: a photo, typed text or a link.
 
 - [ ] The recipe file passes the recipe check, and every command under Checks in AGENTS.md passes.
 - [ ] The diff holds the recipe's folder and catalogue entries, and nothing else. No source material is in it or in the pull request.
-- [ ] The pull request is open and lists what was converted, estimated, marked as optional or a choice, and added to the catalogue, with each new ingredient's food and weights.
+- [ ] The pull request is open and lists what was converted, estimated, marked as optional or a choice, and added to the catalogue, with each new ingredient's food, weights and shelf in each store.

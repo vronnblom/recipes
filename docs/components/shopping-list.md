@@ -209,6 +209,7 @@ The store is the first of the [recipe format's examples](../reference/recipe-for
 - **A line of the walk has its shelf in front, then a colon.** Without the colon, `12 Eggs 3 pcs` would read as twelve eggs.
 - **The items with no shelf in the store follow,** by store section.
 - **With nothing left to buy in the walk, the store's name is left out,** as a store section with nothing left to buy is.
+- **The text has less of the store than the page.** It leaves out the day the shelves were checked, where they come from, the words a store's terms ask for, and the heading over the items with no shelf.
 
 ## Changing a format
 

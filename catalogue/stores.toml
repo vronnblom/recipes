@@ -21,9 +21,10 @@
 # that forbid it, or that can't be read, leave the walk. A store that asks
 # for its shelves to be taken away has them taken away. Of a site only what
 # every visitor is shown is read, a few products for each ingredient, and
-# nothing that needs an account. A chain's application is no source. Nor is a store's map, a photo of its signs or a
-# screenshot, and none of them is committed. No shelf is a guess, and none
-# is taken on a memory of a store's terms.
+# nothing that needs an account. A chain's application is no source. Nor is
+# a store's map, a photo of its signs or a screenshot, and none of them is
+# committed. No shelf is a guess, and none is taken on a memory of a store's
+# terms.
 #
 # walk holds the shelves in the order a shopper passes them. It is never
 # sorted by the labels. The order is the owner's own, also where the shelves
