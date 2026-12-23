@@ -23,11 +23,12 @@ catalogue/tags.toml           the tags
 catalogue/units.toml          the units
 catalogue/food-tables.toml    the food tables
 catalogue/ingredients.toml    the ingredient catalogue
+catalogue/stores.toml         the stores, each with its walk and its shelves
 recipes/<slug>/recipe.toml    one recipe file
 recipes/<slug>/<photo>        the photos that recipe lists
 ```
 
-- **RF-17.** Each of these files except a photo MUST be valid TOML in UTF-8. It MUST NOT hold a key in a place where this page does not name one. The settings file and the five catalogue files MUST exist.
+- **RF-17.** Each of these files except a photo MUST be valid TOML in UTF-8. It MUST NOT hold a key in a place where this page does not name one. The settings file and the six catalogue files MUST exist.
 
 ## Settings
 
@@ -44,7 +45,7 @@ recipes/<slug>/<photo>        the photos that recipe lists
 
 ## Ids and texts
 
-- **RF-2.** A catalogue id MUST be lower-case ASCII: letters and digits, in words joined by single hyphens, such as `wheat-flour`. An id MUST NOT be renamed or reused, because recipes and saved shopping lists name it. The checker checks the form. It can't see a rename.
+- **RF-2.** A catalogue id MUST be lower-case ASCII: letters and digits, in words joined by single hyphens, such as `wheat-flour`. An id MUST NOT be renamed or reused, because recipes, a store's shelves and saved shopping lists name it. The checker checks the form. It can't see a rename.
 - **RF-3.** A text MUST have an entry for every site language, and for no other language. An entry MUST NOT be empty.
 
 ## The catalogue
@@ -58,6 +59,7 @@ Each catalogue file holds one table per entry, under the entry's id.
 | `units.toml` | `dimension`, `factor`, and `label`, a text | `show_as` |
 | `food-tables.toml` | The fields under [Food tables](#food-tables) | `pieces` |
 | `ingredients.toml` | `name`, a text, and `section` | `staple`; `food` and `per_100g` ([Figures](#figures)); `weights` ([Weights](#weights)) |
+| `stores.toml` | The fields under [Stores](#stores) | Where its shelves are from its site: `address` and `terms_read`, which it then needs, and `credit` |
 
 - **RF-4.** A store section and a tag MUST each have a `name`. The order of `sections.toml` is the order the shopping list shows the sections in.
 - **RF-5.** An ingredient MUST have a `name`, and a `section` that `sections.toml` defines. `staple` MUST be `true` or `false`. Without it the ingredient is not a staple.
@@ -167,6 +169,36 @@ Every volume follows from the weight of a decilitre, by the unit's `factor`: a t
 
 A piece the owner weighed whole is written with the part that is eaten, such as `pcs = { g = 170, from = "scale", eaten = 93 }`: that piece weighs 158.1 g. A food table that says what its piece is of has `pieces`, and the checker then holds an entry to it. `matvaretabellen` gives the weight of an egg without its shell, so an entry with that weight has no `eaten`.
 
+### Stores
+
+`stores.toml` holds one entry for each store a reader may choose on the shopping list, in the order the list offers them ([ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md)). It MAY hold no store. A store's fields are facts: its name and its shelves are written once, as the store writes them, and are not translated.
+
+| Key | Needed | Holds |
+|---|---|---|
+| `name` | yes | The store's name, as the store writes it |
+| `checked` | yes | The day the store's shelves were last checked whole |
+| `from` | yes | Where the shelves come from: `walk` or `site` |
+| `address` | with `site` | The address of the store's own website |
+| `terms_read` | with `site` | The day the site's terms were read on it |
+| `credit` | no, and with `site` only | The words the site's terms ask the store to be named by |
+| `walk` | yes | A list of the store's shelves, in the order a shopper passes them |
+| `shelves` | yes | A table: under an ingredient's id, the shelf it is taken from |
+
+- **RF-34.** A store MUST have a `name`: a string on one line that is not empty, with no space at either end. Each character MUST be one that a page shows, as in a shelf (RF-37). It MUST NOT be a text in the sense of RF-3: a store has one name, in every site language. Two stores MUST NOT have the same name, because a store is chosen by it. A store's id MUST NOT be used again for another store (RF-2). The checker can't see that.
+- **RF-35.** A store MUST have `checked`, which MUST be a date, such as `2026-12-22`: the day of the last walk through the whole store, or the day its shelves were last taken whole from its site. It MUST NOT change when one shelf is added or corrected. A store that was rearranged MUST be checked again whole, and its `walk`, its `shelves` and `checked` then change together. The checker checks only that it is a date.
+- **RF-36.** A store MUST have `from`, which MUST be `walk` or `site`.
+  - `walk` says that the repository's owner walked through the store and wrote its shelves down. Such a store MUST NOT have `address`, `terms_read` or `credit`.
+  - `site` says that the shelves were taken from the store's own website. Such a store MUST have `address`, which MUST be one web address in the form of a `url` (RF-12), and `terms_read`, which MUST be a date. It MAY have `credit`, which MUST be a string that is not empty.
+  - A store's site MUST NOT be a source before its terms were read on that site and found to allow copying its shelves into a public repository. A shelf MUST NOT come from a chain's application, a map of the store, a photo of its signs or a screenshot, and MUST NOT be a guess. The checker can't check where a shelf came from, nor that `credit` holds what the terms ask for.
+- **RF-37.** A shelf is a label as the store's signs write it, such as `12` or `B4`. It MUST be a string of 1 to 12 characters on one line, with no space at either end. Each character MUST be one that a page shows, or a plain space inside the label: a tab, a no-break space and a zero-width space are neither. A store MUST have a `walk`, which MUST list at least one shelf and MUST NOT list a shelf twice. Its order MUST be the order a shopper passes the shelves in. It MUST NOT be worked out from the labels: `B4` and `12` have no order of their own. The checker can't check the order.
+- **RF-38.** A store MUST have `shelves`, which MUST be a table. Each key MUST be the id of an entry in `ingredients.toml`. Its value MUST be one shelf, which the store's `walk` MUST list: the shelf the ingredient is taken from, also where the store keeps it in two places. The table MAY be empty.
+
+A shelf is never needed. An ingredient that has none in a store is one the owner did not find there, and a new ingredient may wait for its shelf. A `walk` may list a shelf that no ingredient stands on.
+
+A shelf is written in quotes, also where it is a number: `"12"`. Without them TOML reads a number, which is no label.
+
+ADR 0019 says what the shopping list does with the store a reader chooses. Nothing reads the stores yet but the recipe checker: [Not built yet](../architecture.md#not-built-yet). What may be committed of a store is in [SECURITY.md](../../SECURITY.md#what-must-never-be-committed), and [Write down a store's shelves](../guides/add-a-recipe.md#write-down-a-stores-shelves) says how an entry is made.
+
 ## The recipe file
 
 | Key | Needed | Holds |
@@ -242,13 +274,17 @@ The format carries no version number. Every file that uses it is in this reposit
   - making an optional key needed;
   - removing a unit, or changing a unit's factor;
   - a new figure, or removing one: every ingredient that has figures gets it, or loses it (RF-30);
-  - removing a food table that an ingredient names.
+  - removing a food table that an ingredient names;
+  - a shelf that may be longer, or may hold another kind of character, than RF-37 allows: whatever shows a shelf relies on its form.
 - **Not a breaking change:**
   - a new optional key;
   - a new ingredient, store section or tag;
   - figures or a weight for an ingredient that had none, or a figure renewed from a later edition of its food table;
   - a new food table, with its row under [Food tables](#food-tables);
-  - removing an ingredient that no recipe names. Its id is not used again (RF-2);
+  - removing an ingredient that no recipe names, with its shelf in each store. Its id is not used again (RF-2);
+  - a new store, or a shelf that is added or corrected;
+  - a store's shelves checked again whole, with its `walk` and its `checked` (RF-35);
+  - removing a store. Its id is not used again (RF-2);
   - a new unit, with its row under [Units](#units).
 - **A new site language** is one code in `languages` and one more entry in every text. The checker lists every text that lacks it. The site's own texts need the entry too, and the [build script](../components/build-script.md#the-sites-own-texts) lists those.
 
@@ -439,4 +475,33 @@ licence_read = 2026-12-22
 credit = "Matvaretabellen 2026. Norwegian Food Safety Authority."
 edition = "2026"
 pieces = "eaten"
+```
+
+Two stores with made-up names, one for each source of its shelves. A test checks them against the repository's ingredients. The first one's `walk` is the order of that store, and not the order of its labels:
+
+```toml
+[example-market]
+name = "Example Market"
+checked = 2026-12-20
+from = "walk"
+walk = ["1", "2", "B4", "12", "7"]
+
+[example-market.shelves]
+onion = "1"
+wheat-flour = "B4"
+sugar = "B4"
+egg = "12"
+milk = "12"
+
+[example-hypermarket]
+name = "Example Hypermarket"
+checked = 2026-11-02
+from = "site"
+address = "https://example.com/hypermarket"
+terms_read = 2026-11-01
+credit = "Shelves: Example Hypermarket."
+walk = ["A", "B"]
+
+[example-hypermarket.shelves]
+egg = "B"
 ```

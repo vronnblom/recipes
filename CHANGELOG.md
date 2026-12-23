@@ -35,6 +35,7 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 - A page in each language shows what 100 g of every ingredient holds: its energy, the figures of a food label and eight vitamins and minerals, with the food table each comes from. A link under the recipes leads to it ([guide](docs/guides/use-the-site.md#8-look-up-what-an-ingredient-holds), [ADR 0017](docs/adr/0017-nutrient-figures-come-from-open-food-tables-a.md)).
 - A recipe page shows an estimate of the energy and the nutrients of one serving and of the whole recipe, with eight vitamins and minerals to open. The whole recipe follows the servings you set. It says what it does not count, and is no dietary advice ([guide](docs/guides/use-the-site.md#9-see-what-a-serving-holds), [ADR 0018](docs/adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)).
 - The decision for choosing a store on the shopping list: its shelves are kept in the catalogue, and the list follows the walk through the chosen store. It is ADR 0019 in the [ADR index](docs/adr/README.md#index). The site does not offer a store yet.
+- The catalogue can hold a store: its shelves in the order of the walk through it, and the shelf of each ingredient there. The recipe check refuses a store that breaks the format, and the `add-recipe` skill asks for a new ingredient's shelf ([recipe format](docs/reference/recipe-format.md#stores), [guide](docs/guides/add-a-recipe.md#write-down-a-stores-shelves)). The site still offers no store.
 
 ### Changed
 

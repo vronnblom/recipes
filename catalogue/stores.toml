@@ -1,0 +1,30 @@
+# The stores, each with its walk and the shelf of each ingredient there.
+# ADR 0019 has a reader choose one on the shopping list, which then follows
+# its walk. docs/reference/recipe-format.md describes the fields.
+#
+# The order of the file is the order the stores are offered in.
+#
+# A store stands here under its real name. The site then says where the
+# repository's owner shops, and the history keeps a store after it is
+# removed. That is the owner's own to publish. A store's entry names no
+# other person.
+#
+# An id is never renamed or reused: saved shopping lists and shared links
+# name it. The ids of stores that are gone are listed here, as
+# ingredients.toml lists its own. None is gone yet.
+#
+# A shelf comes from the owner's own walk through the store. A store's own
+# website is a source only once its terms were read on that site and found
+# to allow copying its shelves into a public repository: the entry then has
+# from = "site", the site's address and the day the terms were read, and the
+# LICENSE says whose the shelves are. A chain's application is no source.
+# Nor is a store's map, a photo of its signs or a screenshot, and none of
+# them is committed. No shelf is a guess, and none is taken on a memory of
+# a store's terms.
+#
+# walk holds the shelves in the order a shopper passes them. It is never
+# sorted by the labels.
+#
+# checked is the day the shelves were last checked whole. One shelf that is
+# added or corrected leaves it alone. A rearranged store is checked again
+# whole, and its shelves, its walk and its date then change together.

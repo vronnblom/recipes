@@ -43,11 +43,14 @@ The skill:
 6. marks an ingredient the original says you may leave out, and makes parts you choose one of, such as three toppings, one choice;
 7. adds the ingredients the catalogue lacks;
 8. looks up the energy and the nutrients of each new ingredient in a food table, and what a decilitre or a piece of it weighs: [Look up an ingredient's figures](#look-up-an-ingredients-figures);
-9. runs the checks, and opens a pull request.
+9. asks you for each new ingredient's shelf in each store the catalogue has: [A new ingredient's shelf](#a-new-ingredients-shelf);
+10. runs the checks, and opens a pull request.
 
 Where your original says "a tin" and gives no size, the skill asks you what the tin holds. Read it off the package, or say what you buy. The skill never guesses a size and never takes a usual one.
 
 Where an ingredient's food table does not weigh a measure the recipe uses, such as a stock cube or a bay leaf, the skill asks you to weigh it. It never guesses a weight. You may answer later: the ingredient goes in without that weight.
+
+Where the catalogue has a store, the skill asks which shelf a new ingredient is taken from there. It never guesses a shelf. You may answer later, or never: the ingredient goes in without one.
 
 The pull request lists what the skill converted, estimated, marked or had to ask about, and the food it chose for each new ingredient.
 
@@ -62,7 +65,8 @@ No check can tell whether a recipe is right, so this step is yours.
    - its store section;
    - whether it is a staple. A staple is left off every shopping list until the reader adds it;
    - the food that stands for it. The pull request names the food table, the food's id and the food's name there, and other foods that would fit. Which one is the ingredient, such as which mince is "minced meat", is your call;
-   - its weights. One the skill took from the food table says so. One it could not find is yours to weigh.
+   - its weights. One the skill took from the food table says so. One it could not find is yours to weigh;
+   - its shelf in each store of `catalogue/stores.toml`, which is the one you gave, or none.
 4. **Read the pull request's list** of what was converted or estimated, such as the servings. A tin, a tub, a carton or a packet is on it with the size it was written by: compare that with the package.
 5. **Check what the cook may do without.** The pull request lists each ingredient the skill marked as optional, and each set of groups it made a choice, such as three toppings (RF-25 and RF-26 in the [recipe format](../reference/recipe-format.md#the-recipe-file)). The recipe page says so, and the shopping list leaves these off until a reader adds them ([Use the shopping list](use-the-shopping-list.md#4-add-what-you-lack-and-remove-what-you-have)). An ingredient that is marked by mistake is missing from every reader's list.
 6. **Look at the page,** if you want to see it before it is published: [Preview the site](preview-the-site.md).
@@ -78,7 +82,7 @@ The photo, the note or the page stays with you. It is never committed, and never
 A recipe written or changed by hand goes the same way: the same checks, and a pull request.
 
 1. Edit `recipes/<slug>/recipe.toml`, or copy the [example](../reference/recipe-format.md#examples) into a new folder. Every text needs every site language.
-2. Add an ingredient the catalogue lacks to `catalogue/ingredients.toml`, with its figures: [Look up an ingredient's figures](#look-up-an-ingredients-figures).
+2. Add an ingredient the catalogue lacks to `catalogue/ingredients.toml`, with its figures: [Look up an ingredient's figures](#look-up-an-ingredients-figures). Give it its shelf in each store, where you know it: [A new ingredient's shelf](#a-new-ingredients-shelf).
 3. Run the checks in [AGENTS.md](../../AGENTS.md#checks). [Troubleshooting](../operations/troubleshooting.md#recipe-checker) explains what the recipe checker refuses.
 4. Open a pull request. A recipe needs no entry in the [CHANGELOG](../../CHANGELOG.md).
 
@@ -149,6 +153,53 @@ For each new ingredient, the pull request names:
 - each figure that was worked out, and from what;
 - each weight, and whether the table gave it, it was worked out from the table's, or the owner weighed it;
 - each measure that still has no weight, and each ingredient that has no figures, with the reason.
+
+## Write down a store's shelves
+
+The catalogue may hold stores: each with its shelves in the order of the walk through it, and the shelf of each ingredient there. The [recipe format](../reference/recipe-format.md#stores) names the fields, and [ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md) says where a shelf may come from. No skill writes a store. Ask for it in a session, or write the entry by hand.
+
+A store goes in under its real name. The site then says where you shop, and the history keeps the store after it is removed (ADR 0019).
+
+### Walk the store
+
+1. **Ask the session for the catalogue's ingredients,** by store section, in the language you read in. That is the list to walk the store with.
+2. **Walk the whole store, in the order you shop it.** Write down each shelf you pass that holds something of the list, as its sign names it, such as `12` or `B4`. A long sign is written shorter: RF-37 has the form of a shelf.
+3. **Write down one shelf for each ingredient:** the one you take it from, also where the store keeps it in two places. An ingredient you did not find gets none, and that is no fault.
+4. **Hand it over as typed text:** the store's name, the day of the walk, the shelves in the order you passed them, and one line for each ingredient with its name and its shelf.
+
+The session writes the entry into `catalogue/stores.toml`, with `from = "walk"` and the day of the walk as `checked`. Its pull request lists every shelf back to you: read it against your notes.
+
+The order of the shelves is yours. It is never worked out from the labels: `B4` and `12` have no order of their own, and a walk need not follow the numbers.
+
+### Use the store's own website
+
+A store's own website may serve in place of a walk, but only once its terms allow it (ADR 0019). A chain's shelves are its own. This is a cautious house rule, and no legal advice.
+
+1. **Send the address of the store's site.** The session reads the site's terms on that site, on that day. It never goes by a memory of them, or by what another site says of them.
+2. **The terms must allow copying the shelves into a public repository.** The session tells you what they say. Terms that can't be read, that say nothing of it or that forbid it leave the walk.
+3. **The pull request records** the address of the terms, the day they were read and the sentence that allows it.
+4. **The entry says** `from = "site"`, with the site's address, the day the terms were read as `terms_read`, and the day the shelves were taken as `checked`. Where the terms ask for the store to be named in some way, `credit` holds those words.
+5. **The [LICENSE](../../LICENSE) says whose the shelves are,** and the README's words on the licence point at it. They are the store's, not yours.
+
+A chain's application is never a source, whatever its terms say.
+
+### What stays out of the repository
+
+Your notes from the walk stay with you. So do a map of the store, a photo of its signs and a screenshot of its site or of an application: none is committed, or attached to a pull request. [SECURITY.md](../../SECURITY.md#what-must-never-be-committed) has the list.
+
+### A new ingredient's shelf
+
+A new ingredient gets its shelf in each store from you, and from nobody else. The skill asks for it, and writes what you answer under the ingredient's id in that store's `shelves`. With no answer it writes none. An ingredient with no shelf is no fault, and you can give it one later.
+
+Where the shelf is not in the store's `walk` yet, say which shelves you pass before and after it. The session puts it there.
+
+### A shelf that changed, and a store that was rearranged
+
+- **One shelf that is wrong, or new:** change that line. The store's `checked` stays as it is: it is the day the whole store was last checked, and one shelf does not make an old walk new.
+- **A rearranged store:** walk it again whole, or take its shelves whole from its site again. One pull request then replaces its `walk`, its `shelves` and its `checked`.
+- **A store you no longer use:** remove its entry, and add its id to the list in the file's header. The id is never used again for another store, because saved shopping lists may name it (RF-2).
+
+Then run the recipe check. [Troubleshooting](../operations/troubleshooting.md#it-says-a-shelf-is-not-in-the-stores-walk-or-is-listed-twice) explains what it refuses of a store.
 
 ## Resize a photo
 

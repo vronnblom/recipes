@@ -10,6 +10,8 @@ site.toml ──► the site languages, the site's address and the photo limit
                  ▼
 catalogue/ ──► sections, tags, units, food tables, ingredients: ids, names, sections,
                dimensions, and an ingredient's figures and weights
+               stores, last: each one's name, date and source, its walk, and its
+               shelves against the ingredients and the walk
                  │
                  ▼
 recipes/ ────► each folder: the slug, recipe.toml against the catalogue, the photos,
@@ -50,9 +52,9 @@ The checker reads the site languages, the site's address and the photo limit fro
 |---|---|
 | `tools/recipe_check.py` | The checker, and how a page writes a quantity: `number()`, `hundredths()` and `shown_as()` |
 | `site.toml` | The settings it reads |
-| `catalogue/` | The store sections, tags, units, food tables and ingredients |
+| `catalogue/` | The store sections, tags, units, food tables, ingredients and stores |
 | `recipes/` | One folder per recipe |
-| `tests/test_recipe_check.py` | Each rule exercised with one planted fault in a small collection, and the examples and the list of figures on the contract page checked against the repository's catalogue and the checker |
+| `tests/test_recipe_check.py` | Each rule exercised with one planted fault in a small collection, and the examples and the list of figures on the contract page checked against the repository's catalogue and the checker. The small collection is the one the build's tests build from. |
 | `tests/numbers.json`, `tests/test_build_site.py` | Numbers and how a page writes them, and the test that holds `number()` to them |
 
 ## Pitfalls
@@ -70,4 +72,10 @@ The checker reads the site languages, the site's address and the photo limit fro
 - **A few foods fail RF-31 with their true figures.** A food with alcohol in it gets energy from what the format has no figure for (backlog item 020). So does a sweetener that gives no energy. FoodData Central works its energy out by other factors, and about 20 of its 5,800 foods without alcohol fail: cocoa powder, oat bran, seed gums and the like. Such an ingredient stays without figures.
 - **The list of figures stands twice:** `FIGURES` in the checker and the table on the contract page. A test holds the two together. The build names the figures again for a page, in its site texts and in what [nutrients](nutrients.md#settings) lists, and its own tests hold those to `FIGURES`.
 - **The small collection of the tests has no figures.** `figured()` in `tests/test_recipe_check.py` gives it some, so that the line numbers of the other cases hold.
+- **It can't tell where a shelf came from, or whether it is right.** A store's shelves are held to the store's own `walk` and to the catalogue's ingredients, and to nothing outside the repository ([ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md)). Whether a shelf is the one on the sign, whether the `walk` is the order of the store, whether a site's terms were read and whether `checked` is the day of the walk all stay with the review of the pull request.
+- **A shelf is never asked for.** An ingredient with no shelf in a store passes, and so does a store with none at all. The check refuses only a shelf that is there and wrong (RF-38).
+- **A shelf without quotes is a number to TOML.** `milk = 12` is refused, with a message that says to write `"12"` (RF-37).
+- **A problem in a store points at its own line.** Two stores each have a `walk`, and a shelf for the same ingredient, so `within()` searches from the store's header to the next entry's. A key written inside an inline table points at the store's header.
+- **The small collection of the tests has two stores,** one for each source of its shelves. The build's tests build from the same collection.
+- **The last line counts no stores.** It names the recipes and the ingredients, as before.
 - **An entry nobody uses is not a problem.** The checker does not report an ingredient, a tag or a unit that no recipe names.

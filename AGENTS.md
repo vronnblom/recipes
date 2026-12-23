@@ -8,7 +8,7 @@ This file holds the rules every coding agent follows. Claude Code reads it throu
 
 | Path | What |
 |---|---|
-| `recipes/`, `catalogue/`, `site.toml` | The recipe files, the catalogue (ingredients with their figures, store sections, units, tags and food tables) and the site settings. Their format is [recipe-format](docs/reference/recipe-format.md). |
+| `recipes/`, `catalogue/`, `site.toml` | The recipe files, the catalogue (ingredients with their figures, store sections, units, tags, food tables, and stores with their shelves) and the site settings. Their format is [recipe-format](docs/reference/recipe-format.md). |
 | `site/` | The site's own texts, the page templates and the static files ([build-script](docs/components/build-script.md)): the scripts of the [shopping list](docs/components/shopping-list.md) and the [search](docs/components/search.md), and the [service worker](docs/components/offline.md). |
 | `docs/` | The documentation. [docs/README.md](docs/README.md) is the map, and every file there is listed in it. |
 | `docs/adr/` | Decision records: why things are as they are. |
@@ -55,6 +55,7 @@ Each invariant is a principle in [docs/reference/principles.md](docs/reference/p
 - **The recipe format:** [recipe-format](docs/reference/recipe-format.md), `tools/recipe_check.py` and its tests, `tools/build_site.py`, every recipe file, and the `add-recipe` skill, which writes one ([ADR 0007](docs/adr/0007-one-recipe-file-holds-every-language-ingredients-have.md), [ADR 0009](docs/adr/0009-recipes-are-added-by-the-add-recipe-skill.md)).
 - **New recipe:** follow [Add a recipe](docs/guides/add-a-recipe.md): the recipe file, the catalogue entries it needs, and a pull request (ADR 0009).
 - **What may be committed:** a new ADR, [SECURITY.md](SECURITY.md), the `add-recipe` skill and its guide (ADR 0010).
+- **What may be committed of a store:** a new ADR beside [ADR 0019](docs/adr/0019-the-shopping-list-follows-a-chosen-store-s.md), SECURITY.md, RF-36 in the [recipe format](docs/reference/recipe-format.md#stores), the header of `catalogue/stores.toml`, the `add-recipe` skill and its guide and, for shelves from a store's site, the [LICENSE](LICENSE) and the README.
 - **Which amounts change dimension when a recipe is written down:** a new ADR that supersedes [ADR 0015](docs/adr/0015-a-tin-or-a-packet-is-written-by.md), the `add-recipe` skill and its guide. The sizes of the units and the rounding are the skill's own.
 - **New site text:** add it to `site/texts.toml` in every site language, to `TEXT_KEYS` in `tools/build_site.py`, and to the table in [build-script](docs/components/build-script.md#the-sites-own-texts).
 - **A template, the stylesheet or a script no test runs** (`language.js`, `shopping-list-page.js`, `search-page.js`, `offline.js`, the service worker): build the site and look at it in a browser ([Preview the site](docs/guides/preview-the-site.md)). No check can tell whether a page looks right.
@@ -69,6 +70,8 @@ Each invariant is a principle in [docs/reference/principles.md](docs/reference/p
 - **The stored shopping list or its link:** raise `VERSION` in `site/static/shopping-list.js`, and update its tests and the places [shopping-list](docs/components/shopping-list.md#changing-a-format) names.
 - **The output folder:** `OUT` in `tools/build_site.py`, `.gitignore` and the Pages workflow ([ADR 0006](docs/adr/0006-build-the-site-with-a-standard-library-python.md)).
 - **New unit:** add it to `catalogue/units.toml` and to the [Units](docs/reference/recipe-format.md#units) table.
+- **New store, or a store's shelves:** its entry in `catalogue/stores.toml`, as [Write down a store's shelves](docs/guides/add-a-recipe.md#write-down-a-stores-shelves) says. A `walk` is never sorted by its labels, and a store's id is never used again (RF-2, RF-37).
+- **A store's date:** `checked` moves only with the whole of the store's `walk` and `shelves`, in one pull request. One changed shelf leaves it alone (RF-35, ADR 0019).
 - **New food table:** read its licence on its own site first. Then `catalogue/food-tables.toml`, the [Food tables](docs/reference/recipe-format.md#food-tables) table, the [guide](docs/guides/add-a-recipe.md#look-up-an-ingredients-figures) and the [LICENSE](LICENSE) ([ADR 0017](docs/adr/0017-nutrient-figures-come-from-open-food-tables-a.md)).
 - **The list of figures, or how far they may stray:** `FIGURES` and the margins in `tools/recipe_check.py` and its tests, the [Figures](docs/reference/recipe-format.md#figures) table, every ingredient that has figures, the guide, and the foods that the [recipe checker](docs/components/recipe-checker.md#pitfalls)'s page and troubleshooting say fail. A figure also needs its name and its unit among the site texts, and its place in what [nutrients](docs/components/nutrients.md#settings) lists.
 - **How a figure is written:** `figure` in `tools/build_site.py`, `figure` in `site/static/shopping-list.js`, `tests/figures.json`, which the tests of both read, and [How a figure is written](docs/components/nutrients.md#how-a-figure-is-written).

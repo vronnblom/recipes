@@ -2,7 +2,7 @@
 
 - **Status row:** [status.md](../../docs/roadmap/status.md)
 - **Created:** 2026-12-23
-- **Approved:** not yet
+- **Approved:** 2026-12-23, by the merge of [#34](https://github.com/vronnblom/recipes/pull/34)
 
 Frozen once merged. After merge, only the Workstages rows and the Amendments section change.
 
@@ -94,7 +94,7 @@ Each workstage is one pull request that leaves the site publishable. A reader se
 
 | WS | Title | Status | PR |
 |---|---|---|---|
-| 1 | The stores in the catalogue, and the recipe check | Not started | — |
+| 1 | The stores in the catalogue, and the recipe check | In review | [#35](https://github.com/vronnblom/recipes/pull/35) |
 | 2 | The data file and the list without the page | Not started | — |
 | 3 | The choice of a store on the list's page | Not started | — |
 | 4 | The shelves of the first store | Not started | — |
