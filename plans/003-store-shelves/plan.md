@@ -95,8 +95,8 @@ Each workstage is one pull request that leaves the site publishable. A reader se
 | WS | Title | Status | PR |
 |---|---|---|---|
 | 1 | The stores in the catalogue, and the recipe check | Done | [#35](https://github.com/vronnblom/recipes/pull/35) |
-| 2 | The data file and the list without the page | In review | [#36](https://github.com/vronnblom/recipes/pull/36) |
-| 3 | The choice of a store on the list's page | Not started | — |
+| 2 | The data file and the list without the page | Done | [#36](https://github.com/vronnblom/recipes/pull/36) |
+| 3 | The choice of a store on the list's page | In review | [#37](https://github.com/vronnblom/recipes/pull/37) |
 | 4 | The shelves of the first store | Not started | — |
 
 ### WS 1: The stores in the catalogue, and the recipe check
