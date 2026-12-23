@@ -243,6 +243,58 @@ fi = "Poista"
 en = "Remove"
 ru = "Убрать"
 
+# The store a reader chooses for the list (ADR 0019). The label of the choice,
+# and the choice that is no store: the list is then grouped by store section.
+[list_store]
+sv = "Butik"
+fi = "Kauppa"
+en = "Store"
+ru = "Магазин"
+
+[list_store_none]
+sv = "Ingen butik"
+fi = "Ei kauppaa"
+en = "No store"
+ru = "Без магазина"
+
+# Under the choice, of the chosen store: the day its shelves were last checked
+# whole, which the reader's browser writes in place of {date}, and where they
+# come from. There is one text for each value of a store's `from` (RF-36). The
+# one for a store's own site is a link to that site. The Russian sentence has
+# no full stop of its own: a browser ends a Russian date with "г.".
+[list_store_checked]
+sv = "Hyllorna kontrollerades senast {date}."
+fi = "Hyllyt on tarkistettu viimeksi {date}."
+en = "The shelves were last checked on {date}."
+ru = "Полки в последний раз проверялись {date}"
+
+[list_store_from_walk]
+sv = "De är antecknade på plats i butiken."
+fi = "Ne on kirjattu paikan päällä kaupassa."
+en = "They were noted down in the store itself."
+ru = "Они записаны прямо в магазине."
+
+[list_store_from_site]
+sv = "De kommer från butikens egen webbplats."
+fi = "Ne ovat kaupan omalta verkkosivustolta."
+en = "They come from the store's own website."
+ru = "Они взяты с сайта самого магазина."
+
+# The heading over the items that have no shelf in the chosen store. They
+# follow the walk, under their store sections.
+[list_store_rest]
+sv = "Ingen hylla antecknad"
+fi = "Hyllyä ei ole kirjattu"
+en = "No shelf noted"
+ru = "Полка не указана"
+
+# What a screen reader says before an item's shelf: "Shelf 12", not "12 eggs".
+[list_shelf]
+sv = "Hylla"
+fi = "Hylly"
+en = "Shelf"
+ru = "Полка"
+
 # What is not on the list: the staples, what a recipe says the cook may leave
 # out or chooses between (ADR 0016), and what the reader removed.
 [list_off]

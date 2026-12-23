@@ -8,7 +8,9 @@
 // The list is kept in this browser's local storage and goes nowhere else
 // (ADR 0008). Every word on the page comes from the page itself, which the
 // build wrote: this script copies the page's <template> elements and fills
-// in names and amounts as text, never as markup.
+// in names and amounts as text, never as markup. A store's name, a shelf and
+// the words a store's terms ask for come from the data file, and are written
+// as text too (ADR 0019).
 (function () {
   "use strict";
 
@@ -135,6 +137,70 @@
     part(row, "amount").textContent = item.amount;
   }
 
+  // A line of the list: the item with a box that ticks it off and a cross
+  // that removes it. A line of the walk is stamped from a template of its
+  // own, which has a place for the shelf.
+  function itemRow(template, item) {
+    var row = stamp(template);
+    row.setAttribute("data-id", item.id);
+    row.classList.toggle("ticked", item.ticked);
+    fillItem(row, item);
+    var box = part(row, "tick");
+    box.checked = item.ticked;
+    box.setAttribute("data-key", "tick:" + item.id);
+    var remove = part(row, 'action="remove"');
+    remove.setAttribute("aria-label", remove.getAttribute("data-label") + ": " + item.name);
+    remove.title = remove.getAttribute("data-label");
+    remove.setAttribute("data-key", "remove:" + item.id);
+    return row;
+  }
+
+  // The choice of a store (ADR 0019). The page has the choice with "no
+  // store" alone, and the data file names the stores. A site with no store
+  // leaves the choice hidden, and so does a data file from before the stores.
+  function fillStores() {
+    var choice = part(page, "store-choice");
+    (Array.isArray(data.stores) ? data.stores : []).forEach(function (store) {
+      var option = document.createElement("option");
+      option.value = store.id;
+      option.textContent = store.name;
+      choice.appendChild(option);
+    });
+    part(page, "list-store").hidden = choice.options.length < 2;
+  }
+
+  // What the page says of the chosen store: the day its shelves were last
+  // checked whole and where they come from. For shelves from the store's own
+  // site that is a link to the site, and the words its terms ask for where
+  // they ask for any (RF-36). The link loads nothing from the store's site.
+  function drawStore(chosen) {
+    var box = part(page, "list-store");
+    part(box, "store-choice").value = chosen ? chosen.id : "";
+    // Paper leaves the choice out when it says "no store".
+    box.classList.toggle("chosen", Boolean(chosen));
+    var about = part(box, "store-about");
+    about.hidden = !chosen;
+    if (!chosen) {
+      return;
+    }
+    var checked = part(about, "store-checked");
+    checked.setAttribute("datetime", chosen.checked);
+    checked.textContent = list.dateText(chosen.checked, data.language);
+    each("[data-store-from]", function (from) {
+      from.hidden = from.getAttribute("data-store-from") !== chosen.from;
+    }, about);
+    var address = part(about, "store-address");
+    // The recipe check holds the address to https. Nothing else becomes a link.
+    if (/^https:\/\//.test(chosen.address || "")) {
+      address.href = chosen.address;
+    } else {
+      address.removeAttribute("href");
+    }
+    var credit = part(about, "store-credit");
+    credit.textContent = chosen.credit || "";
+    credit.hidden = !chosen.credit;
+  }
+
   function drawList() {
     // What the list no longer holds goes first, so a link carries none of it.
     var tidy = list.tidy(state, data);
@@ -163,24 +229,33 @@
       recipes.appendChild(row);
     });
 
+    // With a store chosen, the items that have a shelf there come first, as
+    // one run in the order of its walk. The rest follow under their store
+    // sections, with a heading that says why they show no shelf (ADR 0019).
+    drawStore(result.store);
+    var walk = part(page, "list-walk");
+    walk.textContent = "";
+    result.walk.forEach(function (item) {
+      var row = itemRow("walk", item);
+      part(row, "shelf").textContent = item.shelf;
+      walk.appendChild(row);
+    });
+    walk.hidden = result.walk.length === 0;
+    var rest = result.store !== null && result.sections.length > 0;
+    part(page, "list-rest").hidden = !rest;
+
     var sections = part(page, "list-sections");
     sections.textContent = "";
     result.sections.forEach(function (section) {
       var block = stamp("section");
-      part(block, "name").textContent = section.name;
+      var name = part(block, "name");
+      name.textContent = section.name;
+      if (rest) {
+        // The store sections then stand under that heading, one level down.
+        name.setAttribute("aria-level", "4");
+      }
       section.items.forEach(function (item) {
-        var row = stamp("item");
-        row.setAttribute("data-id", item.id);
-        row.classList.toggle("ticked", item.ticked);
-        fillItem(row, item);
-        var box = part(row, "tick");
-        box.checked = item.ticked;
-        box.setAttribute("data-key", "tick:" + item.id);
-        var remove = part(row, 'action="remove"');
-        remove.setAttribute("aria-label", remove.getAttribute("data-label") + ": " + item.name);
-        remove.title = remove.getAttribute("data-label");
-        remove.setAttribute("data-key", "remove:" + item.id);
-        part(block, "items").appendChild(row);
+        part(block, "items").appendChild(itemRow("item", item));
       });
       sections.appendChild(block);
     });
@@ -196,7 +271,7 @@
     });
 
     part(page, "list-empty").hidden = result.recipes.length > 0;
-    part(page, "list-items").hidden = result.sections.length === 0;
+    part(page, "list-items").hidden = result.sections.length === 0 && result.walk.length === 0;
     part(page, "list-off").hidden = result.off.length === 0;
     part(page, "list-actions").hidden = result.recipes.length === 0;
 
@@ -338,7 +413,9 @@
     },
     "clear": function (target) {
       if (window.confirm(target.getAttribute("data-confirm"))) {
-        change(list.empty());
+        // The question is about the recipes. The store stays chosen, as it
+        // does when the recipes are removed one by one.
+        change(list.chooseStore(list.empty(), state.store));
       }
     },
   };
@@ -380,6 +457,10 @@
     if (event.target.hasAttribute && event.target.hasAttribute("data-tick")) {
       change(list.tick(state, event.target.closest("[data-id]").getAttribute("data-id"), event.target.checked));
     }
+    if (event.target.hasAttribute && event.target.hasAttribute("data-store-choice")) {
+      // An empty value is "no store". The choice shows only once the data file has loaded.
+      change(list.chooseStore(state, event.target.value));
+    }
   });
 
   // Another tab changed the list, or the reader came back to this page with
@@ -420,6 +501,7 @@
       return response.json();
     }).then(function (loaded) {
       data = loaded;
+      fillStores(); // Before the list is drawn, because drawing sets the choice to the list's store.
       answerLink(); // Before the list is drawn, because the link's list can become the reader's.
       draw();
     }, function () {

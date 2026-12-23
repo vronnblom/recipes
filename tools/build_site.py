@@ -98,6 +98,9 @@ TEXT_KEYS: dict[str, tuple[str, ...]] = {
     "source_book": ("title", "author"),
     "list_title": (), "list_add": (), "list_drop": (), "list_fewer": (), "list_more": (), "list_unavailable": (),
     "list_recipes": (), "list_empty": (), "list_browse": (), "list_to_buy": (), "list_remove": (),
+    "list_store": (), "list_store_none": (), "list_store_checked": ("date",), "list_store_rest": (), "list_shelf": (),
+    # One text for each place a store's shelves come from, as for a weight below.
+    **{f"list_store_from_{source}": () for source in recipe_check.SHELVES_FROM},
     "list_off": (), "list_off_hint": (), "list_put_on": (),
     "list_copy_link": (), "list_copy_text": (), "list_copied": (), "list_copy_manual": (),
     "list_clear": (), "list_clear_confirm": (),
@@ -639,10 +642,13 @@ class Site:
         """The shopping list's page. It holds the list's texts, and the parts its script
         repeats as <template> elements, so every word on it is escaped here."""
         title = self.text("list_title", language)
+        texts: dict[str, object] = {key: self.text(key, language) for key in LIST_TEXTS}
+        # The script writes the day a chosen store's shelves were checked into the sentence (ADR 0019).
+        texts["list_store_checked"] = fill(self.text("list_store_checked", language), date=Html("<time data-store-checked></time>"))
         content = self.template(
             "list", data=link(f"{language}/{LIST_DATA}", language), home=link(f"{language}/", language),
             # The script fills in each recipe's servings.
-            stepper=self.stepper(language, ""), **{key: self.text(key, language) for key in LIST_TEXTS})
+            stepper=self.stepper(language, ""), **texts)
         # A reader's list is in their own browser (ADR 0008), so this page holds nothing to find.
         meta = [Html('<meta name="robots" content="noindex">')]
         return self.page(language, language, LIST_PAGE, f"{title} · {self.text('site_title', language)}", None, content, meta)

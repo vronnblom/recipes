@@ -176,6 +176,11 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `list_recipes`, `list_to_buy`, `list_off` | The headings on the list's page: the picked recipes, the items, and what is left off |
 | `list_empty`, `list_browse` | A list with no recipe, and the link beside it that leads to the index |
 | `list_remove` | The button beside a picked recipe, and what a screen reader calls the cross beside an item |
+| `list_store`, `list_store_none` | The label of the [choice of a store](shopping-list.md#the-store-on-the-lists-page) on the list's page, and the choice that is no store |
+| `list_store_checked` | Under the choice: the day the chosen store's shelves were last checked whole. The reader's browser writes the day where `{date}` stands, and the build stops on an entry without it. |
+| `list_store_from_walk`, `list_store_from_site` | After that sentence: where the chosen store's shelves come from. The build asks for one for each value of a store's `from` (RF-36). The one for a store's own site is a link to the site. |
+| `list_store_rest` | The heading over the items that have no shelf in the chosen store |
+| `list_shelf` | What a screen reader says before an item's shelf |
 | `list_off_hint` | The sentences under the heading of what is left off. They name each kind: a staple, what a recipe says the cook may leave out or chooses between, and what the reader removed. |
 | `list_put_on` | The button that puts on the list an item that is left off |
 | `list_copy_link`, `list_copy_text` | The two buttons that share the list |

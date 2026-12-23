@@ -18,7 +18,17 @@
 </section>
 <section class="list-items" aria-labelledby="list-items-heading" data-list-items hidden>
 <h2 id="list-items-heading">$list_to_buy</h2>
-<div data-list-sections></div>
+<div class="list-store" data-list-store hidden>
+<p class="list-store-choice"><label for="list-store-choice">$list_store</label>
+<select id="list-store-choice" data-store-choice data-key="store"><option value="">$list_store_none</option></select></p>
+<p class="hint" data-store-about hidden>$list_store_checked
+<span data-store-from="walk" hidden>$list_store_from_walk</span>
+<span data-store-from="site" hidden><a data-store-address rel="noopener noreferrer">$list_store_from_site</a></span>
+<span data-store-credit hidden></span></p>
+</div>
+<ul class="list-walk" data-list-walk hidden></ul>
+<h3 class="list-rest" data-list-rest hidden>$list_store_rest</h3>
+<div class="list-sections" data-list-sections></div>
 </section>
 <section class="list-off" aria-labelledby="list-off-heading" data-list-off hidden>
 <h2 id="list-off-heading">$list_off</h2>
@@ -51,6 +61,12 @@ $stepper
 <template data-list-template="item">
 <li>
 <label><input type="checkbox" data-tick> <span class="ingredient-name" data-name></span> <span class="amount" data-amount></span></label>
+<button type="button" class="quiet" data-action="remove" data-label="$list_remove">×</button>
+</li>
+</template>
+<template data-list-template="walk">
+<li>
+<label><input type="checkbox" data-tick> <span class="shelf"><span class="visually-hidden">$list_shelf</span> <span data-shelf></span></span> <span class="ingredient-name" data-name></span> <span class="amount" data-amount></span></label>
 <button type="button" class="quiet" data-action="remove" data-label="$list_remove">×</button>
 </li>
 </template>
