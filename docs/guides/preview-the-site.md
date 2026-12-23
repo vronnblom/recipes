@@ -69,10 +69,10 @@ No test runs the script that shows the [shopping list](../components/shopping-li
 6. Add the olive oil. It is one line with the whole amount, and no longer under the list. Choose **×** beside it: it is back in both places. Choose **×** once more: all of it is under the list.
 7. Reload the page. The list is as you left it.
 8. Copy the link, and open it in a private window or in another browser. The same list appears, with what you added, and the address loses its `#list=` part.
-9. In that window, open the link of a different list, such as the address of the list's page with `#list=2&r=pannkakor.2` after it. The page asks which list you want. A link of version 1 does the same: `#list=1&r=pannkakor.2&s=salt`.
+9. In that window, open the link of a different list, such as the address of the list's page with `#list=3&r=pannkakor.2` after it. The page asks which list you want. A link of an earlier version does the same: `#list=2&r=pannkakor.2&a=salt`, and `#list=1&r=pannkakor.2&s=salt`.
 10. Choose another language in the language switcher. The list is the same, in that language.
-11. Open the list's page with `#list=3` after its address. The page says that the link can't be read.
-12. Open the list's page with `#list=2` after its address, then with `#list=2&r=no-such-recipe.2`. Each time the page says that the link carries no list. It asks nothing, and your list is as it was. Do the same in a private window, where you have no list.
+11. Open the list's page with `#list=4` after its address. The page says that the link can't be read. It says the same of `#list=2&r=pannkakor.2&w=no-such-store`: only version 3 has `w`, the store. `#list=3&r=pannkakor.2&w=no-such-store` opens the list with no store chosen, and the page says nothing of the store.
+12. Open the list's page with `#list=3` after its address, then with `#list=3&r=no-such-recipe.2`. Each time the page says that the link carries no list. It asks nothing, and your list is as it was. Do the same in a private window, where you have no list.
 13. Switch scripts off and open the list's page. It says that the list needs scripts, and an index shows no button.
 
 When you change the format of the stored list, check that a list of the version before it survives. Store one in the browser's developer tools, under local storage and `recipes.list`, as [the stored list](../components/shopping-list.md#the-stored-list) describes that version, and reload. The recipes and the ticks are still there.

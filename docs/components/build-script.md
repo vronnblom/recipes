@@ -233,8 +233,21 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 | `units` | Each unit by id: its `dimension`, its `factor`, its `label`, and `show_as` where the language shows it as another unit |
 | `ingredients` | Each ingredient by id: its `name`, its `section` and whether it is a `staple` |
 | `recipes` | Each recipe by slug: its `title`, its `servings` and its `ingredients`, each with its `id` and, where it has them, its `quantity` and `unit` as the recipe file has them. A line the list leaves off has `off`, which is `true`. |
+| `stores` | A list of the [stores](../reference/recipe-format.md#stores) in the order of `catalogue/stores.toml`, each as the table below has it. A site with no store has an empty list. |
 
 `Site.left_off` decides which lines get `off`: one whose ingredient is optional (RF-25), and one in a group that is one of several (RF-26). The script reads only the mark, and leaves such a line off the list until the reader adds its ingredient ([ADR 0016](../adr/0016-the-shopping-list-leaves-off-what-a-cook.md)). A line without the mark is one every cook needs.
+
+`Site.store` writes a store, which the script reads when a reader's list names it ([ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md), [A chosen store](shopping-list.md#a-chosen-store)):
+
+| Key | Holds |
+|---|---|
+| `id` | The store's catalogue id, which a stored list and a link name |
+| `name`, `from`, `shelves` | As the store's entry has them |
+| `checked` | The entry's date, as text: `2026-12-22` |
+| `address`, `credit` | As the entry has them. A store whose entry has none has no such key. |
+| `walk` | As the entry has it, in the same order. The build never sorts it (RF-37). |
+
+The [recipe format](../reference/recipe-format.md#stores) says what each field means. A store's fields are facts, and not translated (RF-34), so every language's data file holds the same stores. `terms_read` stays in the catalogue: no page shows the day a site's terms were read.
 
 ## Files
 

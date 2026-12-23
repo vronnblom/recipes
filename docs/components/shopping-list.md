@@ -1,4 +1,4 @@
-<!-- last_reviewed: 2026-12-22; review_every: 180 -->
+<!-- last_reviewed: 2026-12-23; review_every: 180 -->
 # Shopping list
 
 The shopping list turns the recipes a reader picks into one list of items to buy ([ADR 0008](../adr/0008-the-shopping-list-lives-in-the-browser-with.md)). It runs in the reader's browser, from the data file the [build script](build-script.md#the-data-file) writes. The list is kept in that browser and leaves it only when the reader shares it. The scripts must never call a service on another host, and never put the list where a server sees it. [Use the shopping list](../guides/use-the-shopping-list.md) is the guide for readers.
@@ -17,7 +17,7 @@ an index or a recipe page ──► the button picks the recipe ──► local 
 
 Two scripts do the work, and every page of a language loads both:
 
-- **`shopping-list.js` is the list without the page.** It holds what a list is, how it adds up, how it is stored, put in a link and written as text, and how an amount on a recipe page and a figure of its estimate are scaled. It never touches the document or the browser's storage, so Node tests all of it.
+- **`shopping-list.js` is the list without the page.** It holds what a list is, how it adds up, how it follows a chosen store, how it is stored, put in a link and written as text, and how an amount on a recipe page and a figure of its estimate are scaled. It never touches the document or the browser's storage, so Node tests all of it.
 - **`shopping-list-page.js` is the part a reader sees.** It shows the buttons, keeps the count in the header, scales the amounts and the whole recipe's figures on a recipe page, draws the list's page and reads and writes local storage. No test runs it.
 
 The page's words are not in the scripts. The build writes each [site text](build-script.md#the-sites-own-texts) into the page, and the repeated parts (a picked recipe, a store section, an item) as `<template>` elements. The script copies a template and fills in a name or an amount as text, never as markup.
@@ -40,7 +40,7 @@ The list's page fetches the data file each time it opens. Once a page of the lan
 - **A count is rounded up to whole pieces.** Three eggs for four servings are five eggs for six.
 - **An ingredient with no quantity shows its name alone** (RF-15).
 - **A line shows the name first, then the amount** (RF-18). It shows no note and no group: a note such as "for frying" and a group such as a crust belong to one recipe, and the line is the sum of several.
-- **The items are grouped by store section,** in the order of `catalogue/sections.toml` (RF-4), and sorted by name inside a section.
+- **The items are grouped by store section,** in the order of `catalogue/sections.toml` (RF-4), and sorted by name inside a section. With a [store chosen](#a-chosen-store), that holds for the items with no shelf there.
 
 Three kinds of item are left off the list, and shown under it with their amount and a button that adds them:
 
@@ -56,7 +56,27 @@ What is left off, and what the button does:
 - **The cross beside an item first takes back an addition.** An added staple, or the lines a recipe leaves off, go back under the list, and what the recipes need stays on it. The cross beside an item with nothing added removes the ingredient: all of it is under the list, as one line.
 - **The button under the list always adds the whole ingredient,** a removed one too.
 
-The list's page tidies the list before it draws it. It drops a recipe the site no longer has. It drops a tick, a removal or an addition for an ingredient that no picked recipe uses. So a tick does not come back with the next recipe that uses the ingredient. It also drops an addition that adds nothing: one for an ingredient that is no staple and that no picked recipe leaves a line of off.
+The list's page tidies the list before it draws it. It drops a recipe the site no longer has, and a [store](#a-chosen-store) the site no longer has. It drops a tick, a removal or an addition for an ingredient that no picked recipe uses. So a tick does not come back with the next recipe that uses the ingredient. It also drops an addition that adds nothing: one for an ingredient that is no staple and that no picked recipe leaves a line of off.
+
+## A chosen store
+
+A list can name one store, by its catalogue id ([ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md)). `chooseStore()` sets it, and `null` chooses none. The stores, each with its walk and its shelves, are in the [data file](build-script.md#the-data-file). The list's page does not offer the choice yet: [Not built yet](../architecture.md#not-built-yet).
+
+With a store chosen, `addUp()` gives the items in two parts, and names the store:
+
+- **`walk` holds the items that have a shelf in the store,** each with its `shelf`. It is a list of items, where the data file's `walk` is a list of shelves. They are one run in the order of the store's walk, with no store section over them. The items of one shelf are sorted by name.
+- **`sections` holds the items with no shelf there,** grouped by store section as with no store chosen.
+- **`store` is the store as the [data file](build-script.md#the-data-file) has it,** without its `walk` and its `shelves`: what a page says of the store.
+
+What holds with any store:
+
+- **The order of the walk is the store's own list** (RF-37). The script never sorts by a shelf's label: `B4` and `12` have no order of their own.
+- **Nothing else changes with the store.** The amounts, what is ticked, what is removed, what the reader added and what is left off are by ingredient. They are the same with any store and with none.
+- **A ticked item stays where it stands in the walk.**
+- **What is left off shows no shelf.** It is not to be bought yet. Once the reader adds it, it stands in the walk if it has a shelf there.
+- **With no store chosen, `store` is `null`, `walk` is empty and every item is in `sections`.** The list is then the same whether or not the data file has a store.
+- **A store the site no longer has is no store.** `tidy()` drops it and keeps the rest of the list. `addUp()` reads a list that still names it as one with no store chosen. The page says nothing of it.
+- **An item whose shelf the store's walk does not list** is shown under its store section, so no item is lost. The recipe check refuses such a store (RF-38).
 
 ## The servings on a recipe page
 
@@ -87,56 +107,62 @@ The list is kept in the browser's local storage, under `recipes.list`, as JSON:
 
 | Key | Holds |
 |---|---|
-| `v` | The version of the format: `2` |
+| `v` | The version of the format: `3` |
 | `recipes` | The picked recipes in the order they were picked, each with its `slug` and its `servings` |
 | `added` | The ids of the ingredients the reader added: a staple, or one with a line that a recipe leaves off |
 | `removed` | The ids of the items the reader removed |
 | `ticked` | The ids of the items the reader ticked off |
+| `store` | The id of the [store the reader chose](#a-chosen-store), or `null` for none |
 
 ```json
-{"v":2,"recipes":[{"slug":"artsoppa","servings":6},{"slug":"pannkakor","servings":4}],"added":["salt"],"removed":["milk"],"ticked":["egg"]}
+{"v":3,"recipes":[{"slug":"artsoppa","servings":6},{"slug":"pannkakor","servings":4}],"added":["salt"],"removed":["milk"],"ticked":["egg"],"store":"example-market"}
 ```
 
-Servings are a whole number from 1 to 99. A slug and an id have the form the [recipe format](../reference/recipe-format.md#ids-and-texts) gives them, and an entry in any other form is dropped. Text that is not a list, and a list of a version that `parse()` does not read, read as an empty list.
+Servings are a whole number from 1 to 99. A slug and an id have the form the [recipe format](../reference/recipe-format.md#ids-and-texts) gives them, and an entry in any other form is dropped. A `store` in any other form reads as none. Text that is not a list, and a list of a version that `parse()` does not read, read as an empty list.
 
-`parse()` reads a list of version 1 too. Version 1 has `staples` where version 2 has `added`: the ids of the staples the reader added. They are ingredients the reader added, so the list reads as the same list. The next change writes it back as version 2.
+`parse()` reads a list of versions 1 and 2 too. The next change writes it back as version 3:
 
-The list holds no name and no amount. Those come from the data file each time, in the language of the page. So one list is the same list in every language, and a corrected recipe corrects the list.
+- **Version 2 has no `store`.** Its list reads as the same list, with no store chosen.
+- **Version 1 has no `store` either, and has `staples` where the later versions have `added`:** the ids of the staples the reader added. They are ingredients the reader added, so the list reads as the same list.
+- **A key that a list's version does not have is not read:** `store` in a list of version 1 or 2, and `added` in one of version 1.
+
+The list holds no name, no amount and no shelf. Those come from the data file each time, in the language of the page. So one list is the same list in every language, and a corrected recipe corrects the list.
 
 ## The link
 
 A shared link is the address of the list's page with the list in its fragment:
 
 ```text
-…/sv/shopping-list.html#list=2&r=artsoppa.6,pannkakor.4&a=salt&x=milk&t=egg
+…/sv/shopping-list.html#list=3&r=artsoppa.6,pannkakor.4&w=example-market&a=salt&x=milk&t=egg
 ```
 
 | Key | Holds |
 |---|---|
-| `list` | The version of the format: `2`. A fragment without it is not a list. |
+| `list` | The version of the format: `3`. A fragment without it is not a list. |
 | `r` | The recipes, as `slug.servings`, joined by commas |
+| `w` | The [store the reader chose](#a-chosen-store), as its id |
 | `a` | The ingredients the reader added, joined by commas |
 | `x` | The items the reader removed |
 | `t` | The items the reader ticked off |
 
 A key with nothing to hold is left out. The list is in the fragment because a browser never sends the fragment to the server.
 
-A link of version 1 is read too. It has `s`, the staples the reader added, where version 2 has `a`. Each version has only its own key: `a` in a link of version 1, or `s` in one of version 2, is a link that was changed.
+A link of version 1 or 2 is read too, as a list with no store chosen. Version 1 has `s`, the staples the reader added, where the later versions have `a`. Only version 3 has `w`. Each version has only its own keys. `a` or `w` in a link of version 1, `w` in one of version 2, and `s` in one of version 2 or 3, is a link that was changed.
 
 `fromFragment()` reads a link whole or not at all. It never skips an entry it can't read:
 
-- **A version it does not read is refused.** That is every version but 1 and 2. The page says that the link can't be read, and the reader's own list stays.
-- **A link that no longer has the form above is refused** in the same way: a key the format does not have, a key that appears twice, an entry that is not a slug with its servings or an id. That is what most changes and most cuts leave.
+- **A version it does not read is refused.** That is every version but 1, 2 and 3. The page says that the link can't be read, and the reader's own list stays.
+- **A link that no longer has the form above is refused** in the same way: a key the format does not have, a key that appears twice, an entry that is not a slug with its servings or an id, a store that is not one id. That is what most changes and most cuts leave.
 - **A link cut between two entries reads as a shorter list.** The format has no length and no checksum, so `fromFragment()` can't tell that an entry is missing.
 - **A cut inside an entry can leave another entry.** `artsoppa.12` cut to `artsoppa.1` is the soup for one, and `t=egg` cut to `t=eg` ticks an id that no ingredient has, which the page then drops.
 
-A link with no recipe reads as an empty list: `#list=2` alone is one. Whether a recipe is still on the site is not `fromFragment()`'s to say, because only the data file knows.
+A link with no recipe reads as an empty list: `#list=3` alone is one. Whether a recipe or a store is still on the site is not `fromFragment()`'s to say, because only the data file knows.
 
-`linkAnswer()` decides what opening a link does, once the data file has loaded. It tidies both lists first, so a recipe the site no longer has decides nothing:
+`linkAnswer()` decides what opening a link does, once the data file has loaded. It tidies both lists first, so a recipe or a store that the site no longer has decides nothing:
 
-- **The link names no recipe the site has:** it holds no list. The page says so and asks nothing, and the reader's own list stays, whether or not they have one. That is an empty list, and a list whose recipes are all gone.
+- **The link names no recipe the site has:** it holds no list. The page says so and asks nothing, and the reader's own list stays, whether or not they have one. That is an empty list, a list whose recipes are all gone, and a store with no recipe.
 - **The reader has no list, or the same one:** the link's list becomes theirs.
-- **The reader has another:** the page asks. They use the list from the link, or keep their own.
+- **The reader has another:** the page asks. They use the list from the link, or keep their own. The store is part of the list, so a list that differs from the reader's by its store alone is another list.
 
 Until a link is answered and the reader has chosen, the language switcher carries it, so that choosing a language first does not lose it.
 
@@ -146,14 +172,36 @@ Once a list is taken or kept, the page takes the link's list out of its address.
 
 `asText()` writes the list for pasting into a message or a note. It names each recipe with its servings, then what is still to buy, by store section. It leaves out what is ticked off. Nothing reads the text back, so it carries no version.
 
+With a [store chosen](#a-chosen-store) the text follows it (ADR 0019):
+
+```text
+Shopping list
+Pancakes (4)
+
+Example Market
+- B4: Wheat flour 2.5 dl
+- 12: Eggs 3 pcs
+- 12: Milk 6 dl
+
+Dairy
+- Butter 2 tbsp
+```
+
+The store is the first of the [recipe format's examples](../reference/recipe-format.md#examples), where the butter has no shelf.
+
+- **The store's name stands over the walk,** as a store section's name stands over its items.
+- **A line of the walk has its shelf in front, then a colon.** Without the colon, `12 Eggs 3 pcs` would read as twelve eggs.
+- **The items with no shelf in the store follow,** by store section.
+- **With nothing left to buy in the walk, the store's name is left out,** as a store section with nothing left to buy is.
+
 ## Changing a format
 
 The stored list and the link each carry the version, `VERSION` in `shopping-list.js`.
 
 - **Raise it** when either changes shape: a key is added, removed or renamed, or what a value means changes.
 - **The new version reads the old one, or refuses it.** It never misreads it. A reader has lists in storage and links in old messages.
-- **Version 2 reads version 1.** The two differ in one key, which the sections above name. The comment at the top of `shopping-list.js` says what each version does with an older one.
-- **A test holds each case.** `tests/js/shopping-list.test.js` reads a list and a link of the current version and of version 1, and refuses another.
+- **Version 3 reads versions 1 and 2.** Version 3 added the store, and version 2 renamed one key, which the sections above name. The comment at the top of `shopping-list.js` says what each version does with an older one.
+- **A test holds each case.** `tests/js/shopping-list.test.js` reads a list and a link of the current version and of each earlier one, and refuses another.
 - **Two more places write a link out with its version:** the links that `tests/test_build_site.py` adds up, and the steps of [Preview the site](../guides/preview-the-site.md#5-check-the-shopping-list). Change them with `VERSION`.
 - **A catalogue id and a slug never change** ([recipe format](../reference/recipe-format.md#ids-and-texts)). A list names both. One that names an id the site no longer has skips it.
 
@@ -163,7 +211,7 @@ These are constants in `shopping-list.js`. No file sets them.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `VERSION` | `2` | The version of the stored list and of the link |
+| `VERSION` | `3` | The version of the stored list and of the link |
 | `STORAGE_KEY` | `recipes.list` | Where the list is kept in local storage. The start page's script keeps the language under `recipes.language`. The list's script writes `recipes.probe` and removes it at once, to learn whether storage works. |
 | `MAX_SERVINGS` | `99` | The most servings a reader can set for a recipe, on its page or on the list |
 
@@ -171,7 +219,7 @@ These are constants in `shopping-list.js`. No file sets them.
 
 | Path | What |
 |---|---|
-| `site/static/shopping-list.js` | The list without the page: adding up, scaling an amount and a figure, the stored list, the link and the text |
+| `site/static/shopping-list.js` | The list without the page: adding up, following a chosen store, scaling an amount and a figure, the stored list, the link and the text |
 | `site/static/shopping-list-page.js` | The buttons, the count in the header, the servings, the amounts and the whole recipe's figures on a recipe page, and the list's page |
 | `site/templates/list.html` | The list's page, with its texts and its `<template>` elements |
 | `site/templates/pick.html` | The button that picks a recipe, on an index and on a recipe page |
@@ -195,7 +243,8 @@ node --test tests/js/*.test.js
 - **The notice on a scaled recipe must not get the class `notice`.** The stylesheet leaves that class off paper, and a scaled recipe is printed with its notice. Its class is `servings-notice`.
 - **A part that is `hidden` must stay out of sight.** The stylesheet has a rule for `[hidden]` that beats a class's `display`. Without it the buttons show before the script runs, and without scripts.
 - **A link is answered only once the data file has loaded.** `readLink()` in `shopping-list-page.js` runs before that, and can't know which recipes the site has. It keeps the link until `answerLink()` can ask `linkAnswer()`. Answered earlier, a link whose recipes are gone would ask a reader to give up their list for an empty one. When the data file can't be fetched, the link stays in the address and nothing is stored.
-- **Look a slug or an id up with `own()`,** never as `table[key]`. A link can name any slug of the right form, and `constructor` is one: every object answers to that name with a function. Read as a recipe, it stops the list's page each time it opens. A Node test holds a link that names it.
+- **Look a slug or an id up with `own()`,** never as `table[key]`. A link can name any slug of the right form, and `constructor` is one: every object answers to that name with a function. Read as a recipe, it stops the list's page each time it opens. A Node test holds a link that names it. The same goes for an ingredient's shelf in a store. A store is found by going through the data file's list of them, which answers to no such name.
+- **The list's page does not draw the walk yet.** It draws `sections` and what is left off, so a list with a store chosen would show only the items with no shelf there. The site has no store, and `tidy()` then leaves no list with one. Enter no store in the catalogue before the page draws the walk: [Not built yet](../architecture.md#not-built-yet).
 - **The script makes two addresses the build can't check:** the data file's, which the page names in `data-list`, and a recipe's, which is its slug and a `/`. The [link check](build-script.md#links) reads only `href` and `src` in the built pages.
 - **Copying needs a page served over https, or from `localhost`.** Elsewhere the browser refuses, and the page shows the text to copy by hand.
 - **A new word on the list's page is a site text.** It needs the [three places](build-script.md#pitfalls) every site text needs, and its `$name` in `list.html`. The build fills `list.html` with every text whose key starts with `list_`. Never write a word in a script.
@@ -205,6 +254,6 @@ node --test tests/js/*.test.js
 - **The list can't tell two alternatives apart.** Adding is by ingredient, so an ingredient in two alternatives of one choice is added with the amounts of both. `focaccia` has dried oregano in two of its toppings, and the list then shows twice what one topping needs (ADR 0016).
 - **A line with no mark is needed.** `totals()` takes a line for one that is left off only when the data file says `off` is `true`. A build that stops writing the mark puts every topping back on the list, and no error shows it. `test_the_shopping_list_script_leaves_off_what_the_data_file_marks` adds up a built data file.
 - **The cross relies on a tidy list.** `remove()` takes back an addition before it removes anything. An addition that adds nothing would make the first press of the cross seem to do nothing, so `tidy()` drops such an addition, and the page tidies the list before each time it draws it.
-- **A page with the old script reads a list of version 2 as empty.** That is a page that was open when the site changed. It reloads by itself when the new [service worker](offline.md#how-it-works) takes over, so the two meet only for that moment. A recipe picked on such a page in that moment starts a new list.
+- **A page with the old script reads a list of version 3 as empty.** That is a page that was open when the site changed. It reloads by itself when the new [service worker](offline.md#how-it-works) takes over, so the two meet only for that moment. A recipe picked on such a page in that moment starts a new list.
 - **A list of version 1 looks different once read.** A line that a recipe now leaves off was on that list, and is under it now. Its tick is kept, and shows again when the reader adds the ingredient.
 - **A step and a note are not scaled.** Each is a text, so an amount in it stays that of the recipe's own servings. Backlog item 018 is about it.
