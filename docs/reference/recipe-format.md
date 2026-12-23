@@ -214,7 +214,7 @@ ADR 0020 says what the shopping list does with the store a reader chooses. The b
 | `description` | no | A text: one or two sentences about the dish |
 | `groups` | no | A table of the groups the ingredients are listed under, such as a crust and a filling. Some of them may be alternatives that the cook chooses one of (RF-26). |
 | `ingredients` | yes | A list of tables, in the order they are used. In a recipe with groups, each group's stand together (RF-23). |
-| `steps` | yes | A list of texts, in order |
+| `steps` | yes | A list of texts, in order. A step may also have its times, as `minutes` (RF-39). |
 | `notes` | no | A list of texts: tips, variations, how to store it |
 
 - **RF-8.** The slug is the name of the recipe's folder. It MUST be lower-case ASCII, in the form of RF-2. It SHOULD be the title in the original language, such as `artsoppa` for "Ärtsoppa". It MUST NOT change once the recipe is published, because it is the recipe's address in every language. The checker checks only the form.
@@ -230,7 +230,12 @@ ADR 0020 says what the shopping list does with the store a reader chooses. The b
   | `book` | A recipe from a book | `title`, `author` | — |
   | `web` | A recipe from a website | `url` | `title`, the name of the site or the page |
 
-- **RF-13.** A recipe MUST have a `title` and at least one step. The `title`, the `description`, each step and each note MUST be a text.
+- **RF-13.** A recipe MUST have a `title` and at least one step. The `title`, the `description`, each step and each note MUST be a text. A step's `minutes` stand beside its text (RF-39).
+- **RF-39.** A step MAY have `minutes`, beside its entries for the site languages: the times that its words name, as facts that are written once.
+  - `minutes` MUST be a list of at least one time. Each MUST be a whole number of minutes above zero: an hour and a half is `90`.
+  - The times come in the order the words name them, and the same one MAY stand twice. A range in the words, such as 25–30 minutes, MUST be written as its shorter end: that is when a cook looks.
+  - A step whose words give no number for a time, such as "a few minutes", MUST NOT have `minutes`. A time MUST NOT be a guess.
+  - The checker can't hold the times to the words.
 - **RF-14.** A recipe MUST have at least one ingredient. Each MUST have an `id` that `ingredients.toml` defines. It MUST NOT name the ingredient in any other way.
 - **RF-15.** An ingredient MAY have a `quantity` and a `unit`, and MUST have both or neither. The `quantity` MUST be a number above zero. It MUST NOT be so small that a page would show it as `0`: two decimals hold nothing under 0.005 (RF-21). That holds in the unit it is written in and in each unit a language shows it in (RF-20). The `unit` MUST be an id in `units.toml`. An ingredient without them is one you add to taste, or serve with the dish.
 - **RF-16.** A photo MUST be a file in the recipe's folder. Its name MUST be lower-case ASCII in the form of RF-2, ending in `.jpg`, `.jpeg`, `.png` or `.webp`. It MUST NOT appear twice, and MUST NOT be larger than `photos.max_kb`, which MUST be a whole number above zero.
@@ -241,6 +246,8 @@ ADR 0020 says what the shopping list does with the store a reader chooses. The b
 - **RF-26.** A group MAY have `one_of`: the name of a choice, which it shares with other groups of the recipe. The groups that share a name are alternatives, and the cook chooses one of them, such as one of three toppings. The name MUST have the form of RF-2, and names the choice in this recipe file only. At least two groups MUST share a name. They MUST stand together in the list, with no other group between them. Otherwise a page would show a group inside a choice that is not its own.
 
 An ingredient MAY also have a `note`: a text shown after the amount, such as "finely chopped" or "to serve". A group's heading says which part of the dish an ingredient is for, so a note does not repeat it. Neither does a note say that the cook may leave the ingredient out, which `optional` says. A choice between two single ingredients, such as butter or margarine, has no key of its own: one of them is the ingredient, and its note names the other.
+
+A step's times are for the timers of the Android application, which is not built yet ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). No page of the site shows them, because the step's words already say them. They are the same whatever servings a reader sets. Only a step has them: a time that a note or an ingredient's note names stays in its words.
 
 ## How an ingredient is shown
 
@@ -280,6 +287,7 @@ The format carries no version number. Every file that uses it is in this reposit
 - **Not a breaking change:**
   - a new optional key;
   - a new ingredient, store section or tag;
+  - times for a step that had none, or a time that is corrected (RF-39);
   - figures or a weight for an ingredient that had none, or a figure renewed from a later edition of its food table;
   - a new food table, with its row under [Food tables](#food-tables);
   - removing an ingredient that no recipe names, with its shelf in each store. Its id is not used again (RF-2);
@@ -291,7 +299,7 @@ The format carries no version number. Every file that uses it is in this reposit
 
 ## Examples
 
-A complete recipe file, for the site languages in `site.toml`. A test checks it against the repository's catalogue.
+A complete recipe file, for the site languages in `site.toml`. Its first step has a time (RF-39). A test checks it against the repository's catalogue.
 
 ```toml
 original_language = "sv"
@@ -343,6 +351,7 @@ en = "a few sprigs"
 ru = "несколько веточек"
 
 [[steps]]
+minutes = [20]
 sv = "Koka potatisen i saltat vatten i ungefär 20 minuter, tills den är mjuk."
 fi = "Keitä perunoita suolalla maustetussa vedessä noin 20 minuuttia, kunnes ne ovat kypsiä."
 en = "Boil the potatoes in salted water for about 20 minutes, until they are soft."

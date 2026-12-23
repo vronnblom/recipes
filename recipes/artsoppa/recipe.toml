@@ -76,6 +76,7 @@ en = "to serve"
 ru = "для подачи"
 
 [[steps]]
+minutes = [720]
 sv = "Skölj ärtorna och lägg dem i blöt i rikligt med kallt vatten i minst 12 timmar."
 fi = "Huuhtele herneet ja liota niitä runsaassa kylmässä vedessä vähintään 12 tuntia."
 en = "Rinse the peas and soak them in plenty of cold water for at least 12 hours."
@@ -94,6 +95,7 @@ en = "Peel and chop the onions. Add the onions and the pork, in one piece, to th
 ru = "Очистите и нарежьте лук. Положите в кастрюлю лук и свинину целым куском."
 
 [[steps]]
+minutes = [90]
 sv = "Låt soppan sjuda under lock i ungefär 1,5 timme, tills ärtorna är mjuka och börjar falla sönder. Rör om då och då, och späd med lite vatten om soppan blir för tjock."
 fi = "Anna keiton kiehua hiljalleen kannen alla noin 1,5 tuntia, kunnes herneet ovat pehmeitä ja alkavat hajota. Sekoita välillä ja lisää hieman vettä, jos keitto on liian paksua."
 en = "Let the soup simmer under a lid for about 1.5 hours, until the peas are soft and begin to fall apart. Stir now and then, and add a little water if the soup gets too thick."

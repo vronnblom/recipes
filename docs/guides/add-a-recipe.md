@@ -41,10 +41,11 @@ The skill:
 4. turns each amount into a [unit](../reference/recipe-format.md#units) the catalogue has, such as a cup into decilitres. Where the source gives a metric figure of its own, it takes that one. Only US butter goes from a volume to grams ([ADR 0015](../adr/0015-a-tin-or-a-packet-is-written-by.md));
 5. writes food from a tin, a tub, a carton or a packet by the weight or volume the package holds, such as 390 g of crushed tomatoes, with "1 tin" in the ingredient's note. Only a small sachet that goes in whole and that nobody weighs, such as taco seasoning, stays a piece (ADR 0015);
 6. marks an ingredient the original says you may leave out, and makes parts you choose one of, such as three toppings, one choice;
-7. adds the ingredients the catalogue lacks;
-8. looks up the energy and the nutrients of each new ingredient in a food table, and what a decilitre or a piece of it weighs: [Look up an ingredient's figures](#look-up-an-ingredients-figures);
-9. asks you for each new ingredient's shelf in each store the catalogue has: [A new ingredient's shelf](#a-new-ingredients-shelf);
-10. runs the checks, and opens a pull request.
+7. writes the times that a step's words name beside them, as minutes, and a range as its shorter end (RF-39);
+8. adds the ingredients the catalogue lacks;
+9. looks up the energy and the nutrients of each new ingredient in a food table, and what a decilitre or a piece of it weighs: [Look up an ingredient's figures](#look-up-an-ingredients-figures);
+10. asks you for each new ingredient's shelf in each store the catalogue has: [A new ingredient's shelf](#a-new-ingredients-shelf);
+11. runs the checks, and opens a pull request.
 
 Where your original says "a tin" and gives no size, the skill asks you what the tin holds. Read it off the package, or say what you buy. The skill never guesses a size and never takes a usual one.
 
@@ -52,7 +53,7 @@ Where an ingredient's food table does not weigh a measure the recipe uses, such 
 
 Where the catalogue has a store, the skill asks which shelf a new ingredient is taken from there. It never guesses a shelf. You may answer later, or never: the ingredient goes in without one.
 
-The pull request lists what the skill converted, estimated, marked or had to ask about, and the food it chose for each new ingredient.
+The pull request lists what the skill converted, estimated, marked or had to ask about, the times of each step beside its words, and the food it chose for each new ingredient.
 
 ## 4. Review the pull request
 
@@ -69,7 +70,8 @@ No check can tell whether a recipe is right, so this step is yours.
    - its shelf in each store of `catalogue/stores.toml`, which is the one you gave, or none.
 4. **Read the pull request's list** of what was converted or estimated, such as the servings. A tin, a tub, a carton or a packet is on it with the size it was written by: compare that with the package.
 5. **Check what the cook may do without.** The pull request lists each ingredient the skill marked as optional, and each set of groups it made a choice, such as three toppings (RF-25 and RF-26 in the [recipe format](../reference/recipe-format.md#the-recipe-file)). The recipe page says so, and the shopping list leaves these off until a reader adds them ([Use the shopping list](use-the-shopping-list.md#4-add-what-you-lack-and-remove-what-you-have)). An ingredient that is marked by mistake is missing from every reader's list.
-6. **Look at the page,** if you want to see it before it is published: [Preview the site](preview-the-site.md).
+6. **Compare each step's times with its words.** The pull request lists them side by side. The page does not show them, so a wrong one is seen only here. They are for the timers of the Android application, which is not built yet ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)).
+7. **Look at the page,** if you want to see it before it is published: [Preview the site](preview-the-site.md).
 
 Ask for changes in the same session. Merging the pull request publishes the recipe: the Pages workflow builds the site again on every push to `main`.
 
@@ -81,7 +83,7 @@ The photo, the note or the page stays with you. It is never committed, and never
 
 A recipe written or changed by hand goes the same way: the same checks, and a pull request.
 
-1. Edit `recipes/<slug>/recipe.toml`, or copy the [example](../reference/recipe-format.md#examples) into a new folder. Every text needs every site language.
+1. Edit `recipes/<slug>/recipe.toml`, or copy the [example](../reference/recipe-format.md#examples) into a new folder. Every text needs every site language. When you change a time in a step's words, change its `minutes` too (RF-39).
 2. Add an ingredient the catalogue lacks to `catalogue/ingredients.toml`, with its figures: [Look up an ingredient's figures](#look-up-an-ingredients-figures). Give it its shelf in each store, where you know it: [A new ingredient's shelf](#a-new-ingredients-shelf).
 3. Run the checks in [AGENTS.md](../../AGENTS.md#checks). [Troubleshooting](../operations/troubleshooting.md#recipe-checker) explains what the recipe checker refuses.
 4. Open a pull request. A recipe needs no entry in the [CHANGELOG](../../CHANGELOG.md).

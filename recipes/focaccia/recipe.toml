@@ -212,6 +212,7 @@ en = "or 2½ tsp finely chopped fresh rosemary"
 ru = "или 2½ ч. л. мелко нарезанного свежего розмарина"
 
 [[steps]]
+minutes = [10]
 sv = "Skala potatisen och skär den i bitar på ungefär 2,5 cm. Koka dem i 10–15 minuter, tills en sticka går genom mitten utan motstånd. Häll av vattnet och mosa potatisen helt slät med potatispress eller stöt. Låt moset svalna och väg sedan upp 125 g."
 fi = "Kuori peruna ja leikkaa se noin 2,5 cm:n paloiksi. Keitä paloja 10–15 minuuttia, kunnes tikku uppoaa keskelle vastuksetta. Kaada vesi pois ja muussaa peruna täysin sileäksi perunapuristimella tai survimella. Anna muusin jäähtyä ja punnitse siitä 125 g."
 en = "Peel the potato and cut it into pieces of about 2.5 cm. Boil them for 10–15 minutes, until a skewer goes through the middle with no resistance. Drain them and mash them completely smooth with a ricer or a masher. Let the mash cool, then weigh out 125 g."
@@ -236,6 +237,7 @@ en = "Add the mashed potato. Fold it in with the spatula first, then smear the d
 ru = "Добавьте пюре. Сначала вмешайте его лопаткой складывающими движениями, затем растирайте тесто по стенкам миски, пока картофель не распределится равномерно. Соберите тесто в миске в подобие шара."
 
 [[steps]]
+minutes = [30]
 sv = "Täck bunken med plastfolie och ställ den varmt, i ungefär 25 °C, i 30 minuter. Degen ska växa med hälften, och som mest till dubbel storlek."
 fi = "Peitä kulho kelmulla ja nosta se lämpimään paikkaan, noin 25 °C:seen, 30 minuutiksi. Taikinan pitäisi kasvaa puolella, enintään kaksinkertaiseksi."
 en = "Cover the bowl with cling film and leave it in a warm place, about 25 °C, for 30 minutes. The dough should grow by half, and at most to double its size."
@@ -248,12 +250,14 @@ en = "Rub 2 tsp of olive oil around the inside of a second large bowl with your 
 ru = "Возьмите вторую большую миску и разотрите по ней руками 2 ч. л. оливкового масла. Переложите в неё тесто и шесть раз сложите его края к центру. Сформируйте шар и накройте миску плёнкой."
 
 [[steps]]
+minutes = [30]
 sv = "Låt degen jäsa varmt, i ungefär 25 °C, i 30 minuter till, tills den igen har vuxit med hälften eller upp till det dubbla."
 fi = "Kohota taikinaa lämpimässä, noin 25 °C:ssa, vielä 30 minuuttia, kunnes se on taas kasvanut puolella tai enintään kaksinkertaiseksi."
 en = "Leave it in a warm place, about 25 °C, for 30 minutes more, until it has again grown by half, or up to double."
 ru = "Оставьте в тёплом месте, около 25 °C, ещё на 30 минут, пока тесто снова не увеличится в полтора-два раза."
 
 [[steps]]
+minutes = [10]
 sv = "Förbered under tiden den topping du har valt; bara en behövs. Vitlök och rosmarin: lägg vitlöken och 185 ml olivolja i en liten kastrull på medelvärme. När oljan är het, sänk till svag värme och låt stå i 10 minuter. Vitlöken ska inte fräsa, bara dra stilla i den varma oljan. Sila av oljan och låt vitlöken svalna. Tomaterna och oliverna behöver inte förberedas."
 fi = "Valmistele sillä välin valitsemasi päällinen; vain yksi tarvitaan. Valkosipuli ja rosmariini: laita valkosipuli ja 185 ml oliiviöljyä pieneen kattilaan keskilämmölle. Kun öljy on kuumaa, käännä lämpö miedoksi ja anna olla 10 minuuttia. Valkosipuli ei saa tiristä, vaan sen kuuluu hautua hiljalleen kuumassa öljyssä. Siivilöi öljy pois ja anna valkosipulin jäähtyä. Tomaatteja ja oliiveja ei tarvitse valmistella."
 en = "Meanwhile, get the topping you have chosen ready; you need only one. Garlic and rosemary: put the garlic and the 185 ml of olive oil in a small saucepan over medium heat. When the oil is hot, turn the heat down to low and leave it for 10 minutes. The garlic must not sizzle, only cook gently in the hot oil. Strain off the oil and let the garlic cool. The tomatoes and the olives need no preparing."
@@ -266,6 +270,7 @@ en = "Get the tin ready too. Use a non-stick metal tin of about 26.5 × 20 cm, 5
 ru = "Подготовьте и форму. Нужна металлическая форма с антипригарным покрытием размером примерно 26,5 × 20 см и глубиной 5 см или круглая форма для торта диаметром 23 см, лучше неразъёмная. Влейте в неё 2 ст. л. оливкового масла и размажьте по дну и стенкам."
 
 [[steps]]
+minutes = [15]
 sv = "Sätt ugnen på 220 °C (200 °C varmluft) med ett galler i mitten. Ugnen ska ha varit varm i minst 15 minuter innan brödet sätts in."
 fi = "Kuumenna uuni 220 °C:seen (kiertoilmalla 200 °C) ja aseta ritilä keskitasolle. Uunin pitäisi olla ollut kuumana vähintään 15 minuuttia ennen kuin leipä laitetaan sinne."
 en = "Heat the oven to 220 °C (200 °C fan), with a rack in the middle. The oven should have been hot for at least 15 minutes before the bread goes in."
@@ -278,6 +283,7 @@ en = "Scrape the dough into the tin. Stretch and pull it to cover the base as we
 ru = "Переложите тесто в форму. Растягивайте его, чтобы оно как можно лучше закрыло дно. Тесто упругое и норовит сжаться обратно. Примерно выровняйте поверхность; неровности потом сгладятся."
 
 [[steps]]
+minutes = [40]
 sv = "Täck formen med plastfolie och ställ den varmt i 40 minuter, tills degen har brett ut sig och fyller formen och har blivit ungefär 25–30 % högre."
 fi = "Peitä vuoka kelmulla ja kohota lämpimässä 40 minuuttia, kunnes taikina on levinnyt täyttämään vuoan ja noussut noin 25–30 % korkeammaksi."
 en = "Cover the tin with cling film and leave it in a warm place for 40 minutes, until the dough has spread to fill the tin and stands about 25–30 % higher."
@@ -308,12 +314,14 @@ en = "Drizzle 2 tbsp of olive oil over the top so that it runs into the dimples,
 ru = "Полейте 2 ст. л. оливкового масла, чтобы оно стекло в ямки, и посыпьте морской солью."
 
 [[steps]]
+minutes = [25]
 sv = "Grädda i 25–30 minuter, tills ovansidan är djupt gyllenbrun och lätt knaprig och kanterna är frasiga, nästan friterade."
 fi = "Paista 25–30 minuuttia, kunnes pinta on syvän kullanruskea ja kevyesti rapea ja reunat ovat rapeat, lähes öljyssä paistuneet."
 en = "Bake for 25–30 minutes, until the top is a deep golden brown and lightly crisp, and the sides are crusty, almost fried."
 ru = "Выпекайте 25–30 минут, пока верх не станет тёмно-золотистым и слегка хрустящим, а края — поджаристыми, будто обжаренными в масле."
 
 [[steps]]
+minutes = [10]
 sv = "Stjälp upp brödet på ett galler och låt det vila i minst 10 minuter innan du skär upp det. Det är som allra bäst nybakat. Ringla gärna över lite mer olivolja, och ställ fram olivolja att doppa i."
 fi = "Kumoa leipä ritilälle ja anna sen levätä vähintään 10 minuuttia ennen leikkaamista. Parhaimmillaan se on vastaleivottuna. Halutessasi valuta pinnalle vielä hieman oliiviöljyä ja tarjoa oliiviöljyä dippaamiseen."
 en = "Turn the bread out onto a rack and let it rest for at least 10 minutes before you cut it. It is at its best freshly baked. If you like, drizzle a little more olive oil over it, and put out olive oil for dipping."

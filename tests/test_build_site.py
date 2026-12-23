@@ -24,7 +24,7 @@ from unittest import mock
 from urllib.parse import urljoin, urlsplit
 
 from support import ROOT, Tree
-from test_recipe_check import FILES, INGREDIENTS, MILK, PHOTO, RECIPE, STORES, TABLES, chosen, figured, grouped
+from test_recipe_check import FILES, INGREDIENTS, MILK, PHOTO, RECIPE, STORES, TABLES, chosen, figured, grouped, timed
 
 import build_site
 import recipe_check
@@ -148,6 +148,11 @@ def servings_notices(page: str) -> list[tuple[bool, str]]:
     """Each notice of the servings a recipe's texts are written for: whether it is hidden, and its words."""
     return [("hidden" in attrs.split(), html.unescape(words))
             for attrs, words in re.findall(r"<p\b([^>]*\bdata-servings-notice\b[^>]*)>([^<]*)</p>", page)]
+
+
+def files(out: Path) -> dict[str, bytes]:
+    """Every file of a built site, by its path."""
+    return {path.relative_to(out).as_posix(): path.read_bytes() for path in sorted(out.rglob("*")) if path.is_file()}
 
 
 def worker(out: Path) -> dict:
@@ -570,6 +575,15 @@ class BuildSiteTest(unittest.TestCase):
             {"id": "wheat-flour", "quantity": 2.5, "unit": "dl"}, {"id": "milk", "quantity": 6, "unit": "dl"}, {"id": "salt"}])
         self.assertEqual(Page(site.page("en/pannkakor/index.html")).recipe_data(), plain_data)
         self.assertEqual(plain_data["recipeIngredient"], ["wheat flour 250 ml", "milk 600 ml", "salt, a pinch"])
+
+    def test_the_times_of_a_step_change_no_file(self):
+        # The step's words say the time already, and a page can't ring (RF-39, ADR 0021).
+        site = self.built()
+        plain = files(site.out)
+        timed(site)
+        self.built()
+        self.assertEqual(files(site.out), plain)
+        self.assertIn("en/pannkakor/index.html", plain)
 
     def test_an_optional_ingredient_says_so_on_its_line(self):
         # RF-27: in the page's language, after the name and before the amount and the note (RF-18).
