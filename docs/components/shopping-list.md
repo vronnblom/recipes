@@ -20,9 +20,11 @@ Two scripts do the work, and every page of a language loads both:
 - **`shopping-list.js` is the list without the page.** It holds what a list is, how it adds up, how it follows a chosen store, how it is stored, put in a link and written as text, how an amount on a recipe page and a figure of its estimate are scaled, and how the day a store was checked is written. It never touches the document or the browser's storage, so Node tests all of it.
 - **`shopping-list-page.js` is the part a reader sees.** It shows the buttons, keeps the count in the header, scales the amounts and the whole recipe's figures on a recipe page, draws the list's page with its [choice of a store](#the-store-on-the-lists-page), and reads and writes local storage. No test runs it.
 
-The page's words are not in the scripts. The build writes each [site text](build-script.md#the-sites-own-texts) into the page, and the repeated parts (a picked recipe, a store section, an item, a line of a store's walk) as `<template>` elements. The script copies a template and fills in a name or an amount as text, never as markup. A store's name, a shelf and the words a store's terms ask for come from the data file, and are written as text too.
+The page's words are not in the scripts. The build writes each [site text](build-script.md#the-sites-own-texts) into the page, and the repeated parts (a picked recipe, a store section, an item, a line of a store's walk, an item that is left off) as `<template>` elements. The script copies a template and fills in a name or an amount as text, never as markup. A store's name, a shelf and the words a store's terms ask for come from the data file, and are written as text too.
 
 Without scripts, or with storage switched off, there is no list. The buttons and the control for the servings stay hidden, a recipe page keeps the recipe's own amounts, and the list's page says why.
+
+On paper the list's page keeps each item with its box to tick. It leaves out the items that are left off the list, every button, the cross that removes an item among them, and the notices. The stylesheet's `@media print` part has the rules, and [a chosen store](#the-store-on-the-lists-page) is printed with its walk.
 
 The list's page fetches the data file each time it opens. Once a page of the language has been opened on the device, the service worker answers that from the copy it keeps, so the list works without a connection: [offline use](offline.md).
 
@@ -236,6 +238,7 @@ These are constants in `shopping-list.js`. No file sets them.
 | `site/static/shopping-list.js` | The list without the page: adding up, following a chosen store, scaling an amount and a figure, the stored list, the link, the text, and the day a store was checked |
 | `site/static/shopping-list-page.js` | The buttons, the count in the header, the servings, the amounts and the whole recipe's figures on a recipe page, and the list's page |
 | `site/templates/list.html` | The list's page, with its texts, the choice of a store and its `<template>` elements |
+| `site/static/site.css` | The look of the list's page: the shelves as one column, and the list on paper |
 | `site/templates/pick.html` | The button that picks a recipe, on an index and on a recipe page |
 | `site/templates/stepper.html` | The control that sets a recipe's servings, on its page and on the list's |
 | `tests/js/shopping-list.test.js` | The Node tests of `shopping-list.js` |

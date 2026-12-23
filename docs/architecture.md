@@ -1,4 +1,4 @@
-<!-- last_reviewed: 2026-12-22; review_every: 180 -->
+<!-- last_reviewed: 2026-12-23; review_every: 180 -->
 # Architecture
 
 How the parts of the repository fit together. The parts are the documentation system with its checks, the recipes with theirs, the `add-recipe` skill that writes a recipe, the build script that turns the recipes into the published site with the estimate of what a serving and the whole recipe hold and the page of the ingredients' figures, and what runs in a reader's browser: the shopping list, the search and the service worker. [Not built yet](#not-built-yet) lists what is decided and has no code.
