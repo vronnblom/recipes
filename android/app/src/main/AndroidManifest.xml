@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The application asks for no permission, so Android refuses it every connection.
+  What a reader keeps in it stays out of Android's backup to a Google account, which
+  would send it to another host (ADR 0021).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application android:allowBackup="false" />
+
+</manifest>

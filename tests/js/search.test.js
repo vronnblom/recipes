@@ -4,7 +4,7 @@
 //     node --test tests/js/*.test.js
 //
 // What a search finds is not here. Its cases are a table, tests/search.json,
-// which the application's tests are to read too (ADR 0021): this file reads
+// which the application's tests in Kotlin read too (ADR 0021): this file reads
 // the table and runs the script on it. It keeps the cases of the choice in
 // an address, which only a page in a browser has. docs/components/search.md
 // says what the table holds.

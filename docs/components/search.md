@@ -27,7 +27,7 @@ Without scripts there is no search. It stays hidden, and the index lists every r
 ## What a search finds
 
 - **A recipe is found by its title and by its ingredients' names,** in the language of the page. The names are the catalogue's, so an ingredient is found whatever a recipe's note says about it. Every ingredient counts, an optional one and each alternative's too. A description, a step, a note and a group's heading are not searched.
-- **Every word must be found.** A word is found when it is part of the title or of one ingredient's name: `lök dill` finds the recipes that have both.
+- **Every word must be found.** A word is found when it is part of the title or of one ingredient's name: `lök dill` finds the recipes that have both. White space of any kind parts two words, a no-break space too.
 - **Neither the case of a letter nor its mark matters.** `fold()` writes text in lower case and takes away the marks that Unicode writes apart from a letter. So `artsoppa` finds "Ärtsoppa" on a keyboard without ä, `свекла` finds "свёкла", and `БОРЩ` finds "борщ".
 - **A tag shows the recipes that carry it,** and two tags show those that carry both. A tag is not found as a word.
 - **A search and a tag narrow each other.**
@@ -61,7 +61,7 @@ This format carries no version, and may change (ADR 0012). Nothing stores it: an
 
 ## The table of cases
 
-What a search finds is held by a table, `tests/search.json`. The [application](../glossary.md) writes the rule again in Kotlin, and its tests are to read the same file ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). `tests/js/search.test.js` reads the table and runs the script on it. The [shopping list](shopping-list.md#the-tables-of-cases)'s page says what holds for every such table.
+What a search finds is held by a table, `tests/search.json`. The [application](application.md#the-rules-in-kotlin) writes the rule again in Kotlin, and its tests read the same file ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). `tests/js/search.test.js` reads the table and runs the script on it. The [shopping list](shopping-list.md#the-tables-of-cases)'s page says what holds for every such table.
 
 | Part | Rule | One row or case |
 |---|---|---|
@@ -73,6 +73,7 @@ What a search finds is held by a table, `tests/search.json`. The [application](.
 
 - **A card's `lines` and `tags` are lists.** The build writes the first into `data-search` with a line feed between two names, and the second into `data-tags` with a space. The Node test joins them the same way before it hands them to `entry()`.
 - **The cards hold å, ä, ö, ё and й,** and the cases search for each with and without its mark.
+- **A case parts two words by a no-break space and by other spaces that are not the space bar's.** A browser takes each for white space. Another language's own idea of white space may leave them out.
 - **The choice in an address is in no table.** Only a page in a browser has an address, so the cases of `toFragment()`, `fromFragment()`, `carries()` and `tagsOnly()` are in the test file.
 
 ## Settings

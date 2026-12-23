@@ -5,8 +5,8 @@
 //     node --test tests/js/*.test.js
 //
 // The cases are not here. Each rule has a table of cases in tests/, which
-// the application's tests are to read too, so that the two implementations
-// are held to the same cases (ADR 0021). This file reads each table and runs
+// the application's tests in Kotlin read too once it has the rule, so that the
+// two implementations are held to the same cases (ADR 0021). This file reads each table and runs
 // the script on it. It keeps only what tests JavaScript itself: a name that
 // every object answers to, a value of a type that no table can hold, and
 // the time zone of the machine. docs/components/shopping-list.md says what

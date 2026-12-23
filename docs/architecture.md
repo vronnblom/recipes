@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-23; review_every: 180 -->
 # Architecture
 
-How the parts of the repository fit together. The parts are the documentation system with its checks, the recipes with theirs, the `add-recipe` skill that writes a recipe, the build script that turns the recipes into the published site with the estimate of what a serving and the whole recipe hold and the page of the ingredients' figures, and what runs in a reader's browser: the shopping list, the search and the service worker. The build script also writes the data of an Android application that is not built yet. [Not built yet](#not-built-yet) lists what is decided and has no code.
+How the parts of the repository fit together. The parts are the documentation system with its checks, the recipes with theirs, the `add-recipe` skill that writes a recipe, the build script that turns the recipes into the published site with the estimate of what a serving and the whole recipe hold and the page of the ingredients' figures, and what runs in a reader's browser: the shopping list, the search and the service worker. The build script also writes the data of the Android application. That application has a build of its own in `android/`, with the first of its rules, and no screen yet. [Not built yet](#not-built-yet) lists what is decided and has no code.
 
 ## Components
 
@@ -15,6 +15,7 @@ How the parts of the repository fit together. The parts are the documentation sy
 | The `add-recipe` skill | Turns a photo, typed text or a link into a recipe file, its catalogue entries and a pull request. It is a procedure a Claude Code session follows, not a tool. | [add-a-recipe](guides/add-a-recipe.md) |
 | The build script | Writes the site from the recipe files: a start page, a page for an address that does not exist, a notice for a page that is not kept offline, and an index, a page per recipe, the shopping list's page and the page of the ingredients' figures in each site language. A recipe page has an estimate of the energy and the nutrients of one serving and of the whole recipe. | [build-script](components/build-script.md) |
 | The application's data | Everything the site shows, written a second time as data for the Android application to pack: the recipes in each site language, the photos, what a search finds, what the shopping list adds up from, each recipe's estimate with its notice, and the ingredients' figures. The build script writes it only when asked, outside the folder that is published ([ADR 0021](adr/0021-a-native-android-application-packs-the-recipes-and.md)). | [application-data](reference/application-data.md) |
+| The application | The Android application's Gradle project in `android/`: the rules that follow from what a reader does, written a second time in Kotlin and held to the site's tables of cases, and the part that is to hold the screens. It has no screen yet, and packs nothing. | [application](components/application.md) |
 | The nutrients | An estimate on each recipe page of what one serving and the whole recipe hold, with a notice that names what it leaves out. The whole recipe's figures follow the servings a reader sets. A page in each site language shows the energy and the nutrients of 100 g of each ingredient, with the food table they come from and its credit. | [nutrients](components/nutrients.md) |
 | The shopping list | Adds up the ingredients of the recipes a reader picks, in the browser, from the data file the build script writes. Follows the walk of the store a reader chooses, with each item's shelf ([ADR 0020](adr/0020-the-list-follows-a-chosen-store-s-shelves.md)). Also scales the amounts on a recipe page, and the whole recipe's figures in its estimate. | [shopping-list](components/shopping-list.md) |
 | The search | Finds a recipe on an index by a word of its title or of an ingredient, and by tag, in the browser. | [search](components/search.md) |
@@ -23,6 +24,7 @@ How the parts of the repository fit together. The parts are the documentation sy
 | Agent files | Give every coding agent the rules and pointers it needs each session. | [ADR 0003](adr/0003-agent-instructions.md) |
 | Claude Code tooling | Runs the checkers at the right moments and guards against risky commands. | [.claude/README.md](../.claude/README.md) |
 | CI | Runs the same checks on every push and pull request. | [.github/workflows/docs.yml](../.github/workflows/docs.yml) |
+| The application's workflow | Writes the application's data, then builds and tests `android/` with Gradle, on every pull request and every push to `main`. The site's checks and the Pages workflow never wait for it. | [application](components/application.md#build-and-test-it) |
 
 The tools in `tools/`:
 
@@ -31,7 +33,7 @@ The tools in `tools/`:
 - `tools/recipe_check.py` checks the site settings, the catalogue and the recipe files.
 - `tools/build_site.py` builds the site into `_site/`. It reads the recipes through the recipe checker, and its own texts and templates from `site/`. With `--app` it also writes the application's data into `_app/`.
 
-The shopping list and the search are not tools: their scripts are in `site/static/`, and the build copies them into the site. The service worker is a template in `site/templates/`, which the build fills with the lists of the site's files.
+The shopping list and the search are not tools: their scripts are in `site/static/`, and the build copies them into the site. The service worker is a template in `site/templates/`, which the build fills with the lists of the site's files. The application is built by Gradle, in `android/`, with what Gradle downloads. No tool here runs Gradle, and no hook does.
 
 ## Data flow
 
@@ -51,6 +53,8 @@ review ───────► a person (or the review skill) reads the page ag
 ```
 
 The docs checker cannot tell whether the words are still true, and the recipe checker cannot tell whether a translation is right. The last step stays human.
+
+A change to `android/`, or to a table of cases that the Kotlin reads, is also checked by the application's workflow on its pull request. No hook runs Gradle: a session that changes `android/` runs it itself ([application](components/application.md#build-and-test-it)).
 
 The tests build the site from the repository's own recipes, so a change that breaks the build fails the Stop hook and CI. The Node tests are those of the shopping list's and the search's scripts: they need Node and install nothing ([ADR 0008](adr/0008-the-shopping-list-lives-in-the-browser-with.md), [ADR 0012](adr/0012-the-search-runs-in-the-browser-and-sends.md)). The site's build needs only Python.
 
@@ -73,12 +77,12 @@ main ──► Pages workflow: build_site.py ──► _site/ ──► GitHub P
 
 A build that fails deploys nothing, and the published site stays as it was.
 
-The application's data takes another way, and never reaches GitHub Pages. Nothing packs it yet:
+The application's data takes another way, and never reaches GitHub Pages. The application's workflow writes it, and nothing packs it yet:
 
 ```text
 a checkout ──► build_site.py --app ──► _site/, as above
                     │
-                    └────────────────► _app/ ──► the Android application's build, which is not built yet
+                    └────────────────► _app/ ──► the Android application's build, which does not read it yet
 ```
 
 A reader's shopping list never reaches the repository or any server:
@@ -108,29 +112,30 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 |---|---|
 | `.claude/` | Claude Code hooks, rules, skills and agents, among them the `add-recipe` skill ([.claude/README.md](../.claude/README.md)) |
 | `.editorconfig` | Editor settings: UTF-8, LF, final newline |
-| `.gitattributes` | LF line endings for every text file |
-| `.github/` | The CI workflow, the Pages workflow, the PR template and the issue templates |
-| `.gitignore` | Build output, such as `_site/` and `_app/`, and local files. Committed docs never link into ignored paths. |
+| `.gitattributes` | LF line endings for every text file but Gradle's script for Windows, and the files that are no text |
+| `.github/` | The CI workflow, the Pages workflow, the application's workflow, the PR template and the issue templates |
+| `.gitignore` | Build output, such as `_site/`, `_app/` and what Gradle writes in `android/`, and local files. Committed docs never link into ignored paths. |
 | `AGENTS.md` | Rules and pointers for every coding agent |
 | `CHANGELOG.md` | What each release changed, for its users |
 | `CLAUDE.md` | Imports `AGENTS.md` and adds what is specific to Claude Code |
 | `CONTRIBUTING.md` | Workflow, which page owns what, and the Definition of Done |
-| `LICENSE` | The licence: all rights reserved, whose the figures of the food tables are, and whose the shelves of a store from its site are |
+| `LICENSE` | The licence: all rights reserved, whose the figures of the food tables are, whose the shelves of a store from its site are, and whose Gradle's wrapper is |
 | `README.md` | What the repository is, and where to start |
 | `SECURITY.md` | Reporting, and what must never be committed |
+| `android/` | The Android application's Gradle project: its rules in Kotlin with their tests, the application's own part, and Gradle's wrapper ([application](components/application.md)) |
 | `catalogue/` | The ingredient catalogue, the store sections, the units, the tags, the food tables and the stores ([recipe-format](reference/recipe-format.md#the-catalogue)) |
 | `docs/` | The documentation ([map](README.md)) |
 | `plans/` | Plans, logs and reviews of planned tasks ([plans/README.md](../plans/README.md)) |
 | `recipes/` | One folder per recipe: its recipe file and its photos ([recipe-format](reference/recipe-format.md#the-recipe-file)) |
 | `site/` | What the build script makes pages from, beside the recipes: the site's own texts, the page templates with the service worker's, and the static files, among them the shopping list's and the search's scripts ([build-script](components/build-script.md#files)) |
 | `site.toml` | The site settings: the site languages, the site's address and the photo limit |
-| `tests/` | Tests of the tools and the hooks, in `tests/js/` the Node tests of the shopping list's and the search's scripts, and the [tables of cases](components/shopping-list.md#the-tables-of-cases) that those tests read |
+| `tests/` | Tests of the tools, the hooks and the files of the application's build, in `tests/js/` the Node tests of the shopping list's and the search's scripts, and the [tables of cases](components/shopping-list.md#the-tables-of-cases) that those tests and the application's read |
 | `tools/` | The docs checker, its settings, the scaffolder, the recipe checker and the build script |
 
 ## Not built yet
 
 Each part gets its row under Components when it exists.
 
-- The Android application. It is written natively, packs the recipes when it is built and asks no host for anything ([ADR 0021](adr/0021-a-native-android-application-packs-the-recipes-and.md)). The build script writes [its data](reference/application-data.md) already, and nothing reads it yet. Its code will be in `android/`. A release of this repository will carry it, signed with a key that is kept as a secret ([ADR 0022](adr/0022-releases-of-this-repository-carry-the-application-signed.md)). [status.md](roadmap/status.md) says how far it is.
+- The Android application's screens, its widget and its timers, most of its rules, and its releases. It is written natively, packs the recipes when it is built and asks no host for anything ([ADR 0021](adr/0021-a-native-android-application-packs-the-recipes-and.md)). Its build and its first rules are in `android/` ([application](components/application.md)). The build script writes [its data](reference/application-data.md) already, and nothing reads it yet. A release of this repository will carry the application, signed with a key that is kept as a secret ([ADR 0022](adr/0022-releases-of-this-repository-carry-the-application-signed.md)). [status.md](roadmap/status.md) says how far it is.
 - A generator for indexes. The ADR and backlog indexes are written by hand, through `scaffold.py`, and the checker holds them to the files.
 - A check that a page's words match the code. That stays with review.

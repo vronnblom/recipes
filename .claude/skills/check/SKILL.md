@@ -14,6 +14,8 @@ Read first: Checks in [AGENTS.md](../../../AGENTS.md#checks). It is the home of 
    - `python3 tools/recipe_check.py`;
    - `python3 -m unittest discover -s tests`;
    - `node --test tests/js/*.test.js`.
+
+   A change to `android/`, or to a table of cases, has the application's own check too, which the same section names.
 2. **For each failure**, quote the failing lines. Say what rule they enforce: the docs-checker page lists every check ([docs-checker](../../../docs/components/docs-checker.md#checks)), and a recipe check message ends with its rule's id in the [recipe format](../../../docs/reference/recipe-format.md).
 3. **Fix the cause.** Never weaken a check to make it pass:
    - no wider `scan.exclude`;

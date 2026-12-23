@@ -54,6 +54,12 @@
       {"query": "soppa mjölk", "tags": [], "shown": []},
       {"query": "\tlax\npotatis ", "tags": [], "shown": ["lohikeitto"]}
     ]},
+    {"name": "a space of any kind parts two words", "rows": [
+      {"query": "lök\u00a0dill", "tags": [], "shown": ["lohikeitto"]},
+      {"query": "soppa\u2009mjölk", "tags": [], "shown": []},
+      {"query": "\u00a0lax\u202fpotatis\u3000", "tags": [], "shown": ["lohikeitto"]},
+      {"query": "\u00a0", "tags": [], "shown": ["artsoppa", "lohikeitto", "pannkakor", "borscht", "plain", "smorgastarta"]}
+    ]},
     {"name": "a word is not found across two ingredients", "rows": [
       {"query": "laxpotatis", "tags": [], "shown": []},
       {"query": "ärtorlök", "tags": [], "shown": []},
@@ -94,6 +100,7 @@
   "active": [
     {"query": "", "tags": [], "active": false},
     {"query": "  ", "tags": [], "active": false},
+    {"query": "\u00a0", "tags": [], "active": false},
     {"query": "lax", "tags": [], "active": true},
     {"query": "", "tags": ["soup"], "active": true},
     {"query": "lax", "tags": ["soup"], "active": true}

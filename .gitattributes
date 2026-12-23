@@ -5,3 +5,6 @@
 *.jpeg binary
 *.webp binary
 *.pdf binary
+*.jar binary
+# The one script here that Windows runs: Gradle's own, for a machine without a shell.
+*.bat text eol=crlf
