@@ -2,7 +2,7 @@
 
 **Status: Draft.**
 
-The application's data: what the [build script](../components/build-script.md#the-applications-data) writes for the Android application to pack, from the same recipe files as the site ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). The application reads everything it shows from here, and the build script and its tests rely on this page. This page describes version `1` of the form. It is a Draft while nothing reads the data: the application is not built yet.
+The application's data: what the [build script](../components/build-script.md#the-applications-data) writes for the Android application to pack, from the same recipe files as the site ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). The application reads everything it shows from here, and the build script and its tests rely on this page. This page describes version `1` of the form. It is a Draft while nothing reads the data: the [application](../components/application.md) has no screen yet.
 
 The build's tests hold each rule below, and name it by its id. A sentence that starts with "The application MUST" binds the application. No test holds those yet.
 

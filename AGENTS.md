@@ -27,12 +27,12 @@ The full layout is in [docs/architecture.md](docs/architecture.md#repo-layout).
 
 - `python3 tools/docs_check.py --strict`: every docs rule below that a machine can check. The output is `file:line: message`.
 - `python3 tools/recipe_check.py`: the settings, the catalogue and every recipe file against the [recipe format](docs/reference/recipe-format.md). Each message ends with the rule's id.
-- `python3 -m unittest discover -s tests`: the tools' and hooks' tests. They build the site from the repository's recipes, so a broken build fails here.
+- `python3 -m unittest discover -s tests`: the tests of the tools, the hooks and the files of the application's build. They build the site from the repository's recipes, so a broken build fails here.
 - `node --test tests/js/*.test.js`: the tests of the shopping list's and the search's scripts. They need Node 22 or later, and install nothing ([ADR 0008](docs/adr/0008-the-shopping-list-lives-in-the-browser-with.md), [ADR 0012](docs/adr/0012-the-search-runs-in-the-browser-and-sends.md)).
 
-- `./gradlew build` in `android/`: builds the application and runs the tests of its rules in Kotlin. It needs the Android SDK and downloads its libraries, so it is none of the four above: the application's workflow runs it, and a session that changes `android/` [sets the SDK up](docs/guides/set-up-the-android-build.md) and runs it too. The Stop hook does not ([ADR 0021](docs/adr/0021-a-native-android-application-packs-the-recipes-and.md)).
+CI runs the same commands ([.github/workflows/docs.yml](.github/workflows/docs.yml)). A change is ready when they pass and the [Definition of Done](CONTRIBUTING.md#definition-of-done) holds.
 
-CI runs the same commands ([.github/workflows/docs.yml](.github/workflows/docs.yml)), and Gradle in a workflow of its own. A change is ready when they pass and the [Definition of Done](CONTRIBUTING.md#definition-of-done) holds.
+The application has a check of its own, which is none of these four: `./gradlew build` in `android/` builds it and runs the tests of its rules in Kotlin. It needs the Android SDK and downloads its libraries, so the application's workflow runs it on each pull request, and never the Stop hook. A change to `android/`, or to a table of cases that the Kotlin reads, must pass it too: a session [sets the SDK up](docs/guides/set-up-the-android-build.md) and runs it before it pushes ([ADR 0021](docs/adr/0021-a-native-android-application-packs-the-recipes-and.md)).
 
 ## Invariants
 
@@ -88,8 +88,8 @@ Each invariant is a principle in [docs/reference/principles.md](docs/reference/p
 - **Where a figure is shown:** the food tables' credits must be on the page or a link away ([nutrients](docs/components/nutrients.md#pitfalls), ADR 0017). A recipe's figures never stand without the notice, and the recipe data, the search and the shopping list hold none (ADR 0023). In the application's data they stand in an estimate with its notice or among the ingredients' figures, and nowhere else (AD-15, AD-16, AD-19).
 - **A food table's new edition:** its `edition` and `credit`, the figures taken from it, and its line in the LICENSE.
 - **New site language:** add it to `site.toml`, then to every text the recipe check and the build name.
-- **A version that the application's build pins, or a library it uses:** `android/gradle/libs.versions.toml`, or the wrapper's settings with `gradle-wrapper.jar` for Gradle itself, alone in a pull request ([application](docs/components/application.md#pitfalls)). A library that the application packs and that is neither Google's AndroidX nor Kotlin's makers' needs an ADR beside ADR 0021.
-- **What the application's build downloads from:** the repositories in `android/settings.gradle.kts`, `tests/test_android.py`, the [guide](docs/guides/set-up-the-android-build.md) and [SECURITY.md](SECURITY.md).
+- **A version that the application's build pins, or a library it uses:** `android/gradle/libs.versions.toml`, or the wrapper's settings with `gradle-wrapper.jar` for Gradle itself, in a pull request ([application](docs/components/application.md#pitfalls)). A library that the application packs and that is neither Google's AndroidX nor Kotlin's makers' needs an ADR beside ADR 0021.
+- **What the application's build downloads from:** the repositories in `android/settings.gradle.kts`, `tests/test_android.py`, the [application](docs/components/application.md#settings)'s Settings, the [guide](docs/guides/set-up-the-android-build.md), troubleshooting and [SECURITY.md](SECURITY.md).
 - **New decision:** add an ADR with `python3 tools/scaffold.py adr "Title"`, and supersede the old ADR if there is one.
 
 ## Docs and ADRs

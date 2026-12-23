@@ -225,7 +225,7 @@ The stored list and the link each carry the version, `VERSION` in `shopping-list
 
 ## The tables of cases
 
-The cases of each rule of `shopping-list.js` are in a table: a JSON file in `tests/`. The [application](application.md) writes these rules again in Kotlin, and its tests read the same files, so the two are held to the same cases ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). `tests/js/shopping-list.test.js` reads each table and runs the script on it. The Kotlin tests read the first four so far: the application's page lists [the rules it has](application.md#the-rules-in-kotlin). A case says what goes in and what comes out, and nothing of how.
+The cases of each rule of `shopping-list.js` are in a table: a JSON file in `tests/`. The [application](application.md) writes these rules again in Kotlin, and its tests read the same files, so the two are held to the same cases ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). `tests/js/shopping-list.test.js` reads each table and runs the script on it. The application's page lists [the rules it has](application.md#the-rules-in-kotlin), with the tables that its tests read. A case says what goes in and what comes out, and nothing of how.
 
 | Table | Rule | One row or case |
 |---|---|---|

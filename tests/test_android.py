@@ -113,6 +113,17 @@ class Parts(unittest.TestCase):
         self.assertEqual([path.relative_to(ANDROID).as_posix() for path in manifests], ["app/src/main/AndroidManifest.xml"])
         self.assertNotIn("uses-permission", manifests[0].read_text(encoding="utf-8"))
 
+    def test_the_identifier_is_the_decided_one_and_a_build_that_is_no_release_has_another(self) -> None:
+        # ADR 0021: the identifier never changes. ADR 0022: a build that is no release installs beside the
+        # released application, and never over it. The application's workflow makes such a build.
+        build = (ANDROID / "app/build.gradle.kts").read_text(encoding="utf-8")
+        self.assertIn('applicationId = "io.github.vronnblom.recipes"\n', build)
+        self.assertIn('namespace = "io.github.vronnblom.recipes"\n', build)
+        self.assertRegex(build, r'debug \{\n(\s*//.*\n)*\s*applicationIdSuffix = "\.debug"\n')
+        self.assertEqual(build.count("applicationIdSuffix"), 1)
+        # Android 10.
+        self.assertIn("minSdk = 29\n", build)
+
     def test_what_gradle_writes_is_ignored(self) -> None:
         ignored = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
         for line in ("/android/.gradle/", "/android/.kotlin/", "/android/build/", "/android/*/build/",

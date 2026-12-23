@@ -119,7 +119,7 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 | `CHANGELOG.md` | What each release changed, for its users |
 | `CLAUDE.md` | Imports `AGENTS.md` and adds what is specific to Claude Code |
 | `CONTRIBUTING.md` | Workflow, which page owns what, and the Definition of Done |
-| `LICENSE` | The licence: all rights reserved, whose the figures of the food tables are, and whose the shelves of a store from its site are |
+| `LICENSE` | The licence: all rights reserved, whose the figures of the food tables are, whose the shelves of a store from its site are, and whose Gradle's wrapper is |
 | `README.md` | What the repository is, and where to start |
 | `SECURITY.md` | Reporting, and what must never be committed |
 | `android/` | The Android application's Gradle project: its rules in Kotlin with their tests, the application's own part, and Gradle's wrapper ([application](components/application.md)) |

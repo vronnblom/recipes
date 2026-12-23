@@ -18,6 +18,14 @@ android {
         versionName = "0"
     }
 
+    buildTypes {
+        debug {
+            // A build that is no release is another application to a phone: it installs beside
+            // the released one, and can never take its place (ADR 0022).
+            applicationIdSuffix = ".debug"
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

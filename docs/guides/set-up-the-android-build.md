@@ -3,8 +3,6 @@
 
 Get a machine to where `./gradlew build` works in `android/`: a Claude Code session's machine, or your own with Linux. The site needs none of this. Its build and the four checks run with Python and Node alone ([AGENTS.md](../../AGENTS.md#checks)). The [application](../components/application.md)'s page says what the build then does.
 
-The steps were run in a session on 2026-12-23, with the versions that `android/` pinned that day.
-
 ## 1. Check what the machine has
 
 The build needs Java 21:
@@ -13,7 +11,7 @@ The build needs Java 21:
 java -version
 ```
 
-It downloads from three hosts: `dl.google.com` for the Android SDK and Google's libraries, `repo.maven.apache.org` for Maven Central, and `services.gradle.org` for Gradle itself. A Claude Code session on the web reaches only the hosts that its environment allows, and `dl.google.com` is not among them at first. The session asks for it, and the owner allows it.
+It downloads from three hosts: `dl.google.com` for the Android SDK and Google's libraries, `repo.maven.apache.org` for Maven Central, and `services.gradle.org` for Gradle itself, which sends the wrapper on to a release on `github.com`. A Claude Code session on the web reaches only the hosts that its environment allows, and `dl.google.com` is not among them at first. The session asks for it, and the owner allows it.
 
 The tests of the rules alone need no SDK: `./gradlew :rules:test` runs without steps 2 to 4. Gradle still fetches the Android Gradle plugin for it, from `dl.google.com`.
 
@@ -66,7 +64,7 @@ Run this in `android/`:
 ./gradlew build
 ```
 
-The first run fetches Gradle and every library, and took under three minutes. It ends with `BUILD SUCCESSFUL`. When it does not, see [troubleshooting](../operations/troubleshooting.md#the-android-build).
+The first run fetches Gradle and every library, and takes a few minutes. It ends with `BUILD SUCCESSFUL`. When it does not, see [troubleshooting](../operations/troubleshooting.md#the-android-build).
 
 ## 6. When Maven Central answers "too many requests"
 
@@ -97,8 +95,19 @@ Run the build again with `--refresh-dependencies`, so that Gradle forgets what i
 
 Never commit this setting, and never write the copy's address into `android/`. The repository names Maven Central itself, which is what CI and everyone else's machine use.
 
+## 7. Read the workflow's run
+
+The application's workflow runs the same build on GitHub's machine, for each pull request. A check of the pull request's commit names its run and its job in its `details_url`: the numbers after `/actions/runs/` and after `/job/`. A session reads the steps of a run and the log of a job with `gh api`:
+
+```bash
+gh api repos/vronnblom/recipes/actions/runs/<run>/jobs
+```
+
+```bash
+gh api repos/vronnblom/recipes/actions/jobs/<job>/logs
+```
+
 ## What a session can't do
 
 - **It can't run the application.** A session's machine has no hardware virtualisation, and Android's emulator does not stay up without it ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)).
-- **It can't read a workflow's run.** It learns a check's result from the pull request.
 - **It makes no release,** and is never given the signing key ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)).

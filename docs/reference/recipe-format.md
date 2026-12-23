@@ -247,7 +247,7 @@ ADR 0020 says what the shopping list does with the store a reader chooses. The b
 
 An ingredient MAY also have a `note`: a text shown after the amount, such as "finely chopped" or "to serve". A group's heading says which part of the dish an ingredient is for, so a note does not repeat it. Neither does a note say that the cook may leave the ingredient out, which `optional` says. A choice between two single ingredients, such as butter or margarine, has no key of its own: one of them is the ingredient, and its note names the other.
 
-A step's times are for the timers of the Android application, which is not built yet ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). The build script writes them into the [application's data](application-data.md#a-recipe) (AD-13). No page of the site shows them, because the step's words already say them. They are the same whatever servings a reader sets. Only a step has them: a time that a note or an ingredient's note names stays in its words.
+A step's times are for the timers of the Android application, which has none yet ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). The build script writes them into the [application's data](application-data.md#a-recipe) (AD-13). No page of the site shows them, because the step's words already say them. They are the same whatever servings a reader sets. Only a step has them: a time that a note or an ingredient's note names stays in its words.
 
 ## How an ingredient is shown
 

@@ -73,8 +73,8 @@ Every version is pinned exactly, and a raise is a pull request (ADR 0021).
 | Gradle's version, with its checksum | `android/gradle/wrapper/gradle-wrapper.properties` | The Gradle that `./gradlew` fetches |
 | `compileSdk`, `targetSdk` | `android/app/build.gradle.kts` | The Android that the application is built against |
 | `minSdk` | `android/app/build.gradle.kts` | `29`, which is Android 10: the oldest Android the application runs on (ADR 0021) |
-| `applicationId` | `android/app/build.gradle.kts` | `io.github.vronnblom.recipes`. It never changes (ADR 0021). |
-| The repositories | `android/settings.gradle.kts` | Where Gradle may download from: Google's host for Google's own groups, Maven Central, and Gradle's plugin portal for a plugin |
+| `applicationId` | `android/app/build.gradle.kts` | `io.github.vronnblom.recipes`. It never changes (ADR 0021). A build that is no release has `.debug` after it, so that it installs beside a released application and never replaces one ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)). |
+| The repositories | `android/settings.gradle.kts` | Where Gradle may download from: Google's host, `dl.google.com`, for Google's own groups, and Maven Central for everything else. Gradle itself comes from `services.gradle.org`, which the wrapper's settings name. |
 | The Java that builds | `.github/workflows/android.yml` | `21`. Both parts are built for Java 17. |
 | `recipes.tables` | `android/rules/build.gradle.kts` | Where the Kotlin tests find the tables of cases: `tests/` of the repository |
 
@@ -105,7 +105,7 @@ Gradle writes `android/.gradle/`, `android/.kotlin/` and a `build/` folder in ea
 - **White space is the site's, not Kotlin's.** A browser parts the words of a search at a no-break space, and Kotlin's `\s` does not. `Search.kt` names the characters, and `tests/search.json` holds a search with them.
 - **The tests run on a JVM, not on a phone.** Lower case and the marks of a letter come from the JVM's own tables of Unicode there, and from Android's on a phone. The letters of the site languages are the same in both. No test here can show a phone.
 - **Google's host is asked for Google's own groups alone.** `android/settings.gradle.kts` lists them, twice: for plugins and for libraries. A library of Google's from a group that is not listed is looked for on Maven Central, and not found. Add the group in both places.
-- **The Android Gradle plugin decides which SDK packages a build needs.** After a raise the build names a package that a machine lacks. CI's machine has the SDK and fetches a missing package by itself.
+- **The Android Gradle plugin decides which SDK packages a build needs.** After a raise the build names a package that a machine lacks, and a session installs it by the [guide](../guides/set-up-the-android-build.md#3-install-the-platform-and-the-build-tools). GitHub's machine has an SDK of its own, and the workflow has passed only with packages that were already there. One that it lacks may need a step that installs it.
 - **A raise of Gradle runs the wrapper task twice.** The first run changes the version, and the second, run by the new Gradle, writes its own `gradle-wrapper.jar`. The workflow fails while the file is another version's. Give the task the checksum of the distribution too: `--gradle-distribution-sha256-sum`.
 - **A library that the application packs is a decision.** It packs only libraries of Google's AndroidX and of Kotlin's makers (ADR 0021). What only a test or the build uses is not packed: `testImplementation` and a plugin.
 - **No session can run the application.** A session's machine has no emulator that stays up. What a screen does is to be shown by a test on a JVM, and what only a phone shows by the owner on a phone.
