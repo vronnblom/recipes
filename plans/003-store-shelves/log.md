@@ -48,3 +48,63 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
   - **The skill is at its 80 lines.** A later workstage that must add to it takes a line out first, or puts the words in the guide.
   - **The site texts and the page are WS 3's.** The recipe format's "differs in four ways" list under How an ingredient is shown gets its fifth in WS 2.
 - **Follow-ups:** none.
+
+## WS 2: The data file and the list without the page (2026-12-23)
+
+- **PR:** [#36](https://github.com/vronnblom/recipes/pull/36)
+- **Landed:**
+  - **The data file:** `Site.data` writes `stores` into each language's file, through the new `Site.store`: a list in the order of the catalogue, each store with `id`, `name`, `checked`, `from`, `walk` and `shelves`, and `address` and `credit` where its entry has them. The published files gain `"stores":[]` and nothing else.
+  - **The script,** `site/static/shopping-list.js`:
+    - a list holds `store`, an id or `null`, and `chooseStore(state, id)` sets it;
+    - `addUp()` returns `store` and `walk` beside `recipes`, `sections` and `off`. With a store chosen, `walk` holds the items that have a shelf there, each with its `shelf`, in the order of the store's walk and by name on one shelf. `sections` then holds the rest;
+    - `tidy()` drops a store the data file lacks;
+    - `VERSION` is 3. `parse()` and `fromFragment()` read versions 1 and 2 as lists with no store;
+    - `asText()` writes the store's name over the walk, then the rest by store section.
+  - **The tests were written first and seen to fail:** 27 of the 79 Node tests, and the four new tests of the build. Now `node --test tests/js/*.test.js` runs 79 and `python3 -m unittest discover -s tests` runs 153, all green.
+  - **The criteria:**
+    - D-4 and D-5: "with a store chosen, the items that have a shelf there come in the order of its walk" and "an item with no shelf in the chosen store comes after the walk, under its store section";
+    - D-6: "with no store chosen the list is the same, whether or not the data file has stores". No line of an existing test of `addUp()` or `asText()` changed: the session read every removed line of the diff, and each is in a test of the stored list or of the link;
+    - D-7 and D-8: the tests of the stored list and of the link, for versions 1, 2 and 3, and a version 4 that is refused;
+    - D-9: "a store the site no longer has is dropped, and nothing else is lost", and the test of `linkAnswer()` with a store;
+    - D-10: "nothing but the order and the shelves changes with the store";
+    - D-11: "the list as text follows the chosen store", which holds the whole text for two stores;
+    - D-15 for `shopping-list.js`: the change adds no address and no fetch.
+  - **The docs:** the shopping list's page (a new section, A chosen store, and The stored list, The link, The list as text, Changing a format, Settings and Pitfalls), The data file on the build script's page, the recipe format (the fifth way the list differs, and who reads the stores), Not built yet in architecture.md, the links of the preview guide, the glossary's row for the walk, one sentence in the guide to adding a recipe, the Change together lines in `AGENTS.md`, and the CHANGELOG.
+  - **Checked in a browser,** though no page changed: the site built from this branch, in a headless Chromium. The list's page drew a list stored by version 2, and wrote it back as version 3 with `"store":null` at the next tick. A link of version 3 with `w=corner-shop` opened with no store chosen. A link of version 2 with `w`, and a link of version 4, each showed the notice for a link that can't be read. The page threw no error.
+- **Deviations:**
+  - **The store's key in a link is `w`,** which the plan left to this workstage. `s` was the staples of version 1. `w` stands after `r` in a link.
+  - **A line of the walk in the text reads `- 12: Eggs 3 pcs`.** The decision is the shelf in front of the name. The colon is this workstage's: `12 Eggs 3 pcs` reads as twelve eggs. The pull request asks the owner to look at it.
+  - **The store's name is the heading of the walk in the text,** and is left out when nothing is left to buy in the walk, as a store section's name is. The text has no date and no source: D-11 names neither.
+  - **The text has no heading over the items with no shelf.** Each store section's own name stands over its items.
+  - **An item whose shelf the walk does not list is shown under its store section.** The recipe check refuses such a store (RF-38), and the script still loses no item to one. A test holds it.
+  - **A store with no recipe is no list.** `isEmpty()` asks for a recipe, so a link that holds a store alone gets the notice that it carries no list. A stored list with no recipe keeps its store through `tidy()`.
+  - **`chooseStore()` takes only an id.** Anything else chooses none, so no other text can reach storage or a link from the page.
+  - **The stored list always has `store`,** as `null` with none chosen. A link leaves `w` out then, as it leaves out every key with nothing to hold.
+  - **The shopping list's page gained a section, A chosen store,** where the plan names Adding up. Adding up stays the list with no store, and the new section holds what a store changes.
+  - **The existing test with `constructor` keeps its link of version 2,** so that it passes unchanged (D-6). Every other link of the current version in the tests is of version 3 now.
+  - **The row of WS 1 is Done:** #35 is merged.
+  - **Files beyond the plan's list:** the docs pages above, which the Docs bullet names without listing them under Files, and the glossary and the guide to adding a recipe, which the review below brought in.
+  - **`AGENTS.md` gained a Change together line,** for how the list follows a store and what it says of one. The plan asked only that the line for the data file stay true. The build and the script each name the fields a page gets, and nothing said that the two change together. The file is 98 lines long.
+  - **The `docs-consistency-reviewer` read the change.** It found no place that still gives version 2 as the current one, and none that says only the recipe checker reads the stores. Its findings that held were fixed in the same pull request:
+    - the example of the text on the shopping list's page stood under the name of the recipe format's example store, with shelves that store does not have. It follows that store now;
+    - "walk" also names the items of a list that have a shelf in the chosen store, as ADR 0019 writes "after the walk". The glossary's row says so, and the shopping list's page says that the result's `walk` holds items where the data file's holds shelves;
+    - the build script's page said again what each field of a store means. It names the keys now, and the recipe format keeps the meaning;
+    - Adding up said without condition that the items are grouped by store section;
+    - the rule to enter no store yet stood on one page only. Not built yet in architecture.md is its home now, and the guide to adding a recipe and the pitfall link to it;
+    - the preview guide had no step with `w`.
+  - **One finding was left as it is:** the test with `constructor` keeps its link of version 2, for D-6.
+- **Notes for the next workstage:**
+  - **Enter no store before the page draws the walk.** `shopping-list-page.js` draws `result.sections` and `result.off` only. With a store in the catalogue, a link with `w` would show a list without the items of the walk. The status row and a pitfall on the shopping list's page say so.
+  - **What `addUp()` gives the page:** `result.store` is `null` or `{ id, name, checked, from }`, with `address` and `credit` where the data file has them. `result.walk` is a flat list of items, each as an item of a section with `shelf` added. Draw the walk before the sections.
+  - **`part(page, "list-items").hidden`** goes by `result.sections.length` today. With a store it must count the walk too.
+  - **`checked` is text, as `2026-12-20`.** `new Date()` reads that as midnight UTC: write it with `toLocaleDateString(language, { timeZone: "UTC" })`, or the day before shows west of Greenwich.
+  - **The choice:** `chooseStore(state, select.value)`. An empty value chooses none. Fill the `<select>` from `data.stores`, which a data file from before this workstage lacks: treat a missing list as empty, as the script does.
+  - **The button that empties the list calls `list.empty()`,** which has no store. Decide with the owner whether an emptied list keeps its store: `list.chooseStore(list.empty(), state.store)` keeps it.
+  - **A name, a shelf and `credit` are text.** They may hold `<` and `&`: write them with `textContent`. `address` is held to the form of a `url` by the recipe check (RF-36).
+  - **A link that differs from the reader's list only by its store asks which list to keep.** The question's site texts speak of a list, and may need no new word.
+  - **`asText()` takes the page's title only.** It needs no site text for the walk: the store's name is its heading.
+  - **Remove once the page offers the choice and draws the walk:** the sentence "The list's page does not offer the choice yet" in A chosen store and in the Stores section of the recipe format, the pitfall "The list's page does not draw the walk yet", the sentence "Enter no store before the list's page shows a store's walk" in the guide to adding a recipe, and the status row's last sentence. Not built yet in architecture.md and the README's row follow in WS 3 or WS 4.
+  - **The preview guide's step 11 opens a link with `w=no-such-store`.** WS 3 adds the steps with a store that exists.
+  - **For the build's tests:** `walk(result)` in `tests/test_build_site.py` gives the walk of an added-up list, beside `amounts(result)` for the items under the store sections. The data file's stores already have their tests: D-3 still needs the page's parts.
+  - **For the hand check,** a copy with a made-up store: the small collection's two stores in `tests/test_recipe_check.py` have the form, and `#list=3&r=<slug>.4&w=<id>` opens a list with one chosen.
+- **Follow-ups:** none.
