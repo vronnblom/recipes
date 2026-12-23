@@ -27,6 +27,7 @@ from urllib.parse import urlsplit
 SETTINGS = "site.toml"
 CATALOGUE = "catalogue"
 FOOD_TABLES = "food-tables"  # the catalogue file of the food tables
+STORES = "stores"  # the catalogue file of the stores and their shelves
 RECIPES = "recipes"
 RECIPE_FILE = "recipe.toml"
 
@@ -62,6 +63,19 @@ WEIGHTS = ("dl", "pcs")
 WEIGHED_BY = ("table", "scale")
 TABLE_FIELDS = ("name", "address", "licence", "licence_address", "licence_read", "credit", "edition")
 PIECES = ("eaten", "whole")
+# Where a store's shelves come from, and the fields that go with each: those it needs, and those
+# it may have. A chain's application is no source, and neither is a map or a photo (ADR 0019).
+SHELVES_FROM = {
+    "walk": ((), ()),
+    "site": (("address", "terms_read"), ("credit",)),
+}
+SITE_FIELDS = SHELVES_FROM["site"][0] + SHELVES_FROM["site"][1]
+STORE_KEYS = ("name", "checked", "from", *SITE_FIELDS, "walk", "shelves")
+# A shelf is a label on a sign, such as 12 or B4. The list shows it as a column in front of each
+# line, so it stays short (RF-37).
+MAX_SHELF = 12
+SHELF_FORM = f"must be 1 to {MAX_SHELF} characters on one line, with no space at either end"
+A_DATE = "must be a date, such as 2026-12-22"
 # Each kind of source: the fields it needs, the fields it may have, and what the message calls it.
 SOURCES = {
     "own": ((), (), "a recipe of your own"),
@@ -92,6 +106,7 @@ class Collection:
     units: dict[str, dict] = field(default_factory=dict)
     food_tables: dict[str, dict] = field(default_factory=dict)  # where the figures come from (ADR 0017)
     ingredients: dict[str, dict] = field(default_factory=dict)
+    stores: dict[str, dict] = field(default_factory=dict)  # each with its walk and its shelves (ADR 0019)
     recipes: dict[str, dict] = field(default_factory=dict)  # by slug
 
 
@@ -122,6 +137,21 @@ class TomlFile:
         header = self.find(rf"\s*\[\[?{k}\]\]?\s*(?:#.*)?$")
         first_table = self.find(r"\s*\[\[?[\w.\"'-]+\]\]?\s*(?:#.*)?$")
         return header or self.find(rf"\s*{k}\s*=", before=first_table) or self.find(rf"\s*{k}\s*=") or 1
+
+    def within(self, key: str, inner: str) -> int:
+        """Where `inner =` is set under the entry `key`, in its table or in one below it. The entry's line otherwise.
+
+        Two stores each have a `walk`, and a shelf for the same ingredient, so
+        the first `inner =` of the file may be another entry's.
+        """
+        start = self.key_line(key)
+        own = re.compile(rf"\s*\[\[?\s*[\"']?{re.escape(key)}[\"']?\s*[.\]]")
+        for number, line in enumerate(self.text.splitlines()[start:], start=start + 1):
+            if re.match(r"\s*\[", line) and not own.match(line):
+                break  # the next entry's header
+            if re.match(rf"\s*[\"']?{re.escape(inner)}[\"']?\s*=", line):
+                return number
+        return start
 
     def item_line(self, key: str, index: int) -> int:
         """Where the index-th `[[key]]` table starts, or where an inline list is set."""
@@ -205,6 +235,25 @@ def is_address(value: object) -> bool:
         return False
     return url.scheme == "https" and bool(host) and url.path.endswith("/") and not url.query and not url.fragment \
         and "?" not in value and "#" not in value
+
+
+def is_date(value: object) -> bool:
+    """A day, not a moment: TOML reads a date with a time as another type."""
+    return isinstance(value, datetime.date) and not isinstance(value, datetime.datetime)
+
+
+def one_line(value: object) -> bool:
+    """A text that a page can write on one line: not empty, with no space at either end.
+
+    isprintable() refuses a new line, a tab and a character that shows nothing, such as a
+    zero-width space, which would make two labels look the same.
+    """
+    return isinstance(value, str) and bool(value) and value.isprintable() and value == value.strip()
+
+
+def is_shelf(value: object) -> bool:
+    """A shelf's label, in the form the list has room for (RF-37)."""
+    return one_line(value) and len(value) <= MAX_SHELF
 
 
 def known(value: object, table: dict | tuple) -> bool:
@@ -356,6 +405,8 @@ class Checker:
             self.figures(f, line, key, ingredient)
             self.weights(f, line, key, ingredient)
 
+        self.stores()  # after the ingredients, which a store's shelves name
+
     def food_tables(self) -> None:
         """The food tables the figures come from: each says how it is named and under which licence (ADR 0017)."""
         f, self.c.food_tables = self.entries(FOOD_TABLES, (*TABLE_FIELDS, "pieces"))
@@ -366,9 +417,8 @@ class Checker:
                 if name not in table:
                     self.error(f.rel, line, f"{key}: no {name} (RF-28)")
                 elif name == "licence_read":
-                    # A day, not a moment: TOML reads a date with a time as another type.
-                    if not isinstance(value, datetime.date) or isinstance(value, datetime.datetime):
-                        self.error(f.rel, line, f"{key}: licence_read must be a date, such as 2026-12-22 (RF-28)")
+                    if not is_date(value):
+                        self.error(f.rel, line, f"{key}: licence_read {A_DATE} (RF-28)")
                 elif not isinstance(value, str) or not value.strip():
                     self.error(f.rel, line, f"{key}: {name} is empty (RF-28)")
                 elif name.endswith("address") and not is_link(value):
@@ -481,6 +531,109 @@ class Checker:
             self.error(f.rel, line, f"{what}: eaten is a food table's figure, and the ingredient names no food (RF-33)")
         elif pieces == "eaten":
             self.error(f.rel, line, f"{what}: eaten must be left out: the weight of a piece in '{table}' is of what is eaten (RF-33)")
+
+    def stores(self) -> None:
+        """The stores a reader may choose on the shopping list, each with its walk and its shelves (ADR 0019)."""
+        f, self.c.stores = self.entries(STORES, STORE_KEYS)
+        names: dict[str, str] = {}
+        for key, store in self.c.stores.items():
+            line = f.key_line(key)
+            # One name, written once: a store's name is a fact, as a food table's is, and no text (RF-3).
+            if "name" not in store:
+                self.error(f.rel, line, f"{key}: no name (RF-34)")
+            elif not one_line(store["name"]):
+                self.error(f.rel, f.within(key, "name"),
+                           f"{key}: name must be one text on one line that is not empty: a store's name is not translated (RF-34)")
+            elif store["name"] in names:
+                # A reader chooses a store by its name, and can't tell two of one name apart.
+                self.error(f.rel, f.within(key, "name"), f"{key}: name '{store['name']}' is the name of '{names[store['name']]}' too (RF-34)")
+            else:
+                names[store["name"]] = key
+            if "checked" not in store:
+                self.error(f.rel, line, f"{key}: no checked (RF-35)")
+            elif not is_date(store["checked"]):
+                self.error(f.rel, f.within(key, "checked"), f"{key}: checked {A_DATE} (RF-35)")
+            self.shelves_from(f, line, key, store)
+            self.shelves(f, line, key, store, self.walk(f, line, key, store))
+
+    def shelves_from(self, f: TomlFile, line: int, key: str, store: dict) -> None:
+        """Where a store's shelves come from. Shelves from its site say which site, and when its terms were read (RF-36)."""
+        if "from" not in store:
+            self.error(f.rel, line, f"{key}: no from (RF-36)")
+            return
+        if not known(store["from"], SHELVES_FROM):
+            self.error(f.rel, f.within(key, "from"), f"{key}: from must be {' or '.join(quoted(tuple(SHELVES_FROM)))} (RF-36)")
+            return
+        required, optional = SHELVES_FROM[store["from"]]
+        for name in SITE_FIELDS:
+            value = store.get(name)
+            where = f.within(key, name)
+            if name not in store:
+                if name in required:
+                    self.error(f.rel, line, f"{key}: a store whose shelves are from its site needs a{'n' if name[0] in 'aeiou' else ''} {name} (RF-36)")
+            elif name not in required + optional:
+                # Words to name a store by that no terms asked for, or a site that was never a source.
+                self.error(f.rel, where, f"{key}: {name} goes with shelves from the store's site only (RF-36)")
+            elif name == "terms_read":
+                if not is_date(value):
+                    self.error(f.rel, where, f"{key}: terms_read {A_DATE} (RF-36)")
+            elif not isinstance(value, str) or not value.strip():
+                self.error(f.rel, where, f"{key}: {name} is empty (RF-36)")
+            elif name == "address" and not is_link(value):
+                self.error(f.rel, where, f"{key}: address must be one web address that starts with http:// or https:// (RF-36)")
+
+    def shelf(self, f: TomlFile, line: int, what: str, value: object) -> bool:
+        """Whether a value has the form of a shelf (RF-37). TOML reads 12 as a number, and a shelf is a label."""
+        if not isinstance(value, str):
+            self.error(f.rel, line, f'{what} must be a text in quotes, such as "12" (RF-37)')
+        elif not is_shelf(value):
+            self.error(f.rel, line, f"{what} {SHELF_FORM} (RF-37)")
+        else:
+            return True
+        return False
+
+    def walk(self, f: TomlFile, line: int, key: str, store: dict) -> list | None:
+        """Check a store's walk: its shelves in the order a shopper passes them. Returns them, or None where it is not sound (RF-37)."""
+        if "walk" not in store:
+            self.error(f.rel, line, f"{key}: no walk (RF-37)")
+            return None
+        walk = store["walk"]
+        line = f.within(key, "walk")
+        if not isinstance(walk, list) or not walk:
+            self.error(f.rel, line, f"{key}: walk must list the store's shelves, at least one (RF-37)")
+            return None
+        sound = True
+        for i, shelf in enumerate(walk):
+            # A shelf that is no text has no label to name it by, so the message counts to it.
+            if not self.shelf(f, line, f"{key}: walk: shelf {shelf!r}" if isinstance(shelf, str) else f"{key}: walk: shelf {i + 1}", shelf):
+                sound = False
+            elif shelf in walk[:i]:
+                # A shelf passed twice has no one place in the order of the list.
+                self.error(f.rel, line, f"{key}: walk: shelf '{shelf}' is listed twice (RF-37)")
+        # A walk with a fault of its own has its message, and no ingredient's shelf is held to it.
+        return walk if sound else None
+
+    def shelves(self, f: TomlFile, line: int, key: str, store: dict, walk: list | None) -> None:
+        """The shelf of each ingredient that has one in the store. No ingredient needs one (RF-38)."""
+        if "shelves" not in store:
+            self.error(f.rel, line, f"{key}: no shelves (RF-38)")
+            return
+        shelves = store["shelves"]
+        if not isinstance(shelves, dict):
+            self.error(f.rel, f.within(key, "shelves"),
+                       f"{key}: shelves must hold the shelf of each ingredient that has one, under the ingredient's id (RF-38)")
+            return
+        for ingredient, shelf in shelves.items():
+            where = f.within(key, ingredient)
+            what = f"{key}: shelves: {ingredient}"
+            if ingredient not in self.c.ingredients:
+                self.error(f.rel, where, f"{key}: shelves: '{ingredient}' is not in {CATALOGUE}/ingredients.toml (RF-38)")
+            if isinstance(shelf, list):
+                self.error(f.rel, where, f"{what}: an ingredient has one shelf in a store, the one it is taken from (RF-38)")
+            elif not isinstance(shelf, str):
+                self.shelf(f, where, f"{what}: a shelf", shelf)
+            elif self.shelf(f, where, f"{what}: shelf {shelf!r}", shelf) and walk is not None and shelf not in walk:
+                self.error(f.rel, where, f"{what}: shelf '{shelf}' is not in the store's walk (RF-38)")
 
     def show_as(self, f: TomlFile, key: str, unit: dict) -> None:
         """A language may show a unit as another one, but only within its dimension (ADR 0007)."""

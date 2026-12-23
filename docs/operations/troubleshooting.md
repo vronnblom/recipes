@@ -85,6 +85,22 @@ A weight says where it came from: `from = "table"` for the ingredient's food tab
 
 `eaten` goes with `pcs` only, never with `dl`. It is the food table's figure for the food, and `from = "table"` names that table too, so both need the ingredient's `food`.
 
+### It says a shelf is not in the store's walk, or is listed twice
+
+A store's `walk` lists its shelves once each, in the order a shopper passes them, and every shelf an ingredient has there is one of them (RF-37, RF-38). The labels are compared as they are written: `b4` is not `B4`. Add the shelf to the `walk` where it is passed, or correct the ingredient's line. An ingredient has one shelf in a store, so a list of two is refused too: write the one it is taken from.
+
+### It says a shelf must be a text in quotes, or 1 to 12 characters
+
+A shelf is a label, not a number: write `"12"`, in quotes (RF-37). A label has at most 12 characters, on one line, with no space at either end. Write a long sign shorter, as you would say it in the store.
+
+### It says a store's ingredient is not in the catalogue
+
+Each key under a store's `shelves` is the id of an ingredient in `catalogue/ingredients.toml` (RF-38). Look the id up there: the name on your notes is not the id. An ingredient that was removed from the catalogue loses its line in each store too.
+
+### It says a store needs an address or a terms_read, or that one goes with shelves from the store's site only
+
+`from` says where a store's shelves come from (RF-36). With `from = "site"` the entry names the store's own site and the day its terms were read on it. With `from = "walk"` it has neither, and no `credit`. [Use the store's own website](../guides/add-a-recipe.md#use-the-stores-own-website) says when a site may be a source at all.
+
 ### It says a photo is over the limit
 
 `photos.max_kb` in `site.toml` is the limit (RF-16). Make the photo smaller: [Resize a photo](../guides/add-a-recipe.md#resize-a-photo).

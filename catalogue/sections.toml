@@ -1,6 +1,10 @@
-# The store sections, in the order a shop is walked through. The shopping
-# list is grouped by them, in this order. docs/reference/recipe-format.md
-# describes the fields.
+# The store sections, in the order a shop is walked through: any shop, and
+# no store in particular. docs/reference/recipe-format.md describes the
+# fields.
+#
+# With no store chosen, the shopping list is grouped by them, in this order.
+# So is each item that has no shelf in the chosen store (ADR 0019).
+# stores.toml holds the stores, each with its own walk.
 
 [produce]
 name = { sv = "Frukt och grönt", fi = "Hedelmät ja vihannekset", en = "Fruit and vegetables", ru = "Овощи и фрукты" }

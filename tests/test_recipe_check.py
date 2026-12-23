@@ -8,6 +8,7 @@ own recipes must pass too.
 from __future__ import annotations
 
 import contextlib
+import datetime
 import io
 import re
 import tomllib
@@ -24,6 +25,7 @@ PHOTO = "recipes/pannkakor/pannkakor.jpg"
 INGREDIENTS = "catalogue/ingredients.toml"
 UNITS = "catalogue/units.toml"
 TABLES = "catalogue/food-tables.toml"
+STORES = "catalogue/stores.toml"
 ADDRESS_FORM = "address must be one https:// address that ends in /, with no query, fragment or space"
 
 FILES = {
@@ -101,6 +103,33 @@ licence_address = "https://example.test/zero/"
 licence_read = 2026-12-22
 credit = "Example Department of Agriculture. Western table."
 edition = "2018-04"
+""",
+    # Two stores (ADR 0019). The first has its shelves from the owner's walk. Its walk is neither the order
+    # of its labels nor that of the sections: the flour is passed before the milk. One of its shelves holds
+    # no ingredient, and the salt has no shelf there. The second has its shelves from its own site.
+    STORES: """\
+[corner-shop]
+name = "Corner Shop"
+checked = 2026-12-20
+from = "walk"
+walk = ["B4", "12", "3"]
+
+[corner-shop.shelves]
+wheat-flour = "B4"
+milk = "3"
+
+[big-market]
+name = "Big Market"
+checked = 2026-11-02
+from = "site"
+address = "https://example.test/big-market/"
+terms_read = 2026-11-01
+credit = "Shelves: Big Market."
+walk = ["1", "2"]
+
+[big-market.shelves]
+milk = "1"
+salt = "2"
 """,
     RECIPE: """\
 original_language = "sv"
@@ -241,6 +270,14 @@ food = { table = "nordic", id = "02.001" }
 per_100g = { energy_kj = 620, energy_kcal = 149, fat = 10.7, saturated_fat = 3, carbohydrate = 0.3, sugars = 0.3, fibre = 0, protein = 13, salt = 0.4, vitamin_a = 175, vitamin_d = 2.5, vitamin_b12 = 1.3, vitamin_c = 0, folate = 68, calcium = 55, iron = 2, potassium = 140 }
 weights = { pcs = { g = 63, from = "scale", eaten = 88 } }
 """
+
+
+def in_stores(*changes: tuple[str, str]) -> callable:
+    """A fault planted in the stores of the small collection."""
+    return lambda c: [c.replace(STORES, old, new) for old, new in changes]
+
+
+SHELF_FORM = "must be 1 to 12 characters on one line, with no space at either end"
 
 
 def figured(c: Tree) -> None:
@@ -499,6 +536,69 @@ CASES = [
     ("no eaten beside a table's weight of the whole piece",
      lambda c: (figured(c), c.replace(TABLES, 'pieces = "eaten"', 'pieces = "whole"'), c.replace(INGREDIENTS, 'from = "scale", eaten = 88', 'from = "table"')),
      "egg: weights: pcs: no eaten: the weight of a piece in 'nordic' is of the whole piece (RF-33)"),
+    # The stores (RF-34 to RF-38).
+    ("store that names an ingredient the catalogue lacks", in_stores(('milk = "3"', 'oat-milk = "3"')),
+     f"{STORES}:9: corner-shop: shelves: 'oat-milk' is not in catalogue/ingredients.toml (RF-38)"),
+    ("shelf that is not in the store's walk", in_stores(('milk = "3"', 'milk = "7"')),
+     f"{STORES}:9: corner-shop: shelves: milk: shelf '7' is not in the store's walk (RF-38)"),
+    ("shelf that is in another store's walk only", in_stores(('salt = "2"', 'salt = "12"')),
+     f"{STORES}:22: big-market: shelves: salt: shelf '12' is not in the store's walk (RF-38)"),
+    ("walk that names a shelf twice", in_stores(('walk = ["B4", "12", "3"]', 'walk = ["B4", "12", "3", "12"]')),
+     f"{STORES}:5: corner-shop: walk: shelf '12' is listed twice (RF-37)"),
+    ("shelf that is a number", in_stores(('milk = "3"', "milk = 3")),
+     f'{STORES}:9: corner-shop: shelves: milk: a shelf must be a text in quotes, such as "12" (RF-37)'),
+    ("shelf of the walk that is a number", in_stores(('walk = ["1", "2"]', 'walk = ["1", 2]')),
+     f'{STORES}:18: big-market: walk: shelf 2 must be a text in quotes, such as "12" (RF-37)'),
+    ("shelf that is empty", in_stores(('walk = ["1", "2"]', 'walk = ["1", "2", ""]')), f"big-market: walk: shelf '' {SHELF_FORM} (RF-37)"),
+    ("shelf that is too long", in_stores(('"B4"', '"Baking, row 4"'), ('"B4"', '"Baking, row 4"')),
+     f"{STORES}:5: corner-shop: walk: shelf 'Baking, row 4' {SHELF_FORM} (RF-37)"),
+    ("shelf of an ingredient that is too long", in_stores(('wheat-flour = "B4"', 'wheat-flour = "Baking, row 4"')),
+     f"{STORES}:8: corner-shop: shelves: wheat-flour: shelf 'Baking, row 4' {SHELF_FORM} (RF-37)"),
+    ("shelf with a space at its end", in_stores(('milk = "3"', 'milk = "3 "')), f"corner-shop: shelves: milk: shelf '3 ' {SHELF_FORM} (RF-37)"),
+    ("shelf on two lines", in_stores(('milk = "3"', 'milk = "3\\n4"')), f"corner-shop: shelves: milk: shelf '3\\n4' {SHELF_FORM} (RF-37)"),
+    ("shelf with a character no page shows", in_stores(('milk = "3"', 'milk = "3\\u200b"')), f"{SHELF_FORM} (RF-37)"),
+    ("ingredient with a list of two shelves", in_stores(('milk = "3"', 'milk = ["3", "12"]')),
+     f"{STORES}:9: corner-shop: shelves: milk: an ingredient has one shelf in a store, the one it is taken from (RF-38)"),
+    ("shelves that are not a table", in_stores(('[corner-shop.shelves]\nwheat-flour = "B4"\nmilk = "3"\n', ""), ('from = "walk"', 'from = "walk"\nshelves = ["B4"]')),
+     f"{STORES}:5: corner-shop: shelves must hold the shelf of each ingredient that has one, under the ingredient's id (RF-38)"),
+    ("store with no shelves", in_stores(('[corner-shop.shelves]\nwheat-flour = "B4"\nmilk = "3"\n', "")), f"{STORES}:1: corner-shop: no shelves (RF-38)"),
+    ("store with no walk", in_stores(('walk = ["1", "2"]\n', "")), f"{STORES}:11: big-market: no walk (RF-37)"),
+    ("walk that is not a list", in_stores(('walk = ["1", "2"]', 'walk = "1, 2"')), f"{STORES}:18: big-market: walk must list the store's shelves, at least one (RF-37)"),
+    ("walk with no shelf", in_stores(('walk = ["B4", "12", "3"]', "walk = []"), ('wheat-flour = "B4"\nmilk = "3"\n', "")),
+     "corner-shop: walk must list the store's shelves, at least one (RF-37)"),
+    ("store with no name", in_stores(('name = "Corner Shop"\n', "")), f"{STORES}:1: corner-shop: no name (RF-34)"),
+    ("store whose name is a table of languages", in_stores(('name = "Corner Shop"', 'name = { sv = "Hörnbutiken", en = "Corner Shop" }')),
+     f"{STORES}:2: corner-shop: name must be one text on one line that is not empty: a store's name is not translated (RF-34)"),
+    ("store with an empty name", in_stores(('name = "Big Market"', 'name = " "')), f"{STORES}:12: big-market: name must be one text on one line"),
+    ("store whose name is on two lines", in_stores(('name = "Big Market"', 'name = "Big\\nMarket"')), "big-market: name must be one text on one line"),
+    ("two stores with one name", in_stores(('name = "Big Market"', 'name = "Corner Shop"')),
+     f"{STORES}:12: big-market: name 'Corner Shop' is the name of 'corner-shop' too (RF-34)"),
+    ("store with no date", in_stores(("checked = 2026-12-20\n", "")), f"{STORES}:1: corner-shop: no checked (RF-35)"),
+    ("store whose date is not one", in_stores(("checked = 2026-12-20", 'checked = "last week"')),
+     f"{STORES}:3: corner-shop: checked must be a date, such as 2026-12-22 (RF-35)"),
+    ("store whose date has a time", in_stores(("checked = 2026-11-02", "checked = 2026-11-02T10:00:00")),
+     f"{STORES}:13: big-market: checked must be a date, such as 2026-12-22 (RF-35)"),
+    ("store that does not say where its shelves come from", in_stores(('from = "walk"\n', "")), f"{STORES}:1: corner-shop: no from (RF-36)"),
+    ("shelves from somewhere the format does not name", in_stores(('from = "walk"', 'from = "app"')),
+     f'{STORES}:4: corner-shop: from must be "walk" or "site" (RF-36)'),
+    ("shelves from a site with no address", in_stores(('address = "https://example.test/big-market/"\n', "")),
+     f"{STORES}:11: big-market: a store whose shelves are from its site needs an address (RF-36)"),
+    ("shelves from a site with no day its terms were read", in_stores(("terms_read = 2026-11-01\n", "")),
+     f"{STORES}:11: big-market: a store whose shelves are from its site needs a terms_read (RF-36)"),
+    ("store's site that is no web address", in_stores(('address = "https://example.test/big-market/"', 'address = "example.test"')),
+     f"{STORES}:15: big-market: address must be one web address that starts with http:// or https:// (RF-36)"),
+    ("store whose terms were read on no date", in_stores(("terms_read = 2026-11-01", 'terms_read = "in November"')),
+     f"{STORES}:16: big-market: terms_read must be a date, such as 2026-12-22 (RF-36)"),
+    ("store with empty words to be named by", in_stores(('credit = "Shelves: Big Market."', 'credit = ""')), f"{STORES}:17: big-market: credit is empty (RF-36)"),
+    ("walked store that names a site", in_stores(('from = "walk"', 'from = "walk"\naddress = "https://example.test/corner-shop/"')),
+     f"{STORES}:5: corner-shop: address goes with shelves from the store's site only (RF-36)"),
+    ("walked store with words to be named by", in_stores(('from = "site"', 'from = "walk"')),
+     f"{STORES}:17: big-market: credit goes with shelves from the store's site only (RF-36)"),
+    ("store id in upper case", in_stores(("[corner-shop]", "[Corner-Shop]"), ("[corner-shop.shelves]", "[Corner-Shop.shelves]")),
+     f"{STORES}:1: the id 'Corner-Shop' must be lower-case ASCII: letters, digits and single hyphens (RF-2)"),
+    ("store with a key of its own", in_stores(('from = "walk"', 'from = "walk"\ncity = "Example"')), f"{STORES}:1: corner-shop: unknown key 'city' (RF-17)"),
+    ("store that is not a table", lambda c: c.write(STORES, 'corner-shop = "Corner Shop"\n'), f"{STORES}:1: corner-shop: must be a table (RF-17)"),
+    ("stores file that is missing", lambda c: c.delete(STORES), f"{STORES}:1: the file is missing (RF-17)"),
     # The settings.
     ("no languages", lambda c: c.replace("site.toml", 'languages = ["sv", "en"]', "languages = []"), "site.toml:1: languages must list at least one language code (RF-1)"),
     ("language that is not a code", lambda c: c.replace("site.toml", '"en"', '"English"'), "languages: 'English' is not a code of two or three lower-case letters (RF-1)"),
@@ -563,6 +663,58 @@ class RecipeCheckTest(unittest.TestCase):
             self.assertNotIn("per_100g", collection.ingredients["wheat-flour"])
         finally:
             c.close()
+
+    def test_the_stores_of_the_small_collection_are_read(self):
+        c = Collection()
+        try:
+            collection, problems = recipe_check.load(c.root)
+            self.assertEqual(problems, [])
+            # In the order of the file, which is the order a page offers them in.
+            self.assertEqual(list(collection.stores), ["corner-shop", "big-market"])
+            corner, big = collection.stores["corner-shop"], collection.stores["big-market"]
+            self.assertEqual(corner, {"name": "Corner Shop", "checked": datetime.date(2026, 12, 20), "from": "walk",
+                                      "walk": ["B4", "12", "3"], "shelves": {"wheat-flour": "B4", "milk": "3"}})
+            self.assertEqual((big["from"], big["address"], big["terms_read"], big["credit"]),
+                             ("site", "https://example.test/big-market/", datetime.date(2026, 11, 1), "Shelves: Big Market."))
+            # A shelf is never needed (ADR 0019): the salt has none in the first store, and the flour none in the second.
+            self.assertNotIn("salt", corner["shelves"])
+            self.assertNotIn("wheat-flour", big["shelves"])
+            # The walk is the store's own order, not that of its labels.
+            self.assertNotEqual(corner["walk"], sorted(corner["walk"]))
+        finally:
+            c.close()
+
+    def test_a_catalogue_with_no_store_passes(self):
+        # The file must exist (RF-17), and may hold no store: the site then offers none.
+        for text in ("", "# The stores.\n"):
+            with self.subTest(text):
+                c = Collection()
+                try:
+                    c.write(STORES, text)
+                    code, out = c.check()
+                    self.assertEqual((code, out), (0, "recipe_check: OK (1 recipe(s), 3 ingredient(s))\n"))
+                    self.assertEqual(recipe_check.load(c.root)[0].stores, {})
+                finally:
+                    c.close()
+
+    def test_stores_at_the_edge_of_the_rules_pass(self):
+        for name, changes in (
+                # 12 characters, with spaces inside and a letter outside ASCII.
+                ("the longest shelf", (('"B4"', '"Hylla 12 öst"'), ('"B4"', '"Hylla 12 öst"'))),
+                ("a store with no shelf yet", (('wheat-flour = "B4"\nmilk = "3"\n', ""),)),
+                ("shelves from a site whose terms ask for no words", (('credit = "Shelves: Big Market."\n', ""),)),
+                ("two ingredients on one shelf", (('milk = "3"', 'milk = "B4"'),)),
+                ("a walk of one shelf", (('walk = ["1", "2"]', 'walk = ["1"]'), ('salt = "2"\n', ""))),
+                ("a shelf table written inline", (('[corner-shop.shelves]\nwheat-flour = "B4"\nmilk = "3"\n', ""),
+                                                  ('from = "walk"', 'from = "walk"\nshelves = { milk = "3" }')))):
+            with self.subTest(name):
+                c = Collection()
+                try:
+                    in_stores(*changes)(c)
+                    code, out = c.check()
+                    self.assertEqual(code, 0, out)
+                finally:
+                    c.close()
 
     def test_a_weight_from_the_scale_needs_no_food(self):
         # The owner may weigh a decilitre before any table has the food (RF-32).
@@ -638,6 +790,15 @@ class RecipeCheckTest(unittest.TestCase):
                 self.assertIn(table["name"], licence)
                 self.assertIn(table["licence"], licence)
                 self.assertIn(table["address"], licence)
+
+    def test_the_repository_says_whose_the_shelves_from_a_site_are(self):
+        # Shelves taken from a store's own site are the store's, not the owner's (ADR 0019).
+        licence = " ".join((ROOT / "LICENSE").read_text(encoding="utf-8").split())
+        for key, store in recipe_check.load(ROOT)[0].stores.items():
+            if store["from"] == "site":
+                with self.subTest(key):
+                    self.assertIn(store["name"], licence)
+                    self.assertIn(store["address"], licence)
 
     def test_a_quantity_just_large_enough_to_show_passes(self):
         # 0.005 is the smallest that two decimals do not round to 0 (RF-21): a page writes it as 0.01.
@@ -793,6 +954,7 @@ class RecipeCheckTest(unittest.TestCase):
             self.assertEqual(collection.address, "https://example.test/recipes/")
             self.assertEqual(list(collection.sections), ["dairy", "pantry"])
             self.assertEqual(collection.food_tables["western"]["licence"], "CC0 1.0")
+            self.assertEqual(collection.stores["corner-shop"]["shelves"]["milk"], "3")
             self.assertEqual(collection.units["dl"]["factor"], 100)
             self.assertTrue(collection.ingredients["salt"]["staple"])
             self.assertEqual(collection.recipes["pannkakor"]["title"]["en"], "Pancakes")
@@ -801,7 +963,7 @@ class RecipeCheckTest(unittest.TestCase):
 
     def test_the_examples_on_the_contract_page_are_true(self):
         examples = re.findall(r"^```toml\n(.*?)^```", (ROOT / CONTRACT).read_text(encoding="utf-8"), re.S | re.M)
-        recipe, groups, choice, *entries = examples
+        recipe, groups, choice, *entries, stores = examples
         t = Tree()
         try:
             for path in [ROOT / "site.toml", *sorted((ROOT / "catalogue").iterdir())]:
@@ -816,8 +978,14 @@ class RecipeCheckTest(unittest.TestCase):
             self.assertIn('one_of = "', choice)
             self.assertIn("optional = true", choice)
             t.write("recipes/brod/recipe.toml", before.replace('photos = ["dillpotatis.jpg"]\n', "") + choice + "\n[[steps]]" + rest.split("[[steps]]", 1)[1])
+            # The stores shown are made up, so they stand in for the catalogue's own.
+            t.write(STORES, stores)
             collection, problems = recipe_check.load(t.root)
             self.assertEqual([p.render() for p in problems], [])
+            self.assertEqual([store["from"] for store in collection.stores.values()], ["walk", "site"])
+            walked = next(iter(collection.stores.values()))
+            self.assertTrue(set(walked["shelves"].values()) < set(walked["walk"]))
+            self.assertNotIn(walked["walk"], (sorted(walked["walk"]), sorted(walked["walk"], key=lambda shelf: (len(shelf), shelf))))
             self.assertEqual({item["group"] for item in collection.recipes["paj"]["ingredients"]}, set(collection.recipes["paj"]["groups"]))
             alternatives = [key for key, group in collection.recipes["brod"]["groups"].items() if "one_of" in group]
             self.assertEqual(len(alternatives), 2)
