@@ -84,7 +84,7 @@ The list's page has a choice of store above the items, under the heading of what
 
 - **A site with no store shows no choice.** The build writes the choice hidden, and the script shows it only when the data file has a store. A data file from before the stores has none.
 - **Choosing stores the choice and draws the list again.** `chooseStore()` takes the value of the `<select>`. "No store" has the empty value, which chooses none.
-- **Under the choice the page says what it knows of the chosen store:** the day its shelves were last checked whole (RF-35), and where they come from (RF-36). There is one site text for each value of a store's `from`. For a store's own site the text is a link to the site's `address`, and the store's `credit` follows where it has one. The link loads nothing from the store's site, and does not tell the site which page it was followed from.
+- **Under the choice the page says what it knows of the chosen store:** the day its shelves were last checked whole (RF-35), and where they come from (RF-36). There is one site text for each value of a store's `from`. For a store's own site the text is a link to the site's `address`, which is a web address (RF-36), and the store's `credit` follows where it has one. The link loads nothing from the store's site, and does not tell the site which page it was followed from.
 - **`dateText()` in `shopping-list.js` writes the day,** in the page's language and with the month in letters: `Dec 20, 2026`. In numbers alone English writes the month first, and `3/4/2026` is then another day to most readers. It writes the data file's day in every time zone. Text that is no day is written as it is. Node tests it.
 - **The walk is one list with no heading.** A line of it is a line of the list with its shelf in a box, in front of the name. A screen reader says the site text `list_shelf` before the shelf. The shelves stand in one column, as wide as the longest label of the walk.
 - **The items with no shelf follow under a heading,** the site text `list_store_rest`, each under its store section. The store sections are then marked as one level under that heading.
@@ -175,7 +175,7 @@ A link with no recipe reads as an empty list: `#list=3` alone is one. Whether a 
 `linkAnswer()` decides what opening a link does, once the data file has loaded. It tidies both lists first, so a recipe or a store that the site no longer has decides nothing:
 
 - **The link names no recipe the site has:** it holds no list. The page says so and asks nothing, and the reader's own list stays, whether or not they have one. That is an empty list, a list whose recipes are all gone, and a store with no recipe.
-- **The reader has no list, or the same one:** the link's list becomes theirs.
+- **The reader has no list, or the same one:** the link's list becomes theirs. A list with no recipe is no list, whatever store it names: the store that an emptied list kept gives way to the link's.
 - **The reader has another:** the page asks. They use the list from the link, or keep their own. The store is part of the list, so a list that differs from the reader's by its store alone is another list.
 
 Until a link is answered and the reader has chosen, the language switcher carries it, so that choosing a language first does not lose it.
@@ -263,7 +263,7 @@ node --test tests/js/*.test.js
 - **The sentence with the day must read with any date after it.** The browser writes the day where `{date}` stands. A Russian date ends in "г.", so the Russian `list_store_checked` has no full stop of its own.
 - **The shelves' column needs subgrid.** In a browser without it each line lays itself out: labels of one length still line up, and a longer one pushes its own line's name to the right. Nothing is lost.
 - **A rule for the lines of the walk comes after the rules for every line of the list.** `.list li` and `.list-walk li` weigh the same in the stylesheet, so the later one wins. Moved above, the walk's lines lose their column.
-- **The script makes two addresses the build can't check:** the data file's, which the page names in `data-list`, and a recipe's, which is its slug and a `/`. The [link check](build-script.md#links) reads only `href` and `src` in the built pages.
+- **The script makes three addresses the build can't check:** the data file's, which the page names in `data-list`, a recipe's, which is its slug and a `/`, and the `address` of a chosen store's own site, which the recipe check holds to a web address (RF-36). The last is a link to another host. It loads nothing until a reader follows it. The [link check](build-script.md#links) reads only `href` and `src` in the built pages.
 - **Copying needs a page served over https, or from `localhost`.** Elsewhere the browser refuses, and the page shows the text to copy by hand.
 - **A new word on the list's page is a site text.** It needs the [three places](build-script.md#pitfalls) every site text needs, and its `$name` in `list.html`. The build fills `list.html` with every text whose key starts with `list_`. Never write a word in a script.
 - **The list is sorted by the browser's rules for the page's language,** not by letter code as the [index](build-script.md#pitfalls) is. So the two can order the same names differently.

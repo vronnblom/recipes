@@ -190,8 +190,9 @@
       from.hidden = from.getAttribute("data-store-from") !== chosen.from;
     }, about);
     var address = part(about, "store-address");
-    // The recipe check holds the address to https. Nothing else becomes a link.
-    if (/^https:\/\//.test(chosen.address || "")) {
+    // The recipe check holds the address to a web address (RF-36). Nothing
+    // else becomes a link, so a data file can't make the page run a script.
+    if (/^https?:\/\//.test(chosen.address || "")) {
       address.href = chosen.address;
     } else {
       address.removeAttribute("href");

@@ -1,9 +1,10 @@
 // The shopping list, without the page: what a list is, how its amounts are
 // added up from the data file the build writes, how it follows the walk of
 // a chosen store (ADR 0019), and how it is stored, put in a link and written
-// as text (ADR 0008), and how an amount on a recipe page and a figure of its
-// estimate are scaled. Nothing here touches the document
-// or the browser's storage, so Node can test all of it: tests/js/.
+// as text (ADR 0008), how an amount on a recipe page and a figure of its
+// estimate are scaled, and how the day a store's shelves were checked is
+// written. Nothing here touches the document or the browser's storage, so
+// Node can test all of it: tests/js/.
 // shopping-list-page.js is the part that shows the list and listens to clicks.
 //
 // The stored list and the link each carry VERSION. Raise it when either

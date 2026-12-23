@@ -1048,7 +1048,6 @@ test("the list as text follows the chosen store: its name, the walk with the she
   assert.equal(list.asText(stocked(), list.chooseStore(list.empty(), "corner-shop"), "Shopping list"), "Shopping list\n");
 });
 
-// The estimate on a recipe page ----------------------------------------------------
 // The day a store's shelves were checked -------------------------------------------
 test("the day a store was checked is written in the page's language, with the month in letters", () => {
   // In numbers alone, English writes the month first: 3/4/2026 is the fourth of March there, and the
@@ -1091,6 +1090,7 @@ test("a day that can't be read is written as the data file has it", () => {
   assert.equal(list.dateText("2026-12-20", "not a language"), "2026-12-20");
 });
 
+// The estimate on a recipe page ----------------------------------------------------
 test("a figure is written as the build writes it", () => {
   // tests/test_build_site.py holds figure() in tools/build_site.py to the same table: a recipe page shows
   // the figures of both, the build's for one serving and the script's for the whole recipe.
