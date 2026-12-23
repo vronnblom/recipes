@@ -17,3 +17,9 @@ __pycache__/
 /_site/
 # What a build leaves beside it when it is killed halfway.
 /_site.*/
+
+# The application's data, which tools/build_site.py writes when it is asked to (ADR 0021).
+# The application's build packs it. It is no part of the site, and Pages never serves it.
+/_app/
+# What a build leaves beside it when it is killed halfway.
+/_app.*/

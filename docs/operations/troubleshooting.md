@@ -153,9 +153,10 @@ Every recipe names its source, and the skill never guesses that a recipe is your
 
 ### It ends with "nothing built"
 
-Each line above that one names a problem, and the output folder is as it was before.
+Each line above that one names a problem, and the output folder is as it was before. So is the folder of the application's data, where you asked for it.
 
 - A line that ends with an id such as `(RF-14)` and starts with a file of the repository is the recipe checker's. Fix the recipe file, the catalogue or `site.toml`.
+- A line that ends with `(AD-1)` or `(AD-3)` is about the application's data, which you asked for with `--app`. Each has its entry below.
 - A line that starts with `site/texts.toml` names a site text that lacks a language, or a key the [build script](../components/build-script.md#the-sites-own-texts) does not know.
 - A line that starts with `site/templates/` names a template that is missing, or one with a `$name` the build script does not fill. Write `$$` for a dollar sign.
 - A line that starts with a page, such as `sv/index.html`, names a link in a template that would break on the published site. [Links](../components/build-script.md#links) says what a link may be.
@@ -166,7 +167,15 @@ Exit code 2 means the build script itself failed, not your recipe. Report the bu
 
 ### It says the folder holds files this script did not write
 
-The build empties its output folder first, so it refuses a folder it did not write itself. Name another folder with `--out`, or empty the folder yourself.
+The build empties its output folder first, so it refuses a folder it did not write itself. Name another folder with `--out`, or empty the folder yourself. The same holds for the folder of the application's data, which `--app` names.
+
+### It says the application's data needs 'address'
+
+You ran the build with `--app`, and `site.toml` has no `address`. The application writes a shopping list's link to the published site, so its data is not written without the site's address (AD-3 in the [application data](../reference/application-data.md#the-folder)). Set `address` (RF-22), or build without `--app`: the site needs none.
+
+### It says the application's data and the site need two folders
+
+The folder you gave `--app` is the output folder, or one of the two is inside the other. The application's data is no part of the site, and inside the output folder it would be published with it (AD-1). Name a folder beside the output folder, or leave the folder out: `--app` alone writes to `_app/`.
 
 ### A link opens a list of files instead of a page
 

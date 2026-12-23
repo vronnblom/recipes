@@ -33,7 +33,7 @@ docs_check.toml ──► Repo: tracked + untracked-not-ignored files (git ls-fi
 | Vocabulary | A term in the glossary's Never say column used in prose. Code spans and fences don't count. |
 | Agent files | An agent file over its line budget; an agent file with a heading from `banned_headings` (Status, Progress, History, Changelog, Recent changes) |
 | Process citations | A file outside the process folders that cites a specific plan or audit file |
-| Ids | A citation of an ADR, backlog item, principle, Definition of Done item or recipe format rule that is not defined |
+| Ids | A citation of an ADR, backlog item, principle, Definition of Done item, recipe format rule or application data rule that is not defined |
 | Layout | A tracked top-level entry with no row in [Repo layout](../architecture.md#repo-layout), or a row for an entry that does not exist |
 | Coverage | An item that a coverage rule finds (a file, or a regex match in a file) and its page does not name |
 | Freshness (warning) | A page whose `<!-- last_reviewed: YYYY-MM-DD; review_every: N -->` line is older than N days. A date that does not exist, such as 2026-02-30, is an error. |

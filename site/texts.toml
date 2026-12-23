@@ -2,6 +2,10 @@
 # file nor the catalogue. Each has one entry per site language (ADR 0007).
 # docs/components/build-script.md lists the keys, and tools/build_site.py
 # stops on a text that lacks a language.
+#
+# A text here is also in the application's data, which the Android
+# application packs, unless APP_WRITTEN or SITE_ONLY in tools/build_site.py
+# names it (AD-7 in docs/reference/application-data.md).
 
 # Each language's name in that language, for the language switcher.
 [language_name]

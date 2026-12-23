@@ -64,6 +64,7 @@ CASES = [
     ("unknown principle", lambda f: f.append("docs/glossary.md", "\nThis follows P-99.\n"), "cites principle P-99, which is not defined"),
     ("unknown DoD item", lambda f: f.append("docs/glossary.md", "\nSee DOD-42.\n"), "cites Definition of Done item DOD-42"),
     ("unknown recipe format rule", lambda f: f.append("docs/glossary.md", "\nSee RF-99.\n"), "cites recipe format rule RF-99, which is not defined"),
+    ("unknown application data rule", lambda f: f.append("docs/glossary.md", "\nSee AD-99.\n"), "cites application data rule AD-99, which is not defined"),
     ("unknown ADR", lambda f: f.append("docs/glossary.md", "\nSee ADR 0099.\n"), "cites ADR 0099, which is not defined"),
     ("unknown backlog item", lambda f: f.append("docs/glossary.md", "\nSee backlog item 077.\n"), "cites backlog item 077"),
     ("unlisted top-level entry", lambda f: f.write("scripts/run.sh", "echo hi\n"), "no row for the top-level entry `scripts`"),

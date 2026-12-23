@@ -6,7 +6,7 @@ One page per component. A component's page owns its settings, its files and its 
 |---|---|
 | [docs-checker.md](docs-checker.md) | `tools/docs_check.py` and `tools/scaffold.py` |
 | [recipe-checker.md](recipe-checker.md) | `tools/recipe_check.py` |
-| [build-script.md](build-script.md) | `tools/build_site.py`, the page templates, the site's own texts and the Pages workflow |
+| [build-script.md](build-script.md) | `tools/build_site.py`, the page templates, the site's own texts, the Pages workflow, and how the application's data is written |
 | [shopping-list.md](shopping-list.md) | The shopping list's scripts, a chosen store, the stored list and the link, and the servings on a recipe page |
 | [search.md](search.md) | The search and the tag filter on an index, and the search in an address |
 | [nutrients.md](nutrients.md) | The estimate on a recipe page and what it counts, the page of the ingredients' figures, the credits of the food tables, and how a figure is written |

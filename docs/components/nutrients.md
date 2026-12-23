@@ -82,7 +82,7 @@ The notice has up to four parts, in this order. The [build script](build-script.
 
 The link leads to the page of the ingredients' figures: to how the figures are worked out, and to the credits of the food tables.
 
-On the site, the estimate is on the recipe's own page only. The recipe data, the search, and the shopping list with its data file hold no figure of a recipe (ADR 0023). On paper a recipe is printed without its estimate: with it, a recipe that fits one sheet needs a second.
+On the site, the estimate is on the recipe's own page only. The recipe data, the search, and the shopping list with its data file hold no figure of a recipe (ADR 0023). The [application's data](../reference/application-data.md#a-recipe) holds a recipe's estimate as one object with every paragraph of its notice (AD-15), and the ingredients' figures with the food tables' credits (AD-16). Both are written from what the pages are written from, and a figure stands nowhere else in it (AD-19). On paper a recipe is printed without its estimate: with it, a recipe that fits one sheet needs a second.
 
 ### The whole recipe at other servings
 
@@ -136,7 +136,7 @@ Neither page has a setting of its own. What they show comes from these:
 
 | Path | What |
 |---|---|
-| `tools/build_site.py` | `Site.nutrition`, `Site.food`, `Site.figures` and `Site.credits` write the page of the ingredients' figures, and `Site.sum`, `Site.grams` and `Site.estimate` a recipe's estimate. `Site.figure_lines` writes the lines of figures for both, `figure()` one figure, `scales_from()` gives what a script scales a figure from, `weight_of()` gives the weight of a measure, and `exact()` reads a number as it is written. |
+| `tools/build_site.py` | `Site.nutrition`, `Site.food`, `Site.figures` and `Site.credits` write the page of the ingredients' figures, and `Site.sum`, `Site.grams` and `Site.estimate` a recipe's estimate. `Site.figure_rows` gives the rows of figures for both, and `Site.figure_lines` their markup. `Site.left_out` gives the notice's sentences on what is not counted, `Site.weights` an ingredient's weights and `Site.tables` the food tables to credit. `figure()` writes one figure, `scales_from()` gives what a script scales a figure from, `weight_of()` gives the weight of a measure, and `exact()` reads a number as it is written. `Site.app_estimate` and `Site.app_food` write the same into the application's data. |
 | `site/static/shopping-list.js` | `figure()` and `scaledFigure()`, which write a figure of the whole recipe for other servings |
 | `site/static/shopping-list-page.js` | Writes the whole recipe's figures again when the page's servings change |
 | `site/templates/estimate.html` | The estimate on a recipe page, with its notice |
@@ -148,12 +148,13 @@ Neither page has a setting of its own. What they show comes from these:
 | `site/static/site.css` | How both look on a screen, how the estimate is laid out on a phone, how the page of the ingredients' figures looks on paper, and the rule that leaves the estimate off paper |
 | `tests/figures.json` | Figures and how a page writes them, for the tests of the build and of the script |
 | `tests/test_build_site.py` | The estimate of a small recipe, worked out by hand for one serving and for the whole recipe, with what it leaves out, its notice and what the script scales from. The page of the ingredients' figures with its entries, credits and links, and the cases of how a figure is written. |
+| `tests/test_app_data.py` | A recipe's estimate and the ingredients' figures in the application's data, held to the two pages of the same build (AD-15, AD-16, AD-19) |
 | `tests/js/shopping-list.test.js` | The same cases for the script's `figure()` |
 | `tests/scaled-figures.json` | A figure of the whole recipe at other servings, for the tests of the script ([tables of cases](shopping-list.md#the-tables-of-cases)) |
 
 ## Pitfalls
 
-- **The figures and the notice are one template.** `estimate.html` holds both, so a page can't get the one without the other. A new place that shows a recipe's figures needs the notice too, and ADR 0023 keeps them out of the recipe data, the search and the shopping list.
+- **The figures and the notice are one template.** `estimate.html` holds both, so a page can't get the one without the other. In the application's data they are one object for the same reason, and the notice's texts are not among its `texts`. A new place that shows a recipe's figures needs the notice too, and ADR 0023 keeps them out of the recipe data, the search and the shopping list.
 - **A line that is left out must be named, or covered by a sentence.** `Site.sum` gives every line that is not counted either to `left_out`, which the notice names, or to `do_without`, which it has a sentence for. A new reason to leave a line out needs its words in the notice (ADR 0023).
 - **A line a cook may do without is not named.** The notice would otherwise put olive oil among what `focaccia` does not count, for its toppings, while the dough's olive oil is counted.
 - **An ingredient can be named though one of its lines is counted.** A recipe with salt by the teaspoon in one line, and salt to taste in another, names the salt.
@@ -168,12 +169,12 @@ Neither page has a setting of its own. What they show comes from these:
 - **The estimate needs the link to the credits.** The page of the ingredients' figures names the food tables, and the notice's link is what puts them a link away (ADR 0017). `test_the_estimate_says_what_it_is_and_what_it_leaves_out` holds the link.
 - **The estimate is left off paper by one rule of the stylesheet.** If a recipe on paper is to show its figures, the notice must print with them, and the closed table prints closed.
 - **The sum is not worked out in floats.** `1.2 × 10.3` is not 12.36 in a float, and a figure that ends on a tie could then round either way. `exact()` reads each number as it is written.
-- **A credit follows its figures.** ADR 0017 has the site name each food table it shows a figure of. `Site.credits` reads which food tables the catalogue's entries name, so a new food table gets its credit with its first figure. `test_the_figures_page_credits_each_food_table_a_figure_comes_from` holds the credit to the figures, both ways.
+- **A credit follows its figures.** ADR 0017 has the site name each food table it shows a figure of. `Site.tables` reads which food tables the catalogue's entries name, for `Site.credits` and for the application's data, so a new food table gets its credit with its first figure. `test_the_figures_page_credits_each_food_table_a_figure_comes_from` holds the credit to the figures, both ways.
 - **A new place that shows a figure needs the credits within reach.** A page that shows figures and does not lead to the credits breaks ADR 0017, and no test sees it.
 - **A link to a food table must stay an `<a>`.** A page loads nothing from another host ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)). The build's link check refuses anything else that names one.
 - **A figure the format gains needs its words first.** `TEXT_KEYS` asks for a site text that names each figure in `FIGURES`, where the two energies share one, and for one for each unit. So the build stops on a figure with no name. A unit that is new also needs its line in `UNIT_TEXTS`. `test_every_figure_has_its_name_and_its_unit_among_the_site_texts` holds both, and holds `LABEL_FIGURES` to the format's order.
 - **"Of which" needs the line above it.** The texts `figure_saturated_fat` and `figure_sugars` name a part, and make sense only under fat and under carbohydrate. `PART_OF` says which is under which, and the same test holds each part below its whole.
-- **The page of the ingredients' figures gives `figure()` the catalogue's floats.** A figure that the catalogue writes as `0.15` would be shown as `0.1`. No figure of the catalogue is such a one today, and backlog item 021 is about it.
+- **The page of the ingredients' figures gives `figure()` the catalogue's floats.** A figure that the catalogue writes as `0.15` would be shown as `0.1`. The application's data gets the same number, from the same rows. No figure of the catalogue is such a one today, and backlog item 021 is about it.
 - **`figure()` is not `number()`.** A quantity is never written as `0`, and has up to two decimals. A figure has one decimal at most, and a trace of a nutrient is `0`. Add a case to `tests/figures.json` when you change either `figure()`.
 - **The page of the ingredients' figures has no table with a column for each figure.** Seventeen figures across fit neither a phone nor a sheet of paper. So each ingredient is an entry of its own, with a line for each figure, and no line sets the width of another. Where a name and its number do not fit on a line, the number goes to a line of its own: the Russian energy does on a phone.
 - **A weight is shown, and converts nothing.** The page of the ingredients' figures says what a decilitre and a piece weigh, so that a reader can see what an estimate goes by. No amount of a recipe is shown in grams by it, on any page: ADR 0017 rules that out, and no check would see it.

@@ -2,7 +2,7 @@
 """Build the recipe site from the recipe files.
 
 Usage:
-    python3 tools/build_site.py [--root DIR] [--out DIR]
+    python3 tools/build_site.py [--root DIR] [--out DIR] [--app [DIR]]
 
 Writes a start page and, for each site language, an index, a page per recipe
 with the estimate of what a serving and the whole recipe hold, the shopping list's page with its
@@ -12,8 +12,11 @@ the page for an address that does not exist. It copies the photos and the
 static files, and writes the service worker that keeps the site in a reader's
 browser. It stops, and writes nothing, on a recipe that fails
 tools/recipe_check.py, on a site text that lacks a language and on a link
-that would break when the site is served under a path. The tool is described
-in docs/components/build-script.md.
+that would break when the site is served under a path. With --app it also
+writes the application's data, which the Android application packs, into a
+folder of its own (ADR 0021). The tool is described in
+docs/components/build-script.md, and the form of the application's data in
+docs/reference/application-data.md.
 
 Standard library only (Python 3.11+): no step of the build installs a
 package (ADR 0006).
@@ -125,6 +128,28 @@ TEXT_KEYS: dict[str, tuple[str, ...]] = {
 LIST_TEXTS = tuple(key for key in TEXT_KEYS if key.startswith("list_"))
 # The same for the search on an index. Its label for the tags is not in the template.
 SEARCH_TEXTS = ("search_label", "search_shown", "search_reset", "search_none")
+# The application's data (ADR 0021): what the Android application packs when it is built. It is
+# written only when the build is asked for it, into a folder of its own, because it is no part of
+# the published site. Its form is a contract, whose rules have the ids this script cites as AD-n.
+APP_OUT = "_app"
+# The file that says what the folder holds. A language's file is named by its code, which is
+# two or three letters (RF-1), so no language can take this name.
+APP_DATA = "data.json"
+# The version of the form. It rises with every change that breaks what reads the data (AD-3).
+APP_VERSION = 1
+# The site texts that the application's data holds where they are shown, each filled in or beside
+# what it belongs to, and so not among its `texts` (AD-7). A text of an estimate's notice is one of
+# them: it stands in the estimate, so that no screen has a recipe's figures without it (ADR 0023).
+APP_WRITTEN = (
+    "language_name", "decimal_mark", "servings_notice",
+    "source_own", "source_person", "source_person_unnamed", "source_book",
+    "nutrition_source", *(key for key in TEXT_KEYS if key.startswith(("nutrition_weight_", "nutrition_from_"))),
+    "estimate_notice", "estimate_not_counted", "estimate_do_without", "estimate_no_advice", "estimate_how",
+    *(key for key in TEXT_KEYS if key.startswith(("figure_", "unit_"))),
+)
+# The site texts of a page in a browser, which the application has no place for: the link that
+# jumps over a page's header, the two pages of no language, and a list with no script or no data file.
+SITE_ONLY = ("skip_to_content", "not_found", "not_kept", "list_unavailable", "list_load_failed")
 # The <link>s that name a page of the site by its full address. They load nothing.
 NAMES_A_PAGE = ("canonical", "alternate")
 DECIMAL_MARKS = (",", ".")
@@ -162,6 +187,11 @@ def fill(text: str, **parts: object) -> Html:
     """A site text with its {placeholders} filled in. The text and the parts are escaped."""
     # One pass, so that a part which itself reads "{author}" is left as it is.
     return Html(PLACEHOLDER_RE.sub(lambda m: esc(parts[m.group(1)]) if m.group(1) in parts else m.group(0), esc(text)))
+
+
+def filled(text: str, **parts: object) -> str:
+    """A site text with its {placeholders} filled in, as plain text: what fill() writes, before a page escapes it."""
+    return PLACEHOLDER_RE.sub(lambda m: str(parts[m.group(1)]) if m.group(1) in parts else m.group(0), text)
 
 
 def structured(data: dict) -> Html:
@@ -260,6 +290,22 @@ class Sum(NamedTuple):
     figures: dict[str, Fraction] | None  # of the whole recipe, at its own servings. None when no line is counted.
     left_out: list[str]  # the ingredients of the lines that nothing counts, each once, in the recipe's order
     do_without: bool  # whether the recipe has a line that a cook may do without, which is not counted either
+
+
+class Number(NamedTuple):
+    """One number of a figure as a page writes it, with what stands beside it."""
+    text: str  # the figure as written, with the language's decimal mark
+    unit: str  # its unit in the language, with no place for a line to break in it
+    whole: bool  # written as a whole number whatever its size: an energy
+    scaled: str | None = None  # a second figure as written, which a script writes again for other servings
+    scales: float | None = None  # what the script scales the second from: scales_from()
+
+
+class Row(NamedTuple):
+    """One line of figures: the energy in both of its units, or one nutrient."""
+    name: str  # the figure's name in the language
+    part: bool  # whether it is part of the figure above it, as saturated fat is of fat
+    numbers: list[Number]
 
 
 # What the site is built from ------------------------------------------------------
@@ -417,6 +463,16 @@ class Site:
         """The names of a recipe's ingredients, each once, in the order the recipe uses them."""
         return list(dict.fromkeys(self.c.ingredients[item["id"]]["name"][language] for item in recipe["ingredients"]))
 
+    def found_by(self, recipe: dict, language: str) -> list[str]:
+        """What a search finds a recipe by: its title, then each ingredient's name (ADR 0012). A card
+        of an index holds them one on each line, and the application's data as a list (AD-10)."""
+        return [recipe["title"][language], *self.names(recipe, language)]
+
+    def used_tags(self) -> list[str]:
+        """The tags that a recipe carries, in the catalogue's order, like the tags on a recipe."""
+        used = {tag for recipe in self.c.recipes.values() for tag in recipe.get("tags", [])}
+        return [tag for tag in self.c.tags if tag in used]
+
     def photo(self, slug: str, name: str, folder: str, alt: str, lazy: bool = False) -> Html:
         return render('<img src="$src" alt="$alt"$lazy>', src=link(f"{PHOTOS}/{slug}/{name}", folder), alt=alt,
                       lazy=Html(' loading="lazy"') if lazy else "")
@@ -452,22 +508,33 @@ class Site:
             if item.get("optional") else "",
             note=render(' <span class="ingredient-note">$note</span>', note=item["note"][language]) if "note" in item else "")
 
-    def ingredients(self, recipe: dict, language: str) -> Html:
-        """The ingredient lines: one list, or a list under each group's heading (RF-24).
+    def parts(self, recipe: dict) -> list[tuple[str | None, list[tuple[str | None, list[dict]]]]]:
+        """A recipe's ingredient lines as a page lays them out: in parts, each with its groups.
 
-        A new list starts wherever the group changes. RF-23 keeps a group's
-        lines together, and those with no group first, so each heading
-        stands once, above its own lines. The groups a cook chooses one of
-        stand in a box of their own, under a sentence that says so (RF-27):
-        RF-26 keeps them together, and the box shows where the choice ends.
+        A part is the name of a choice with the groups a cook chooses one
+        of (RF-26), or None with groups every cook needs. A group is its key
+        with its lines, or None with the lines that have no group. A new
+        group starts wherever the group changes: RF-23 keeps a group's lines
+        together, and those with no group first. A new part starts wherever
+        the choice changes: RF-26 keeps the alternatives together. The
+        site's page and the application's data both read this (AD-11).
         """
         def one_of(group: tuple[str | None, list[dict]]) -> str | None:
             return recipe["groups"][group[0]].get("one_of") if group[0] is not None else None
 
         # A list of lists first: one groupby inside another would lose its place.
         groups = [(key, list(items)) for key, items in itertools.groupby(recipe["ingredients"], key=lambda item: item.get("group"))]
+        return [(choice, list(alternatives)) for choice, alternatives in itertools.groupby(groups, key=one_of)]
+
+    def ingredients(self, recipe: dict, language: str) -> Html:
+        """The ingredient lines: one list, or a list under each group's heading (RF-24).
+
+        Each heading stands once, above its own lines. The groups a cook
+        chooses one of stand in a box of their own, under a sentence that
+        says so (RF-27), and the box shows where the choice ends.
+        """
         parts = []
-        for choice, alternatives in itertools.groupby(groups, key=one_of):
+        for choice, alternatives in self.parts(recipe):
             lists = []
             for key, items in alternatives:
                 if key is not None:
@@ -568,10 +635,8 @@ class Site:
     def search(self, language: str) -> Html:
         """The search on an index, with a button for each tag a recipe carries. It is
         hidden until its script shows it: without scripts nothing can filter."""
-        used = {tag for recipe in self.c.recipes.values() for tag in recipe.get("tags", [])}
-        # In the catalogue's order, like the tags on a recipe.
         buttons = [render('<button type="button" class="tag-filter" data-tag="$tag" aria-pressed="false">$name</button>',
-                          tag=tag, name=entry["name"][language]) for tag, entry in self.c.tags.items() if tag in used]
+                          tag=tag, name=self.c.tags[tag]["name"][language]) for tag in self.used_tags()]
         tags = render('<div class="tag-filters" role="group" aria-label="$label">\n$buttons\n</div>',
                       label=self.text("search_tags", language), buttons=join(buttons)) if buttons else ""
         return self.template("search", tags=tags, **{key: self.text(key, language) for key in SEARCH_TEXTS})
@@ -585,7 +650,7 @@ class Site:
             cards.append(self.template(
                 "card", href=link(f"{language}/{slug}/", language), title=title, tags=self.tags(recipe, language),
                 # What the search finds the recipe by: search.js reads one name on each line.
-                slug=slug, tag_ids=" ".join(recipe.get("tags", [])), search="\n".join([title, *self.names(recipe, language)]),
+                slug=slug, tag_ids=" ".join(recipe.get("tags", [])), search="\n".join(self.found_by(recipe, language)),
                 pick=self.pick(slug, language, stepper=False),
                 photo=self.photo(slug, photos[0], language, alt="", lazy=True) if photos else "",
                 description=render("<p>$text</p>", text=recipe["description"][language]) if "description" in recipe else "",
@@ -654,43 +719,60 @@ class Site:
         return self.page(language, language, LIST_PAGE, f"{title} · {self.text('site_title', language)}", None, content, meta)
 
     # The ingredients' figures
-    def figure_lines(self, line: str, figures: dict, language: str, scaled: dict | None = None) -> dict[bool, list[Html]]:
-        """A line for each figure, in the recipe format's order (RF-30): those of a food label under
-        True, and the vitamins and the minerals under False.
+    def figure_rows(self, figures: dict, language: str, scaled: dict | None = None) -> dict[bool, list[Row]]:
+        """A row for each figure, in the recipe format's order (RF-30): those of a food label under
+        True, and the vitamins and the minerals under False. The energy is one row, in both of its units.
 
-        `line` is the markup of one line, with a place for the figure's name, for its number
-        with the unit, and for the class of a figure that is part of the one above it. The
-        energy is one line, in both of its units.
-
-        `scaled` is a second set of figures, which shopping-list-page.js writes again for other
-        servings. Each of its numbers stands apart, with what it is scaled from and whether it
-        is written whole whatever its size, and `line` has a second place, for these.
+        `scaled` is a second set of figures, which a script writes again for
+        other servings. Each of its numbers is written beside the first, with
+        what it is scaled from. A page of the site and the application's
+        data both read these rows, so the two show the same (AD-15, AD-16).
         """
         mark = self.text("decimal_mark", language)
 
-        def written(name: str, values: dict) -> Html:
+        def number(name: str) -> Number:
             whole = name in ENERGY
-            number = esc(figure(values[name], mark, whole))
-            if values is scaled:
-                number = render('<span data-figure="$value"$whole>$number</span>', value=scales_from(values[name], whole),
-                                whole=Html(" data-whole-number") if whole else "", number=number)
             # The unit stays beside its number, also where it is two words.
-            return render("$number\u00a0$unit", number=number,
-                          unit=self.text(UNIT_TEXTS[recipe_check.FIGURES[name]], language).replace(" ", "\u00a0"))
+            unit = self.text(UNIT_TEXTS[recipe_check.FIGURES[name]], language).replace(" ", "\u00a0")
+            written = figure(figures[name], mark, whole)
+            if scaled is None:
+                return Number(written, unit, whole)
+            return Number(written, unit, whole, figure(scaled[name], mark, whole), scales_from(scaled[name], whole))
 
-        def cell(name: str, values: dict | None) -> Html | str:
-            # Where the energy's two numbers do not fit on a line, the stroke stays with the first.
-            return Html("\u00a0/ ".join(written(shown, values) for shown in (ENERGY if name in ENERGY else (name,)))) if values else ""
-
-        rows: dict[bool, list[Html]] = {True: [], False: []}
+        rows: dict[bool, list[Row]] = {True: [], False: []}
         for name in recipe_check.FIGURES:
-            if name in ENERGY[1:]:  # on the line of the first energy
+            if name in ENERGY[1:]:  # on the row of the first energy
                 continue
-            rows[name in LABEL_FIGURES].append(render(
-                line, name=self.text(figure_text(name), language),
-                part=Html(' class="figure-part"') if name in PART_OF else "",
-                value=cell(name, figures), scaled=cell(name, scaled)))
+            rows[name in LABEL_FIGURES].append(Row(self.text(figure_text(name), language), name in PART_OF,
+                                                   [number(shown) for shown in (ENERGY if name in ENERGY else (name,))]))
         return rows
+
+    def figure_lines(self, line: str, figures: dict, language: str, scaled: dict | None = None) -> dict[bool, list[Html]]:
+        """The markup of each row of figure_rows().
+
+        `line` is the markup of one line, with a place for the figure's name, for its number
+        with the unit, and for the class of a figure that is part of the one above it.
+
+        Each number of `scaled`, which shopping-list-page.js writes again for other servings,
+        stands apart, with what it is scaled from and whether it is written whole whatever
+        its size, and `line` has a second place, for these.
+        """
+        def written(number: Number, second: bool) -> Html:
+            text = esc(number.scaled if second else number.text)
+            if second:
+                text = render('<span data-figure="$value"$whole>$number</span>', value=number.scales,
+                              whole=Html(" data-whole-number") if number.whole else "", number=text)
+            return render("$number\u00a0$unit", number=text, unit=number.unit)
+
+        def cell(row: Row, second: bool) -> Html | str:
+            if second and scaled is None:
+                return ""
+            # Where the energy's two numbers do not fit on a line, the stroke stays with the first.
+            return Html("\u00a0/ ".join(written(number, second) for number in row.numbers))
+
+        return {label: [render(line, name=row.name, part=Html(' class="figure-part"') if row.part else "",
+                               value=cell(row, False), scaled=cell(row, True)) for row in rows]
+                for label, rows in self.figure_rows(figures, language, scaled).items()}
 
     def figures(self, figures: dict, language: str) -> Html:
         """An ingredient's figures for 100 g of its food: the figures of a food label, then the
@@ -716,17 +798,39 @@ class Site:
                             text=fill(self.text("nutrition_source", language), table=table, id=food["id"]))]
         else:
             parts = [render('<p class="food-none">$text</p>', text=self.text("nutrition_none", language))]
-        mark = self.text("decimal_mark", language)
-        # A weight is an amount, and is written as one. The weights stand in the order of the
-        # format's measures, whatever the order of the entry.
-        parts += [render('<p class="food-weight">$label <span class="amount">$weight\u00a0$unit</span> '
-                         '<span class="weight-from">($origin)</span></p>',
-                         label=self.text(f"nutrition_weight_{measure}", language),
-                         weight=recipe_check.number(weight_of(ingredient["weights"][measure]), mark),
-                         unit=self.text("unit_g", language),
-                         origin=self.text(f"nutrition_from_{ingredient['weights'][measure]['from']}", language))
-                  for measure in recipe_check.WEIGHTS if measure in ingredient.get("weights", {})]
+        parts += [render('<p class="food-weight">$label <span class="amount">$amount\u00a0$unit</span> '
+                         '<span class="weight-from">($origin)</span></p>', **weight) for weight in self.weights(ingredient, language)]
         return self.template("food", id=key, ingredient=ingredient["name"][language], parts=join(parts))
+
+    def weights(self, ingredient: dict, language: str) -> list[dict[str, str]]:
+        """What a decilitre and a piece of an ingredient weigh, as a page says it: the words before
+        the weight, the weight with its unit, and where it came from (RF-32).
+
+        A weight is an amount, and is written as one. The weights stand in
+        the order of the format's measures, whatever the order of the entry,
+        and a piece at the weight of what is eaten of it (RF-33).
+        """
+        mark = self.text("decimal_mark", language)
+        return [{"label": self.text(f"nutrition_weight_{measure}", language),
+                 "amount": recipe_check.number(weight_of(ingredient["weights"][measure]), mark),
+                 "unit": self.text("unit_g", language),
+                 "origin": self.text(f"nutrition_from_{ingredient['weights'][measure]['from']}", language)}
+                for measure in recipe_check.WEIGHTS if measure in ingredient.get("weights", {})]
+
+    def tables(self) -> list[dict[str, str]]:
+        """The food tables that a figure of the catalogue comes from, each with its id and what its
+        credit shows (ADR 0017), in the order of the catalogue's file, which is the order they are tried in.
+
+        A food table that no figure comes from is left out: nothing of it is shown.
+        """
+        used = {ingredient["food"]["table"] for ingredient in self.c.ingredients.values() if "food" in ingredient}
+        return [{"id": key} | {name: table[name] for name in ("name", "address", "credit", "edition", "licence", "licence_address")}
+                for key, table in self.c.food_tables.items() if key in used]
+
+    def foods(self, language: str) -> list[str]:
+        """The ingredients of the catalogue in the order of their names in the language, as an index lists its recipes."""
+        names = {key: ingredient["name"][language] for key, ingredient in self.c.ingredients.items()}
+        return sorted(names, key=lambda key: (names[key].casefold(), key))
 
     def credits(self, language: str) -> Html | str:
         """The food tables that a figure of the catalogue comes from, each named by the words it
@@ -736,17 +840,14 @@ class Site:
         (ADR 0005). A food table that no figure comes from is not named: the
         page then shows nothing of it.
         """
-        used = {ingredient["food"]["table"] for ingredient in self.c.ingredients.values() if "food" in ingredient}
-        # In the order of the catalogue's file, which is the order the food tables are tried in.
         tables = [render(
             '<li class="food-table" id="table-$id">\n'
             '<a class="food-table-name" href="$address" rel="noopener noreferrer">$name</a>\n'
             '<span class="food-table-credit">$credit</span>\n'
             '<span class="food-table-terms">$edition_label: $edition. $licence_label: '
             '<a href="$licence_address" rel="noopener noreferrer">$licence</a>.</span>\n</li>',
-            id=key, edition_label=self.text("nutrition_edition", language), licence_label=self.text("nutrition_licence", language),
-            **{name: table[name] for name in ("address", "name", "credit", "edition", "licence_address", "licence")})
-            for key, table in self.c.food_tables.items() if key in used]
+            edition_label=self.text("nutrition_edition", language), licence_label=self.text("nutrition_licence", language), **table)
+            for table in self.tables()]
         if not tables:
             return ""
         return render('<section class="food-tables" aria-labelledby="tables-heading">\n<h2 id="tables-heading">$heading</h2>\n'
@@ -760,8 +861,7 @@ class Site:
         It shows no sum of a recipe: a recipe's own page has that. Its ingredients stand in the order of their names in the
         language, as an index lists its recipes.
         """
-        names = {key: ingredient["name"][language] for key, ingredient in self.c.ingredients.items()}
-        keys = sorted(names, key=lambda key: (names[key].casefold(), key))
+        keys = self.foods(language)
         title = self.text("nutrition_title", language)
         intro = self.text("nutrition_intro", language)
         content = self.template(
@@ -769,8 +869,8 @@ class Site:
             **{key: self.text(f"nutrition_{key}", language) for key in ("how_sum", "how_left_out", "how_estimate")},
             sources=self.credits(language), foods_heading=self.text("ingredients", language),
             # An ingredient's id has the form of an id (RF-2), so it can be part of one.
-            index=join([render('<li><a class="ingredient-name" href="#ingredient-$id">$name</a></li>', id=key, name=names[key])
-                        for key in keys]),
+            index=join([render('<li><a class="ingredient-name" href="#ingredient-$id">$name</a></li>', id=key,
+                               name=self.c.ingredients[key]["name"][language]) for key in keys]),
             foods=join([self.food(key, language) for key in keys]))
         # The page has no address outside the languages, so the first site language stands for it, as for a recipe.
         meta = [*self.named(NUTRITION_PAGE, language, f"{self.c.languages[0]}/{NUTRITION_PAGE}"),
@@ -841,26 +941,40 @@ class Site:
         total = self.sum(recipe)
         if total.figures is None:
             return ""
-        # By the recipe's own servings, whatever servings a reader sets on the page.
-        serving = {name: value / recipe["servings"] for name, value in total.figures.items()}
         # Each part names its role: on a narrow screen the stylesheet lays a row out as something
         # else than a table's row, and some browsers then forget what the table is.
         rows = self.figure_lines('<tr$part role="row"><th scope="row" role="rowheader">$name</th> <td role="cell">$value</td> '
-                                 '<td role="cell">$scaled</td></tr>', serving, language, scaled=total.figures)
-        left_out = []
-        if total.left_out:
-            names = ", ".join(self.c.ingredients[key]["name"][language] for key in total.left_out)
-            left_out.append(fill(self.text("estimate_not_counted", language), names=names))
-        if total.do_without:
-            left_out.append(esc(self.text("estimate_do_without", language)))
+                                 '<td role="cell">$scaled</td></tr>', self.serving(recipe, total), language, scaled=total.figures)
+        left_out = self.left_out(total, language)
         return self.template(
             "estimate", heading=self.text("estimate_title", language), per_serving=self.text("estimate_per_serving", language),
             whole_recipe=self.text("estimate_whole_recipe", language),
             label=join(rows[True]), more=self.text("estimate_more", language), others=join(rows[False]),
             notice=self.text("estimate_notice", language),
-            left_out=render('<p class="estimate-left-out">$text</p>', text=Html(" ".join(left_out))) if left_out else "",
+            left_out=render('<p class="estimate-left-out">$text</p>', text=left_out) if left_out else "",
             no_advice=self.text("estimate_no_advice", language),
             how=link(f"{language}/{NUTRITION_PAGE}", folder), how_text=self.text("estimate_how", language))
+
+    @staticmethod
+    def serving(recipe: dict, total: Sum) -> dict[str, Fraction]:
+        """What one serving holds: the sum by the recipe's own servings, whatever servings a reader sets (ADR 0023)."""
+        return {name: value / recipe["servings"] for name, value in total.figures.items()}
+
+    def left_out(self, total: Sum, language: str) -> str:
+        """What a recipe's notice says of the lines that its estimate does not count, or nothing
+        where every line is counted (ADR 0023).
+
+        One sentence names each ingredient that is left out for lack of a
+        quantity, of figures or of a weight. A second says that what a cook
+        may do without is not counted, and names none of it.
+        """
+        said = []
+        if total.left_out:
+            names = ", ".join(self.c.ingredients[key]["name"][language] for key in total.left_out)
+            said.append(filled(self.text("estimate_not_counted", language), names=names))
+        if total.do_without:
+            said.append(self.text("estimate_do_without", language))
+        return " ".join(said)
 
     def data(self, language: str) -> dict:
         """What the shopping list adds up from, in one language (ADR 0008)."""
@@ -917,14 +1031,142 @@ class Site:
                 json.dumps(self.data(language), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         if (root / STATIC).is_dir():
             shutil.copytree(root / STATIC, out / "static")
+        self.photos(root, out)
+        # Last, because it names every file above.
+        (out / WORKER).write_text(self.worker(out), encoding="utf-8")
+        return len(pages)
+
+    def photos(self, root: Path, out: Path) -> None:
+        """Copy each photo that a recipe lists to photos/<slug>/ in a folder the build writes."""
         for slug, recipe in self.c.recipes.items():
             for name in recipe.get("photos", []):
                 (out / PHOTOS / slug).mkdir(parents=True, exist_ok=True)
                 # A photo is copied as it is: it was resized before it was committed (ADR 0006).
                 shutil.copyfile(root / recipe_check.RECIPES / slug / name, out / PHOTOS / slug / name)
-        # Last, because it names every file above.
-        (out / WORKER).write_text(self.worker(out), encoding="utf-8")
-        return len(pages)
+
+    # The application's data
+    def app_line(self, item: dict, language: str) -> dict:
+        """One ingredient line as the application shows it (AD-12): what Site.ingredient writes into a page."""
+        line: dict[str, object] = {"id": item["id"], "name": self.c.ingredients[item["id"]]["name"][language]}
+        if item.get("optional"):
+            line["optional"] = True
+        if shown := self.amount(item, language):
+            # The quantity is what a page holds as data-quantity, and the amount is the page's own number.
+            line["quantity"], line["amount"], line["label"] = shown
+        if "note" in item:
+            line["note"] = item["note"][language]
+        return line
+
+    def app_source(self, source: dict, language: str) -> dict[str, str]:
+        """Where a recipe came from, in the words of Site.source, and a web recipe's address (AD-14, ADR 0010)."""
+        kind = source["kind"]
+        if kind == "web":
+            return {"text": source.get("title") or urlsplit(source["url"]).hostname or source["url"], "url": source["url"]}
+        if kind == "book":
+            return {"text": filled(self.text("source_book", language), title=source["title"], author=source["author"])}
+        if kind == "person" and "name" in source:
+            return {"text": filled(self.text("source_person", language), name=source["name"])}
+        return {"text": self.text("source_person_unnamed" if kind == "person" else "source_own", language)}
+
+    def app_estimate(self, recipe: dict, language: str) -> dict | None:
+        """A recipe's estimate with every part of its notice, or None for a recipe with no counted
+        line (AD-15).
+
+        The figures and the notice are one object, as they are one template
+        of the site: the application's data never holds the one without the
+        other (ADR 0023). The build works the sum out, and the application
+        only writes the whole recipe's figures again for other servings.
+        """
+        total = self.sum(recipe)
+        if total.figures is None:
+            return None
+
+        def held(row: Row) -> dict:
+            numbers = [{"serving": number.text, "recipe": number.scaled, "figure": number.scales}
+                       | ({"whole_number": True} if number.whole else {}) | {"unit": number.unit} for number in row.numbers]
+            return {"name": row.name} | ({"part": True} if row.part else {}) | {"numbers": numbers}
+
+        rows = self.figure_rows(self.serving(recipe, total), language, scaled=total.figures)
+        left_out = self.left_out(total, language)
+        return {"label": [held(row) for row in rows[True]], "others": [held(row) for row in rows[False]],
+                # A paragraph each, in the order of the site's notice. The link that ends it stands apart.
+                "notice": [self.text("estimate_notice", language), *([left_out] if left_out else []),
+                           self.text("estimate_no_advice", language)],
+                "how": self.text("estimate_how", language)}
+
+    def app_recipe(self, slug: str, language: str) -> dict:
+        """One recipe as the application shows it, in one language (AD-9): what Site.recipe and
+        Site.index write into pages. A key with nothing to hold is left out, and a list never is (AD-4)."""
+        recipe = self.c.recipes[slug]
+        held: dict[str, object] = {"slug": slug, "title": recipe["title"][language]}
+        if "description" in recipe:
+            held["description"] = recipe["description"][language]
+        held["servings"] = recipe["servings"]
+        held["servings_notice"] = filled(self.text("servings_notice", language), servings=recipe["servings"])
+        for key, fact in (("active_time", "active_minutes"), ("total_time", "total_minutes")):
+            if fact in recipe:
+                held[key] = self.time(recipe[fact], language)
+        held["tags"] = list(recipe.get("tags", []))
+        held["photos"] = list(recipe.get("photos", []))
+        held["search"] = self.found_by(recipe, language)
+        held["ingredients"] = [
+            ({"one_of": True} if choice is not None else {})
+            | {"groups": [({"heading": recipe["groups"][key]["heading"][language]} if key is not None else {})
+                          | {"lines": [self.app_line(item, language) for item in items]} for key, items in groups]}
+            for choice, groups in self.parts(recipe)]
+        # A step's times are facts of the step, which no servings change (RF-39). Each stands with how a
+        # page writes a time, so the application writes none itself.
+        held["steps"] = [{"text": step[language],
+                          "times": [{"minutes": minutes, "text": self.time(minutes, language)}
+                                    for minutes in step.get(recipe_check.STEP_TIMES, [])]} for step in recipe["steps"]]
+        held["notes"] = [note[language] for note in recipe.get("notes", [])]
+        held["source"] = self.app_source(recipe["source"], language)
+        if estimate := self.app_estimate(recipe, language):
+            held["estimate"] = estimate
+        return held
+
+    def app_food(self, key: str, language: str) -> dict:
+        """One ingredient's figures as the application shows them (AD-16): what Site.food writes into a page."""
+        ingredient = self.c.ingredients[key]
+        held: dict[str, object] = {"id": key, "name": ingredient["name"][language]}
+        if "per_100g" in ingredient:
+            rows = self.figure_rows(ingredient["per_100g"], language)
+            held["figures"] = {name: [{"name": row.name} | ({"part": True} if row.part else {})
+                                      | {"numbers": [{"per_100g": number.text, "unit": number.unit} for number in row.numbers]}
+                                      for row in rows[label]] for name, label in (("label", True), ("others", False))}
+            food = ingredient["food"]
+            held["source"] = {"text": filled(self.text("nutrition_source", language),
+                                             table=self.c.food_tables[food["table"]]["name"], id=food["id"]),
+                              "table": food["table"]}
+        return held | {"weights": self.weights(ingredient, language)}
+
+    def app(self, language: str) -> dict:
+        """Everything the application shows in one language (AD-6)."""
+        return {
+            "language": language,
+            "decimal_mark": self.text("decimal_mark", language),
+            "texts": {key: self.text(key, language) for key in TEXT_KEYS if key not in APP_WRITTEN and key not in SITE_ONLY},
+            "tags": [{"id": tag, "name": self.c.tags[tag]["name"][language]} for tag in self.used_tags()],
+            # In the order of the index.
+            "recipes": [self.app_recipe(slug, language) for slug in self.slugs(language)],
+            "nutrition": {"tables": self.tables(), "ingredients": [self.app_food(key, language) for key in self.foods(language)]},
+            # The site's data file as it is, so that the two lists add up from the same (AD-17).
+            "list": self.data(language),
+            "list_address": f"{self.c.address}{language}/{LIST_PAGE}",
+        }
+
+    def app_about(self) -> dict:
+        """What the application's data is: its version, the site's address and the languages (AD-3)."""
+        return {"version": APP_VERSION, "address": self.c.address,
+                "languages": [{"code": code, "name": self.text("language_name", code), "title": self.text("site_title", code)}
+                              for code in self.c.languages]}
+
+    def app_write(self, root: Path, out: Path) -> None:
+        """Write the application's data into an empty folder (AD-2)."""
+        files = {APP_DATA: self.app_about()} | {f"{language}.json": self.app(language) for language in self.c.languages}
+        for name, held in files.items():
+            (out / name).write_text(json.dumps(held, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        self.photos(root, out)
 
     def worker(self, out: Path) -> str:
         """The service worker for the tree in `out`: what it keeps, and a version of it.
@@ -1019,31 +1261,52 @@ def broken_links(out: Path, address: str | None = None) -> list[str]:
 
 
 # The build ----------------------------------------------------------------------
-def build(root: Path, out: Path) -> tuple[int, recipe_check.Collection]:
-    """Build the site into `out`, or raise BuildError and leave `out` as it was."""
+def inside(folder: Path, other: Path) -> bool:
+    return folder == other or other in folder.parents
+
+
+def build(root: Path, out: Path, app: Path | None = None) -> tuple[int, recipe_check.Collection]:
+    """Build the site into `out`, and the application's data into `app` where one is named, or
+    raise BuildError and leave both as they were."""
     collection, problems = recipe_check.load(root)
     if problems:
         raise BuildError([problem.render() for problem in problems])
     site = Site(collection, load_texts(root, collection.languages), load_templates(root))
-    if out.exists() and (not out.is_dir() or (any(out.iterdir()) and not (out / MARKER).is_file())):
-        # The folder is emptied before each build, and --out can name any folder.
-        raise BuildError([f"{out} holds files this script did not write: empty it, or name another folder with --out"])
-    out.parent.mkdir(parents=True, exist_ok=True)
-    # Built beside the folder and moved into place, so a failed build publishes nothing by halves.
-    work = Path(tempfile.mkdtemp(prefix=f"{out.name}.", dir=out.parent))
+    folders = {out: "--out"} | ({app: "--app"} if app else {})
+    if app and (inside(app, out) or inside(out, app)):
+        # Inside the output folder the data would be published with the site (ADR 0021).
+        raise BuildError([f"{app}: the application's data and the site need two folders, neither inside the other (AD-1)"])
+    if app and not collection.address:
+        raise BuildError([f"{recipe_check.SETTINGS}:1: the application's data needs 'address', "
+                          "for the links that the application writes (AD-3)"])
+    for folder, option in folders.items():
+        if folder.exists() and (not folder.is_dir() or (any(folder.iterdir()) and not (folder / MARKER).is_file())):
+            # The folder is emptied before each build, and the option can name any folder.
+            raise BuildError([f"{folder} holds files this script did not write: empty it, or name another folder with {option}"])
+    # Each is built beside its folder and moved into place, so a failed build publishes nothing by halves.
+    works: dict[Path, Path] = {}
     try:
-        pages = site.write(root, work)
-        broken = broken_links(work, collection.address)
+        for folder in folders:
+            folder.parent.mkdir(parents=True, exist_ok=True)
+            works[folder] = Path(tempfile.mkdtemp(prefix=f"{folder.name}.", dir=folder.parent))
+        pages = site.write(root, works[out])
+        broken = broken_links(works[out], collection.address)
         if broken:
             raise BuildError(broken)
-        (work / MARKER).write_text("Written by tools/build_site.py, which empties this folder before each build.\n",
-                                   encoding="utf-8")
-        work.chmod(0o755)
-        if out.exists():
-            shutil.rmtree(out)
-        work.rename(out)
+        if app:
+            site.app_write(root, works[app])
+        for folder, work in works.items():
+            (work / MARKER).write_text("Written by tools/build_site.py, which empties this folder before each build.\n",
+                                       encoding="utf-8")
+            work.chmod(0o755)
+        # Only now, when nothing more can fail but the move itself.
+        for folder, work in works.items():
+            if folder.exists():
+                shutil.rmtree(folder)
+            work.rename(folder)
     finally:
-        shutil.rmtree(work, ignore_errors=True)
+        for work in works.values():
+            shutil.rmtree(work, ignore_errors=True)
     return pages, collection
 
 
@@ -1051,11 +1314,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", default=None, help="repository root (default: this script's repository)")
     parser.add_argument("--out", default=None, help=f"the folder to write the site to (default: {OUT}/ in the root)")
+    parser.add_argument("--app", nargs="?", const="", default=None, metavar="DIR",
+                        help=f"also write the application's data, to this folder (default: {APP_OUT}/ in the root)")
     args = parser.parse_args(argv)
     root = Path(args.root).resolve() if args.root else Path(__file__).resolve().parent.parent
     out = Path(args.out).resolve() if args.out else root / OUT
+    app = None if args.app is None else Path(args.app).resolve() if args.app else root / APP_OUT
     try:
-        pages, collection = build(root, out)
+        pages, collection = build(root, out, app)
     except BuildError as exc:
         for problem in exc.problems:
             print(problem)
@@ -1064,9 +1330,11 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as exc:  # an internal error must not look like a problem in a recipe
         print(f"build_site: internal error: {exc!r}", file=sys.stderr)
         return 2
-    where = f"{out.relative_to(root).as_posix()}/" if out.is_relative_to(root) else str(out)
+    where = lambda folder: f"{folder.relative_to(root).as_posix()}/" if folder.is_relative_to(root) else str(folder)
+    if app:
+        print(f"build_site: the application's data, version {APP_VERSION}, in {where(app)}")
     print(f"build_site: OK ({pages} page(s), {len(collection.recipes)} recipe(s), "
-          f"{len(collection.languages)} language(s)) in {where}")
+          f"{len(collection.languages)} language(s)) in {where(out)}")
     return 0
 
 

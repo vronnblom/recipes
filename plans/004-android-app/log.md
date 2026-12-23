@@ -81,3 +81,50 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
   - **For WS 11, what a time counts from is in the words alone.** In `purjolokssoppa` step 3 the 10 minutes run from when the cheese goes in, inside the 20 of step 2. In `focaccia` step 10 the 15 minutes run from when the oven is hot, and in step 8 the time is for one of three toppings.
   - **For WS 11, times run from 5 to 720 minutes.** No step has two times today, though the format allows it.
 - **Follow-ups:** none opened.
+
+## WS 3: The application's data (2026-12-23)
+
+- **PR:** [#43](https://github.com/vronnblom/recipes/pull/43)
+- **Landed:**
+  - **`python3 tools/build_site.py --app` writes the application's data** into `_app/`, beside `_site/`, and `--app DIR` into another folder. Git ignores `_app/`. Without `--app` the build is as it was, and the Pages workflow asks for none.
+  - **The folder holds** `data.json` with the version, the site's address and the languages, one `<language>.json` for each site language, and each photo under `photos/<slug>/`.
+  - **A language's file holds** the site texts that the application shows, the tags in use, every recipe in the index's order, the ingredients' figures with the food tables' credits, the site's data file whole as `list`, and the address of the list's page on the published site.
+  - **A recipe holds** its facts, what a search finds it by, its lines in the parts and groups a page lays them out in, each line with the page's number and what it is scaled from, its steps with their times, its notes, its source, and its estimate with every paragraph of the notice.
+  - **The contract is `docs/reference/application-data.md`,** a Draft at version 1, with the rules AD-1 to AD-19, Versioning, and four examples. `AD-n` is a new family of ids in `tools/docs_check.toml`.
+  - **The build refuses two things** with `--app`: a site with no `address` (AD-3), and a folder for the data that is the output folder, inside it or around it (AD-1). Either way it writes no site.
+  - **A page and the data come from one function.** `Site.parts`, `Site.figure_rows`, `Site.left_out`, `Site.serving`, `Site.weights`, `Site.tables`, `Site.foods`, `Site.found_by`, `Site.used_tags` and `Site.photos` are what a page was written from, taken out of the functions that wrote it. `Site.app`, `Site.app_recipe`, `Site.app_line`, `Site.app_source`, `Site.app_estimate`, `Site.app_food`, `Site.app_about` and `Site.app_write` write the data from them.
+  - **The site is the same.** The repository's site was built from the commit before this branch and from this one, with `--app` and without: all 56 files are the same each time.
+  - **The tests:** `tests/test_app_data.py` has 41. Most hold the data to the page of the same build. One reads the contract page and fails on a rule that no test names, and one holds the page's four examples to what the build writes. They failed before the build could write the data, by its argument and its constants.
+  - **Faults were planted in the build script,** 31 of them, one at a time: a test of the new file failed on each.
+  - **The repository's data** is four files of 111 to 143 kB and no photo: 7 recipes, 49 ingredients, 66 site texts and 3 food tables in each.
+  - **The docs:** the contract page and the index of `docs/reference/`, the build script's page with a new section, the docs checker's page and the rule for stable ids, architecture.md, the glossary (`application's data`), three entries in troubleshooting, the nutrients, the search and the shopping list's pages, two sentences of the recipe format, the CHANGELOG, and `AGENTS.md`: the Map, the ids to cite, one new row and nine rows that gain the data. It is 102 lines long.
+  - **The docs reviewer read the change** once it was pushed, and found no contradiction between the contract page and ADR 0017, ADR 0021, ADR 0023 or the code. A second commit has what it did find: `SECURITY.md` said that the build writes its output folder alone, AD-17 had no word on a store's own site, which ADR 0021 has the application open in the phone's browser, and nine pages lacked a sentence or a row. Backlog item 021 gained two sentences: its fault reaches `per_100g` of the application's data too.
+  - **The checks:** the docs check, the recipe check, 207 tests and 264 Node tests pass.
+- **Deviations:**
+  - **The tests are in a file of their own,** `tests/test_app_data.py`, where the plan names `tests/test_build_site.py`. That file has 2198 lines, and the new one reads its helpers.
+  - **The build also changed where it writes a page,** which the plan does not say. The alternative was a second copy of the grouping, the rows of figures and the notice, which the first change to a page would leave behind.
+  - **`list` is the site's data file whole.** So a line that the list leaves off has the file's own `off` there. A recipe's own lines carry what a page shows: `optional` on a line and `one_of` on a part.
+  - **A text of an estimate's notice is in no `texts`.** It stands in each estimate, so that a screen can't get the figures without it (ADR 0023). The names and the units of the figures, the words of a source and of a weight are written where they are shown too. AD-7 lists what `texts` leaves out, and `APP_WRITTEN` and `SITE_ONLY` hold the same lists.
+  - **A new site text is in the data unless a list names it.** The plan has a workstage add each text that a screen shows. This way a text that the site gains can't be forgotten, and a later workstage takes out what no screen shows.
+  - **A time is written twice:** the minutes, and the words of a page, such as `1 h 30 min`. The application then has no rule of its own for it. The same holds for the active and the total time, which have the words alone.
+  - **`--app` builds the site too.** One run then holds the two to each other, and the workflow of WS 4 throws the site away.
+  - **The contract page is a Draft,** because nothing reads the data. Its version still rises with a breaking change.
+  - **The glossary has `application's data` now,** which the plan gives to WS 5. The pages of this workstage use the term.
+  - **Troubleshooting, the CHANGELOG and five pages** gained a sentence or an entry that the plan's list of docs does not name: each states where the data now stands beside what the page describes.
+  - **`.gitignore` also ignores `_app.*/`,** the folder that a killed build leaves, as it does for the site.
+  - **A planted fault wrote `_app/` into the repository itself:** the one that writes the data when it is not asked for. Git ignores the folder, and the session deleted it.
+- **Notes for the next workstage:**
+  - **Build the data with `python3 tools/build_site.py --app`.** It writes `_site/` too. Give `--out` a folder to throw away where the site is not wanted. A folder that is not a whole path is read from where the script is run.
+  - **Read `data.json` first, and refuse another `version`** than the one the Kotlin reads. `languages[].title` there is the application's name in each language, for the build of WS 5.
+  - **A number of the data may be written `250` or `250.0`.** `quantity` and `figure` are what a page holds as `data-quantity` and `data-figure`. Read both as a `Double`, and scale them as the notes of WS 1 say.
+  - **A key with nothing to hold is left out, and a list is always there** (AD-4). A mark is `true` or absent: `optional`, `one_of`, `part`, `whole_number`, and `off` in `list`.
+  - **Many texts hold a no-break space,** between a number and its unit and inside `µg RAE`. The examples on the contract page write it as `\u00a0`.
+  - **`list` has the form of a file of `tests/list-data.json`.** The Kotlin that adds up for the tables reads the packed data with no change.
+  - **`search` and `tags` of a recipe are a card of `tests/search.json`:** `lines` and `tags`.
+  - **A screen that needs another key** gets it in the `Site.app…` function, in the rule on the contract page, in its example and in a test, in one pull request. Removing or renaming a key raises `APP_VERSION` and the page's version.
+  - **The examples on the contract page are the build's own output,** for the small collection of the tests. `test_the_examples_on_the_contract_page_are_what_the_build_writes` prints what differs when the form changes. A script that is not committed filled them in: it built the collection as that test does, and wrote a short object on one line.
+  - **`test_every_rule_of_the_contract_has_a_case_here` wants each `AD-n` named in `tests/test_app_data.py`.** A rule for the application alone, which no test of the build can hold, still needs a case there, or a place on the page outside the numbered rules.
+  - **For WS 7, the estimate's headings are in `texts`** (`estimate_title`, `estimate_per_serving`, `estimate_whole_recipe`, `estimate_more`), and the notice is in the estimate. The three paragraphs on how a recipe's figures are estimated are `nutrition_how_…` in `texts`.
+  - **For WS 9, the application writes a link as `list_address`, `#` and the fragment.** `list_store_checked` in `texts` keeps its `{date}`.
+  - **For WS 12, the contract page becomes Stable** once the application reads the data, and the row in `docs/reference/README.md` with it.
+- **Follow-ups:** none opened.

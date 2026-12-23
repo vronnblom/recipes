@@ -41,7 +41,7 @@ recipes/<slug>/<photo>        the photos that recipe lists
 | `photos.max_kb` | yes | The largest photo a recipe may list, in kilobytes |
 
 - **RF-1.** `languages` MUST list at least one code. A code MUST be two or three lower-case letters, and MUST NOT appear twice.
-- **RF-22.** `address`, where it is set, MUST be one address that starts with `https://` and ends with `/`, with no query, no fragment and no space in it. The site builds from it what needs a full address: the links between a page's languages, what a search engine or a shared link reads ([build script](../components/build-script.md#what-a-search-engine-reads)), and [the page for an address that does not exist](../components/build-script.md#the-page-for-an-address-that-does-not-exist). Without it the site is built without those.
+- **RF-22.** `address`, where it is set, MUST be one address that starts with `https://` and ends with `/`, with no query, no fragment and no space in it. The site builds from it what needs a full address: the links between a page's languages, what a search engine or a shared link reads ([build script](../components/build-script.md#what-a-search-engine-reads)), and [the page for an address that does not exist](../components/build-script.md#the-page-for-an-address-that-does-not-exist). Without it the site is built without those. The [application's data](application-data.md#the-folder) is not written without it (AD-3).
 
 ## Ids and texts
 
@@ -247,7 +247,7 @@ ADR 0020 says what the shopping list does with the store a reader chooses. The b
 
 An ingredient MAY also have a `note`: a text shown after the amount, such as "finely chopped" or "to serve". A group's heading says which part of the dish an ingredient is for, so a note does not repeat it. Neither does a note say that the cook may leave the ingredient out, which `optional` says. A choice between two single ingredients, such as butter or margarine, has no key of its own: one of them is the ingredient, and its note names the other.
 
-A step's times are for the timers of the Android application, which is not built yet ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). No page of the site shows them, because the step's words already say them. They are the same whatever servings a reader sets. Only a step has them: a time that a note or an ingredient's note names stays in its words.
+A step's times are for the timers of the Android application, which is not built yet ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). The build script writes them into the [application's data](application-data.md#a-recipe) (AD-13). No page of the site shows them, because the step's words already say them. They are the same whatever servings a reader sets. Only a step has them: a time that a note or an ingredient's note names stays in its words.
 
 ## How an ingredient is shown
 
