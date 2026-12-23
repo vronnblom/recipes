@@ -140,7 +140,12 @@ def is_number(value: object, whole: bool = False) -> bool:
 
 def is_figure(value: object) -> bool:
     """A number, zero or above: a food may hold none of a nutrient."""
-    return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value) and value >= 0
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value) and value >= 0
+    except OverflowError:  # a whole number too large for any food to hold, as in is_number()
+        return False
 
 
 def plain(value: float) -> str:

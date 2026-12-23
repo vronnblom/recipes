@@ -165,7 +165,7 @@ Each of the two is a table:
 
 Every volume follows from the weight of a decilitre, by the unit's `factor`: a tablespoon of 15 ml weighs 0.15 of it. So a spoon has no weight of its own. A quantity that is a mass needs no weight. The weight of a decilitre is of the ingredient as a recipe measures it, such as chopped onion.
 
-A piece the owner weighed whole is written with the part that is eaten, such as `pcs = { g = 170, from = "scale", eaten = 93 }`: that piece weighs 158 g. A food table that says what its piece is of has `pieces`, and the checker then holds an entry to it. `matvaretabellen` gives the weight of an egg without its shell, so an entry with that weight has no `eaten`.
+A piece the owner weighed whole is written with the part that is eaten, such as `pcs = { g = 170, from = "scale", eaten = 93 }`: that piece weighs 158.1 g. A food table that says what its piece is of has `pieces`, and the checker then holds an entry to it. `matvaretabellen` gives the weight of an egg without its shell, so an entry with that weight has no `eaten`.
 
 ## The recipe file
 

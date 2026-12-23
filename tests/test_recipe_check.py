@@ -456,6 +456,8 @@ CASES = [
     ("figure below zero", in_figures(("vitamin_b12 = 0.4", "vitamin_b12 = -0.4")), "milk: per_100g: vitamin_b12 must be a number, zero or above (RF-30)"),
     ("figure that is true", in_figures(("calcium = 115", "calcium = true")), "milk: per_100g: calcium must be a number, zero or above (RF-30)"),
     ("figure without end", in_figures(("folate = 5", "folate = inf")), "milk: per_100g: folate must be a number, zero or above (RF-30)"),
+    ("figure beyond any number a food can hold", in_figures(("folate = 5", "folate = " + "9" * 400)),
+     "milk: per_100g: folate must be a number, zero or above (RF-30)"),
     ("more than 100 g of salt in 100 g", in_figures(("salt = 0.1", "salt = 101")), "milk: per_100g: salt 101 is more than 100 g in 100 g (RF-30)"),
     # Figures that can't be true together (RF-31).
     ("energy in kJ and in kcal that disagree", in_figures(("energy_kcal = 63", "energy_kcal = 36")),
