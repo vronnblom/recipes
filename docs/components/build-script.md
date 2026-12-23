@@ -242,15 +242,12 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 | Key | Holds |
 |---|---|
 | `id` | The store's catalogue id, which a stored list and a link name |
-| `name` | The store's name |
-| `checked` | The day its shelves were last checked whole, as `2026-12-22` |
-| `from` | Where its shelves come from: `walk` or `site` |
-| `address` | The address of the store's own site. Only a store whose shelves are from its site has it. |
-| `credit` | The words the site's terms ask the store to be named by. Only a store whose entry has them has it. |
-| `walk` | The store's shelves in the order of the catalogue's `walk`. The build never sorts them (RF-37). |
-| `shelves` | The shelf of each ingredient that has one there, by the ingredient's id |
+| `name`, `from`, `shelves` | As the store's entry has them |
+| `checked` | The entry's date, as text: `2026-12-22` |
+| `address`, `credit` | As the entry has them. A store whose entry has none has no such key. |
+| `walk` | As the entry has it, in the same order. The build never sorts it (RF-37). |
 
-A store's fields are facts, and not translated (RF-34). So every language's data file holds the same stores. The day a site's terms were read, `terms_read`, stays in the catalogue: no page shows it.
+The [recipe format](../reference/recipe-format.md#stores) says what each field means. A store's fields are facts, and not translated (RF-34), so every language's data file holds the same stores. `terms_read` stays in the catalogue: no page shows the day a site's terms were read.
 
 ## Files
 

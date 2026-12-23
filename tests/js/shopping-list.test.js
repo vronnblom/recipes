@@ -1,5 +1,6 @@
 // Tests of site/static/shopping-list.js, the module that adds up a shopping
-// list and reads and writes its stored form and its link (ADR 0008).
+// list, follows the walk of a chosen store (ADR 0019), and reads and writes
+// the list's stored form and its link (ADR 0008).
 // Run with Node's own test runner, which installs nothing:
 //     node --test tests/js/*.test.js
 "use strict";
