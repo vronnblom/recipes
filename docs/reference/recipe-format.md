@@ -197,7 +197,7 @@ A shelf is never needed. An ingredient that has none in a store is one the owner
 
 A shelf is written in quotes, also where it is a number: `"12"`. Without them TOML reads a number, which is no label.
 
-ADR 0019 says what the shopping list does with the store a reader chooses. The build script writes the stores into the [data file](../components/build-script.md#the-data-file), and the list's script [follows the chosen one](../components/shopping-list.md#a-chosen-store). The list's page does not offer the choice yet: [Not built yet](../architecture.md#not-built-yet). What may be committed of a store is in [SECURITY.md](../../SECURITY.md#what-must-never-be-committed), and [Write down a store's shelves](../guides/add-a-recipe.md#write-down-a-stores-shelves) says how an entry is made.
+ADR 0019 says what the shopping list does with the store a reader chooses. The build script writes the stores into the [data file](../components/build-script.md#the-data-file), and the list's script [follows the chosen one](../components/shopping-list.md#a-chosen-store). The list's page [offers the stores](../components/shopping-list.md#the-store-on-the-lists-page) in the order of the file. What may be committed of a store is in [SECURITY.md](../../SECURITY.md#what-must-never-be-committed), and [Write down a store's shelves](../guides/add-a-recipe.md#write-down-a-stores-shelves) says how an entry is made.
 
 ## The recipe file
 

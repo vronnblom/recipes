@@ -17,10 +17,10 @@ an index or a recipe page ──► the button picks the recipe ──► local 
 
 Two scripts do the work, and every page of a language loads both:
 
-- **`shopping-list.js` is the list without the page.** It holds what a list is, how it adds up, how it follows a chosen store, how it is stored, put in a link and written as text, and how an amount on a recipe page and a figure of its estimate are scaled. It never touches the document or the browser's storage, so Node tests all of it.
-- **`shopping-list-page.js` is the part a reader sees.** It shows the buttons, keeps the count in the header, scales the amounts and the whole recipe's figures on a recipe page, draws the list's page and reads and writes local storage. No test runs it.
+- **`shopping-list.js` is the list without the page.** It holds what a list is, how it adds up, how it follows a chosen store, how it is stored, put in a link and written as text, how an amount on a recipe page and a figure of its estimate are scaled, and how the day a store was checked is written. It never touches the document or the browser's storage, so Node tests all of it.
+- **`shopping-list-page.js` is the part a reader sees.** It shows the buttons, keeps the count in the header, scales the amounts and the whole recipe's figures on a recipe page, draws the list's page with its [choice of a store](#the-store-on-the-lists-page), and reads and writes local storage. No test runs it.
 
-The page's words are not in the scripts. The build writes each [site text](build-script.md#the-sites-own-texts) into the page, and the repeated parts (a picked recipe, a store section, an item) as `<template>` elements. The script copies a template and fills in a name or an amount as text, never as markup.
+The page's words are not in the scripts. The build writes each [site text](build-script.md#the-sites-own-texts) into the page, and the repeated parts (a picked recipe, a store section, an item, a line of a store's walk) as `<template>` elements. The script copies a template and fills in a name or an amount as text, never as markup. A store's name, a shelf and the words a store's terms ask for come from the data file, and are written as text too.
 
 Without scripts, or with storage switched off, there is no list. The buttons and the control for the servings stay hidden, a recipe page keeps the recipe's own amounts, and the list's page says why.
 
@@ -60,7 +60,7 @@ The list's page tidies the list before it draws it. It drops a recipe the site n
 
 ## A chosen store
 
-A list can name one store, by its catalogue id ([ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md)). `chooseStore()` sets it, and `null` chooses none. The stores, each with its walk and its shelves, are in the [data file](build-script.md#the-data-file). The list's page does not offer the choice yet: [Not built yet](../architecture.md#not-built-yet).
+A list can name one store, by its catalogue id ([ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md)). `chooseStore()` sets it, and `null` chooses none. The stores, each with its walk and its shelves, are in the [data file](build-script.md#the-data-file). The list's page [offers the choice](#the-store-on-the-lists-page).
 
 With a store chosen, `addUp()` gives the items in two parts, and names the store:
 
@@ -77,6 +77,20 @@ What holds with any store:
 - **With no store chosen, `store` is `null`, `walk` is empty and every item is in `sections`.** The list is then the same whether or not the data file has a store.
 - **A store the site no longer has is no store.** `tidy()` drops it and keeps the rest of the list. `addUp()` reads a list that still names it as one with no store chosen. The page says nothing of it.
 - **An item whose shelf the store's walk does not list** is shown under its store section, so no item is lost. The recipe check refuses such a store (RF-38).
+
+## The store on the list's page
+
+The list's page has a choice of store above the items, under the heading of what is to buy (ADR 0019). `list.html` holds the choice with "no store" alone. `shopping-list-page.js` adds the stores of the data file, in its order, once the file has loaded.
+
+- **A site with no store shows no choice.** The build writes the choice hidden, and the script shows it only when the data file has a store. A data file from before the stores has none.
+- **Choosing stores the choice and draws the list again.** `chooseStore()` takes the value of the `<select>`. "No store" has the empty value, which chooses none.
+- **Under the choice the page says what it knows of the chosen store:** the day its shelves were last checked whole (RF-35), and where they come from (RF-36). There is one site text for each value of a store's `from`. For a store's own site the text is a link to the site's `address`, which is a web address (RF-36), and the store's `credit` follows where it has one. The link loads nothing from the store's site, and does not tell the site which page it was followed from.
+- **`dateText()` in `shopping-list.js` writes the day,** in the page's language and with the month in letters: `Dec 20, 2026`. In numbers alone English writes the month first, and `3/4/2026` is then another day to most readers. It writes the data file's day in every time zone. Text that is no day is written as it is. Node tests it.
+- **The walk is one list with no heading.** A line of it is a line of the list with its shelf in a box, in front of the name. A screen reader says the site text `list_shelf` before the shelf. The shelves stand in one column, as wide as the longest label of the walk.
+- **The items with no shelf follow under a heading,** the site text `list_store_rest`, each under its store section. The store sections are then marked as one level under that heading.
+- **The choice stands with the items.** A list with nothing to buy shows neither, and keeps its store.
+- **Emptying the list keeps the store,** as removing the recipes one by one does. The question the browser asks first is about the recipes.
+- **On paper the list keeps the walk and its shelves.** The choice is printed as the chosen store's name, with the day and the source under it and the address of a store's site written out. With no store chosen the choice is left out.
 
 ## The servings on a recipe page
 
@@ -161,7 +175,7 @@ A link with no recipe reads as an empty list: `#list=3` alone is one. Whether a 
 `linkAnswer()` decides what opening a link does, once the data file has loaded. It tidies both lists first, so a recipe or a store that the site no longer has decides nothing:
 
 - **The link names no recipe the site has:** it holds no list. The page says so and asks nothing, and the reader's own list stays, whether or not they have one. That is an empty list, a list whose recipes are all gone, and a store with no recipe.
-- **The reader has no list, or the same one:** the link's list becomes theirs.
+- **The reader has no list, or the same one:** the link's list becomes theirs. A list with no recipe is no list, whatever store it names: the store that an emptied list kept gives way to the link's.
 - **The reader has another:** the page asks. They use the list from the link, or keep their own. The store is part of the list, so a list that differs from the reader's by its store alone is another list.
 
 Until a link is answered and the reader has chosen, the language switcher carries it, so that choosing a language first does not lose it.
@@ -219,9 +233,9 @@ These are constants in `shopping-list.js`. No file sets them.
 
 | Path | What |
 |---|---|
-| `site/static/shopping-list.js` | The list without the page: adding up, following a chosen store, scaling an amount and a figure, the stored list, the link and the text |
+| `site/static/shopping-list.js` | The list without the page: adding up, following a chosen store, scaling an amount and a figure, the stored list, the link, the text, and the day a store was checked |
 | `site/static/shopping-list-page.js` | The buttons, the count in the header, the servings, the amounts and the whole recipe's figures on a recipe page, and the list's page |
-| `site/templates/list.html` | The list's page, with its texts and its `<template>` elements |
+| `site/templates/list.html` | The list's page, with its texts, the choice of a store and its `<template>` elements |
 | `site/templates/pick.html` | The button that picks a recipe, on an index and on a recipe page |
 | `site/templates/stepper.html` | The control that sets a recipe's servings, on its page and on the list's |
 | `tests/js/shopping-list.test.js` | The Node tests of `shopping-list.js` |
@@ -239,13 +253,17 @@ node --test tests/js/*.test.js
 
 - **The data file and the script change together** (ADR 0008). `test_the_data_file_is_what_the_shopping_list_script_reads` adds up a built data file with the script, and fails when one moves without the other. It is skipped where Node is not installed, and CI runs it.
 - **No test runs `shopping-list-page.js`.** Check the list in a browser when you change it, a template or the stylesheet: [Preview the site](../guides/preview-the-site.md#5-check-the-shopping-list).
-- **The script and a template name the same attributes.** The script finds its parts by `data-` attributes, such as `data-pick` and `data-list-template`. Rename one in both places. A part the script can't find stops the script.
+- **The script and a template name the same attributes.** The script finds its parts by `data-` attributes, such as `data-pick` and `data-list-template`. Rename one in both places. A part the script can't find stops the script. `test_the_shopping_list_s_script_finds_its_parts_on_the_pages` reads the names out of the script and looks for each on a page. It can't tell whether the script fills the part.
 - **The notice on a scaled recipe must not get the class `notice`.** The stylesheet leaves that class off paper, and a scaled recipe is printed with its notice. Its class is `servings-notice`.
 - **A part that is `hidden` must stay out of sight.** The stylesheet has a rule for `[hidden]` that beats a class's `display`. Without it the buttons show before the script runs, and without scripts.
 - **A link is answered only once the data file has loaded.** `readLink()` in `shopping-list-page.js` runs before that, and can't know which recipes the site has. It keeps the link until `answerLink()` can ask `linkAnswer()`. Answered earlier, a link whose recipes are gone would ask a reader to give up their list for an empty one. When the data file can't be fetched, the link stays in the address and nothing is stored.
 - **Look a slug or an id up with `own()`,** never as `table[key]`. A link can name any slug of the right form, and `constructor` is one: every object answers to that name with a function. Read as a recipe, it stops the list's page each time it opens. A Node test holds a link that names it. The same goes for an ingredient's shelf in a store. A store is found by going through the data file's list of them, which answers to no such name.
-- **The list's page does not draw the walk yet.** It draws `sections` and what is left off, so a list with a store chosen would show only the items with no shelf there. The site has no store, and `tidy()` then leaves no list with one. Enter no store in the catalogue before the page draws the walk: [Not built yet](../architecture.md#not-built-yet).
-- **The script makes two addresses the build can't check:** the data file's, which the page names in `data-list`, and a recipe's, which is its slug and a `/`. The [link check](build-script.md#links) reads only `href` and `src` in the built pages.
+- **The page draws the walk before the store sections, and counts both.** `addUp()` gives a chosen store's items in `walk` and the rest in `sections`. A page that draws `sections` alone, or hides the items when `sections` is empty, loses every item that has a shelf.
+- **A new place a store's shelves come from needs its sentence on the list's page.** The build asks for a site text `list_store_from_…` for each value of `from` in the recipe check (RF-36), and `list.html` has a part for each. A test holds the parts to the recipe check's list.
+- **The sentence with the day must read with any date after it.** The browser writes the day where `{date}` stands. A Russian date ends in "г.", so the Russian `list_store_checked` has no full stop of its own.
+- **The shelves' column needs subgrid.** In a browser without it each line lays itself out: labels of one length still line up, and a longer one pushes its own line's name to the right. Nothing is lost.
+- **A rule for the lines of the walk comes after the rules for every line of the list.** `.list li` and `.list-walk li` weigh the same in the stylesheet, so the later one wins. Moved above, the walk's lines lose their column.
+- **The script makes three addresses the build can't check:** the data file's, which the page names in `data-list`, a recipe's, which is its slug and a `/`, and the `address` of a chosen store's own site, which the recipe check holds to a web address (RF-36). The last is a link to another host. It loads nothing until a reader follows it. The [link check](build-script.md#links) reads only `href` and `src` in the built pages.
 - **Copying needs a page served over https, or from `localhost`.** Elsewhere the browser refuses, and the page shows the text to copy by hand.
 - **A new word on the list's page is a site text.** It needs the [three places](build-script.md#pitfalls) every site text needs, and its `$name` in `list.html`. The build fills `list.html` with every text whose key starts with `list_`. Never write a word in a script.
 - **The list is sorted by the browser's rules for the page's language,** not by letter code as the [index](build-script.md#pitfalls) is. So the two can order the same names differently.

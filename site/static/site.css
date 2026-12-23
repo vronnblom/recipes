@@ -95,6 +95,16 @@ ol {
   display: none !important;
 }
 
+/* A word for a screen reader alone, such as "Shelf" before a shelf's label. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 button {
   color: inherit;
   font: inherit;
@@ -1062,6 +1072,58 @@ main {
   font-weight: 600;
 }
 
+/* The choice of a store, above the items, and what the page says of the
+   chosen one (ADR 0019). */
+.list-store-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  margin: 0;
+}
+
+.list-store-choice label {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.list-store select {
+  max-width: 100%;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background-color: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.list-store select:hover {
+  border-color: var(--accent);
+}
+
+.list-store .hint {
+  margin: 0.5rem 0 0;
+}
+
+/* The walk through the chosen store: one run of items, each with its shelf
+   at the head of the line. */
+.list-walk {
+  margin-top: 0.75rem;
+}
+
+/* The heading over the items with no shelf in the chosen store. Their store
+   sections stand under it. */
+.list-rest {
+  margin: 2rem 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.list-rest:not([hidden]) + .list-sections .list-section:first-child {
+  margin-top: 0.75rem;
+}
+
 .list .list-section {
   margin-top: 1.5rem;
 }
@@ -1074,7 +1136,8 @@ main {
 }
 
 /* The whole line ticks the item off, which a thumb finds in a shop. */
-.list-section label {
+.list-section label,
+.list-walk label {
   display: flex;
   flex: 1;
   align-items: baseline;
@@ -1084,7 +1147,8 @@ main {
   cursor: pointer;
 }
 
-.list-section input {
+.list-section input,
+.list-walk input {
   flex: none;
   align-self: center;
   width: 1.2rem;
@@ -1101,6 +1165,55 @@ main {
 .ticked .amount {
   color: var(--muted);
   text-decoration: line-through;
+}
+
+/* A shelf is a label, not an amount: in a box of its own, "12" does not read
+   as twelve of the item. A printer keeps a border. */
+.shelf {
+  flex: none;
+  min-width: 2.5rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ticked .shelf {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+/* The shelves are one column, as wide as the longest label of the walk, so
+   the names start in one line under each other. Without subgrid each line
+   lays itself out, and labels of one length still line up. */
+@supports (grid-template-columns: subgrid) {
+  .list-walk {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  }
+
+  .list-walk li,
+  .list-walk label {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  .list-walk li {
+    grid-column: 1 / -1;
+  }
+
+  .list-walk label {
+    grid-column: 1 / 5;
+  }
+
+  /* An amount ends where the amounts under the store sections end. */
+  .list-walk .amount {
+    text-align: right;
+  }
 }
 
 .hint {
@@ -1263,6 +1376,34 @@ main {
 
   .list section {
     margin-top: 0.75cm;
+  }
+
+  /* The list on paper keeps the walk and its shelves, with the store's name
+     and the day its shelves were checked. The choice is no control there:
+     the chosen store stands as text, and "no store" is left out. */
+  .list-store:not(.chosen) {
+    display: none;
+  }
+
+  .list-store select {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 600;
+    appearance: none;
+  }
+
+  /* The cross is gone, and its column with it: an amount of the walk then
+     ends at the edge of the sheet, as the amounts under it do. */
+  .list-walk {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+  }
+
+  /* Paper can't follow a link, so the address of a store's site is written out. */
+  .list-store a::after {
+    content: " (" attr(href) ")";
+    overflow-wrap: anywhere;
   }
 
   /* The ingredients' figures: nine entries on a sheet, three across, and

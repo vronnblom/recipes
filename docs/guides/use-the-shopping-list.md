@@ -1,6 +1,6 @@
 # Use the shopping list
 
-Get one list of what to buy for the recipes you want to cook, tick it off in the shop, and send it to someone else. This guide is for a reader of the site. You need a browser that allows scripts and storage for the site, and nothing else: no account and no app. How the list works inside is on the [shopping list](../components/shopping-list.md) page.
+Get one list of what to buy for the recipes you want to cook, follow the shelves of your store, tick the list off in the shop, and send it to someone else. This guide is for a reader of the site. You need a browser that allows scripts and storage for the site, and nothing else: no account and no app. How the list works inside is on the [shopping list](../components/shopping-list.md) page.
 
 ## 1. Pick the recipes
 
@@ -40,7 +40,19 @@ Choose **×** beside an item you already have at home. It moves to **Left off th
 
 An ingredient that two of the alternatives use, such as a herb in two toppings, is added with the amounts of both. Buy what one of them needs.
 
-## 5. Tick off what you buy
+## 5. Follow a store's shelves
+
+Where the site has the shelves of a store, **To buy** has a choice, **Store**. Choose the store you shop in:
+
+- **The items come in the order you walk the store,** each with its shelf in front of its name, as the store's signs write it.
+- **An item whose shelf the site does not have** comes after those, under **No shelf noted**, by store section as before.
+- **Under the choice the page says when the store's shelves were last checked,** and where they come from. A store moves things. The older the day, the more often a shelf is wrong.
+
+Nothing else changes: the amounts, what you ticked off and what is left off are the same. **No store** gives the list by store section again.
+
+The list remembers the store on this device, also after you clear the list. A site that has no store shows no choice.
+
+## 6. Tick off what you buy
 
 In the shop, tap an item to tick it off. It stays on the list, crossed out, so you can untick it.
 
@@ -48,19 +60,19 @@ The list works in a shop with no signal, once a page in your language has been o
 
 The list is kept in your browser, on that device. It is still there when you close the page and come back, and you can read the whole site in another language without losing it. It is not there in another browser or on another device: see the next step. Clearing the browser's data for the site removes it.
 
-## 6. Share the list
+## 7. Share the list
 
-- **Copy link** copies a link that carries the whole list: the recipes, the servings and what is ticked off. Send it to someone, or to your own phone.
-- **Copy as text** copies the list as plain text, for a message or a note. It leaves out what is ticked off.
+- **Copy link** copies a link that carries the whole list: the recipes, the servings, the store you chose and what is ticked off. Send it to someone, or to your own phone.
+- **Copy as text** copies the list as plain text, for a message or a note. It leaves out what is ticked off. With a store chosen it follows the store, with each shelf in front of its item.
 
 Whoever opens the link gets a copy of the list in their own browser. The two lists do not stay in step: after a change, send the link again.
 
-When you open a link and already have a list of your own, the page asks which one you want. **Use the list from the link** replaces your own list. **Keep my own list** leaves it as it is.
+When you open a link and already have a list of your own, the page asks which one you want. It also asks when the two differ only by the store. **Use the list from the link** replaces your own list. **Keep my own list** leaves it as it is.
 
 A link whose recipes are no longer on the site carries no list. The page says so, and your own list stays as it is.
 
-## 7. Start again
+## 8. Start again
 
-**Clear the list** removes every recipe, after asking once. Removing the recipes one by one does the same.
+**Clear the list** removes every recipe, after asking once. Removing the recipes one by one does the same. The store you chose stays chosen.
 
 When something goes wrong, see [troubleshooting](../operations/troubleshooting.md#shopping-list).

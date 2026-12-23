@@ -488,6 +488,9 @@ class BuildSiteTest(unittest.TestCase):
             (lambda s: s.replace(TEXTS, 'en = "Recipe from {name}"', 'en = "Recipe from a friend"'),
              "source_person: the text for 'en' lacks {name}"),
             (lambda s: s.write(TEXTS, re.sub(r"(\nen = .*)\{servings\}", r"\g<1>4", s.read(TEXTS))), "servings_notice: the text for 'en' lacks {servings}"),
+            # The day a store's shelves were checked is written into its sentence in the reader's browser.
+            (lambda s: s.write(TEXTS, re.sub(r"(\[list_store_checked\]\n(?:\w+ = .*\n)*?en = .*)\{date\}", r"\g<1>today", s.read(TEXTS))),
+             "list_store_checked: the text for 'en' lacks {date}"),
             (lambda s: s.replace(TEXTS, 'en = "."', 'en = ";"'), "decimal_mark: the text for 'en' must be , or ."),
             # A figure the format gains needs its name on a page: the build asks for one text for each figure.
             (lambda s: s.write(TEXTS, re.sub(r"\[figure_iron\]\n(?:\w+ = .*\n)+", "", s.read(TEXTS))), f"{TEXTS}:1: no text 'figure_iron'"),
@@ -1543,6 +1546,105 @@ class BuildSiteTest(unittest.TestCase):
         html = site.page("en/shopping-list.html")
         self.assertIn("Copy &lt;b&gt;link&lt;/b&gt; &amp; &quot;more&quot;", html)
         self.assertNotIn('onclick="alert', html)
+        # The sentence with the day a store was checked has the build's own <time>, and no markup of the text's.
+        site.write(TEXTS, re.sub(r"(\[list_store_checked\]\n(?:\w+ = .*\n)*?en = ).*", r'\g<1>"<i>Checked</i> {date} & so on"', site.read(TEXTS)))
+        self.built()
+        html = site.page("en/shopping-list.html")
+        self.assertIn('&lt;i&gt;Checked&lt;/i&gt; <time data-store-checked></time> &amp; so on', html)
+
+    # The store on the list's page (ADR 0019) ----------------------------------
+    def test_the_shopping_list_page_has_the_choice_of_a_store(self):
+        site = self.built()
+        for language, label, none in (("sv", "Butik", "Ingen butik"), ("en", "Store", "No store")):
+            html = site.page(f"{language}/shopping-list.html")
+            page = Page(html)
+            # One <select>, which its label names, with "no store" first. The script adds the stores.
+            choices = [(tag, attrs) for tag, attrs in page.tags if "data-store-choice" in attrs]
+            self.assertEqual([tag for tag, _ in choices], ["select"], language)
+            self.assertEqual([found for found in page.labels if found[0]], [(choices[0][1]["id"], label)], language)
+            options = re.findall(r"<option([^>]*)>([^<]*)</option>", html)
+            self.assertEqual(options, [(' value=""', none)], language)
+            # The script shows the choice once the data file has a store. Until then, and without one, it is hidden.
+            box = [attrs for _, attrs in page.tags if "data-list-store" in attrs]
+            self.assertEqual(["hidden" in attrs for attrs in box], [True], language)
+            # The page holds no store: the data file does, so one walk serves every language.
+            self.assertNotIn("Corner Shop", html, language)
+            self.assertNotIn("B4", html, language)
+
+    def test_the_shopping_list_page_has_each_part_the_script_fills_for_a_store(self):
+        site = self.built()
+        page = Page(site.page("en/shopping-list.html"))
+
+        def parts(attribute: str) -> list[tuple[str, dict]]:
+            return [(tag, attrs) for tag, attrs in page.tags if attribute in attrs]
+
+        # What the page says of the chosen store: the day its shelves were checked, where they come from,
+        # a link to the store's own site and the words its terms ask for (RF-35, RF-36). All hidden as built.
+        self.assertEqual([(tag, "hidden" in attrs) for tag, attrs in parts("data-store-about")], [("p", True)])
+        self.assertEqual([tag for tag, _ in parts("data-store-checked")], ["time"])
+        self.assertEqual([(attrs["data-store-from"], "hidden" in attrs) for _, attrs in parts("data-store-from")],
+                         [("walk", True), ("site", True)])
+        self.assertEqual(sorted(a["data-store-from"] for _, a in parts("data-store-from")), sorted(recipe_check.SHELVES_FROM))
+        # The link names no address until the script gives it the store's, and tells the store's site nothing of the reader.
+        self.assertEqual(parts("data-store-address"), [("a", {"data-store-address": None, "rel": "noopener noreferrer"})])
+        self.assertEqual([(tag, "hidden" in attrs) for tag, attrs in parts("data-store-credit")], [("span", True)])
+        # The walk, and the heading of the items that have no shelf in the store.
+        self.assertEqual([(tag, "hidden" in attrs) for tag, attrs in parts("data-list-walk")], [("ul", True)])
+        self.assertEqual([(tag, "hidden" in attrs) for tag, attrs in parts("data-list-rest")], [("h3", True)])
+        # A line of the walk is a line of the list with its shelf in front of the name.
+        templates = dict(re.findall(r'<template data-list-template="([a-z]+)">(.*?)</template>', site.page("en/shopping-list.html"), re.S))
+        marks = [name for name in re.findall(r"data-(tick|shelf|name|amount|action)", templates["walk"])]
+        self.assertEqual(marks, ["tick", "shelf", "name", "amount", "action"])
+        self.assertEqual(re.sub(r'<span class="shelf">.*?</span></span> ', "", templates["walk"]), templates["item"])
+
+    def test_every_site_text_of_a_store_is_on_the_shopping_list_page(self):
+        site = self.built()
+        texts = tomllib.loads(site.read(TEXTS))
+        keys = [key for key in texts if key.startswith(("list_store", "list_shelf"))]
+        self.assertEqual(sorted(keys), ["list_shelf", "list_store", "list_store_checked", "list_store_from_site",
+                                        "list_store_from_walk", "list_store_none", "list_store_rest"])
+        for language in LANGUAGES:
+            text = Page(site.page(f"{language}/shopping-list.html")).text
+            for key in keys:
+                # The sentence with the date is written around the place of the date.
+                for piece in texts[key][language].split("{date}"):
+                    self.assertIn(" ".join(piece.split()), text, (language, key))
+
+    def test_the_shopping_list_page_of_a_site_with_no_store_is_built_the_same(self):
+        # The page holds the parts and no store, so a site with none has the same page. Its script hides the choice.
+        site = self.built()
+        with_stores = {language: site.page(f"{language}/shopping-list.html") for language in LANGUAGES}
+        site.write(STORES, "# No store yet.\n")
+        self.built()
+        for language in LANGUAGES:
+            self.assertEqual(site.page(f"{language}/shopping-list.html"), with_stores[language], language)
+            self.assertEqual(json.loads(site.page(f"{language}/shopping-list.json"))["stores"], [], language)
+
+    def test_the_shopping_list_s_script_finds_its_parts_on_the_pages(self):
+        # No test runs shopping-list-page.js. It finds each part by a data- attribute and each repeated part
+        # by its <template>, and a part it can't find stops it. So every name it asks for must be on a page:
+        # on a built one, or in the template of a part that the small collection's recipe lacks.
+        figured(self.site)  # With figures, the recipe page has an estimate, which the script scales.
+        site = self.built()
+        script = (ROOT / "site/static/shopping-list-page.js").read_text(encoding="utf-8")
+        pages = "".join(site.page(f"en/{rel}") for rel in ("shopping-list.html", "pannkakor/index.html", "index.html"))
+        pages += "".join(path.read_text(encoding="utf-8") for path in sorted((ROOT / "site/templates").glob("*.html")))
+
+        def missing(names: set[str]) -> list[str]:
+            return sorted(name for name in names if not re.search(rf"\bdata-{name}\b", pages))
+
+        asked = set(re.findall(r"""\bpart\(\w+, ["']([a-z-]+)""", script))
+        self.assertLessEqual({"list-store", "store-choice", "store-about", "store-checked", "store-address", "store-credit",
+                              "list-walk", "list-rest", "shelf"}, asked)
+        self.assertEqual(missing(asked), [])
+        # The attributes it finds with a selector of its own.
+        selected = set(re.findall(r'each\("\[data-([a-z-]+)', script))
+        self.assertIn("store-from", selected)
+        self.assertEqual(missing(selected), [])
+        # itemRow() stamps the template it is given the name of: a line of the list, or one of the walk.
+        stamped = set(re.findall(r'\b(?:stamp|itemRow)\("([a-z]+)"', script))
+        self.assertLessEqual({"recipe", "section", "item", "walk", "off"}, stamped)
+        self.assertEqual(sorted(name for name in stamped if f'<template data-list-template="{name}">' not in pages), [])
 
     # Finding a recipe ---------------------------------------------------------
     def test_the_search_data_holds_every_title_and_ingredient_name(self):

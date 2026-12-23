@@ -156,7 +156,7 @@ For each new ingredient, the pull request names:
 
 ## Write down a store's shelves
 
-The catalogue may hold stores: each with its shelves in the order of the walk through it, and the shelf of each ingredient there. The [recipe format](../reference/recipe-format.md#stores) names the fields, and [ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md) says where a shelf may come from. No skill writes a store. Ask for it in a session, or write the entry by hand. Enter no store before the list's page shows a store's walk: [Not built yet](../architecture.md#not-built-yet).
+The catalogue may hold stores: each with its shelves in the order of the walk through it, and the shelf of each ingredient there. The [recipe format](../reference/recipe-format.md#stores) names the fields, and [ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md) says where a shelf may come from. No skill writes a store. Ask for it in a session, or write the entry by hand.
 
 A store goes in under its real name. The site then says where you shop, and the history keeps the store after it is removed (ADR 0019).
 

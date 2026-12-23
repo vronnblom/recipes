@@ -31,7 +31,7 @@ The link opens in the language you sent it from. The other person can choose the
 
 Open the recipe and print it from the browser's menu. The paper holds the recipe: its title, its description and facts, the main photo, the ingredients beside the method, the notes and the source. The amounts are for [the servings you set](#6-cook-for-more-or-fewer). The top of the site, the buttons, any other photo and [the energy and the nutrients](#9-see-what-a-serving-holds) are left out.
 
-The shopping list prints the same way, with a box to tick beside each item.
+The shopping list prints the same way, with a box to tick beside each item. With a [store chosen](use-the-shopping-list.md#5-follow-a-stores-shelves) the paper has each item's shelf, the store's name and the day its shelves were last checked.
 
 ## 5. Cook without a connection
 

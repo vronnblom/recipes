@@ -8,7 +8,7 @@ The status of every planned task, in one table. This is the only place a task's 
 |---|---|---|---|---|
 | 001 | Build the recipe site | Done | [plan](../../plans/001-recipe-site/plan.md) | Second review, 2026-12-22: Passed with follow-ups, which are done. |
 | 002 | Show the energy and the nutrients of a recipe | Done | [plan](../../plans/002-nutrients/plan.md) | Review, 2026-12-22: Passed with follow-ups, which are backlog items 019 to 024. |
-| 003 | Choose a store and show each item's shelf on the shopping list | In progress (WS 2/4) | [plan](../../plans/003-store-shelves/plan.md) | WS 4 waits on the owner: which store, and its shelves from a walk or, where its terms allow it, from its own site. No store is entered before WS 3. |
+| 003 | Choose a store and show each item's shelf on the shopping list | In progress (WS 3/4) | [plan](../../plans/003-store-shelves/plan.md) | WS 4 waits on the owner: which store, and its shelves from a walk or, where its terms allow it, from its own site. No store is entered before WS 3 is merged. |
 
 Create a task with `python3 tools/scaffold.py task <slug> "Title"`, which adds its row here. A Notes cell holds at most 200 characters: a blocker, or what waits on what. The detail goes in the task's `log.md`.
 

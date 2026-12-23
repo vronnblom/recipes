@@ -108,3 +108,78 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
   - **For the build's tests:** `walk(result)` in `tests/test_build_site.py` gives the walk of an added-up list, beside `amounts(result)` for the items under the store sections. The data file's stores already have their tests: D-3 still needs the page's parts.
   - **For the hand check,** a copy with a made-up store: the small collection's two stores in `tests/test_recipe_check.py` have the form, and `#list=3&r=<slug>.4&w=<id>` opens a list with one chosen.
 - **Follow-ups:** none.
+
+## WS 3: The choice of a store on the list's page (2026-12-23)
+
+- **PR:** [#37](https://github.com/vronnblom/recipes/pull/37)
+- **Landed:**
+  - **The page,** `site/templates/list.html`. Under the heading of what is to buy:
+    - the choice, a `<select>` with "no store" alone, hidden as built;
+    - a paragraph for the chosen store, with a `<time>` for the day, a part for each value of `from`, a link for a store's own site and a place for its `credit`;
+    - the walk, a heading for the items with no shelf, and a `<template>` for a line with a shelf.
+  - **The page script,** `site/static/shopping-list-page.js`:
+    - `fillStores()` adds the data file's stores to the choice once, and shows the choice when there is one;
+    - `drawStore()` writes the day and the source of the chosen store;
+    - the walk is drawn before the store sections, and the items are hidden only when both are empty;
+    - a change of the choice calls `chooseStore()`.
+  - **Seven site texts,** in every site language: `list_store`, `list_store_none`, `list_store_checked`, `list_store_from_walk`, `list_store_from_site`, `list_store_rest` and `list_shelf`. The pull request lists them for the owner to read.
+  - **The stylesheet:** the choice, a shelf in a box, the shelves as one column by subgrid, and the list on paper.
+  - **The tests were written first and seen to fail:** five build tests and three Node tests. Now `python3 -m unittest discover -s tests` runs 158 and `node --test tests/js/*.test.js` runs 82, all green.
+  - **The criteria:**
+    - D-3: "the shopping list page has the choice of a store", "… has each part the script fills for a store", "every site text of a store is on the shopping list page", and "the shopping list page of a site with no store is built the same". The hand check is below;
+    - D-12: the data file's tests are WS 2's. The page shows the day, the source and the `credit`: the hand check below;
+    - D-15 for `shopping-list-page.js`: it fetches the data file as before, and nothing else. In the hand check no page asked another host for anything. A store's own site is a link, which loads nothing until a reader follows it.
+  - **The docs:** the shopping list's page (a new section, The store on the list's page), the seven site texts on the build script's page, a new step 5 in the guide for readers, the steps for a chosen store in the preview guide, four entries in troubleshooting, and the pages that said the choice was not built.
+  - **Checked by hand,** in a headless Chromium that a script drove, on a build of a copy of the repository outside it. The copy had two made-up stores: Example Market from a walk, with the walk `B4`, `12`, `Kyl 3`, `1`, `Fisk`, and Example Hypermarket from its site, with a `credit`. The list was `pannkakor` and `lohikeitto`, each for four. Each step held:
+    - **The choice.** On a build of the repository, which has no store, the choice is hidden and the list has its six store sections. On the copy the choice shows "No store", then the two stores in the order of the file, with "No store" chosen.
+    - **Choosing.** With Example Market chosen the nine items with a shelf come in the order of the walk: jam and wheat flour on `B4`, eggs on `12`, milk and cream on `Kyl 3`, carrot, onion and potatoes on `1`, salmon on `Fisk`. Dill, butter and the two spices follow under "No shelf noted", by store section. The page says "The shelves were last checked on Dec 20, 2026. They were noted down in the store itself." A reload shows the same.
+    - **The languages.** In Swedish, Finnish and Russian the store is still chosen, the names and the heading are in the language, and the day reads `20 dec. 2026`, `20.12.2026` and `20 дек. 2026 г.`
+    - **The store from its site.** The sentence is a link to `https://example.com/hypermarket/` with `rel="noopener noreferrer"`, and "Shelves: Example Hypermarket." follows.
+    - **None.** Choosing "No store" gives the same sections as before a store was chosen, and the same as the build with no store.
+    - **Ticking, removing and adding.** A tick in the walk and one under a store section stay where they stand. A potato removed from the walk goes under the list, and comes back to shelf `1`. Salt added lands on `B4`, and water, which has no shelf, under Other. The focus follows as it does with no store.
+    - **The keyboard.** The arrow keys on the choice choose a store, and the focus stays on the choice.
+    - **The link.** A copied link holds `w=example-market`. In a browser with no list it opens with the store chosen and leaves the address. With the other store after `w=` it asks which list to keep. A link that names a store the site lacks asks too, and its list opens with no store and no word of it.
+    - **The text.** The copied text has "Example Market", each line of the walk as `- B4: Jam`, then the rest by store section, without the two ticked items.
+    - **Clearing.** The stored list is then `"recipes":[]` with `"store":"example-market"`.
+    - **Without a connection,** once the service worker had the site: the page reloads with the store, the day and the ten lines of the walk.
+    - **A narrow screen,** 360 px wide: nothing is wider than the screen, and every shelf and every name starts at the same place.
+    - **The print preview:** the store's name in place of the choice, the day, each line with its shelf and a box, and no cross. With "No store" chosen the choice is left out.
+    - **A data file with no `stores`,** as one from before WS 2: the choice stays hidden, and a list that names a store is drawn with none.
+- **Deviations:**
+  - **The owner did not see the page in a browser.** The plan has WS 3 settle the look, and whether paper keeps the shelves, with the owner there. The session ran alone. It sent the owner four screenshots, and the pull request asks five questions, each with the default this workstage took. An answer that changes one is made in that pull request.
+  - **The defaults:**
+    - paper keeps the walk, the shelves, the store's name and the day;
+    - emptying the list keeps the store, which the notes of WS 2 left to the owner. Removing the recipes one by one keeps it, and the question the browser asks is about the recipes;
+    - the choice stands under the heading of what is to buy, so a list with nothing to buy shows none.
+  - **The day has its month in letters.** The plan proposed numbers. In numbers English writes the month first: `3/4/2026` is the fourth of March there.
+  - **`dateText()` is in `shopping-list.js`,** which is not among the workstage's files, with three Node tests. The page script has no test, and a day read in the reader's own time zone is the day before anywhere west of Greenwich. Nothing that the script adds up changed.
+  - **A seventh site text, `list_shelf`.** The plan names five kinds. A screen reader says it before a shelf: "Shelf 12 eggs 3 pcs", not "12 eggs". The stylesheet gained `.visually-hidden` for it.
+  - **One site text for each value of `from`.** `TEXT_KEYS` makes the keys from the recipe check's list, as it does for a weight's source, and a test holds the page's parts to that list.
+  - **The link to a store's site is the whole sentence.** No word order then differs between the languages.
+  - **The Russian sentence with the day has no full stop.** A browser ends a Russian date with "г.", and the first build showed two.
+  - **The store sections under the heading are marked one level down for a screen reader,** with `aria-level`. The template's heading stays one for both arrangements.
+  - **A test reads the page script.** It takes the names of the parts and of the templates out of the script and looks for each on a page. The plan asked for the parts on the built page.
+  - **Not built yet in architecture.md has no word of the store now.** The notes of WS 2 left that to WS 3 or WS 4. The README's row says that the catalogue has no store yet.
+  - **The guide for readers has a new step 5,** so the steps after it moved up by one. One link in troubleshooting followed.
+  - **The row of WS 2 is Done:** #36 is merged.
+  - **Files beyond the plan's list:** `site/static/shopping-list.js` and `tests/js/shopping-list.test.js`, and the docs pages that the Docs bullet names without listing them under Files.
+  - **The `docs-consistency-reviewer` read the change.** It found no place that still says the page offers no store, and no link to a step of the guide by its old number. Its findings that held were fixed in the same pull request:
+    - the page script took only an `https` address for a link, and the recipe check allows `http` too (RF-36). The script takes both now;
+    - the list's page makes three addresses the build can't check, not two;
+    - the build script's page said that the script reads a store only when a list names it;
+    - a store that an emptied list kept gives way to a link's, and nothing said so;
+    - troubleshooting said that every shelf is written by hand;
+    - the glossary's row for the store section, the guides' index and the build script's words on paper;
+    - `AGENTS.md` names the page's part and the guide in its Change together line;
+    - the CHANGELOG had two entries for one thing a reader notices.
+  - **One finding was left as it is:** the review dates of three pages that were edited and not read again whole.
+- **Notes for the next workstage:**
+  - **The page is ready for a store.** Once this workstage is merged, a store in `catalogue/stores.toml` shows the choice on the published site. Nothing else has to change.
+  - **The owner's answers to the five questions of #37** may have changed a default above. Read the pull request before the hand check.
+  - **The hand check with the real store** is the preview guide's steps for a chosen store, [section 5](../../docs/guides/preview-the-site.md#5-check-the-shopping-list). They need a made-up store only for the kind the catalogue lacks.
+  - **Look at the real labels on a narrow screen.** The shelves' column is as wide as the longest label. `Kyl 3` took 49 of 360 px. A label of 12 characters takes about a third of the line.
+  - **A store from its site** needs its name and its address in the LICENSE, which a test holds, and the README's words on the licence.
+  - **Pages that say the site has no store,** to change with the first store: the README's row for the store, the CHANGELOG's entry for the choice, and the row under Decisions pending in status.md.
+  - **The plan's last docs step,** a reading of every page D-16 names, is still WS 4's. Three review dates wait for it: the build script's page, architecture.md and troubleshooting.
+  - **The page script takes a store's `address` only as a web address.** The recipe check holds that (RF-36).
+- **Follow-ups:** none.

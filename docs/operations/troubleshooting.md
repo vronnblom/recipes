@@ -218,7 +218,7 @@ The figures are a food table's, for a food of that kind, and a page rounds them.
 
 ### My list is gone
 
-The list is kept in the browser's local storage, on that device ([shopping list](../components/shopping-list.md#the-stored-list)). It is not on another device, in another browser or in a private window, and clearing the browser's data for the site removes it. Send yourself the link to move a list: [Use the shopping list](../guides/use-the-shopping-list.md#6-share-the-list).
+The list is kept in the browser's local storage, on that device ([shopping list](../components/shopping-list.md#the-stored-list)). It is not on another device, in another browser or in a private window, and clearing the browser's data for the site removes it. Send yourself the link to move a list: [Use the shopping list](../guides/use-the-shopping-list.md#7-share-the-list).
 
 A preview on `localhost` and the published site keep separate lists.
 
@@ -255,6 +255,24 @@ A list you made before the site left these off still has its recipes. What is op
 ### The list shows less of an ingredient than the recipe
 
 The recipe uses the ingredient twice: once for every cook, and once in a part you may leave out or choose. The list has the first amount, and the rest is under **Left off the list**. Add it there, and the list shows the whole amount.
+
+### There is no choice of a store
+
+The choice stands above the items to buy, and shows only when the site has a store ([Use the shopping list](../guides/use-the-shopping-list.md#5-follow-a-stores-shelves)). A list with nothing to buy shows no choice either: pick a recipe first.
+
+### A shelf on my list is wrong
+
+A store's shelves are written down on one day, from a walk through the store or from the store's own site. The page gives that day under the choice of the store. A store that has moved things since then shows old shelves, and nothing on the site learns of a move by itself (ADR 0019).
+
+To correct one shelf, change its line in `catalogue/stores.toml`. The store's date stays as it is: it is the day the whole store was last checked. After a rearrangement the store is checked again whole: [A shelf that changed, and a store that was rearranged](../guides/add-a-recipe.md#a-shelf-that-changed-and-a-store-that-was-rearranged).
+
+### An item is under "No shelf noted"
+
+The catalogue has no shelf for that ingredient in the store you chose. The item is still on the list, after the items that have a shelf, under its store section. It gets a shelf when someone writes one down: [A new ingredient's shelf](../guides/add-a-recipe.md#a-new-ingredients-shelf).
+
+### The store I chose is no longer chosen
+
+The site no longer has that store. The list then opens with no store chosen, and keeps everything else: the recipes, the servings and the ticks ([a chosen store](../components/shopping-list.md#a-chosen-store)). A link that names such a store opens the same way. The page says nothing of it.
 
 ### An item I ticked off has come back unticked
 

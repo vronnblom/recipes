@@ -75,6 +75,21 @@ No test runs the script that shows the [shopping list](../components/shopping-li
 12. Open the list's page with `#list=3` after its address, then with `#list=3&r=no-such-recipe.2`. Each time the page says that the link carries no list. It asks nothing, and your list is as it was. Do the same in a private window, where you have no list.
 13. Switch scripts off and open the list's page. It says that the list needs scripts, and an index shows no button.
 
+The [choice of a store](../components/shopping-list.md#the-store-on-the-lists-page) needs a store from a walk and one from its own site. Where the catalogue lacks either, copy the repository to a folder outside it, add a made-up store to the copy's `catalogue/stores.toml`, as the [recipe format's examples](../reference/recipe-format.md#examples) have them, and build the copy. Never commit a made-up store.
+
+1. Open the list with two recipes picked. Above the items is the choice, with "no store" chosen and each store in the order of the catalogue. On a build with no store there is no choice.
+2. Choose a store. The items that have a shelf there come first, in the order of its `walk`, each with its shelf in a box, and the shelves stand in one column. The rest follow under their heading, by store section. Under the choice the page gives the day of `checked`, with the month in letters, and says where the shelves come from.
+3. Choose the store whose shelves are from its site. The sentence is a link to its `address`, and its `credit` follows.
+4. Reload, then choose another language. The store is still chosen, and the day is written in that language.
+5. Tick an item among those with a shelf and one under a store section. Remove one, and add one from under the list. Each stays or lands where its shelf puts it.
+6. Choose "no store". The list is as it was before a store was chosen.
+7. Choose a store with the keyboard. The focus stays on the choice.
+8. Copy the text. It has the store's name, the lines with their shelves, then the rest by store section, without what is ticked.
+9. Copy the link, and open it in a private window. The store is chosen there. Open the same link with the other store's id after `w=`: the page asks which list you want.
+10. Clear the list, and pick a recipe again. The store is still chosen.
+11. Narrow the window to the width of a phone. Nothing is wider than the screen, and the shelves are still one column.
+12. Open the print preview. The store's name stands where the choice was, with the day under it, and each line has its shelf and a box to tick. With "no store" chosen the paper has no word of a store.
+
 When you change the format of the stored list, check that a list of the version before it survives. Store one in the browser's developer tools, under local storage and `recipes.list`, as [the stored list](../components/shopping-list.md#the-stored-list) describes that version, and reload. The recipes and the ticks are still there.
 
 The same script scales the amounts on a recipe page, and the whole recipe's figures in its estimate ([section 9](#9-check-a-recipes-estimate)):
@@ -120,7 +135,7 @@ Check the print stylesheet when you change the stylesheet or a recipe's template
 
 1. Open a recipe and choose Print in the browser. The preview shows the recipe without the header, the languages, the buttons and the estimate of its energy and nutrients, with the ingredients beside the method. A recipe with a choice, such as `focaccia`, has a rule down the side of its alternatives.
 2. Each step has its number, in a ring. A printer leaves out a background, so nothing may be told by one.
-3. Do the same on the shopping list. It shows the recipes, and each item with a box to tick.
+3. Do the same on the shopping list. It shows the recipes, and each item with a box to tick. The steps for a chosen store are in [section 5](#5-check-the-shopping-list).
 
 ## 8. Check the ingredients' figures
 

@@ -55,7 +55,7 @@ What a page shows:
 - **A group of ingredients** has its heading above its lines, as a list of its own under the section's heading (RF-23, RF-24). The groups show on the recipe page only: the recipe data, the search and the [data file](#the-data-file) hold the ingredients as one list.
 - **The groups a cook chooses one of** stand together in a box, under the site text `one_of` (RF-26, RF-27). A rule down the side of the box shows where the choice ends, on paper too. A screen reader gets the box as a group with that text for its name.
 - **A time** is shown in hours and minutes: 840 minutes is `14 h`.
-- **On paper** every page of a language leaves out the header and the buttons. A recipe keeps its main photo and no other, shows the ingredients beside the method, and writes out a web source's address. A recipe at other servings than its own keeps the notice that says so. A recipe's estimate is left out, with its notice. The page of the ingredients' figures writes out the address of each food table and of its licence, and starts its entries on a sheet of their own. The rules are the `@media print` part of the stylesheet.
+- **On paper** every page of a language leaves out the header and the buttons. A recipe keeps its main photo and no other, shows the ingredients beside the method, and writes out a web source's address. A recipe at other servings than its own keeps the notice that says so. A recipe's estimate is left out, with its notice. The page of the ingredients' figures writes out the address of each food table and of its licence, and starts its entries on a sheet of their own. The shopping list's page has [its own](shopping-list.md#the-store-on-the-lists-page). The rules are the `@media print` part of the stylesheet.
 - **The source** stands at the end of every recipe page ([ADR 0010](../adr/0010-source-material-is-never-committed-web-recipes-are.md)). A web recipe links to its address, and the link's words are the source's `title`, or the host's name without one.
 
 ## Links
@@ -176,6 +176,11 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `list_recipes`, `list_to_buy`, `list_off` | The headings on the list's page: the picked recipes, the items, and what is left off |
 | `list_empty`, `list_browse` | A list with no recipe, and the link beside it that leads to the index |
 | `list_remove` | The button beside a picked recipe, and what a screen reader calls the cross beside an item |
+| `list_store`, `list_store_none` | The label of the [choice of a store](shopping-list.md#the-store-on-the-lists-page) on the list's page, and the choice that is no store |
+| `list_store_checked` | Under the choice: the day the chosen store's shelves were last checked whole. The reader's browser writes the day where `{date}` stands, and the build stops on an entry without it. |
+| `list_store_from_walk`, `list_store_from_site` | After that sentence: where the chosen store's shelves come from. The build asks for one for each value of a store's `from` (RF-36). The one for a store's own site is a link to the site. |
+| `list_store_rest` | The heading over the items that have no shelf in the chosen store |
+| `list_shelf` | What a screen reader says before an item's shelf |
 | `list_off_hint` | The sentences under the heading of what is left off. They name each kind: a staple, what a recipe says the cook may leave out or chooses between, and what the reader removed. |
 | `list_put_on` | The button that puts on the list an item that is left off |
 | `list_copy_link`, `list_copy_text` | The two buttons that share the list |
@@ -237,7 +242,7 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 
 `Site.left_off` decides which lines get `off`: one whose ingredient is optional (RF-25), and one in a group that is one of several (RF-26). The script reads only the mark, and leaves such a line off the list until the reader adds its ingredient ([ADR 0016](../adr/0016-the-shopping-list-leaves-off-what-a-cook.md)). A line without the mark is one every cook needs.
 
-`Site.store` writes a store, which the script reads when a reader's list names it ([ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md), [A chosen store](shopping-list.md#a-chosen-store)):
+`Site.store` writes a store. The list's page [offers every store](shopping-list.md#the-store-on-the-lists-page), and the script follows the one a reader's list names ([ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md), [A chosen store](shopping-list.md#a-chosen-store)):
 
 | Key | Holds |
 |---|---|
@@ -288,7 +293,7 @@ A template is filled by Python's `string.Template`: `$name` is a place the scrip
 - **A `$` in a template starts a placeholder.** Write `$$` for a dollar sign. A placeholder the script does not fill stops the build.
 - **The output folder is emptied before each build.** The script leaves a `.build_site` file in a folder it wrote, and refuses to empty a folder without one. Never point `--out` at a folder you keep things in.
 - **A build that is killed leaves its temporary folder,** `_site.<letters>/`, beside the output folder. Git ignores it. Delete it.
-- **The link check reads only `href` and `src`.** It can't see what a script fetches, or what the stylesheet loads with `url()` or `@import`. Whether a page loads nothing from another host (ADR 0005) stays with review for those. The shopping list's script fetches the data file and links to a recipe: [shopping list](shopping-list.md#pitfalls). The notice's links are checked as they stand at the top of the site, and only a browser tests them deeper down. The address of the service worker is in a `data-worker` attribute, which `test_every_page_of_a_language_registers_the_service_worker` resolves instead.
+- **The link check reads only `href` and `src`.** It can't see what a script fetches, or what the stylesheet loads with `url()` or `@import`. Whether a page loads nothing from another host (ADR 0005) stays with review for those. The shopping list's script fetches the data file, and links to a recipe and to a chosen store's own site: [shopping list](shopping-list.md#pitfalls). The notice's links are checked as they stand at the top of the site, and only a browser tests them deeper down. The address of the service worker is in a `data-worker` attribute, which `test_every_page_of_a_language_registers_the_service_worker` resolves instead.
 - **The site's address is written in other places beside `site.toml`:** the README, the [preview guide](../guides/preview-the-site.md#4-check-it-under-the-sites-path) and, as an example, the recipe format. The tests have another host and the same path, `/recipes/`, as this page has. Change them together when the address changes, with a new ADR that supersedes ADR 0005, which names the address. A wrong `address` misleads a search engine, and leaves `404.html` without its stylesheet and with links that lead away from the site. No other page depends on it.
 - **The link check does not read an `og:` tag or the recipe data.** Their addresses are in `content` and in a script. `test_a_recipe_page_describes_the_recipe_to_a_search_engine` holds them to the site's address.
 - **A printer leaves out a background,** so on paper nothing may be told by one. A step's number is white on the accent colour on a screen, and gets a ring in the `@media print` part of the stylesheet. Check a change to the stylesheet in the browser's print preview: [Preview the site](../guides/preview-the-site.md#7-check-offline-use-and-print).

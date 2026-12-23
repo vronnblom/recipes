@@ -34,7 +34,7 @@ The words this repository uses, and the words it avoids. Use a term exactly as i
 | staple | An ingredient most kitchens already have, such as salt or water. It is left off the shopping list until the reader adds it. | — |
 | status table | The task table in [status.md](roadmap/status.md). It is the only place a task's status is written. | — |
 | store | One shop in particular, which the catalogue names, with its walk and its shelves ([recipe format](reference/recipe-format.md#stores), [ADR 0019](adr/0019-the-shopping-list-follows-a-chosen-store-s.md)). "Shop" stays the plain word for any place that sells food, and for being in one. | — |
-| store section | The part of a shop an ingredient is found in, in any shop: no store in particular. The shopping list is grouped by it. | aisle |
+| store section | The part of a shop an ingredient is found in, in any shop: no store in particular. The shopping list is grouped by it: every item with no store chosen, and with one chosen the items that have no shelf there. | aisle |
 | tag | A label from a closed list in the catalogue, with a name in each site language. A tag filters the same recipes in every language. | — |
 | tier | How much process a piece of work gets: core, planned or staged ([ADR 0004](adr/0004-work-tiers.md)). | — |
 | unit | A measure from the closed list in the catalogue: its dimension (volume, mass or count), its size and its label in each site language. | — |

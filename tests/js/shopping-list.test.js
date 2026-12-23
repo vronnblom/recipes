@@ -1048,6 +1048,48 @@ test("the list as text follows the chosen store: its name, the walk with the she
   assert.equal(list.asText(stocked(), list.chooseStore(list.empty(), "corner-shop"), "Shopping list"), "Shopping list\n");
 });
 
+// The day a store's shelves were checked -------------------------------------------
+test("the day a store was checked is written in the page's language, with the month in letters", () => {
+  // In numbers alone, English writes the month first: 3/4/2026 is the fourth of March there, and the
+  // third of April to most of the site's readers.
+  assert.equal(list.dateText("2026-03-04", "en"), "Mar 4, 2026");
+  for (const language of ["sv", "fi", "en", "ru"]) {
+    const text = list.dateText("2026-12-20", language);
+    assert.match(text, /20/, language);
+    assert.match(text, /2026/, language);
+    assert.notEqual(text, list.dateText("2026-12-20", language === "sv" ? "ru" : "sv"), language);
+  }
+});
+
+test("the day a store was checked is the same day in every time zone", () => {
+  // 2026-12-20 is read as midnight in UTC. Written in the reader's own zone, it would be the 19th
+  // anywhere west of Greenwich.
+  const zone = process.env.TZ;
+  try {
+    for (const place of ["Pacific/Honolulu", "America/Los_Angeles", "Europe/Helsinki", "Pacific/Kiritimati"]) {
+      process.env.TZ = place;
+      assert.equal(list.dateText("2026-12-20", "en"), "Dec 20, 2026", place);
+      assert.equal(list.dateText("2026-01-01", "en"), "Jan 1, 2026", place);
+    }
+  } finally {
+    if (zone === undefined) {
+      delete process.env.TZ;
+    } else {
+      process.env.TZ = zone;
+    }
+  }
+});
+
+test("a day that can't be read is written as the data file has it", () => {
+  // The recipe check holds a store's date (RF-35). A page still never shows "Invalid Date".
+  for (const text of ["soon", "2026-13-40", "", "20/12/2026", "2026-12-20T10:00:00Z"]) {
+    assert.equal(list.dateText(text, "en"), text);
+  }
+  assert.equal(list.dateText(undefined, "en"), "");
+  // A language the browser does not know is no reason to stop the page.
+  assert.equal(list.dateText("2026-12-20", "not a language"), "2026-12-20");
+});
+
 // The estimate on a recipe page ----------------------------------------------------
 test("a figure is written as the build writes it", () => {
   // tests/test_build_site.py holds figure() in tools/build_site.py to the same table: a recipe page shows

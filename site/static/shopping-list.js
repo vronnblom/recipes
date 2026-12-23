@@ -1,9 +1,10 @@
 // The shopping list, without the page: what a list is, how its amounts are
 // added up from the data file the build writes, how it follows the walk of
 // a chosen store (ADR 0019), and how it is stored, put in a link and written
-// as text (ADR 0008), and how an amount on a recipe page and a figure of its
-// estimate are scaled. Nothing here touches the document
-// or the browser's storage, so Node can test all of it: tests/js/.
+// as text (ADR 0008), how an amount on a recipe page and a figure of its
+// estimate are scaled, and how the day a store's shelves were checked is
+// written. Nothing here touches the document or the browser's storage, so
+// Node can test all of it: tests/js/.
 // shopping-list-page.js is the part that shows the list and listens to clicks.
 //
 // The stored list and the link each carry VERSION. Raise it when either
@@ -324,6 +325,31 @@
       }
     });
     return shown;
+  }
+
+  // The day a store's shelves were last checked whole, as a page shows it:
+  // in the page's language, with the month in letters. In numbers alone,
+  // English writes the month first, and 3/4/2026 is then another day to most
+  // of the site's readers. The data file has the day as 2026-12-20, which a
+  // browser reads as midnight in UTC: written in the reader's own zone it
+  // would be the day before anywhere west of Greenwich. Text that is no such
+  // day is written as it is, so a page never says "Invalid Date".
+  function dateText(checked, language) {
+    var text = typeof checked === "string" ? checked : "";
+    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+    if (!match) {
+      return text;
+    }
+    var day = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+    // Date.UTC() takes a thirteenth month for the next January: no such day.
+    if (day.toISOString().slice(0, 10) !== text) {
+      return text;
+    }
+    try {
+      return day.toLocaleDateString(language, { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" });
+    } catch (error) {
+      return text; // A language the browser does not know.
+    }
   }
 
   // The list a reader sees: the picked recipes, the items to buy grouped by
@@ -658,6 +684,7 @@
     remove: remove,
     putOn: putOn,
     chooseStore: chooseStore,
+    dateText: dateText,
     isEmpty: isEmpty,
     number: number,
     isScaled: isScaled,
