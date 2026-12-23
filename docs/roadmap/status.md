@@ -8,6 +8,7 @@ The status of every planned task, in one table. This is the only place a task's 
 |---|---|---|---|---|
 | 001 | Build the recipe site | Done | [plan](../../plans/001-recipe-site/plan.md) | Second review, 2026-12-22: Passed with follow-ups, which are done. |
 | 002 | Show the energy and the nutrients of a recipe | Done | [plan](../../plans/002-nutrients/plan.md) | Review, 2026-12-22: Passed with follow-ups, which are backlog items 019 to 024. |
+| 003 | Choose a store and show each item's shelf on the shopping list | Not started | [plan](../../plans/003-store-shelves/plan.md) | The plan is written. The merge of its pull request approves it, and the status is then Planned. |
 
 Create a task with `python3 tools/scaffold.py task <slug> "Title"`, which adds its row here. A Notes cell holds at most 200 characters: a blocker, or what waits on what. The detail goes in the task's `log.md`.
 
@@ -30,3 +31,4 @@ Open questions that a task must settle, so each one has an owner. Move a row out
 
 | Decision | Settled by |
 |---|---|
+| Which stores the catalogue starts with, and whether the terms of the first store's own website allow it as a source of its shelves ([ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md)). No ADR follows: the row leaves when the store is entered. | Task 003, WS 4 |
