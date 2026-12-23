@@ -77,6 +77,23 @@ function data(changes) {
   }, changes);
 }
 
+// Two stores as the data file holds them (ADR 0019). The first one's walk is neither the order of its labels
+// nor that of the store sections: it passes the dry goods, then the vegetables, then the dairy. The eggs, the
+// jam and the garlic have no shelf there. The second has its shelves from its own site, and another walk: its
+// shelf 3 holds other things than the first one's.
+const STORES = [
+  { id: "corner-shop", name: "Corner Shop", checked: "2026-12-20", from: "walk", walk: ["B4", "12", "3"],
+    shelves: { flour: "B4", salt: "B4", onion: "12", milk: "3", butter: "3" } },
+  { id: "big-market", name: "Big Market", checked: "2026-11-02", from: "site", address: "https://example.test/big-market/",
+    credit: "Shelves: Big Market.", walk: ["1", "2", "3"],
+    shelves: { milk: "1", egg: "1", onion: "2", jam: "3", salt: "3" } },
+];
+
+// The data file with its stores. data() alone is a data file with none, as a site without a store has it.
+function stocked(changes) {
+  return data(Object.assign({ stores: JSON.parse(JSON.stringify(STORES)) }, changes));
+}
+
 function picked(...recipes) {
   return recipes.reduce((state, [slug, servings]) => list.pick(state, slug, servings), list.empty());
 }
@@ -96,6 +113,21 @@ function item(result, id) {
     }
   }
   return null;
+}
+
+// The walk of an added-up list as "shelf name amount".
+function walked(result) {
+  return result.walk.map((found) => (found.shelf + " " + found.name + " " + found.amount).trim());
+}
+
+// Every item on an added-up list, in the walk and under the store sections, by its id.
+function items(result) {
+  const found = {};
+  for (const entry of [...result.walk, ...result.sections.flatMap((section) => section.items)]) {
+    assert.equal(found[entry.id], undefined, entry.id + " is on the list twice");
+    found[entry.id] = { name: entry.name, amount: entry.amount, ticked: entry.ticked };
+  }
+  return found;
 }
 
 // Adding up ---------------------------------------------------------------------
@@ -409,6 +441,192 @@ test("a name every object answers to is not a recipe, and can be an id", () => {
   assert.deepEqual(list.tidy(list.tick(picked(["pancakes", 4]), "constructor", true), odd).ticked, ["constructor"]);
 });
 
+// A chosen store ------------------------------------------------------------------
+// A list with a mark of each kind: a staple and a left-off line added, an item removed, and two ticked.
+function marked() {
+  let state = picked(["pancakes", 4], ["soup", 2], ["bread", 4]);
+  state = list.remove(list.putOn(list.putOn(state, "salt"), "oil"), "onion");
+  return list.tick(list.tick(state, "milk", true), "egg", true);
+}
+
+test("with a store chosen, the items that have a shelf there come in the order of its walk", () => {
+  // ADR 0019. The walk is B4, 12, 3: not the order of the labels, and not that of the store sections,
+  // which would put the onion first and the flour last.
+  const state = list.chooseStore(picked(["pancakes", 4], ["soup", 2]), "corner-shop");
+  const result = list.addUp(stocked(), state);
+  assert.deepEqual(walked(result), ["B4 wheat flour 2.65 dl", "12 onion 4 pcs", "3 butter 2 tbsp + 50 g", "3 milk 8 dl"]);
+  assert.deepEqual(result.walk[0], { id: "flour", name: "wheat flour", amount: "2.65 dl", ticked: false, shelf: "B4" });
+  // The items of one shelf come by name.
+  assert.deepEqual(walked(list.addUp(stocked(), list.putOn(state, "salt"))),
+                   ["B4 salt 1.5 tsp", "B4 wheat flour 2.65 dl", "12 onion 4 pcs", "3 butter 2 tbsp + 50 g", "3 milk 8 dl"]);
+  // The list names the store, with the date its shelves were checked and where they come from.
+  assert.deepEqual(result.store, { id: "corner-shop", name: "Corner Shop", checked: "2026-12-20", from: "walk" });
+  assert.deepEqual(result.recipes, [{ slug: "pancakes", title: "Pancakes", servings: 4 },
+                                    { slug: "soup", title: "Onion soup", servings: 2 }]);
+});
+
+test("an item with no shelf in the chosen store comes after the walk, under its store section", () => {
+  // The eggs and the jam have no shelf in the first store. They are in two sections, in the order of the shop.
+  const state = list.chooseStore(picked(["pancakes", 4], ["soup", 2]), "corner-shop");
+  const result = list.addUp(stocked(), state);
+  assert.deepEqual(shown(result), [["Dairy", ["eggs 3 pcs"]], ["Dry goods", ["jam"]]]);
+  assert.equal(item(result, "egg").shelf, undefined);
+  // No item is in both places, and none is lost.
+  assert.deepEqual(Object.keys(items(result)).sort(), ["butter", "egg", "flour", "jam", "milk", "onion"]);
+  // A store section with every item in the walk is left out, as one with nothing to buy is.
+  assert.deepEqual(shown(list.addUp(stocked(), list.chooseStore(picked(["soup", 2]), "corner-shop"))), []);
+  // A shelf that no item stands on leaves no gap: the walk is the items, not the shelves.
+  assert.deepEqual(walked(list.addUp(stocked(), list.chooseStore(picked(["bread", 4]), "corner-shop"))), ["B4 wheat flour 5 dl"]);
+});
+
+test("another store has another walk, and other items with no shelf", () => {
+  const state = list.chooseStore(picked(["pancakes", 4], ["soup", 2]), "big-market");
+  const result = list.addUp(stocked(), state);
+  assert.deepEqual(walked(result), ["1 eggs 3 pcs", "1 milk 8 dl", "2 onion 4 pcs", "3 jam"]);
+  assert.deepEqual(shown(result), [["Dairy", ["butter 2 tbsp + 50 g"]], ["Dry goods", ["wheat flour 2.65 dl"]]]);
+  // A store whose shelves are from its own site has the site's address, and the words its terms ask for.
+  assert.deepEqual(result.store, { id: "big-market", name: "Big Market", checked: "2026-11-02", from: "site",
+                                   address: "https://example.test/big-market/", credit: "Shelves: Big Market." });
+  // The words are asked for by some terms only.
+  const plain = stocked();
+  delete plain.stores[1].credit;
+  assert.deepEqual(list.addUp(plain, state).store, { id: "big-market", name: "Big Market", checked: "2026-11-02", from: "site",
+                                                     address: "https://example.test/big-market/" });
+});
+
+test("with no store chosen the list is the same, whether or not the data file has stores", () => {
+  // ADR 0019: a reader who chooses no store notices nothing.
+  for (const state of [picked(["pancakes", 4], ["soup", 2]), marked(), picked(["bread", 8]), list.empty()]) {
+    const without = list.addUp(data(), state);
+    const result = list.addUp(stocked(), state);
+    assert.equal(state.store, null);
+    assert.deepEqual(result.sections, without.sections);
+    assert.deepEqual(result.off, without.off);
+    assert.deepEqual(result.recipes, without.recipes);
+    assert.equal(list.asText(stocked(), state, "Shopping list"), list.asText(data(), state, "Shopping list"));
+    // No store, and no walk: every item is under its store section.
+    for (const found of [result, without]) {
+      assert.equal(found.store, null);
+      assert.deepEqual(found.walk, []);
+    }
+    assert.deepEqual(list.addUp(stocked({ stores: [] }), state), without);
+  }
+  assert.deepEqual(shown(list.addUp(stocked(), picked(["pancakes", 4], ["soup", 2]))), [
+    ["Fruit and vegetables", ["onion 4 pcs"]],
+    ["Dairy", ["butter 2 tbsp + 50 g", "eggs 3 pcs", "milk 8 dl"]],
+    ["Dry goods", ["jam", "wheat flour 2.65 dl"]],
+  ]);
+});
+
+test("a store chosen and then none gives the list as before", () => {
+  const before = marked();
+  const chosen = list.chooseStore(before, "corner-shop");
+  assert.equal(chosen.store, "corner-shop");
+  assert.equal(before.store, null, "a change leaves the list it was given alone");
+  assert.deepEqual(list.chooseStore(chosen, null), before);
+  assert.deepEqual(list.chooseStore(chosen, ""), before);
+  assert.deepEqual(list.addUp(stocked(), list.chooseStore(chosen, null)), list.addUp(stocked(), before));
+  // Another store takes the first one's place.
+  assert.equal(list.chooseStore(chosen, "big-market").store, "big-market");
+  // Only an id is a store: nothing else is ever stored or put in a link.
+  for (const odd of ["Corner Shop", "<b>", 7, undefined, {}, ["corner-shop"]]) {
+    assert.equal(list.chooseStore(chosen, odd).store, null, String(odd));
+  }
+  // Every other change keeps the store.
+  let state = list.pick(chosen, "pancakes", 8);
+  state = list.tick(list.remove(list.putOn(list.drop(state, "soup"), "jam"), "butter"), "flour", true);
+  assert.equal(state.store, "corner-shop");
+  // An emptied list is a new one, with no store.
+  assert.equal(list.empty().store, null);
+});
+
+test("nothing but the order and the shelves changes with the store", () => {
+  // ADR 0019: the amounts, what is ticked, what is removed, what the reader added and what is left off
+  // are by ingredient, and the same with any store and with none.
+  const none = list.addUp(stocked(), marked());
+  assert.deepEqual(items(none), {
+    flour: { name: "wheat flour", amount: "7.65 dl", ticked: false },
+    milk: { name: "milk", amount: "8 dl", ticked: true },
+    egg: { name: "eggs", amount: "3 pcs", ticked: true },
+    butter: { name: "butter", amount: "2 tbsp + 50 g", ticked: false },
+    salt: { name: "salt", amount: "3 tsp", ticked: false },
+    jam: { name: "jam", amount: "", ticked: false },
+    oil: { name: "olive oil", amount: "1.3 dl", ticked: false },
+  });
+  assert.deepEqual(under(none), [["tomato", "8 pcs"], ["garlic", "2 pcs"], ["jam", ""], ["onion", "4 pcs"], ["seeds", "1 tbsp"]]);
+  for (const store of ["corner-shop", "big-market"]) {
+    const state = list.chooseStore(marked(), store);
+    const result = list.addUp(stocked(), state);
+    assert.notEqual(result.walk.length, 0, store);
+    assert.deepEqual(items(result), items(none), store);
+    // What is left off stays under the list, and shows no shelf: it is not to be bought yet.
+    assert.deepEqual(result.off, none.off, store);
+    assert.deepEqual(result.recipes, none.recipes, store);
+    // The marks are the list's own, and tidying keeps each of them.
+    const tidy = list.tidy(state, stocked());
+    assert.deepEqual([tidy.added, tidy.removed, tidy.ticked], [["salt", "oil"], ["onion"], ["milk", "egg"]], store);
+    assert.equal(tidy.store, store);
+  }
+  // A ticked item stays where it stands in the walk, and one the reader adds takes its place there.
+  const walk = list.addUp(stocked(), list.chooseStore(marked(), "corner-shop")).walk;
+  assert.deepEqual(walk.map((found) => [found.shelf, found.id, found.ticked]),
+                   [["B4", "salt", false], ["B4", "flour", false], ["3", "butter", false], ["3", "milk", true]]);
+  // A removed item leaves the walk, and comes back to its shelf when it is put on again.
+  assert.deepEqual(walked(list.addUp(stocked(), list.putOn(list.chooseStore(marked(), "corner-shop"), "onion"))).slice(2, 3), ["12 onion 4 pcs"]);
+});
+
+test("a store the site no longer has is dropped, and nothing else is lost", () => {
+  // ADR 0019: the list opens with no store chosen.
+  const state = list.chooseStore(marked(), "old-shop");
+  const tidy = list.tidy(state, stocked());
+  assert.equal(tidy.store, null);
+  assert.deepEqual(tidy, list.tidy(marked(), stocked()));
+  assert.deepEqual([tidy.recipes.length, tidy.added, tidy.removed, tidy.ticked], [3, ["salt", "oil"], ["onion"], ["milk", "egg"]]);
+  // A store the site has stays.
+  assert.equal(list.tidy(list.chooseStore(marked(), "big-market"), stocked()).store, "big-market");
+  // A site with no store, and a data file from before there were any, have none to keep.
+  assert.equal(list.tidy(list.chooseStore(marked(), "corner-shop"), stocked({ stores: [] })).store, null);
+  assert.equal(list.tidy(list.chooseStore(marked(), "corner-shop"), data()).store, null);
+  // A list with no recipe keeps a store the site has, and loses one it lacks.
+  assert.equal(list.tidy(list.chooseStore(list.empty(), "corner-shop"), stocked()).store, "corner-shop");
+  assert.equal(list.tidy(list.chooseStore(list.empty(), "old-shop"), stocked()).store, null);
+  // Not yet tidied, such a list adds up as one with no store chosen.
+  const result = list.addUp(stocked(), state);
+  assert.equal(result.store, null);
+  assert.deepEqual(result, list.addUp(stocked(), marked()));
+  assert.equal(list.asText(stocked(), state, "Shopping list"), list.asText(stocked(), marked(), "Shopping list"));
+});
+
+test("a name every object answers to is not a store, and has no shelf", () => {
+  // A link may name any id of the right form as its store, and "constructor" is one.
+  const read = list.fromFragment("#list=3&r=pancakes.4&w=constructor");
+  assert.equal(read.state.store, "constructor");
+  assert.equal(list.tidy(read.state, stocked()).store, null);
+  assert.equal(list.tidy(read.state, data()).store, null);
+  assert.equal(list.addUp(stocked(), read.state).store, null);
+  assert.deepEqual(list.addUp(stocked(), read.state), list.addUp(stocked(), picked(["pancakes", 4])));
+  assert.match(list.asText(stocked(), read.state, "Shopping list"), /^Shopping list\nPancakes \(4\)\n\nDairy\n/);
+  assert.equal(list.linkAnswer(stocked(), picked(["pancakes", 4]), read.state), "take");
+  // The same name is a catalogue id of the right form (RF-2). A store's shelves answer to it with a
+  // function, which is no shelf.
+  const odd = stocked();
+  odd.ingredients.constructor = { name: "bricks", section: "pantry", staple: false };
+  odd.recipes.pancakes.ingredients.push({ id: "constructor", quantity: 2, unit: "pcs" });
+  const result = list.addUp(odd, list.chooseStore(picked(["pancakes", 4]), "corner-shop"));
+  assert.deepEqual(walked(result), ["B4 wheat flour 2.5 dl", "3 butter 2 tbsp", "3 milk 6 dl"]);
+  assert.deepEqual(shown(result), [["Dairy", ["eggs 3 pcs"]], ["Dry goods", ["bricks 2 pcs", "jam"]]]);
+});
+
+test("an item whose shelf the walk does not list is shown under its store section", () => {
+  // The recipe check refuses such a store (RF-38). The list still loses no item to it.
+  const odd = stocked();
+  odd.stores[0].shelves.milk = "99";
+  odd.stores[0].shelves.butter = 3;
+  const result = list.addUp(odd, list.chooseStore(picked(["pancakes", 4], ["soup", 2]), "corner-shop"));
+  assert.deepEqual(walked(result), ["B4 wheat flour 2.65 dl", "12 onion 4 pcs"]);
+  assert.deepEqual(shown(result), [["Dairy", ["butter 2 tbsp + 50 g", "eggs 3 pcs", "milk 8 dl"]], ["Dry goods", ["jam"]]]);
+});
+
 // Changing the list ----------------------------------------------------------------
 test("picking, changing the servings and dropping a recipe", () => {
   let state = list.pick(list.empty(), "pancakes", 4);
@@ -471,9 +689,46 @@ test("the stored list carries its version and reads back the same", () => {
   assert.equal(JSON.parse(text).v, list.VERSION);
   assert.deepEqual(list.parse(text), state);
   assert.deepEqual(JSON.parse(text), {
-    v: 2, recipes: [{ slug: "pancakes", servings: 6 }, { slug: "soup", servings: 2 }],
-    added: ["salt"], removed: ["milk"], ticked: ["egg"],
+    v: 3, recipes: [{ slug: "pancakes", servings: 6 }, { slug: "soup", servings: 2 }],
+    added: ["salt"], removed: ["milk"], ticked: ["egg"], store: null,
   });
+});
+
+test("the stored list holds the chosen store, and reads back the same", () => {
+  let state = picked(["pancakes", 6], ["soup", 2]);
+  state = list.chooseStore(list.tick(list.remove(list.putOn(state, "salt"), "milk"), "egg", true), "corner-shop");
+  const text = list.stringify(state);
+  assert.equal(list.VERSION, 3);
+  assert.deepEqual(JSON.parse(text), {
+    v: 3, recipes: [{ slug: "pancakes", servings: 6 }, { slug: "soup", servings: 2 }],
+    added: ["salt"], removed: ["milk"], ticked: ["egg"], store: "corner-shop",
+  });
+  assert.deepEqual(list.parse(text), state);
+  assert.equal(list.parse(text).store, "corner-shop");
+  // A list with no recipe keeps its store too: the reader chose it for the next list.
+  assert.deepEqual(list.parse(list.stringify(list.chooseStore(list.empty(), "big-market"))), list.chooseStore(list.empty(), "big-market"));
+  // A store in any other form than an id's is dropped, and the rest of the list is read.
+  for (const store of ['"Corner Shop"', '"<b>"', '""', "7", "true", '["corner-shop"]', '{"id":"corner-shop"}']) {
+    const odd = '{"v":3,"recipes":[{"slug":"soup","servings":2}],"ticked":["onion"],"store":' + store + "}";
+    assert.deepEqual(list.parse(odd), list.tick(picked(["soup", 2]), "onion", true), store);
+  }
+  // A list with no store key is one with no store chosen.
+  assert.equal(list.parse('{"v":3,"recipes":[{"slug":"soup","servings":2}]}').store, null);
+});
+
+test("a list stored by version 2 is still there, with no store chosen", () => {
+  const stored = '{"v":2,"recipes":[{"slug":"pancakes","servings":6},{"slug":"bread","servings":4}],' +
+                 '"added":["salt","oil"],"removed":["milk"],"ticked":["egg"]}';
+  let state = picked(["pancakes", 6], ["bread", 4]);
+  state = list.tick(list.remove(list.putOn(list.putOn(state, "salt"), "oil"), "milk"), "egg", true);
+  assert.deepEqual(list.parse(stored), state);
+  assert.equal(list.parse(stored).store, null);
+  // It is written back as the current version.
+  assert.equal(JSON.parse(list.stringify(list.parse(stored))).v, 3);
+  assert.deepEqual(list.parse(list.stringify(list.parse(stored))), state);
+  // Version 2 had no store. A key of that name in such a list is not read, as "added" is not in one of version 1.
+  assert.equal(list.parse('{"v":2,"recipes":[{"slug":"soup","servings":2}],"store":"corner-shop"}').store, null);
+  assert.equal(list.parse('{"v":1,"recipes":[{"slug":"soup","servings":2}],"store":"corner-shop"}').store, null);
 });
 
 test("a list stored by version 1 is still there", () => {
@@ -483,6 +738,7 @@ test("a list stored by version 1 is still there", () => {
   let state = picked(["pancakes", 6], ["bread", 4]);
   state = list.tick(list.tick(list.remove(list.putOn(state, "salt"), "milk"), "egg", true), "tomato", true);
   assert.deepEqual(list.parse(stored), state);
+  assert.equal(list.parse(stored).store, null);
   // It is written back as the current version.
   assert.equal(JSON.parse(list.stringify(list.parse(stored))).v, list.VERSION);
   assert.deepEqual(list.parse(list.stringify(list.parse(stored))), state);
@@ -497,17 +753,19 @@ test("a list stored by version 1 is still there", () => {
 });
 
 test("a stored list that can't be read is an empty list", () => {
-  const cases = [null, "", "{", "[]", "7", '{"v":3,"recipes":[{"slug":"soup","servings":2}]}',
+  const cases = [null, "", "{", "[]", "7", '{"v":4,"recipes":[{"slug":"soup","servings":2}]}',
                  '{"v":0,"recipes":[{"slug":"soup","servings":2}]}', '{"v":"2","recipes":[{"slug":"soup","servings":2}]}',
-                 '{"recipes":[{"slug":"soup","servings":2}]}', '{"v":1,"recipes":"soup"}', '{"v":2,"recipes":"soup"}'];
+                 '{"v":"3","recipes":[{"slug":"soup","servings":2}]}', '{"v":3.5,"recipes":[{"slug":"soup","servings":2}]}',
+                 '{"recipes":[{"slug":"soup","servings":2}]}', '{"v":1,"recipes":"soup"}', '{"v":2,"recipes":"soup"}',
+                 '{"v":3,"recipes":"soup","store":"corner-shop"}'];
   for (const text of cases) {
     assert.deepEqual(list.parse(text), list.empty(), String(text));
   }
   // One bad entry does not lose the rest.
-  const text = '{"v":2,"recipes":[{"slug":"soup","servings":2},{"slug":"Not A Slug","servings":2},' +
+  const text = '{"v":3,"recipes":[{"slug":"soup","servings":2},{"slug":"Not A Slug","servings":2},' +
                '{"slug":"pancakes","servings":"many"},{"slug":"soup","servings":5}],"ticked":["egg",7,"egg","<b>"]}';
-  assert.deepEqual(list.parse(text), { v: 2, recipes: [{ slug: "soup", servings: 2 }], added: [], removed: [],
-                                       ticked: ["egg"] });
+  assert.deepEqual(list.parse(text), { v: 3, recipes: [{ slug: "soup", servings: 2 }], added: [], removed: [],
+                                       ticked: ["egg"], store: null });
 });
 
 // The link ---------------------------------------------------------------------------
@@ -515,16 +773,52 @@ test("a link carries the whole list, with its version", () => {
   let state = picked(["pancakes", 6], ["soup", 2]);
   state = list.tick(list.remove(list.putOn(state, "salt"), "milk"), "egg", true);
   const fragment = list.toFragment(state);
-  assert.equal(fragment, "list=2&r=pancakes.6,soup.2&a=salt&x=milk&t=egg");
+  assert.equal(fragment, "list=3&r=pancakes.6,soup.2&a=salt&x=milk&t=egg");
   assert.deepEqual(list.fromFragment("#" + fragment), { state });
   assert.deepEqual(list.fromFragment(fragment), { state });
   // What is empty is left out.
-  assert.equal(list.toFragment(picked(["soup", 2])), "list=2&r=soup.2");
-  assert.deepEqual(list.fromFragment("#list=2&r=soup.2"), { state: picked(["soup", 2]) });
+  assert.equal(list.toFragment(picked(["soup", 2])), "list=3&r=soup.2");
+  assert.deepEqual(list.fromFragment("#list=3&r=soup.2"), { state: picked(["soup", 2]) });
   // What the reader added of the lines that are left off travels with the list.
   const bread = list.putOn(list.putOn(picked(["bread", 4]), "oil"), "garlic");
-  assert.equal(list.toFragment(bread), "list=2&r=bread.4&a=garlic,oil");
+  assert.equal(list.toFragment(bread), "list=3&r=bread.4&a=garlic,oil");
   assert.equal(list.same(list.fromFragment(list.toFragment(bread)).state, bread), true);
+});
+
+test("a link carries the chosen store", () => {
+  let state = picked(["pancakes", 6], ["soup", 2]);
+  state = list.chooseStore(list.tick(list.remove(list.putOn(state, "salt"), "milk"), "egg", true), "corner-shop");
+  const fragment = list.toFragment(state);
+  // w is the store: s was the staples of version 1.
+  assert.equal(fragment, "list=3&r=pancakes.6,soup.2&w=corner-shop&a=salt&x=milk&t=egg");
+  assert.deepEqual(list.fromFragment("#" + fragment), { state });
+  assert.equal(list.fromFragment(fragment).state.store, "corner-shop");
+  assert.equal(list.toFragment(list.chooseStore(picked(["soup", 2]), "big-market")), "list=3&r=soup.2&w=big-market");
+  // With none chosen the key is left out, as every key with nothing to hold is.
+  assert.equal(list.toFragment(list.chooseStore(state, null)), "list=3&r=pancakes.6,soup.2&a=salt&x=milk&t=egg");
+  assert.equal(list.fromFragment("#list=3&r=soup.2").state.store, null);
+  // A link names one store, by an id.
+  for (const store of ["", "Corner%20Shop", "corner-shop,big-market", "<b>", "corner-shop-", "%"]) {
+    assert.deepEqual(list.fromFragment("#list=3&r=soup.2&w=" + store), { error: "format" }, store);
+  }
+  assert.deepEqual(list.fromFragment("#list=3&r=soup.2&w=corner-shop&w=big-market"), { error: "format" });
+});
+
+test("a link made by version 2 still opens its list, with no store chosen", () => {
+  let state = picked(["pancakes", 6], ["soup", 2]);
+  state = list.tick(list.remove(list.putOn(state, "salt"), "milk"), "egg", true);
+  assert.deepEqual(list.fromFragment("#list=2&r=pancakes.6,soup.2&a=salt&x=milk&t=egg"), { state });
+  assert.equal(list.fromFragment("#list=2&r=pancakes.6,soup.2&a=salt&x=milk&t=egg").state.store, null);
+  assert.deepEqual(list.fromFragment("#list=2&r=soup.2"), { state: picked(["soup", 2]) });
+  assert.deepEqual(list.fromFragment("#list=2"), { state: list.empty() });
+  // The list it opens is written as the current version from then on.
+  assert.equal(list.toFragment(list.fromFragment("#list=2&r=soup.2&a=salt").state), "list=3&r=soup.2&a=salt");
+  // Neither earlier version has the store's key: a link of one that holds it was changed.
+  assert.deepEqual(list.fromFragment("#list=2&r=soup.2&w=corner-shop"), { error: "format" });
+  assert.deepEqual(list.fromFragment("#list=1&r=soup.2&w=corner-shop"), { error: "format" });
+  // Each version keeps its own key for what the reader added.
+  assert.deepEqual(list.fromFragment("#list=2&r=soup.2&s=salt"), { error: "format" });
+  assert.deepEqual(list.fromFragment("#list=3&r=soup.2&s=salt"), { error: "format" });
 });
 
 test("a link made by version 1 still opens its list", () => {
@@ -534,8 +828,9 @@ test("a link made by version 1 still opens its list", () => {
   assert.deepEqual(list.fromFragment("#list=1&r=pancakes.6,soup.2&s=salt&x=milk&t=egg"), { state });
   assert.deepEqual(list.fromFragment("#list=1&r=soup.2"), { state: picked(["soup", 2]) });
   assert.deepEqual(list.fromFragment("#list=1"), { state: list.empty() });
+  assert.equal(list.fromFragment("#list=1&r=soup.2&s=salt").state.store, null);
   // The list it opens is written as the current version from then on.
-  assert.equal(list.toFragment(list.fromFragment("#list=1&r=soup.2&s=salt").state), "list=2&r=soup.2&a=salt");
+  assert.equal(list.toFragment(list.fromFragment("#list=1&r=soup.2&s=salt").state), "list=3&r=soup.2&a=salt");
   // Each version has its own key for what the reader added. The other's is a link that was changed.
   assert.deepEqual(list.fromFragment("#list=1&r=soup.2&a=salt"), { error: "format" });
   assert.deepEqual(list.fromFragment("#list=2&r=soup.2&s=salt"), { error: "format" });
@@ -545,7 +840,7 @@ test("a link made by version 1 still opens its list", () => {
 
 test("a link survives what a messaging app does to it", () => {
   // Commas and dots written as escapes.
-  assert.deepEqual(list.fromFragment("#list=2&r=pancakes%2E6%2Csoup.2&t=egg"),
+  assert.deepEqual(list.fromFragment("#list=3&r=pancakes%2E6%2Csoup.2&t=egg"),
                    { state: list.tick(picked(["pancakes", 6], ["soup", 2]), "egg", true) });
 });
 
@@ -556,28 +851,32 @@ test("a fragment that is not a list is left alone", () => {
 });
 
 test("a link made by another version is refused, not misread", () => {
-  assert.deepEqual(list.fromFragment("#list=3&r=soup.2"), { error: "version" });
+  assert.deepEqual(list.fromFragment("#list=4&r=soup.2"), { error: "version" });
+  assert.deepEqual(list.fromFragment("#list=4&r=soup.2&w=corner-shop"), { error: "version" });
+  assert.deepEqual(list.fromFragment("#list=30&r=soup.2"), { error: "version" });
   assert.deepEqual(list.fromFragment("#list=0&r=soup.2"), { error: "version" });
   assert.deepEqual(list.fromFragment("#list=02&r=soup.2"), { error: "version" });
+  assert.deepEqual(list.fromFragment("#list=03&r=soup.2"), { error: "version" });
   assert.deepEqual(list.fromFragment("#list=&r=soup.2"), { error: "version" });
 });
 
 test("a link that is cut short or changed is refused", () => {
-  const cases = ["#list=2&r=soup", "#list=2&r=soup.", "#list=2&r=soup.0", "#list=2&r=soup.2.5", "#list=2&r=Soup.2",
-                 "#list=2&r=soup.2,", "#list=2&r=soup.2&t=egg,,milk", "#list=2&r=soup.2&q=1", "#list=2&r=soup.2&r=soup.3",
-                 "#list=2&r=soup.2,soup.3", "#list=2&r=soup.2&t=<b>", "#list=2&r=soup.100", "#list=2&list=1&r=soup.2",
-                 "#list=2&r=soup.2&t=%"];
+  const cases = ["#list=3&r=soup", "#list=3&r=soup.", "#list=3&r=soup.0", "#list=3&r=soup.2.5", "#list=3&r=Soup.2",
+                 "#list=3&r=soup.2,", "#list=3&r=soup.2&t=egg,,milk", "#list=3&r=soup.2&q=1", "#list=3&r=soup.2&r=soup.3",
+                 "#list=3&r=soup.2,soup.3", "#list=3&r=soup.2&t=<b>", "#list=3&r=soup.100", "#list=3&list=1&r=soup.2",
+                 "#list=3&list=2&r=soup.2",
+                 "#list=3&r=soup.2&t=%"];
   for (const fragment of cases) {
     assert.deepEqual(list.fromFragment(fragment), { error: "format" }, fragment);
   }
   // A link cut between two entries is a shorter list. Nothing in it shows that an entry is gone.
-  assert.deepEqual(list.fromFragment("#list=2&r=soup.2,pancakes.4&t=egg".slice(0, 16)), { state: picked(["soup", 2]) });
+  assert.deepEqual(list.fromFragment("#list=3&r=soup.2,pancakes.4&t=egg".slice(0, 16)), { state: picked(["soup", 2]) });
   // So is a link cut inside an entry, when what is left has the form of one.
-  assert.deepEqual(list.fromFragment("#list=2&r=soup.12".slice(0, 16)), { state: picked(["soup", 1]) });
-  assert.deepEqual(list.fromFragment("#list=2&r=soup.2&t=egg".slice(0, 21)), { state: list.tick(picked(["soup", 2]), "eg", true) });
+  assert.deepEqual(list.fromFragment("#list=3&r=soup.12".slice(0, 16)), { state: picked(["soup", 1]) });
+  assert.deepEqual(list.fromFragment("#list=3&r=soup.2&t=egg".slice(0, 21)), { state: list.tick(picked(["soup", 2]), "eg", true) });
   assert.deepEqual(list.tidy(list.tick(picked(["soup", 2]), "eg", true), data()).ticked, []);
   // A link to an empty list is a list all the same.
-  assert.deepEqual(list.fromFragment("#list=2"), { state: list.empty() });
+  assert.deepEqual(list.fromFragment("#list=3"), { state: list.empty() });
 });
 
 test("two lists are the same whatever order their items were ticked in", () => {
@@ -596,9 +895,9 @@ function answer(fragment, state) {
 test("a link that holds no list never replaces a reader's list, and asks nothing", () => {
   const mine = list.tick(picked(["pancakes", 4]), "egg", true);
   for (const state of [mine, list.empty()]) {
-    assert.equal(answer("#list=2", state), "empty");
+    assert.equal(answer("#list=3", state), "empty");
     // Ids alone are no list: nothing is bought without a recipe.
-    assert.equal(answer("#list=2&a=salt&t=egg", state), "empty");
+    assert.equal(answer("#list=3&a=salt&t=egg", state), "empty");
   }
   // Nothing was decided on the reader's list itself.
   assert.deepEqual(mine, list.tick(picked(["pancakes", 4]), "egg", true));
@@ -606,21 +905,54 @@ test("a link that holds no list never replaces a reader's list, and asks nothing
 
 test("a link whose only recipe the site no longer has holds no list", () => {
   for (const state of [picked(["pancakes", 4]), list.empty()]) {
-    assert.equal(answer("#list=2&r=borscht.4", state), "empty");
-    assert.equal(answer("#list=2&r=borscht.4,constructor.2&t=egg", state), "empty");
+    assert.equal(answer("#list=3&r=borscht.4", state), "empty");
+    assert.equal(answer("#list=3&r=borscht.4,constructor.2&t=egg", state), "empty");
   }
 });
 
 test("a link with one recipe the site still has is a list", () => {
   // A reader with a list of their own chooses, and one without gets the link's.
-  assert.equal(answer("#list=2&r=borscht.4,soup.2", picked(["pancakes", 4])), "ask");
-  assert.equal(answer("#list=2&r=borscht.4,soup.2", list.empty()), "take");
+  assert.equal(answer("#list=3&r=borscht.4,soup.2", picked(["pancakes", 4])), "ask");
+  assert.equal(answer("#list=3&r=borscht.4,soup.2", list.empty()), "take");
   // A reader whose own recipes are all gone has no list to lose.
-  assert.equal(answer("#list=2&r=soup.2", picked(["borscht", 4])), "take");
+  assert.equal(answer("#list=3&r=soup.2", picked(["borscht", 4])), "take");
   // The same list is no choice. What neither list holds any longer does not tell them apart.
-  assert.equal(answer("#list=2&r=soup.2", picked(["soup", 2])), "take");
-  assert.equal(answer("#list=2&r=borscht.4,soup.2&t=eg", picked(["soup", 2])), "take");
-  assert.equal(answer("#list=2&r=soup.3", picked(["soup", 2])), "ask");
+  assert.equal(answer("#list=3&r=soup.2", picked(["soup", 2])), "take");
+  assert.equal(answer("#list=3&r=borscht.4,soup.2&t=eg", picked(["soup", 2])), "take");
+  assert.equal(answer("#list=3&r=soup.3", picked(["soup", 2])), "ask");
+});
+
+test("two lists that differ only by their store are two lists", () => {
+  const mine = list.tick(picked(["pancakes", 4]), "egg", true);
+  assert.equal(list.same(mine, list.chooseStore(mine, "corner-shop")), false);
+  assert.equal(list.same(list.chooseStore(mine, "corner-shop"), list.chooseStore(mine, "big-market")), false);
+  assert.equal(list.same(list.chooseStore(mine, "corner-shop"), list.chooseStore(list.tick(picked(["pancakes", 4]), "egg", true), "corner-shop")), true);
+  assert.equal(list.same(list.chooseStore(list.chooseStore(mine, "corner-shop"), null), mine), true);
+});
+
+test("a link with another store than the reader's asks which list to keep", () => {
+  const stores = stocked();
+  const linked = (fragment) => list.fromFragment(fragment).state;
+  const mine = picked(["soup", 2]);
+  // The store is part of the list: a link gives a copy of all of it.
+  assert.equal(list.linkAnswer(stores, mine, linked("#list=3&r=soup.2&w=corner-shop")), "ask");
+  assert.equal(list.linkAnswer(stores, list.chooseStore(mine, "corner-shop"), linked("#list=3&r=soup.2")), "ask");
+  assert.equal(list.linkAnswer(stores, list.chooseStore(mine, "corner-shop"), linked("#list=3&r=soup.2&w=big-market")), "ask");
+  assert.equal(list.linkAnswer(stores, list.chooseStore(mine, "corner-shop"), linked("#list=3&r=soup.2&w=corner-shop")), "take");
+  assert.equal(list.linkAnswer(stores, list.empty(), linked("#list=3&r=soup.2&w=corner-shop")), "take");
+  // A link of an earlier version has no store, so it is the same list only for a reader with none.
+  assert.equal(list.linkAnswer(stores, mine, linked("#list=2&r=soup.2")), "take");
+  assert.equal(list.linkAnswer(stores, list.chooseStore(mine, "corner-shop"), linked("#list=2&r=soup.2")), "ask");
+  // A store the site no longer has decides nothing, in the link or in the reader's list (ADR 0019).
+  assert.equal(list.linkAnswer(stores, mine, linked("#list=3&r=soup.2&w=old-shop")), "take");
+  assert.equal(list.linkAnswer(stores, list.chooseStore(mine, "old-shop"), linked("#list=3&r=soup.2")), "take");
+  assert.equal(list.linkAnswer(stores, list.chooseStore(mine, "old-shop"), linked("#list=3&r=soup.2&w=other-old-shop")), "take");
+  assert.equal(list.linkAnswer(data(), mine, linked("#list=3&r=soup.2&w=corner-shop")), "take");
+  // A store alone is no list: nothing is bought without a recipe.
+  assert.equal(list.linkAnswer(stores, mine, linked("#list=3&w=corner-shop")), "empty");
+  assert.equal(list.linkAnswer(stores, list.empty(), linked("#list=3&r=borscht.4&w=corner-shop")), "empty");
+  // A reader with a store and no recipe has no list to lose.
+  assert.equal(list.linkAnswer(stores, list.chooseStore(list.empty(), "big-market"), linked("#list=3&r=soup.2")), "take");
 });
 
 // The list as text ---------------------------------------------------------------------
@@ -660,6 +992,59 @@ test("the list as text holds what is on the list, and nothing that is left off",
     "- Wheat flour 5 dl",
     "",
   ].join("\n"));
+});
+
+test("the list as text follows the chosen store: its name, the walk with the shelves, then the rest by section", () => {
+  // ADR 0019: the text is what the page shows, without what is ticked.
+  let state = list.putOn(picked(["pancakes", 4], ["soup", 2], ["bread", 4]), "garlic");
+  state = list.chooseStore(list.tick(list.tick(state, "milk", true), "jam", true), "corner-shop");
+  assert.equal(list.asText(stocked(), state, "Shopping list"), [
+    "Shopping list",
+    "Pancakes (4)",
+    "Onion soup (2)",
+    "Flatbread (4)",
+    "",
+    "Corner Shop",
+    "- B4: Wheat flour 7.65 dl",
+    "- 12: Onion 4 pcs",
+    "- 3: Butter 2 tbsp + 50 g",
+    "",
+    "Fruit and vegetables",
+    "- Garlic cloves 2 pcs",
+    "",
+    "Dairy",
+    "- Eggs 3 pcs",
+    "",
+    "Dry goods",
+    "- Olive oil 2 tbsp",
+    "",
+  ].join("\n"));
+  // Another store, another text for the same list.
+  assert.equal(list.asText(stocked(), list.chooseStore(state, "big-market"), "Shopping list"), [
+    "Shopping list",
+    "Pancakes (4)",
+    "Onion soup (2)",
+    "Flatbread (4)",
+    "",
+    "Big Market",
+    "- 1: Eggs 3 pcs",
+    "- 2: Onion 4 pcs",
+    "",
+    "Fruit and vegetables",
+    "- Garlic cloves 2 pcs",
+    "",
+    "Dairy",
+    "- Butter 2 tbsp + 50 g",
+    "",
+    "Dry goods",
+    "- Olive oil 2 tbsp",
+    "- Wheat flour 7.65 dl",
+    "",
+  ].join("\n"));
+  // With nothing left to buy in the walk, the store's name heads nothing and is left out.
+  const done = list.tick(list.chooseStore(picked(["bread", 4]), "corner-shop"), "flour", true);
+  assert.equal(list.asText(stocked(), done, "Shopping list"), "Shopping list\nFlatbread (4)\n\nDry goods\n- Olive oil 2 tbsp\n");
+  assert.equal(list.asText(stocked(), list.chooseStore(list.empty(), "corner-shop"), "Shopping list"), "Shopping list\n");
 });
 
 // The estimate on a recipe page ----------------------------------------------------

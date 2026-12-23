@@ -197,7 +197,7 @@ A shelf is never needed. An ingredient that has none in a store is one the owner
 
 A shelf is written in quotes, also where it is a number: `"12"`. Without them TOML reads a number, which is no label.
 
-ADR 0019 says what the shopping list does with the store a reader chooses. Nothing reads the stores yet but the recipe checker: [Not built yet](../architecture.md#not-built-yet). What may be committed of a store is in [SECURITY.md](../../SECURITY.md#what-must-never-be-committed), and [Write down a store's shelves](../guides/add-a-recipe.md#write-down-a-stores-shelves) says how an entry is made.
+ADR 0019 says what the shopping list does with the store a reader chooses. The build script writes the stores into the [data file](../components/build-script.md#the-data-file), and the list's script [follows the chosen one](../components/shopping-list.md#a-chosen-store). The list's page does not offer the choice yet: [Not built yet](../architecture.md#not-built-yet). What may be committed of a store is in [SECURITY.md](../../SECURITY.md#what-must-never-be-committed), and [Write down a store's shelves](../guides/add-a-recipe.md#write-down-a-stores-shelves) says how an entry is made.
 
 ## The recipe file
 
@@ -254,12 +254,13 @@ The recipe checker can't check these. They bind whatever shows an ingredient to 
 
 - **RF-27.** A recipe page MUST say on the line of an optional ingredient (RF-25) that the cook may leave it out. Above the first of the groups that share a `one_of` name (RF-26) it MUST say that the cook chooses one of them, and it MUST show where those groups end. Both are said in the language of the page, with the texts `optional` and `one_of` of the site's own texts ([build script](../components/build-script.md#the-sites-own-texts)).
 
-The shopping list shows the sum of several recipes' lines, so it follows these and differs in four ways:
+The shopping list shows the sum of several recipes' lines, so it follows these and differs in five ways:
 
 - it shows no note;
 - it shows no group, and says of no ingredient that it is optional;
 - it rounds a count up to whole pieces;
-- it leaves off a line that is optional, or in a group that is one of several, until the reader adds its ingredient ([ADR 0016](../adr/0016-the-shopping-list-leaves-off-what-a-cook.md)).
+- it leaves off a line that is optional, or in a group that is one of several, until the reader adds its ingredient ([ADR 0016](../adr/0016-the-shopping-list-leaves-off-what-a-cook.md));
+- for a reader who chose a store, an item's line has its [shelf](#stores) in that store in front of the name ([ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md)).
 
 The [shopping list](../components/shopping-list.md#adding-up) page says how it adds up.
 

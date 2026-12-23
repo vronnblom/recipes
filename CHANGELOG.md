@@ -36,11 +36,13 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 - A recipe page shows an estimate of the energy and the nutrients of one serving and of the whole recipe, with eight vitamins and minerals to open. The whole recipe follows the servings you set. It says what it does not count, and is no dietary advice ([guide](docs/guides/use-the-site.md#9-see-what-a-serving-holds), [ADR 0018](docs/adr/0018-a-recipe-s-nutrient-sum-counts-what-every.md)).
 - The decision for choosing a store on the shopping list: its shelves are kept in the catalogue, and the list follows the walk through the chosen store. It is ADR 0019 in the [ADR index](docs/adr/README.md#index). The site does not offer a store yet.
 - The catalogue can hold a store: its shelves in the order of the walk through it, and the shelf of each ingredient there. The recipe check refuses a store that breaks the format, and the `add-recipe` skill asks for a new ingredient's shelf ([recipe format](docs/reference/recipe-format.md#stores), [guide](docs/guides/add-a-recipe.md#write-down-a-stores-shelves)). The site still offers no store.
+- The shopping list can follow a store: with one chosen, the items that have a shelf there come in the order of the walk, each with its shelf, and a stored list and a shared link keep the choice ([shopping-list](docs/components/shopping-list.md#a-chosen-store), [ADR 0019](docs/adr/0019-the-shopping-list-follows-a-chosen-store-s.md)). The list's page does not offer the choice yet.
 
 ### Changed
 
 - Your browser keeps the site for use without a connection in the languages you open, no longer in every language. A page it does not keep shows a notice that says so ([guide](docs/guides/use-the-site.md#5-cook-without-a-connection), [ADR 0014](docs/adr/0014-keep-one-language-at-a-time-offline-and.md)).
 - A recipe gives food from a tin, a tub, a carton or a packet by its weight or volume, with the tin in a note, as chili con carne now does. The `add-recipe` skill asks what a tin holds when the original does not say ([guide](docs/guides/add-a-recipe.md#3-wait-for-the-pull-request), [ADR 0015](docs/adr/0015-a-tin-or-a-packet-is-written-by.md)).
+- A shared link of the shopping list is of version 3, which can name a store. The links in old messages and the list in your browser still open ([shopping-list](docs/components/shopping-list.md#changing-a-format)).
 
 ### Fixed
 

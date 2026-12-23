@@ -233,8 +233,24 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 | `units` | Each unit by id: its `dimension`, its `factor`, its `label`, and `show_as` where the language shows it as another unit |
 | `ingredients` | Each ingredient by id: its `name`, its `section` and whether it is a `staple` |
 | `recipes` | Each recipe by slug: its `title`, its `servings` and its `ingredients`, each with its `id` and, where it has them, its `quantity` and `unit` as the recipe file has them. A line the list leaves off has `off`, which is `true`. |
+| `stores` | A list of the [stores](../reference/recipe-format.md#stores) in the order of `catalogue/stores.toml`, each as the table below has it. A site with no store has an empty list. |
 
 `Site.left_off` decides which lines get `off`: one whose ingredient is optional (RF-25), and one in a group that is one of several (RF-26). The script reads only the mark, and leaves such a line off the list until the reader adds its ingredient ([ADR 0016](../adr/0016-the-shopping-list-leaves-off-what-a-cook.md)). A line without the mark is one every cook needs.
+
+`Site.store` writes a store, which the script reads when a reader's list names it ([ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md), [A chosen store](shopping-list.md#a-chosen-store)):
+
+| Key | Holds |
+|---|---|
+| `id` | The store's catalogue id, which a stored list and a link name |
+| `name` | The store's name |
+| `checked` | The day its shelves were last checked whole, as `2026-12-22` |
+| `from` | Where its shelves come from: `walk` or `site` |
+| `address` | The address of the store's own site. Only a store whose shelves are from its site has it. |
+| `credit` | The words the site's terms ask the store to be named by. Only a store whose entry has them has it. |
+| `walk` | The store's shelves in the order of the catalogue's `walk`. The build never sorts them (RF-37). |
+| `shelves` | The shelf of each ingredient that has one there, by the ingredient's id |
+
+A store's fields are facts, and not translated (RF-34). So every language's data file holds the same stores. The day a site's terms were read, `terms_read`, stays in the catalogue: no page shows it.
 
 ## Files
 

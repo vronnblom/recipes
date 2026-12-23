@@ -24,7 +24,7 @@ from unittest import mock
 from urllib.parse import urljoin, urlsplit
 
 from support import ROOT, Tree
-from test_recipe_check import FILES, INGREDIENTS, MILK, PHOTO, RECIPE, TABLES, chosen, figured, grouped
+from test_recipe_check import FILES, INGREDIENTS, MILK, PHOTO, RECIPE, STORES, TABLES, chosen, figured, grouped
 
 import build_site
 import recipe_check
@@ -82,8 +82,13 @@ def add_up(out: Path, language: str, fragment: str) -> dict:
 
 
 def amounts(result: dict) -> dict[str, str]:
-    """Each item on an added-up list by its id, with its amount."""
+    """Each item on an added-up list by its id, with its amount: those under a store section, with no store chosen every item."""
     return {item["id"]: item["amount"] for section in result["sections"] for item in section["items"]}
+
+
+def walk(result: dict) -> list[tuple[str, str, str]]:
+    """The items of an added-up list that have a shelf in its chosen store, in the order of the store's walk."""
+    return [(item["shelf"], item["id"], item["amount"]) for item in result["walk"]]
 
 
 def scaled_from(html: str) -> list[tuple[float, str]]:
@@ -1383,11 +1388,11 @@ class BuildSiteTest(unittest.TestCase):
         site = self.site
         chosen(site)
         self.built()
-        before = add_up(site.out, "en", "#list=2&r=pannkakor.4")
+        before = add_up(site.out, "en", "#list=3&r=pannkakor.4")
         self.assertEqual(amounts(before), {"wheat-flour": "250 ml"})
         self.assertEqual(before["off"], [{"id": "milk", "name": "milk", "amount": "600 ml", "staple": False},
                                          {"id": "salt", "name": "salt", "amount": "", "staple": True}])
-        after = add_up(site.out, "en", "#list=2&r=pannkakor.4&a=milk")
+        after = add_up(site.out, "en", "#list=3&r=pannkakor.4&a=milk")
         self.assertEqual(amounts(after), {"wheat-flour": "250 ml", "milk": "600 ml"})
         self.assertEqual([item["id"] for item in after["off"]], ["salt"])
 
@@ -1396,16 +1401,88 @@ class BuildSiteTest(unittest.TestCase):
         if not NODE:
             self.skipTest("node is not installed")
         site = self.built()
-        english = add_up(site.out, "en", "#list=2&r=pannkakor.8")
+        english = add_up(site.out, "en", "#list=3&r=pannkakor.8")
         self.assertEqual(english["recipes"], [{"slug": "pannkakor", "title": "Pancakes", "servings": 8}])
         # Twice the recipe's four servings, and dl shown as ml in English here (RF-20).
         self.assertEqual(amounts(english), {"milk": "1200 ml", "wheat-flour": "500 ml"})
         self.assertEqual([section["name"] for section in english["sections"]], ["Dairy", "Pantry"])
         self.assertEqual(english["off"], [{"id": "salt", "name": "salt", "amount": "", "staple": True}])
-        swedish = add_up(site.out, "sv", "#list=2&r=pannkakor.4&a=salt")
-        # A link of version 1 opens the same list (shopping-list.js reads both).
+        swedish = add_up(site.out, "sv", "#list=3&r=pannkakor.4&a=salt")
+        # A link of each earlier version opens the same list (shopping-list.js reads all three).
         self.assertEqual(add_up(site.out, "sv", "#list=1&r=pannkakor.4&s=salt"), swedish)
+        self.assertEqual(add_up(site.out, "sv", "#list=2&r=pannkakor.4&a=salt"), swedish)
         self.assertEqual(amounts(swedish), {"milk": "6 dl", "wheat-flour": "2,5 dl", "salt": ""})
+        # With no store chosen the list names none, and has no walk (ADR 0019).
+        self.assertEqual((swedish["store"], swedish["walk"]), (None, []))
+
+    def test_the_data_file_holds_the_stores_as_the_catalogue_has_them(self):
+        # ADR 0019: the shelves reach the list in the data file, and the list asks no other host for one.
+        site = self.built()
+        corner = {"id": "corner-shop", "name": "Corner Shop", "checked": "2026-12-20", "from": "walk",
+                  "walk": ["B4", "12", "3"], "shelves": {"wheat-flour": "B4", "milk": "3"}}
+        # A store whose shelves are from its own site has the site's address, and the words its terms ask for.
+        market = {"id": "big-market", "name": "Big Market", "checked": "2026-11-02", "from": "site",
+                  "address": "https://example.test/big-market/", "credit": "Shelves: Big Market.",
+                  "walk": ["1", "2"], "shelves": {"milk": "1", "salt": "2"}}
+        for language in LANGUAGES:
+            # A list in the order of the catalogue, which is the order the stores are offered in. A store's
+            # name and its shelves are not translated (RF-34), so every language has the same.
+            self.assertEqual(json.loads(site.page(f"{language}/shopping-list.json"))["stores"], [corner, market], language)
+        # The walk keeps the order of the file: it is never sorted by its labels (RF-37).
+        self.assertNotEqual(corner["walk"], sorted(corner["walk"]))
+        # The day the terms were read is the pull request's and the catalogue's to hold. No page shows it.
+        self.assertNotIn("terms_read", site.page("en/shopping-list.json"))
+        self.assertNotIn("2026-11-01", site.page("en/shopping-list.json"))
+        # Terms that ask for no words leave none.
+        site.replace(STORES, 'credit = "Shelves: Big Market."\n', "")
+        self.built()
+        self.assertEqual(json.loads(site.page("en/shopping-list.json"))["stores"][1],
+                         {key: value for key, value in market.items() if key != "credit"})
+
+    def test_the_data_file_of_a_site_with_no_store_holds_an_empty_list_of_them(self):
+        # The file must exist, and may hold no store (RF-17): the site then offers none.
+        site = self.site
+        site.write(STORES, "# No store yet.\n")
+        self.built()
+        for language in LANGUAGES:
+            self.assertEqual(json.loads(site.page(f"{language}/shopping-list.json"))["stores"], [], language)
+        if NODE:
+            # A link that names a store opens with none chosen, and the list is the one with no store.
+            self.assertEqual(add_up(site.out, "en", "#list=3&r=pannkakor.4&w=corner-shop"), add_up(site.out, "en", "#list=3&r=pannkakor.4"))
+
+    def test_a_store_s_texts_reach_the_data_file_as_they_are(self):
+        # A shelf, a name and the words of a store's terms are text (RF-34, RF-37): JSON holds them as they
+        # stand, and the script writes them into the page as text.
+        site = self.site
+        site.replace(STORES, 'name = "Corner Shop"', 'name = "Corner & <Shop>"')
+        site.replace(STORES, '"B4"', '"<B&4>"')
+        site.replace(STORES, 'wheat-flour = "B4"', 'wheat-flour = "<B&4>"')
+        self.built()
+        store = json.loads(site.page("sv/shopping-list.json"))["stores"][0]
+        self.assertEqual((store["name"], store["walk"][0], store["shelves"]["wheat-flour"]), ("Corner & <Shop>", "<B&4>", "<B&4>"))
+
+    def test_the_shopping_list_script_follows_the_walk_of_a_built_store(self):
+        # ADR 0019: the stores in the data file and the script change together, as the rest of it does (ADR 0008).
+        if not NODE:
+            self.skipTest("node is not installed")
+        site = self.built()
+        corner = add_up(site.out, "en", "#list=3&r=pannkakor.4&w=corner-shop&a=salt")
+        self.assertEqual(corner["store"], {"id": "corner-shop", "name": "Corner Shop", "checked": "2026-12-20", "from": "walk"})
+        # The walk passes the flour before the milk, which the store sections have the other way round.
+        self.assertEqual(walk(corner), [("B4", "wheat-flour", "250 ml"), ("3", "milk", "600 ml")])
+        # The salt has no shelf there: it comes after the walk, under its store section.
+        self.assertEqual([(section["name"], [item["id"] for item in section["items"]]) for section in corner["sections"]], [("Pantry", ["salt"])])
+        market = add_up(site.out, "sv", "#list=3&r=pannkakor.4&w=big-market&a=salt")
+        self.assertEqual(market["store"], {"id": "big-market", "name": "Big Market", "checked": "2026-11-02", "from": "site",
+                                           "address": "https://example.test/big-market/", "credit": "Shelves: Big Market."})
+        self.assertEqual(walk(market), [("1", "milk", "6 dl"), ("2", "salt", "")])
+        self.assertEqual(amounts(market), {"wheat-flour": "2,5 dl"})
+        # The same items with no store chosen, each under its store section.
+        none = add_up(site.out, "sv", "#list=3&r=pannkakor.4&a=salt")
+        self.assertEqual(amounts(none), {"milk": "6 dl", "wheat-flour": "2,5 dl", "salt": ""})
+        self.assertEqual({item["id"]: item["amount"] for item in market["walk"]} | amounts(market), amounts(none))
+        # A store the site does not have is no store.
+        self.assertEqual(add_up(site.out, "sv", "#list=3&r=pannkakor.4&w=old-shop&a=salt"), none)
 
     # The shopping list -------------------------------------------------------
     def test_every_page_of_a_language_leads_to_the_shopping_list(self):
@@ -1869,12 +1946,12 @@ class RepositoryTest(unittest.TestCase):
         self.addCleanup(tree.close)
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(build_site.main(["--root", str(ROOT), "--out", str(tree.root)]), 0)
-        russian = amounts(add_up(tree.root, "ru", "#list=2&r=artsoppa.6,lohikeitto.8"))
+        russian = amounts(add_up(tree.root, "ru", "#list=3&r=artsoppa.6,lohikeitto.8"))
         # Two onions in the pea soup, and one in the salmon soup for four.
         self.assertEqual(russian["onion"], "4 шт.")
         self.assertEqual(russian["whipping-cream"], "400 мл")
         self.assertNotIn("salt", russian)
-        swedish = amounts(add_up(tree.root, "sv", "#list=2&r=artsoppa.6,lohikeitto.8&a=salt"))
+        swedish = amounts(add_up(tree.root, "sv", "#list=3&r=artsoppa.6,lohikeitto.8&a=salt"))
         self.assertEqual(swedish["whipping-cream"], "4 dl")
         self.assertEqual(swedish["salt"], "4 tsk")
 
@@ -1887,14 +1964,14 @@ class RepositoryTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(build_site.main(["--root", str(ROOT), "--out", str(tree.root)]), 0)
         toppings = {"garlic-clove", "fresh-rosemary", "cherry-tomato", "kalamata-olive", "dried-oregano"}
-        before = add_up(tree.root, "en", "#list=2&r=focaccia.6")
+        before = add_up(tree.root, "en", "#list=3&r=focaccia.6")
         self.assertEqual(toppings & set(amounts(before)), set())
         # Under the list: each topping's ingredients, and the olive oil of the one that has it.
         under = {item["id"]: item["amount"] for item in before["off"]}
         self.assertLessEqual(toppings, set(under))
         self.assertEqual((amounts(before)["olive-oil"], under["olive-oil"]), ("5.5 tbsp", "185 ml"))
         # One topping added: its ingredients are on the list, and the olive oil is one line with the whole amount.
-        after = add_up(tree.root, "en", "#list=2&r=focaccia.6&a=fresh-rosemary,garlic-clove,olive-oil")
+        after = add_up(tree.root, "en", "#list=3&r=focaccia.6&a=fresh-rosemary,garlic-clove,olive-oil")
         self.assertEqual({key: amounts(after).get(key) for key in ("garlic-clove", "fresh-rosemary", "olive-oil", "cherry-tomato")},
                          {"garlic-clove": "5 pcs", "fresh-rosemary": "2.5 tsp", "olive-oil": "17.83 tbsp", "cherry-tomato": None})
         self.assertNotIn("olive-oil", {item["id"] for item in after["off"]})

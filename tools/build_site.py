@@ -878,7 +878,19 @@ class Site:
                                                | ({"off": True} if self.left_off(r, item) else {})
                                                for item in r["ingredients"]]}
                         for slug, r in sorted(c.recipes.items())},
+            # A list, because the order is the order the stores are offered in. A store's fields are facts,
+            # so every language's file holds the same (RF-34).
+            "stores": [self.store(key, store) for key, store in c.stores.items()],
         }
+
+    @staticmethod
+    def store(key: str, store: dict) -> dict:
+        """A store as the shopping list reads it: its walk, and the shelf of each ingredient there (ADR 0019)."""
+        # `terms_read` stays in the catalogue: no page shows the day a site's terms were read.
+        held = {"id": key, "name": store["name"], "checked": store["checked"].isoformat(), "from": store["from"]}
+        held |= {k: store[k] for k in ("address", "credit") if k in store}
+        # The walk keeps the order of the file: the list follows it, and never sorts it by its labels (RF-37).
+        return held | {"walk": list(store["walk"]), "shelves": dict(store["shelves"])}
 
     def write(self, root: Path, out: Path) -> int:
         """Write the whole tree into an empty folder. Returns the number of pages."""

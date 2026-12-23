@@ -1,7 +1,8 @@
 // The shopping list, without the page: what a list is, how its amounts are
-// added up from the data file the build writes, and how it is stored, put in
-// a link and written as text (ADR 0008), and how an amount on a recipe page
-// and a figure of its estimate are scaled. Nothing here touches the document
+// added up from the data file the build writes, how it follows the walk of
+// a chosen store (ADR 0019), and how it is stored, put in a link and written
+// as text (ADR 0008), and how an amount on a recipe page and a figure of its
+// estimate are scaled. Nothing here touches the document
 // or the browser's storage, so Node can test all of it: tests/js/.
 // shopping-list-page.js is the part that shows the list and listens to clicks.
 //
@@ -13,6 +14,12 @@
 // ingredient the reader added, as "added" and as a: a staple, or one that a
 // recipe says the cook may do without (ADR 0016). A staple the reader added
 // is one of these, so a version-1 list reads as the same list.
+//
+// Version 3 reads versions 1 and 2. It adds the store the reader chose, as
+// "store" in the stored list and as w in a link (ADR 0019). Neither earlier
+// version has one, so a list of theirs reads as the same list with no store
+// chosen. A link of version 1 or 2 that holds w is refused as a changed
+// link, and "store" in a stored list of theirs is not read.
 (function (root, factory) {
   "use strict";
   if (typeof module === "object" && module.exports) {
@@ -23,7 +30,9 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var VERSION = 2;
+  var VERSION = 3;
+  // The versions whose stored list and link this one reads.
+  var READ = [1, 2, VERSION];
   var STORAGE_KEY = "recipes.list";
   var MAX_SERVINGS = 99;
   // The form of a slug and of a catalogue id (RF-2, RF-8). Nothing else is
@@ -33,9 +42,17 @@
   var ID_LISTS = [["added", "a"], ["removed", "x"], ["ticked", "t"]];
   // What version 1 called the first of them. It has no other difference.
   var ADDED_V1 = ["staples", "s"];
+  // The chosen store's key in a link, from version 3 on. s is version 1's.
+  var STORE_KEY = "w";
 
   function empty() {
-    return { v: VERSION, recipes: [], added: [], removed: [], ticked: [] };
+    return { v: VERSION, recipes: [], added: [], removed: [], ticked: [], store: null };
+  }
+
+  // A store is named by its catalogue id, and null is none. Anything else
+  // is none too, so no other text reaches storage or a link.
+  function storeId(value) {
+    return typeof value === "string" && ID.test(value) ? value : null;
   }
 
   function copy(state) {
@@ -47,6 +64,7 @@
       added: state.added.slice(),
       removed: state.removed.slice(),
       ticked: state.ticked.slice(),
+      store: storeId(state.store),
     };
   }
 
@@ -138,6 +156,15 @@
     return next;
   }
 
+  // Chooses the store the list follows, by its id (ADR 0019). null, or
+  // anything that is no id, chooses none.
+  function chooseStore(state, id) {
+    var next = copy(state);
+    next.store = storeId(id);
+    return next;
+  }
+
+  // A list with no recipe has nothing to buy, whatever store it names.
   function isEmpty(state) {
     return state.recipes.length === 0;
   }
@@ -272,8 +299,44 @@
     }).join(" + ");
   }
 
+  // The store a list names, as the data file has it, or null: for no store,
+  // and for one the site does not have. The stores are a list, so a name
+  // that every object answers to finds nothing here.
+  function storeOf(data, state) {
+    var stores = Array.isArray(data.stores) ? data.stores : [];
+    for (var i = 0; i < stores.length; i += 1) {
+      if (state.store !== null && stores[i].id === state.store) {
+        return stores[i];
+      }
+    }
+    return null;
+  }
+
+  // What a page says of the chosen store: its name, the day its shelves
+  // were last checked whole, and where they come from. A store whose shelves
+  // are from its own site has the site's address, and the words its terms
+  // ask it to be named by where they ask for any (RF-36).
+  function named(store) {
+    var shown = { id: store.id, name: store.name, checked: store.checked, from: store.from };
+    ["address", "credit"].forEach(function (key) {
+      if (typeof store[key] === "string") {
+        shown[key] = store[key];
+      }
+    });
+    return shown;
+  }
+
   // The list a reader sees: the picked recipes, the items to buy grouped by
   // store section in the order of the shop (RF-4), and what is left off.
+  //
+  // With a store chosen (ADR 0019), "store" names it, and "walk" holds the
+  // items that have a shelf there, each with its shelf: one run in the order
+  // of the store's walk, the items of one shelf by name. That order is the
+  // store's own list, and never the labels': B4 and 12 sort no way a shopper
+  // walks. "sections" then holds the items with no shelf there. With no
+  // store chosen, "store" is null, "walk" is empty and every item is in
+  // "sections". Nothing else differs: what is on the list and what is left
+  // off are decided by ingredient, before any store is looked at.
   //
   // Under the list, each with a button that adds it (ADR 0008, ADR 0016):
   //     an ingredient the reader removed, whole;
@@ -290,8 +353,17 @@
         recipes.push({ slug: entry.slug, title: recipe.title, servings: entry.servings });
       }
     });
+    var store = storeOf(data, state);
+    var walk = [];
     var bySection = Object.create(null);
     var off = [];
+    // Where an ingredient stands in the walk, or -1: it has no shelf in the
+    // store, or one the walk does not list, which the recipe check refuses
+    // (RF-38). own(), because an ingredient's id may be "constructor" too.
+    function placeOf(id) {
+      var shelf = store ? own(store.shelves, id) : undefined;
+      return typeof shelf === "string" ? store.walk.indexOf(shelf) : -1;
+    }
     totals(data, state).forEach(function (total) {
       var ingredient = data.ingredients[total.id];
       function leaveOff(sums) {
@@ -300,7 +372,13 @@
       function putOnList(sums) {
         var item = { id: total.id, name: ingredient.name, amount: amountText(data, sums),
                      ticked: state.ticked.indexOf(total.id) !== -1 };
-        (bySection[ingredient.section] = bySection[ingredient.section] || []).push(item);
+        var place = placeOf(total.id);
+        if (place === -1) {
+          (bySection[ingredient.section] = bySection[ingredient.section] || []).push(item);
+        } else {
+          item.shelf = store.walk[place];
+          walk.push({ place: place, item: item });
+        }
       }
       var added = state.added.indexOf(total.id) !== -1;
       if (state.removed.indexOf(total.id) !== -1 || (ingredient.staple && !added)) {
@@ -323,7 +401,18 @@
         sections.push({ id: section.id, name: section.name, items: bySection[section.id].sort(byName) });
       }
     });
-    return { recipes: recipes, sections: sections, off: off.sort(byName) };
+    walk.sort(function (a, b) {
+      return a.place - b.place || byName(a.item, b.item);
+    });
+    return {
+      recipes: recipes,
+      store: store ? named(store) : null,
+      walk: walk.map(function (entry) {
+        return entry.item;
+      }),
+      sections: sections,
+      off: off.sort(byName),
+    };
   }
 
   // The list without what it no longer holds: a recipe the site has dropped,
@@ -331,9 +420,13 @@
   // recipe uses. Without this, a tick would come back with the next recipe
   // that uses the ingredient. An addition is also dropped when it adds
   // nothing: the ingredient is no staple, and no picked recipe leaves a line
-  // of it off. remove() relies on that.
+  // of it off. remove() relies on that. A store the site no longer has is
+  // dropped too, and the list then has no store chosen (ADR 0019).
   function tidy(state, data) {
     var next = copy(state);
+    if (!storeOf(data, next)) {
+      next.store = null;
+    }
     next.recipes = next.recipes.filter(function (entry) {
       return Boolean(own(data.recipes, entry.slug));
     });
@@ -367,9 +460,10 @@
     return JSON.stringify(copy(state));
   }
 
-  // Reads what stringify() wrote, in this version or in version 1, whose list
-  // is the same but for the name of what the reader added. Anything else is
-  // an empty list: text that is not a list, and a list of another version.
+  // Reads what stringify() wrote, in this version or in an earlier one.
+  // Version 1's list differs from version 2's by the name of what the reader
+  // added, and neither has a store. Anything else is an empty list: text
+  // that is not a list, and a list of a version above this one.
   function parse(text) {
     var stored;
     try {
@@ -377,7 +471,7 @@
     } catch (error) {
       return empty();
     }
-    if (!stored || typeof stored !== "object" || (stored.v !== VERSION && stored.v !== 1) || !Array.isArray(stored.recipes)) {
+    if (!stored || typeof stored !== "object" || READ.indexOf(stored.v) === -1 || !Array.isArray(stored.recipes)) {
       return empty();
     }
     var state = empty();
@@ -391,21 +485,28 @@
     ID_LISTS.forEach(function (pair) {
       state[pair[0]] = ids(stored[stored.v === 1 && pair[0] === "added" ? ADDED_V1[0] : pair[0]]);
     });
+    if (stored.v >= 3) {
+      state.store = storeId(stored.store);
+    }
     return state;
   }
 
   // The link ---------------------------------------------------------------------
   // The list as the fragment of a link, without the #:
-  //     list=2&r=artsoppa.6,pannkakor.4&a=salt&x=milk&t=egg
-  // list is the version, r the recipes with their servings, a the ingredients
-  // the reader added, x what they removed and t what they ticked off. It goes
-  // in the fragment because a browser never sends that to the server.
+  //     list=3&r=artsoppa.6,pannkakor.4&w=corner-shop&a=salt&x=milk&t=egg
+  // list is the version, r the recipes with their servings, w the store the
+  // reader chose, a the ingredients they added, x what they removed and t
+  // what they ticked off. It goes in the fragment because a browser never
+  // sends that to the server.
   function toFragment(state) {
     var parts = ["list=" + VERSION];
     if (state.recipes.length) {
       parts.push("r=" + state.recipes.map(function (recipe) {
         return recipe.slug + "." + recipe.servings;
       }).join(","));
+    }
+    if (storeId(state.store)) {
+      parts.push(STORE_KEY + "=" + state.store);
     }
     ID_LISTS.forEach(function (pair) {
       if (state[pair[0]].length) {
@@ -418,9 +519,10 @@
   // Reads a link's fragment. Returns null when it holds no list, { state }
   // when it holds one, and { error } when it holds one that can't be read:
   // "version" for a list of a version this one does not read, "format" for
-  // one that is cut short or changed. A link of version 1 is read: it has s
-  // where this version has a. A list is never half read: one entry that
-  // can't be read refuses the link. A cut that leaves entries of the right
+  // one that is cut short or changed. A link of version 1 or 2 is read.
+  // Version 1 has s where the later ones have a, and only this version has
+  // w: a key in a link whose version does not have it is a changed link. A
+  // list is never half read: one entry that can't be read refuses the link. A cut that leaves entries of the right
   // form reads as the list those entries make.
   function fromFragment(fragment) {
     var text = String(fragment || "").replace(/^#/, "");
@@ -438,7 +540,7 @@
       return { error: "format" };
     }
     var version = params.get("list");
-    if (version !== String(VERSION) && version !== "1") {
+    if (READ.map(String).indexOf(version) === -1) {
       return { error: "version" };
     }
     var state = empty();
@@ -464,6 +566,13 @@
       state[pair[0]] = ids(listed);
       fine = fine && state[pair[0]].length === listed.length;
     });
+    if (Number(version) >= 3) {
+      known[STORE_KEY] = true;
+      if (params.has(STORE_KEY)) {
+        state.store = storeId(params.get(STORE_KEY));
+        fine = fine && state.store !== null;
+      }
+    }
     params.forEach(function (value, key) {
       fine = fine && known[key] === true;
     });
@@ -475,13 +584,15 @@
   }
 
   // What a page does with the list of a link, once the data file says which
-  // recipes the site has:
+  // recipes and which stores the site has:
   //     "empty"  the link names no recipe the site has: its list is empty,
   //              as written or once tidied. It never replaces the reader's
   //              list, and asks nothing.
   //     "take"   the reader has no list, or the same one: the link's is theirs.
   //     "ask"    the reader has another list, and chooses between the two.
-  // Both lists are tidied first, so a recipe that is gone decides nothing.
+  // Both lists are tidied first, so a recipe or a store that is gone decides
+  // nothing. A list that differs from the reader's by its store alone is
+  // another list: same() compares the links, and a link holds the store.
   function linkAnswer(data, state, linked) {
     var theirs = tidy(linked, data);
     if (isEmpty(theirs)) {
@@ -498,26 +609,38 @@
   }
 
   // The list for pasting into a message or a note: the recipes with their
-  // servings, then what is still to buy, by store section. Nothing reads it
-  // back, so it carries no version.
+  // servings, then what is still to buy, by store section. With a store
+  // chosen it is what the page shows (ADR 0019): the store's name over the
+  // walk, each line with its shelf in front, then the items with no shelf
+  // there, by store section. Nothing reads it back, so it carries no version.
   function asText(data, state, title) {
     var result = addUp(data, state);
     var lines = [title];
     result.recipes.forEach(function (recipe) {
       lines.push(recipe.title + " (" + recipe.servings + ")");
     });
-    result.sections.forEach(function (section) {
-      var items = section.items.filter(function (item) {
+    // A heading and what is still to buy under it. With nothing left to buy
+    // the heading is left out too.
+    function block(heading, all) {
+      var items = all.filter(function (item) {
         return !item.ticked;
       });
       if (!items.length) {
         return;
       }
-      lines.push("", section.name);
+      lines.push("", heading);
       items.forEach(function (item) {
-        // The name first, then the amount (RF-18).
-        lines.push("- " + capital(item.name, data.language) + (item.amount ? " " + item.amount : ""));
+        // The name first, then the amount (RF-18). A shelf stands in front
+        // of both, with a colon: "12 Eggs 3 pcs" would read as twelve eggs.
+        lines.push("- " + (item.shelf ? item.shelf + ": " : "") + capital(item.name, data.language) +
+                   (item.amount ? " " + item.amount : ""));
       });
+    }
+    if (result.store) {
+      block(result.store.name, result.walk);
+    }
+    result.sections.forEach(function (section) {
+      block(section.name, section.items);
     });
     return lines.join("\n") + "\n";
   }
@@ -534,6 +657,7 @@
     tick: tick,
     remove: remove,
     putOn: putOn,
+    chooseStore: chooseStore,
     isEmpty: isEmpty,
     number: number,
     isScaled: isScaled,
