@@ -59,3 +59,25 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
   - **`pick` is given servings that are no whole number** in `list-changes.json`: 2.4 is 2, and 2.5 is 3.
   - **The name of a case is the name of its Node test,** after the table's name. A case's name is unique in its table, and the Node tests fail on two of the same name.
 - **Follow-ups:** none opened. Backlog item 022 names the table that its change starts with.
+
+## WS 2: A step's times in the recipe format (2026-12-23)
+
+- **PR:** [#42](https://github.com/vronnblom/recipes/pull/42)
+- **Landed:**
+  - **The field is `minutes`,** beside a step's text in each site language: a list of at least one whole number above zero (RF-39). It is a list also where there is one time, in the order the words name them. The same time may stand twice.
+  - **`tools/recipe_check.py`** checks its form. `STEP_TIMES` holds the key's name. Anywhere but on a step, the key is refused as before: as no site language in a text (RF-3), and as an unknown key on the recipe (RF-17).
+  - **The times of 17 steps in the seven recipes.** The pull request lists each step's words beside its times. The four languages were read against each other, and name the same time in each of the 17.
+  - **The build is unchanged.** It reads a step by its language, so it never meets the times. A test builds the small collection with and without them and compares every file. The repository's own site was built before and after the change: all 56 files are the same.
+  - **The tests:** 15 planted faults, a step with one time, with several and with none, and the example on the contract page. Those that need the rule failed before it was written.
+  - **The docs:** the recipe format with its example and Versioning, the recipe checker's and the build script's pages, two entries in troubleshooting, the guide to adding a recipe, the `add-recipe` skill within its 80 lines, a row in `AGENTS.md`, and the CHANGELOG.
+  - **The checks:** the docs check, the recipe check, 166 tests and 264 Node tests pass.
+- **Deviations:**
+  - **`tools/build_site.py` is not changed,** though the plan names it "where it reads a step". It needed nothing.
+  - **The row in `AGENTS.md` names what exists today.** The application's data and the application join it with WS 3 and WS 11.
+  - **A commit body miscounts.** `recipes: state the times of a step` says 16 steps. It is 17, and a pushed commit is not rewritten.
+- **Notes for the next workstage:**
+  - **A step in the parsed recipe is a table of its languages, and `minutes` where it has times.** Code that walks over a step's keys as languages would take `minutes` for one. Read `step[language]` and `step.get("minutes", [])`.
+  - **`test_the_times_of_a_step_change_no_file` compares every file of the output folder.** The application's data goes to a folder of its own, so the test holds as it stands. `files()` in `tests/test_build_site.py` gives every file of a built site, for the same comparison with and without the application's data. `timed()` in `tests/test_recipe_check.py` gives the small collection its times.
+  - **For WS 11, what a time counts from is in the words alone.** In `purjolokssoppa` step 3 the 10 minutes run from when the cheese goes in, inside the 20 of step 2. In `focaccia` step 10 the 15 minutes run from when the oven is hot, and in step 8 the time is for one of three toppings.
+  - **For WS 11, times run from 5 to 720 minutes.** No step has two times today, though the format allows it.
+- **Follow-ups:** none opened.
