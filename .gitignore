@@ -23,3 +23,11 @@ __pycache__/
 /_app/
 # What a build leaves beside it when it is killed halfway.
 /_app.*/
+
+# What Gradle and the Kotlin compiler write when the application is built or tested (ADR 0021).
+/android/.gradle/
+/android/.kotlin/
+/android/build/
+/android/*/build/
+# Where a machine says which Android SDK it has. It is that machine's own.
+/android/local.properties

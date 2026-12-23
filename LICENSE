@@ -37,3 +37,10 @@ are taken away if the store asks.
 
 - Prisma Sello. Its shelves are as shown on
   https://www.s-kaupat.fi/myymala/prisma-sello/512413972
+
+Gradle's wrapper in android/ is not the copyright holder's either, and the
+first paragraph does not cover it: the scripts gradlew and gradlew.bat, and
+gradle/wrapper/gradle-wrapper.jar. It is the work of Gradle's authors,
+under the Apache License, Version 2.0,
+https://www.apache.org/licenses/LICENSE-2.0. The scripts carry the
+licence's notice, and the other file holds its text.

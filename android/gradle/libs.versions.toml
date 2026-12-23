@@ -1,0 +1,19 @@
+# Every version the application's build downloads, each pinned exactly (ADR 0021).
+# A raise is a pull request. tests/test_android.py fails on a version that is
+# a range or no release, and on a version written anywhere else.
+
+[versions]
+android-gradle-plugin = "9.5.3"
+kotlin = "2.5.0"
+kotlinx-serialization = "1.13.0"
+junit = "4.13.2"
+
+[libraries]
+# Only the tests use these two. Neither is packed into the application.
+kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "android-gradle-plugin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

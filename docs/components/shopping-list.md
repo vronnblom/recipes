@@ -225,7 +225,7 @@ The stored list and the link each carry the version, `VERSION` in `shopping-list
 
 ## The tables of cases
 
-The cases of each rule of `shopping-list.js` are in a table: a JSON file in `tests/`. The [application](../glossary.md) writes these rules again in Kotlin, and its tests are to read the same files, so the two are held to the same cases ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). `tests/js/shopping-list.test.js` reads each table and runs the script on it. A case says what goes in and what comes out, and nothing of how.
+The cases of each rule of `shopping-list.js` are in a table: a JSON file in `tests/`. The [application](application.md) writes these rules again in Kotlin, and its tests read the same files, so the two are held to the same cases ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). `tests/js/shopping-list.test.js` reads each table and runs the script on it. The Kotlin tests read the first four so far: the application's page lists [the rules it has](application.md#the-rules-in-kotlin). A case says what goes in and what comes out, and nothing of how.
 
 | Table | Rule | One row or case |
 |---|---|---|
@@ -275,7 +275,7 @@ These are constants in `shopping-list.js`. No file sets them.
 | `site/templates/stepper.html` | The control that sets a recipe's servings, on its page and on the list's |
 | `tests/js/shopping-list.test.js` | The Node tests of `shopping-list.js`: they run the script on each table of cases, and hold what tests JavaScript itself |
 | `tests/numbers.json`, `tests/figures.json`, `tests/scaled-….json`, `tests/list-….json`, `tests/store-dates.json` | [The tables of cases](#the-tables-of-cases) |
-| `tests/test_tables.py` | The test that every table is read by the Node tests, and named on this page or the [search](search.md#the-table-of-cases)'s |
+| `tests/test_tables.py` | The test that every table is read by the Node tests and by the application's tests in Kotlin, and named on this page or the [search](search.md#the-table-of-cases)'s. Its `NOT_YET` lists the tables whose rules the application does not have yet. |
 | `tests/test_build_site.py` | The list's page as the build writes it, and the script run on the built data file. The cases that run the script are skipped where Node is not installed. |
 | `tests/test_app_data.py` | The data file as the application's data holds it, held to the file of the same build (AD-17) |
 
@@ -287,8 +287,8 @@ node --test tests/js/*.test.js
 
 ## Pitfalls
 
-- **A rule changes in its table first** (ADR 0021). Add the case to the table, see the Node tests fail, then change the script. A case written into the test file holds the script alone, and the application is never held to it.
-- **A row holds the keys its test reads, and no other.** The Node tests fail on a key that they do not read, on a part of a table that they do not know, and on a table with no row. So a case that is written in a new form fails until a test reads it. `tests/test_tables.py` fails on a table that no Node test reads.
+- **A rule changes in its table first** (ADR 0021). Add the case to the table, see the Node tests fail, then change the script, and the Kotlin where the application has the rule. A case written into the test file holds the script alone, and the application is never held to it.
+- **A row holds the keys its test reads, and no other.** The Node tests fail on a key that they do not read, on a part of a table that they do not know, and on a table with no row. So a case that is written in a new form fails until a test reads it. The Kotlin tests refuse the same. `tests/test_tables.py` fails on a table that no Node test reads, and on one that no Kotlin test reads unless its `NOT_YET` names it.
 - **A scaled amount is the number its float holds, not the one a reader works out by hand.** 0.75 for ten servings is `0.07` for one and `0.23` for three, though 0.075 and 0.225 are both ties. `scaled()` and `scaledFigure()` multiply before they divide, and `tests/scaled-amounts.json` and `tests/scaled-figures.json` hold rows that the other order gets wrong. Another implementation does the arithmetic in the same order, or differs in the last digit.
 - **The order of names, a capital letter and a store's day are Node's in the tables.** Node writes them as a browser does, from the language rules it was built with. A newer Node may write a month another way: the row then fails with no change to the script, and the table changes first.
 - **The data file and the script change together** (ADR 0008). The [application's data](../reference/application-data.md#the-shopping-list) holds the data file whole, as its `list` (AD-17), so a change to the file's form is a change to that contract too. `test_the_data_file_is_what_the_shopping_list_script_reads` adds up a built data file with the script, and fails when one moves without the other. It is skipped where Node is not installed, and CI runs it.

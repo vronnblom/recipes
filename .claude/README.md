@@ -25,6 +25,7 @@ Path-scoped rules load when Claude works on matching files. Each is at most 60 l
 | `rules/docs.md` | `docs/**`, `*.md` |
 | `rules/adr.md` | `docs/adr/**` |
 | `rules/agent-files.md` | `AGENTS.md`, `CLAUDE.md`, `**/CLAUDE.md`, `.claude/**` |
+| `rules/android.md` | `android/**` |
 
 ## Skills
 

@@ -319,11 +319,52 @@ The Node tests read each [table of cases](../components/shopping-list.md#the-tab
 
 ### The tests say that no test reads a table
 
-`tests/test_tables.py` found a JSON file in `tests/` that no file matching `tests/js/*.test.js` reads with `require("../<name>.json")`. A table that no test reads holds nothing. Read it in a Node test, and name it on the [shopping list](../components/shopping-list.md#the-tables-of-cases)'s page or the [search](../components/search.md#the-table-of-cases)'s. A JSON file that is no table of cases belongs in another folder.
+`tests/test_tables.py` found a JSON file in `tests/` that one of the two implementations does not read. A table that no test reads holds nothing.
+
+- **No Node test reads it:** no file matching `tests/js/*.test.js` has `require("../<name>.json")`. Read it in a Node test.
+- **No Kotlin test reads it:** no test in `android/rules/` has `table("<name>.json")`, with the name written out. Read it in a Kotlin test. A table whose rule the [application](../components/application.md#the-rules-in-kotlin) does not have yet is named in `NOT_YET` in the test file instead.
+
+Name a new table on the [shopping list](../components/shopping-list.md#the-tables-of-cases)'s page or the [search](../components/search.md#the-table-of-cases)'s. A JSON file that is no table of cases belongs in another folder.
+
+### The tests say that NOT_YET names a table
+
+`NOT_YET` in `tests/test_tables.py` lists the tables that the Kotlin tests do not read yet. It named a table that a Kotlin test reads, or one that is gone. Take the name out of the list.
 
 ### A Node test fails on a store's day or on the order of names, and the script did not change
 
 `tests/store-dates.json` and the names in `tests/list-added-up.json` hold what Node writes for each site language, from the language rules that Node was built with. Another version of Node may write a month, or order two names, another way. Check which text a browser shows today. If the new text is the right one, change the table first, and then whatever else reads it ([pitfalls](../components/shopping-list.md#pitfalls)).
+
+## The Android build
+
+These are for a machine that builds `android/`. [Set up the Android build](../guides/set-up-the-android-build.md) has the steps.
+
+### Gradle says "SDK location not found"
+
+Gradle does not know where the Android SDK is. Set `ANDROID_HOME` to its folder, in the shell that runs Gradle ([step 4](../guides/set-up-the-android-build.md#4-tell-gradle-where-the-sdk-is)). The tests of the rules alone need no SDK: `./gradlew :rules:test`.
+
+### Gradle says that licences have not been accepted
+
+The build needs a package of the SDK that the machine lacks, and may not fetch it. The message names each package, such as `platforms;android-37.0`. Install them with Google's tool ([step 3](../guides/set-up-the-android-build.md#3-install-the-platform-and-the-build-tools)). It happens after a raise of the Android Gradle plugin, which decides the packages.
+
+### Gradle could not find a file, or could not get it
+
+Read the address in the message.
+
+- **`repo.maven.apache.org`:** Maven Central refused the machine. Use Google's copy, in the machine's own settings ([step 6](../guides/set-up-the-android-build.md#6-when-maven-central-answers-too-many-requests)).
+- **`dl.google.com`, with "403" or "Forbidden":** a session's environment does not allow the host. The owner allows it in the environment's settings.
+- **A library of Google's that is looked for on Maven Central alone:** its group is not among those that `android/settings.gradle.kts` sends to Google's host. Add it there, in both lists ([pitfalls](../components/application.md#pitfalls)).
+
+### A Kotlin test fails on a key or a value of a row, and not on what the rule gives
+
+The Kotlin tests read a [table of cases](../components/shopping-list.md#the-tables-of-cases) as strictly as the Node tests do. A row with a key that its test does not read fails, and so does a value of another type than the test asks for, such as a number in quotes. Write the row in the form of the rows beside it, or teach both tests the new form.
+
+### The Kotlin tests fail and the Node tests pass, or the other way round
+
+The two implementations differ, on a case that the table holds. The site is the first of the two (ADR 0021): where the table says what the site's script gives, the Kotlin is wrong. A new case that the script fails is a change to the rule, and changes both.
+
+### The application's workflow fails on the wrapper's checksum
+
+`android/gradle/wrapper/gradle-wrapper.jar` is not the file that Gradle published for the version in `gradle-wrapper.properties`. After a raise of Gradle the wrapper task was run once only: run it again, so that the new Gradle writes its own file ([pitfalls](../components/application.md#pitfalls)). On any other pull request, do not merge it: the file is code that every build runs.
 
 ## Claude Code hooks
 

@@ -109,10 +109,10 @@ The build writes the whole recipe's figures for the recipe's own servings, and a
 - **A figure that rounds to 10 has no decimal:** `9.96` is `10`.
 - **A trace is `0`:** `0.04` is `0`. A figure is not an amount that a cook measures out, so it is not written as the smallest amount there is, as [a quantity is](build-script.md#pitfalls).
 - **The catalogue keeps a figure as its food table rounds it.** Only a page rounds further.
-- **A float is rounded as the number it holds,** in both functions. That is seldom the number it was written as: the float `1.45` holds a little less than 1.45, and is `1.4`. The build's sums are fractions, which hold what they say.
+- **A float is rounded as the number it holds,** in each function, and never twice: `12.46` is `12`, though its one decimal is `12.5`. That is seldom the number it was written as: the float `1.45` holds a little less than 1.45, and is `1.4`. The build's sums are fractions, which hold what they say.
 - **The number and its unit stand together:** the space between them is one that no line breaks at. On a recipe page the energy's two numbers may part, and the stroke between them stays with the first. On the page of the ingredients' figures they never part: a number that does not fit beside its name goes whole to a line of its own.
 
-`tests/figures.json` holds the cases. `test_a_figure_is_written_as_the_language_writes_it` reads them for the build, and `a figure is written as the build writes it` in `tests/js/shopping-list.test.js` for the script.
+`tests/figures.json` holds the cases. `test_a_figure_is_written_as_the_language_writes_it` reads them for the build, and `a figure is written as the build writes it` in `tests/js/shopping-list.test.js` for the script. The [application](application.md#the-rules-in-kotlin) has a third `figure()`, in Kotlin, and its tests read the same table.
 
 A weight is not a figure. It is written by `number()`, as a quantity is, with at most two decimals (RF-21).
 

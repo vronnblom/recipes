@@ -76,7 +76,9 @@ class Fixture(Tree):
 
     def __init__(self) -> None:
         super().__init__()
-        shutil.copytree(ROOT, self.root, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        # What Gradle writes in android/ is left behind too: a thousand files that git ignores, on a machine
+        # that has built the application, and each fixture would copy them.
+        shutil.copytree(ROOT, self.root, ignore=shutil.ignore_patterns(".git", "__pycache__", ".gradle", ".kotlin", "build"))
         self.git("init", "-q", "-b", "main")
 
     def git(self, *args: str) -> str:
