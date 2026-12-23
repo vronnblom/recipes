@@ -62,7 +62,7 @@ The list's page tidies the list before it draws it. It drops a recipe the site n
 
 ## A chosen store
 
-A list can name one store, by its catalogue id ([ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md)). `chooseStore()` sets it, and `null` chooses none. The stores, each with its walk and its shelves, are in the [data file](build-script.md#the-data-file). The list's page [offers the choice](#the-store-on-the-lists-page).
+A list can name one store, by its catalogue id ([ADR 0020](../adr/0020-the-list-follows-a-chosen-store-s-shelves.md)). `chooseStore()` sets it, and `null` chooses none. The stores, each with its walk and its shelves, are in the [data file](build-script.md#the-data-file). The list's page [offers the choice](#the-store-on-the-lists-page).
 
 With a store chosen, `addUp()` gives the items in two parts, and names the store:
 
@@ -82,7 +82,7 @@ What holds with any store:
 
 ## The store on the list's page
 
-The list's page has a choice of store above the items, under the heading of what is to buy (ADR 0019). `list.html` holds the choice with "no store" alone. `shopping-list-page.js` adds the stores of the data file, in its order, once the file has loaded.
+The list's page has a choice of store above the items, under the heading of what is to buy (ADR 0020). `list.html` holds the choice with "no store" alone. `shopping-list-page.js` adds the stores of the data file, in its order, once the file has loaded.
 
 - **A site with no store shows no choice.** The build writes the choice hidden, and the script shows it only when the data file has a store. A data file from before the stores has none.
 - **Choosing stores the choice and draws the list again.** `chooseStore()` takes the value of the `<select>`. "No store" has the empty value, which chooses none.
@@ -188,7 +188,7 @@ Once a list is taken or kept, the page takes the link's list out of its address.
 
 `asText()` writes the list for pasting into a message or a note. It names each recipe with its servings, then what is still to buy, by store section. It leaves out what is ticked off. Nothing reads the text back, so it carries no version.
 
-With a [store chosen](#a-chosen-store) the text follows it (ADR 0019):
+With a [store chosen](#a-chosen-store) the text follows it (ADR 0020):
 
 ```text
 Shopping list

@@ -24,7 +24,7 @@ The words this repository uses, and the words it avoids. Use a term exactly as i
 | process record | A plan, log, review or audit. It records how work went, not what is true now. | — |
 | recipe file | The one TOML file that holds a recipe in every site language ([ADR 0007](adr/0007-one-recipe-file-holds-every-language-ingredients-have.md)). Its fields are in the [recipe format](reference/recipe-format.md). | — |
 | service worker | The script a browser keeps for the site. It holds a copy of the site in the languages the reader has opened, so that these work without a connection ([ADR 0014](adr/0014-keep-one-language-at-a-time-offline-and.md), [offline](components/offline.md)). | — |
-| shelf | In the catalogue: the label of the place an ingredient is taken from in a store, as the store's signs write it, such as `12` or `B4`. It is written once and not translated, and an ingredient has at most one in a store ([recipe format](reference/recipe-format.md#stores)). | — |
+| shelf | In the catalogue: the label of the place an ingredient is taken from in a store, as the store's signs or its own site write it, such as `12` or `B4`. It is written once and not translated, and an ingredient has at most one in a store ([recipe format](reference/recipe-format.md#stores)). | — |
 | shopping list | The items to buy for the recipes a reader picked, added up in the browser ([ADR 0008](adr/0008-the-shopping-list-lives-in-the-browser-with.md), [shopping-list](components/shopping-list.md)). | grocery list |
 | site language | A language the whole site is published in. Every text in a recipe file, in the catalogue and in `site/texts.toml` has an entry for each one. | — |
 | slug | The name of a recipe's folder, in lower-case ASCII. It is the recipe's address in every language. | — |
@@ -33,7 +33,7 @@ The words this repository uses, and the words it avoids. Use a term exactly as i
 | start page | The page at the site's own address. It belongs to no language, and sends the reader on to one. | — |
 | staple | An ingredient most kitchens already have, such as salt or water. It is left off the shopping list until the reader adds it. | — |
 | status table | The task table in [status.md](roadmap/status.md). It is the only place a task's status is written. | — |
-| store | One shop in particular, which the catalogue names, with its walk and its shelves ([recipe format](reference/recipe-format.md#stores), [ADR 0019](adr/0019-the-shopping-list-follows-a-chosen-store-s.md)). "Shop" stays the plain word for any place that sells food, and for being in one. | — |
+| store | One shop in particular, which the catalogue names, with its walk and its shelves ([recipe format](reference/recipe-format.md#stores), [ADR 0020](adr/0020-the-list-follows-a-chosen-store-s-shelves.md)). "Shop" stays the plain word for any place that sells food, and for being in one. | — |
 | store section | The part of a shop an ingredient is found in, in any shop: no store in particular. The shopping list is grouped by it: every item with no store chosen, and with one chosen the items that have no shelf there. | aisle |
 | tag | A label from a closed list in the catalogue, with a name in each site language. A tag filters the same recipes in every language. | — |
 | tier | How much process a piece of work gets: core, planned or staged ([ADR 0004](adr/0004-work-tiers.md)). | — |

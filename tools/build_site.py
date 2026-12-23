@@ -643,7 +643,7 @@ class Site:
         repeats as <template> elements, so every word on it is escaped here."""
         title = self.text("list_title", language)
         texts: dict[str, object] = {key: self.text(key, language) for key in LIST_TEXTS}
-        # The script writes the day a chosen store's shelves were checked into the sentence (ADR 0019).
+        # The script writes the day a chosen store's shelves were checked into the sentence (ADR 0020).
         texts["list_store_checked"] = fill(self.text("list_store_checked", language), date=Html("<time data-store-checked></time>"))
         content = self.template(
             "list", data=link(f"{language}/{LIST_DATA}", language), home=link(f"{language}/", language),
@@ -891,7 +891,7 @@ class Site:
 
     @staticmethod
     def store(key: str, store: dict) -> dict:
-        """A store as the shopping list reads it: its walk, and the shelf of each ingredient there (ADR 0019)."""
+        """A store as the shopping list reads it: its walk, and the shelf of each ingredient there (ADR 0020)."""
         # `terms_read` stays in the catalogue: no page shows the day a site's terms were read.
         held = {"id": key, "name": store["name"], "checked": store["checked"].isoformat(), "from": store["from"]}
         held |= {k: store[k] for k in ("address", "credit") if k in store}

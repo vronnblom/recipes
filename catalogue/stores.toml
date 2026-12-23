@@ -1,5 +1,5 @@
 # The stores, each with its walk and the shelf of each ingredient there.
-# ADR 0019 has a reader choose one on the shopping list, which then follows
+# ADR 0020 has a reader choose one on the shopping list, which then follows
 # its walk. docs/reference/recipe-format.md describes the fields.
 #
 # The order of the file is the order the stores are offered in.
@@ -14,17 +14,79 @@
 # ingredients.toml lists its own. None is gone yet.
 #
 # A shelf comes from the owner's own walk through the store. A store's own
-# website is a source only once its terms were read on that site and found
-# to allow copying its shelves into a public repository: the entry then has
-# from = "site", the site's address and the day the terms were read, and the
-# LICENSE says whose the shelves are. A chain's application is no source.
-# Nor is a store's map, a photo of its signs or a screenshot, and none of
-# them is committed. No shelf is a guess, and none is taken on a memory of
-# a store's terms.
+# website is a source only once its terms were read on that site and the
+# owner found nothing in them against copying its shelves into a public
+# repository: the entry then has from = "site", the site's address and the
+# day the terms were read, and the LICENSE says whose the shelves are. Terms
+# that forbid it, or that can't be read, leave the walk. A store that asks
+# for its shelves to be taken away has them taken away. Of a site only what
+# every visitor is shown is read, a few products for each ingredient, and
+# nothing that needs an account. A chain's application is no source. Nor is a store's map, a photo of its signs or a
+# screenshot, and none of them is committed. No shelf is a guess, and none
+# is taken on a memory of a store's terms.
 #
 # walk holds the shelves in the order a shopper passes them. It is never
-# sorted by the labels.
+# sorted by the labels. The order is the owner's own, also where the shelves
+# are from the store's site: a site gives none.
 #
 # checked is the day the shelves were last checked whole. One shelf that is
 # added or corrected leaves it alone. A rearranged store is checked again
 # whole, and its shelves, its walk and its date then change together.
+
+[prisma-sello]
+name = "Prisma Sello"
+checked = 2026-12-23
+from = "site"
+address = "https://www.s-kaupat.fi/myymala/prisma-sello/512413972"
+terms_read = 2026-12-23
+# The order is the owner's own route through the store, not that of the numbers.
+walk = ["22B", "55", "54", "52", "51", "50", "25", "49", "26", "27", "47", "28"]
+
+[prisma-sello.shelves]
+onion = "22B"
+potato = "22B"
+carrot = "22B"
+fresh-dill = "22B"
+garlic-clove = "22B"
+tomato = "22B"
+red-onion = "22B"
+fresh-rosemary = "22B"
+cherry-tomato = "22B"
+leek = "22B"
+minced-meat = "50"
+pepperoni = "51"
+salmon-fillet = "49"
+milk = "55"
+butter = "54"
+whipping-cream = "55"
+egg = "55"
+creme-fraiche = "55"
+grated-cheese = "52"
+processed-cheese = "52"
+dried-yellow-peas = "47"
+wheat-flour = "47"
+baking-powder = "26"
+bread-flour = "47"
+sugar = "26"
+instant-yeast = "26"
+salt = "26"
+dried-thyme = "26"
+dried-marjoram = "26"
+whole-allspice = "26"
+bay-leaf = "26"
+taco-seasoning-packet = "28"
+sea-salt-flakes = "26"
+dried-oregano = "26"
+vegetable-stock-cube = "26"
+white-pepper = "26"
+chili-powder = "26"
+black-pepper = "26"
+italian-salad-seasoning = "26"
+mustard = "27"
+jam = "25"
+mayonnaise = "27"
+olive-oil = "27"
+kalamata-olive = "49"
+tomato-puree = "49"
+crushed-tomatoes = "49"
+baked-beans = "49"

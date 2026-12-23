@@ -1,6 +1,6 @@
 // The shopping list, without the page: what a list is, how its amounts are
 // added up from the data file the build writes, how it follows the walk of
-// a chosen store (ADR 0019), and how it is stored, put in a link and written
+// a chosen store (ADR 0020), and how it is stored, put in a link and written
 // as text (ADR 0008), how an amount on a recipe page and a figure of its
 // estimate are scaled, and how the day a store's shelves were checked is
 // written. Nothing here touches the document or the browser's storage, so
@@ -17,7 +17,7 @@
 // is one of these, so a version-1 list reads as the same list.
 //
 // Version 3 reads versions 1 and 2. It adds the store the reader chose, as
-// "store" in the stored list and as w in a link (ADR 0019). Neither earlier
+// "store" in the stored list and as w in a link (ADR 0020). Neither earlier
 // version has one, so a list of theirs reads as the same list with no store
 // chosen. A link of version 1 or 2 that holds w is refused as a changed
 // link, and "store" in a stored list of theirs is not read.
@@ -157,7 +157,7 @@
     return next;
   }
 
-  // Chooses the store the list follows, by its id (ADR 0019). null, or
+  // Chooses the store the list follows, by its id (ADR 0020). null, or
   // anything that is no id, chooses none.
   function chooseStore(state, id) {
     var next = copy(state);
@@ -355,7 +355,7 @@
   // The list a reader sees: the picked recipes, the items to buy grouped by
   // store section in the order of the shop (RF-4), and what is left off.
   //
-  // With a store chosen (ADR 0019), "store" names it, and "walk" holds the
+  // With a store chosen (ADR 0020), "store" names it, and "walk" holds the
   // items that have a shelf there, each with its shelf: one run in the order
   // of the store's walk, the items of one shelf by name. That order is the
   // store's own list, and never the labels': B4 and 12 sort no way a shopper
@@ -447,7 +447,7 @@
   // that uses the ingredient. An addition is also dropped when it adds
   // nothing: the ingredient is no staple, and no picked recipe leaves a line
   // of it off. remove() relies on that. A store the site no longer has is
-  // dropped too, and the list then has no store chosen (ADR 0019).
+  // dropped too, and the list then has no store chosen (ADR 0020).
   function tidy(state, data) {
     var next = copy(state);
     if (!storeOf(data, next)) {
@@ -636,7 +636,7 @@
 
   // The list for pasting into a message or a note: the recipes with their
   // servings, then what is still to buy, by store section. With a store
-  // chosen it is what the page shows (ADR 0019): the store's name over the
+  // chosen it is what the page shows (ADR 0020): the store's name over the
   // walk, each line with its shelf in front, then the items with no shelf
   // there, by store section. Nothing reads it back, so it carries no version.
   function asText(data, state, title) {

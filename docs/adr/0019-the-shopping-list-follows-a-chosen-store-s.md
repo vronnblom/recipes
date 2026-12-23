@@ -1,6 +1,6 @@
 # 0019. The shopping list follows a chosen store's shelves, kept in the catalogue
 
-- **Status:** Accepted
+- **Status:** Superseded by [0020](0020-the-list-follows-a-chosen-store-s-shelves.md)
 - **Date:** 2026-12-23
 - **Deciders:** the repository's owner
 - **Supersedes:** none

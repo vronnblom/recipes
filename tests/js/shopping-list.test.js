@@ -1,5 +1,5 @@
 // Tests of site/static/shopping-list.js, the module that adds up a shopping
-// list, follows the walk of a chosen store (ADR 0019), and reads and writes
+// list, follows the walk of a chosen store (ADR 0020), and reads and writes
 // the list's stored form and its link (ADR 0008).
 // Run with Node's own test runner, which installs nothing:
 //     node --test tests/js/*.test.js
@@ -78,7 +78,7 @@ function data(changes) {
   }, changes);
 }
 
-// Two stores as the data file holds them (ADR 0019). The first one's walk is neither the order of its labels
+// Two stores as the data file holds them (ADR 0020). The first one's walk is neither the order of its labels
 // nor that of the store sections: it passes the dry goods, then the vegetables, then the dairy. The eggs, the
 // jam and the garlic have no shelf there. The second has its shelves from its own site, and another walk: its
 // shelf 3 holds other things than the first one's.
@@ -451,7 +451,7 @@ function marked() {
 }
 
 test("with a store chosen, the items that have a shelf there come in the order of its walk", () => {
-  // ADR 0019. The walk is B4, 12, 3: not the order of the labels, and not that of the store sections,
+  // ADR 0020. The walk is B4, 12, 3: not the order of the labels, and not that of the store sections,
   // which would put the onion first and the flour last.
   const state = list.chooseStore(picked(["pancakes", 4], ["soup", 2]), "corner-shop");
   const result = list.addUp(stocked(), state);
@@ -496,7 +496,7 @@ test("another store has another walk, and other items with no shelf", () => {
 });
 
 test("with no store chosen the list is the same, whether or not the data file has stores", () => {
-  // ADR 0019: a reader who chooses no store notices nothing.
+  // ADR 0020: a reader who chooses no store notices nothing.
   for (const state of [picked(["pancakes", 4], ["soup", 2]), marked(), picked(["bread", 8]), list.empty()]) {
     const without = list.addUp(data(), state);
     const result = list.addUp(stocked(), state);
@@ -542,7 +542,7 @@ test("a store chosen and then none gives the list as before", () => {
 });
 
 test("nothing but the order and the shelves changes with the store", () => {
-  // ADR 0019: the amounts, what is ticked, what is removed, what the reader added and what is left off
+  // ADR 0020: the amounts, what is ticked, what is removed, what the reader added and what is left off
   // are by ingredient, and the same with any store and with none.
   const none = list.addUp(stocked(), marked());
   assert.deepEqual(items(none), {
@@ -577,7 +577,7 @@ test("nothing but the order and the shelves changes with the store", () => {
 });
 
 test("a store the site no longer has is dropped, and nothing else is lost", () => {
-  // ADR 0019: the list opens with no store chosen.
+  // ADR 0020: the list opens with no store chosen.
   const state = list.chooseStore(marked(), "old-shop");
   const tidy = list.tidy(state, stocked());
   assert.equal(tidy.store, null);
@@ -944,7 +944,7 @@ test("a link with another store than the reader's asks which list to keep", () =
   // A link of an earlier version has no store, so it is the same list only for a reader with none.
   assert.equal(list.linkAnswer(stores, mine, linked("#list=2&r=soup.2")), "take");
   assert.equal(list.linkAnswer(stores, list.chooseStore(mine, "corner-shop"), linked("#list=2&r=soup.2")), "ask");
-  // A store the site no longer has decides nothing, in the link or in the reader's list (ADR 0019).
+  // A store the site no longer has decides nothing, in the link or in the reader's list (ADR 0020).
   assert.equal(list.linkAnswer(stores, mine, linked("#list=3&r=soup.2&w=old-shop")), "take");
   assert.equal(list.linkAnswer(stores, list.chooseStore(mine, "old-shop"), linked("#list=3&r=soup.2")), "take");
   assert.equal(list.linkAnswer(stores, list.chooseStore(mine, "old-shop"), linked("#list=3&r=soup.2&w=other-old-shop")), "take");
@@ -996,7 +996,7 @@ test("the list as text holds what is on the list, and nothing that is left off",
 });
 
 test("the list as text follows the chosen store: its name, the walk with the shelves, then the rest by section", () => {
-  // ADR 0019: the text is what the page shows, without what is ticked.
+  // ADR 0020: the text is what the page shows, without what is ticked.
   let state = list.putOn(picked(["pancakes", 4], ["soup", 2], ["bread", 4]), "garlic");
   state = list.chooseStore(list.tick(list.tick(state, "milk", true), "jam", true), "corner-shop");
   assert.equal(list.asText(stocked(), state, "Shopping list"), [

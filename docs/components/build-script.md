@@ -242,7 +242,7 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 
 `Site.left_off` decides which lines get `off`: one whose ingredient is optional (RF-25), and one in a group that is one of several (RF-26). The script reads only the mark, and leaves such a line off the list until the reader adds its ingredient ([ADR 0016](../adr/0016-the-shopping-list-leaves-off-what-a-cook.md)). A line without the mark is one every cook needs.
 
-`Site.store` writes a store. The list's page [offers every store](shopping-list.md#the-store-on-the-lists-page), and the script follows the one a reader's list names ([ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md), [A chosen store](shopping-list.md#a-chosen-store)):
+`Site.store` writes a store. The list's page [offers every store](shopping-list.md#the-store-on-the-lists-page), and the script follows the one a reader's list names ([ADR 0020](../adr/0020-the-list-follows-a-chosen-store-s-shelves.md), [A chosen store](shopping-list.md#a-chosen-store)):
 
 | Key | Holds |
 |---|---|

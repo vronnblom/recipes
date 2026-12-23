@@ -64,14 +64,14 @@ WEIGHED_BY = ("table", "scale")
 TABLE_FIELDS = ("name", "address", "licence", "licence_address", "licence_read", "credit", "edition")
 PIECES = ("eaten", "whole")
 # Where a store's shelves come from, and the fields that go with each: those it needs, and those
-# it may have. A chain's application is no source, and neither is a map or a photo (ADR 0019).
+# it may have. A chain's application is no source, and neither is a map or a photo (ADR 0020).
 SHELVES_FROM = {
     "walk": ((), ()),
     "site": (("address", "terms_read"), ("credit",)),
 }
 SITE_FIELDS = SHELVES_FROM["site"][0] + SHELVES_FROM["site"][1]
 STORE_KEYS = ("name", "checked", "from", *SITE_FIELDS, "walk", "shelves")
-# A shelf is a label on a sign, such as 12 or B4. ADR 0019 has the list show it in front of each
+# A shelf is a label on a sign or on the store's site, such as 12 or B4. ADR 0020 has the list show it in front of each
 # line, so it stays short (RF-37).
 MAX_SHELF = 12
 ONE_LINE = "on one line, with no space at either end and no character that a page does not show"
@@ -107,7 +107,7 @@ class Collection:
     units: dict[str, dict] = field(default_factory=dict)
     food_tables: dict[str, dict] = field(default_factory=dict)  # where the figures come from (ADR 0017)
     ingredients: dict[str, dict] = field(default_factory=dict)
-    stores: dict[str, dict] = field(default_factory=dict)  # each with its walk and its shelves (ADR 0019)
+    stores: dict[str, dict] = field(default_factory=dict)  # each with its walk and its shelves (ADR 0020)
     recipes: dict[str, dict] = field(default_factory=dict)  # by slug
 
 
@@ -534,7 +534,7 @@ class Checker:
             self.error(f.rel, line, f"{what}: eaten must be left out: the weight of a piece in '{table}' is of what is eaten (RF-33)")
 
     def stores(self) -> None:
-        """The stores, each with its walk and its shelves: ADR 0019 has a reader choose one on the shopping list."""
+        """The stores, each with its walk and its shelves: ADR 0020 has a reader choose one on the shopping list."""
         f, self.c.stores = self.entries(STORES, STORE_KEYS)
         names: dict[str, str] = {}
         for key, store in self.c.stores.items():

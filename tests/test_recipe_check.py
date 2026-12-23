@@ -104,7 +104,7 @@ licence_read = 2026-12-22
 credit = "Example Department of Agriculture. Western table."
 edition = "2018-04"
 """,
-    # Two stores (ADR 0019). The first has its shelves from the owner's walk. Its walk is neither the order
+    # Two stores (ADR 0020). The first has its shelves from the owner's walk. Its walk is neither the order
     # of its labels nor that of the sections: the flour is passed before the milk. One of its shelves holds
     # no ingredient, and the salt has no shelf there. The second has its shelves from its own site.
     STORES: """\
@@ -680,7 +680,7 @@ class RecipeCheckTest(unittest.TestCase):
                                       "walk": ["B4", "12", "3"], "shelves": {"wheat-flour": "B4", "milk": "3"}})
             self.assertEqual((big["from"], big["address"], big["terms_read"], big["credit"]),
                              ("site", "https://example.test/big-market/", datetime.date(2026, 11, 1), "Shelves: Big Market."))
-            # A shelf is never needed (ADR 0019): the salt has none in the first store, and the flour none in the second.
+            # A shelf is never needed (ADR 0020): the salt has none in the first store, and the flour none in the second.
             self.assertNotIn("salt", corner["shelves"])
             self.assertNotIn("wheat-flour", big["shelves"])
             # The walk is the store's own order, not that of its labels.
@@ -796,7 +796,7 @@ class RecipeCheckTest(unittest.TestCase):
                 self.assertIn(table["address"], licence)
 
     def test_the_repository_says_whose_the_shelves_from_a_site_are(self):
-        # Shelves taken from a store's own site are the store's, not the owner's (ADR 0019).
+        # Shelves taken from a store's own site are the store's, not the owner's (ADR 0020).
         licence = " ".join((ROOT / "LICENSE").read_text(encoding="utf-8").split())
         for key, store in recipe_check.load(ROOT)[0].stores.items():
             if store["from"] == "site":

@@ -274,13 +274,13 @@ The choice stands above the items to buy, and shows only when the site has a sto
 
 ### A shelf on my list is wrong
 
-A store's shelves are written down on one day, from a walk through the store or from the store's own site. The page gives that day under the choice of the store. A store that has moved things since then shows old shelves, and nothing on the site learns of a move by itself (ADR 0019).
+A store's shelves are written down on one day, from a walk through the store or from the store's own site. The page gives that day under the choice of the store. A store that has moved things since then shows old shelves, and nothing on the site learns of a move by itself (ADR 0020).
 
 To correct one shelf, change its line in `catalogue/stores.toml`. The store's date stays as it is: it is the day the whole store was last checked. After a rearrangement the store is checked again whole: [A shelf that changed, and a store that was rearranged](../guides/add-a-recipe.md#a-shelf-that-changed-and-a-store-that-was-rearranged).
 
 ### An item is under "No shelf noted"
 
-The catalogue has no shelf for that ingredient in the store you chose. The item is still on the list, after the items that have a shelf, under its store section. It gets a shelf when someone writes one down: [A new ingredient's shelf](../guides/add-a-recipe.md#a-new-ingredients-shelf).
+The catalogue has no shelf for that ingredient in the store you chose. The item is still on the list, after the items that have a shelf, under its store section. The owner did not find it there, the store's site shows no one place for it, or it is new and nobody was asked yet. It gets a shelf when someone writes one down: [A new ingredient's shelf](../guides/add-a-recipe.md#a-new-ingredients-shelf).
 
 ### The store I chose is no longer chosen
 

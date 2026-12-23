@@ -1073,7 +1073,7 @@ main {
 }
 
 /* The choice of a store, above the items, and what the page says of the
-   chosen one (ADR 0019). */
+   chosen one (ADR 0020). */
 .list-store-choice {
   display: flex;
   flex-wrap: wrap;

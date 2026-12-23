@@ -156,9 +156,9 @@ For each new ingredient, the pull request names:
 
 ## Write down a store's shelves
 
-The catalogue may hold stores: each with its shelves in the order of the walk through it, and the shelf of each ingredient there. The [recipe format](../reference/recipe-format.md#stores) names the fields, and [ADR 0019](../adr/0019-the-shopping-list-follows-a-chosen-store-s.md) says where a shelf may come from. No skill writes a store. Ask for it in a session, or write the entry by hand.
+The catalogue may hold stores: each with its shelves in the order of the walk through it, and the shelf of each ingredient there. The [recipe format](../reference/recipe-format.md#stores) names the fields, and [ADR 0020](../adr/0020-the-list-follows-a-chosen-store-s-shelves.md) says where a shelf may come from. No skill writes a store. Ask for it in a session, or write the entry by hand.
 
-A store goes in under its real name. The site then says where you shop, and the history keeps the store after it is removed (ADR 0019).
+A store goes in under its real name. The site then says where you shop, and the history keeps the store after it is removed (ADR 0020).
 
 ### Walk the store
 
@@ -173,19 +173,21 @@ The order of the shelves is yours. It is never worked out from the labels: `B4` 
 
 ### Use the store's own website
 
-A store's own website may serve in place of a walk, but only once its terms allow it (ADR 0019). A chain's shelves are its own. This is a cautious house rule, and no legal advice.
+A store's own website may serve in place of a walk, once its terms were read and you found nothing in them against it (ADR 0020). A chain's shelves are its own, and the choice is yours. This is a house rule, and no legal advice.
 
 1. **Send the address of the store's site.** The session reads the site's terms on that site, on that day. It never goes by a memory of them, or by what another site says of them.
-2. **The terms must allow copying the shelves into a public repository.** The session tells you what they say. Terms that can't be read, that say nothing of it or that forbid it leave the walk.
-3. **The pull request records** the address of the terms, the day they were read and the sentence that allows it.
-4. **The entry says** `from = "site"`, with the site's address, the day the terms were read as `terms_read`, and the day the shelves were taken as `checked`. Where the terms ask for the store to be named in some way, `credit` holds those words.
-5. **The [LICENSE](../../LICENSE) says whose the shelves are,** and the README's words on the licence point at it. They are the store's, not yours.
+2. **Read the terms yourself too.** The session tells you what they say of copying. Terms that forbid copying the shelves, or that can't be read, leave the walk. Where they say nothing of it, you decide.
+3. **The session looks up a few products for each ingredient** on the pages every visitor sees, and takes the place the site gives for them in that store. It reads nothing that needs an account. Where the products of one food stand in more than one place, it asks you which one you take it from.
+4. **Tell the order of your walk.** A site gives a place and no order. Say in which order you pass the shelves, in words or as a line drawn on a map of the store. Only the order is taken from such a picture.
+5. **The pull request records** the address of the terms, the day they were read and what they say of copying, and lists every shelf back to you.
+6. **The entry says** `from = "site"`, with the site's address, the day the terms were read as `terms_read`, and the day the shelves were taken as `checked`. Where the terms ask for the store to be named in some way, `credit` holds those words.
+7. **The [LICENSE](../../LICENSE) says whose the shelves are,** and the README's words on the licence point at it. They are the store's, not yours.
 
-A chain's application is never a source, whatever its terms say.
+A store that asks for its shelves to be taken away has them taken away. A chain's application is never a source, whatever its terms say.
 
 ### What stays out of the repository
 
-Your notes from the walk stay with you. So do a map of the store, a photo of its signs and a screenshot of its site or of an application: none is committed, or attached to a pull request. [SECURITY.md](../../SECURITY.md#what-must-never-be-committed) has the list.
+Your notes from the walk stay with you. So do a map of the store, also one you drew your route on, a photo of its signs and a screenshot of its site or of an application: none is committed, or attached to a pull request. [SECURITY.md](../../SECURITY.md#what-must-never-be-committed) has the list.
 
 ### A new ingredient's shelf
 
