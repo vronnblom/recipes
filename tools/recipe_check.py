@@ -71,10 +71,11 @@ SHELVES_FROM = {
 }
 SITE_FIELDS = SHELVES_FROM["site"][0] + SHELVES_FROM["site"][1]
 STORE_KEYS = ("name", "checked", "from", *SITE_FIELDS, "walk", "shelves")
-# A shelf is a label on a sign, such as 12 or B4. The list shows it as a column in front of each
+# A shelf is a label on a sign, such as 12 or B4. ADR 0019 has the list show it in front of each
 # line, so it stays short (RF-37).
 MAX_SHELF = 12
-SHELF_FORM = f"must be 1 to {MAX_SHELF} characters on one line, with no space at either end"
+ONE_LINE = "on one line, with no space at either end and no character that a page does not show"
+SHELF_FORM = f"must be 1 to {MAX_SHELF} characters {ONE_LINE}"
 A_DATE = "must be a date, such as 2026-12-22"
 # Each kind of source: the fields it needs, the fields it may have, and what the message calls it.
 SOURCES = {
@@ -533,7 +534,7 @@ class Checker:
             self.error(f.rel, line, f"{what}: eaten must be left out: the weight of a piece in '{table}' is of what is eaten (RF-33)")
 
     def stores(self) -> None:
-        """The stores a reader may choose on the shopping list, each with its walk and its shelves (ADR 0019)."""
+        """The stores, each with its walk and its shelves: ADR 0019 has a reader choose one on the shopping list."""
         f, self.c.stores = self.entries(STORES, STORE_KEYS)
         names: dict[str, str] = {}
         for key, store in self.c.stores.items():
@@ -541,11 +542,12 @@ class Checker:
             # One name, written once: a store's name is a fact, as a food table's is, and no text (RF-3).
             if "name" not in store:
                 self.error(f.rel, line, f"{key}: no name (RF-34)")
+            elif not isinstance(store["name"], str):
+                self.error(f.rel, f.within(key, "name"), f"{key}: name must be one text: a store's name is not translated (RF-34)")
             elif not one_line(store["name"]):
-                self.error(f.rel, f.within(key, "name"),
-                           f"{key}: name must be one text on one line that is not empty: a store's name is not translated (RF-34)")
+                self.error(f.rel, f.within(key, "name"), f"{key}: name must not be empty, and must be {ONE_LINE} (RF-34)")
             elif store["name"] in names:
-                # A reader chooses a store by its name, and can't tell two of one name apart.
+                # A store is chosen by its name, and nobody can tell two of one name apart.
                 self.error(f.rel, f.within(key, "name"), f"{key}: name '{store['name']}' is the name of '{names[store['name']]}' too (RF-34)")
             else:
                 names[store["name"]] = key

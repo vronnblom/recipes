@@ -277,7 +277,8 @@ def in_stores(*changes: tuple[str, str]) -> callable:
     return lambda c: [c.replace(STORES, old, new) for old, new in changes]
 
 
-SHELF_FORM = "must be 1 to 12 characters on one line, with no space at either end"
+ONE_LINE = "on one line, with no space at either end and no character that a page does not show"
+SHELF_FORM = f"must be 1 to 12 characters {ONE_LINE}"
 
 
 def figured(c: Tree) -> None:
@@ -568,9 +569,12 @@ CASES = [
      "corner-shop: walk must list the store's shelves, at least one (RF-37)"),
     ("store with no name", in_stores(('name = "Corner Shop"\n', "")), f"{STORES}:1: corner-shop: no name (RF-34)"),
     ("store whose name is a table of languages", in_stores(('name = "Corner Shop"', 'name = { sv = "Hörnbutiken", en = "Corner Shop" }')),
-     f"{STORES}:2: corner-shop: name must be one text on one line that is not empty: a store's name is not translated (RF-34)"),
-    ("store with an empty name", in_stores(('name = "Big Market"', 'name = " "')), f"{STORES}:12: big-market: name must be one text on one line"),
-    ("store whose name is on two lines", in_stores(('name = "Big Market"', 'name = "Big\\nMarket"')), "big-market: name must be one text on one line"),
+     f"{STORES}:2: corner-shop: name must be one text: a store's name is not translated (RF-34)"),
+    ("store with an empty name", in_stores(('name = "Big Market"', 'name = ""')), f"{STORES}:12: big-market: name must not be empty, and must be {ONE_LINE} (RF-34)"),
+    ("store whose name is only a space", in_stores(('name = "Big Market"', 'name = " "')), f"big-market: name must not be empty, and must be {ONE_LINE} (RF-34)"),
+    ("store whose name is on two lines", in_stores(('name = "Big Market"', 'name = "Big\\nMarket"')), f"big-market: name must not be empty, and must be {ONE_LINE} (RF-34)"),
+    ("store whose name holds a space no page shows as one", in_stores(('name = "Big Market"', 'name = "Big\\u00a0Market"')),
+     f"big-market: name must not be empty, and must be {ONE_LINE} (RF-34)"),
     ("two stores with one name", in_stores(('name = "Big Market"', 'name = "Corner Shop"')),
      f"{STORES}:12: big-market: name 'Corner Shop' is the name of 'corner-shop' too (RF-34)"),
     ("store with no date", in_stores(("checked = 2026-12-20\n", "")), f"{STORES}:1: corner-shop: no checked (RF-35)"),

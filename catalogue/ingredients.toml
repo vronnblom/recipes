@@ -1,7 +1,8 @@
 # The ingredient catalogue: every ingredient a recipe may name (ADR 0007).
 # docs/reference/recipe-format.md describes the fields.
 #
-# An id is never renamed or reused: recipes and saved shopping lists name it.
+# An id is never renamed or reused: recipes, a store's shelves and saved
+# shopping lists name it.
 # A name is written as it stands at the head of a line, with no amount in
 # front of it, so it needs no second form.
 #

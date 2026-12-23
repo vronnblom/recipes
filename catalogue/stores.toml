@@ -1,8 +1,8 @@
-# The stores a reader may choose on the shopping list, each with its walk
-# and the shelf of each ingredient there (ADR 0019).
-# docs/reference/recipe-format.md describes the fields.
+# The stores, each with its walk and the shelf of each ingredient there.
+# ADR 0019 has a reader choose one on the shopping list, which then follows
+# its walk. docs/reference/recipe-format.md describes the fields.
 #
-# The order is the order the list offers the stores in.
+# The order of the file is the order the stores are offered in.
 #
 # A store stands here under its real name. The site then says where the
 # repository's owner shops, and the history keeps a store after it is
@@ -19,7 +19,8 @@
 # from = "site", the site's address and the day the terms were read, and the
 # LICENSE says whose the shelves are. A chain's application is no source.
 # Nor is a store's map, a photo of its signs or a screenshot, and none of
-# them is committed. No shelf is written from memory, and none is a guess.
+# them is committed. No shelf is a guess, and none is taken on a memory of
+# a store's terms.
 #
 # walk holds the shelves in the order a shopper passes them. It is never
 # sorted by the labels.

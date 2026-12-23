@@ -91,7 +91,9 @@ A store's `walk` lists its shelves once each, in the order a shopper passes them
 
 ### It says a shelf must be a text in quotes, or 1 to 12 characters
 
-A shelf is a label, not a number: write `"12"`, in quotes (RF-37). A label has at most 12 characters, on one line, with no space at either end. Write a long sign shorter, as you would say it in the store.
+A shelf is a label, not a number: write `"12"`, in quotes (RF-37). A label is short and on one line, with no space at either end. Write a long sign shorter, as you would say it in the store.
+
+A label that looks right and is refused holds a character that a page does not show, such as a tab, a no-break space or a zero-width space. Text copied from a website often has one. Type the label again by hand. The same holds for a store's `name` (RF-34).
 
 ### It says a store's ingredient is not in the catalogue
 

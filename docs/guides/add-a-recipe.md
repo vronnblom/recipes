@@ -163,7 +163,7 @@ A store goes in under its real name. The site then says where you shop, and the 
 ### Walk the store
 
 1. **Ask the session for the catalogue's ingredients,** by store section, in the language you read in. That is the list to walk the store with.
-2. **Walk the whole store, in the order you shop it.** Write down each shelf you pass that holds something of the list, as its sign names it, such as `12` or `B4`. A shelf has at most 12 characters.
+2. **Walk the whole store, in the order you shop it.** Write down each shelf you pass that holds something of the list, as its sign names it, such as `12` or `B4`. A long sign is written shorter: RF-37 has the form of a shelf.
 3. **Write down one shelf for each ingredient:** the one you take it from, also where the store keeps it in two places. An ingredient you did not find gets none, and that is no fault.
 4. **Hand it over as typed text:** the store's name, the day of the walk, the shelves in the order you passed them, and one line for each ingredient with its name and its shelf.
 
@@ -179,7 +179,7 @@ A store's own website may serve in place of a walk, but only once its terms allo
 2. **The terms must allow copying the shelves into a public repository.** The session tells you what they say. Terms that can't be read, that say nothing of it or that forbid it leave the walk.
 3. **The pull request records** the address of the terms, the day they were read and the sentence that allows it.
 4. **The entry says** `from = "site"`, with the site's address, the day the terms were read as `terms_read`, and the day the shelves were taken as `checked`. Where the terms ask for the store to be named in some way, `credit` holds those words.
-5. **The [LICENSE](../../LICENSE) and the README say whose the shelves are.** They are the store's, not yours.
+5. **The [LICENSE](../../LICENSE) says whose the shelves are,** and the README's words on the licence point at it. They are the store's, not yours.
 
 A chain's application is never a source, whatever its terms say.
 
