@@ -1,0 +1,260 @@
+{
+  "written": [
+    {
+      "name": "a link carries the whole list, with its version",
+      "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "soup", "servings": 2}],
+               "added": ["salt"], "removed": ["milk"], "ticked": ["egg"], "store": null},
+      "fragment": "list=3&r=pancakes.6,soup.2&a=salt&x=milk&t=egg"
+    },
+    {
+      "name": "what is empty is left out",
+      "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+      "fragment": "list=3&r=soup.2"
+    },
+    {
+      "name": "what the reader added of the lines that are left off travels with the list, in the order of the ids",
+      "list": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": ["oil", "garlic"], "removed": [], "ticked": [], "store": null},
+      "fragment": "list=3&r=bread.4&a=garlic,oil"
+    },
+    {
+      "name": "a link carries the chosen store",
+      "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "soup", "servings": 2}],
+               "added": ["salt"], "removed": ["milk"], "ticked": ["egg"], "store": "corner-shop"},
+      "fragment": "list=3&r=pancakes.6,soup.2&w=corner-shop&a=salt&x=milk&t=egg"
+    },
+    {
+      "name": "a link with a store and one recipe",
+      "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "big-market"},
+      "fragment": "list=3&r=soup.2&w=big-market"
+    },
+    {
+      "name": "a link to a list with no recipe is a link all the same",
+      "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+      "fragment": "list=3"
+    },
+    {
+      "name": "a list with no recipe and a store",
+      "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+      "fragment": "list=3&w=corner-shop"
+    }
+  ],
+  "read": [
+    {
+      "name": "a link carries the whole list, with its version",
+      "fragment": "#list=3&r=pancakes.6,soup.2&a=salt&x=milk&t=egg",
+      "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "soup", "servings": 2}],
+               "added": ["salt"], "removed": ["milk"], "ticked": ["egg"], "store": null}
+    },
+    {
+      "name": "a fragment is read without its # too",
+      "fragment": "list=3&r=pancakes.6,soup.2&a=salt&x=milk&t=egg",
+      "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "soup", "servings": 2}],
+               "added": ["salt"], "removed": ["milk"], "ticked": ["egg"], "store": null}
+    },
+    {
+      "name": "a link with one recipe and nothing else",
+      "fragment": "#list=3&r=soup.2",
+      "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "the ids are read in the order the link has them",
+      "fragment": "#list=3&r=bread.4&a=oil,garlic",
+      "list": {"v": 3, "recipes": [{"slug": "bread", "servings": 4}], "added": ["oil", "garlic"], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a link carries the chosen store",
+      "fragment": "#list=3&r=pancakes.6,soup.2&w=corner-shop&a=salt&x=milk&t=egg",
+      "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "soup", "servings": 2}],
+               "added": ["salt"], "removed": ["milk"], "ticked": ["egg"], "store": "corner-shop"}
+    },
+    {
+      "name": "the keys are read in any order",
+      "fragment": "#t=egg&w=corner-shop&r=soup.2&list=3",
+      "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": ["egg"], "store": "corner-shop"}
+    },
+    {
+      "name": "a link to an empty list is a list all the same",
+      "fragment": "#list=3",
+      "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a link may name a store and no recipe",
+      "fragment": "#list=3&w=corner-shop",
+      "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": "corner-shop"}
+    },
+    {
+      "name": "a link made by version 2 still opens its list, with no store chosen",
+      "fragment": "#list=2&r=pancakes.6,soup.2&a=salt&x=milk&t=egg",
+      "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "soup", "servings": 2}],
+               "added": ["salt"], "removed": ["milk"], "ticked": ["egg"], "store": null}
+    },
+    {
+      "name": "a link of version 2 with one recipe",
+      "fragment": "#list=2&r=soup.2",
+      "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a link of version 2 to an empty list",
+      "fragment": "#list=2",
+      "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a link made by version 1 still opens its list: its staples are what the reader added",
+      "fragment": "#list=1&r=pancakes.6,soup.2&s=salt&x=milk&t=egg",
+      "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "soup", "servings": 2}],
+               "added": ["salt"], "removed": ["milk"], "ticked": ["egg"], "store": null}
+    },
+    {
+      "name": "a link of version 1 with one recipe",
+      "fragment": "#list=1&r=soup.2",
+      "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a link of version 1 to an empty list",
+      "fragment": "#list=1",
+      "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a link survives what a messaging app does to it: commas and dots written as escapes",
+      "fragment": "#list=3&r=pancakes%2E6%2Csoup.2&t=egg",
+      "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 6}, {"slug": "soup", "servings": 2}],
+               "added": [], "removed": [], "ticked": ["egg"], "store": null}
+    },
+    {
+      "name": "a link cut between two entries is a shorter list: nothing in it shows that an entry is gone",
+      "fragment": "#list=3&r=soup.2",
+      "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a link cut inside an entry is another list, when what is left has the form of an entry: soup.12 cut to soup.1",
+      "fragment": "#list=3&r=soup.1",
+      "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 1}], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a link cut inside an id is another list: t=egg cut to t=eg",
+      "fragment": "#list=3&r=soup.2&t=eg",
+      "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": ["eg"], "store": null}
+    },
+    {
+      "name": "a link cut after a key's & is the list before it",
+      "fragment": "#list=3&r=soup.2&",
+      "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a link may name a recipe and an id that the site does not have: only the data file knows",
+      "fragment": "#list=3&r=borscht.4,soup.2&w=old-shop&t=eg",
+      "list": {"v": 3, "recipes": [{"slug": "borscht", "servings": 4}, {"slug": "soup", "servings": 2}],
+               "added": [], "removed": [], "ticked": ["eg"], "store": "old-shop"}
+    }
+  ],
+  "refused": [
+    {"fragment": "#list=4&r=soup.2", "error": "version"},
+    {"fragment": "#list=4&r=soup.2&w=corner-shop", "error": "version"},
+    {"fragment": "#list=30&r=soup.2", "error": "version"},
+    {"fragment": "#list=0&r=soup.2", "error": "version"},
+    {"fragment": "#list=02&r=soup.2", "error": "version"},
+    {"fragment": "#list=03&r=soup.2", "error": "version"},
+    {"fragment": "#list=&r=soup.2", "error": "version"},
+    {"fragment": "#list=3.0&r=soup.2", "error": "version"},
+    {"fragment": "#list=three&r=soup.2", "error": "version"},
+    {"fragment": "#list=3&r=soup", "error": "format"},
+    {"fragment": "#list=3&r=soup.", "error": "format"},
+    {"fragment": "#list=3&r=soup.0", "error": "format"},
+    {"fragment": "#list=3&r=soup.2.5", "error": "format"},
+    {"fragment": "#list=3&r=Soup.2", "error": "format"},
+    {"fragment": "#list=3&r=soup.2,", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&t=egg,,milk", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&q=1", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&r=soup.3", "error": "format"},
+    {"fragment": "#list=3&r=soup.2,soup.3", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&t=<b>", "error": "format"},
+    {"fragment": "#list=3&r=soup.100", "error": "format"},
+    {"fragment": "#list=3&list=1&r=soup.2", "error": "format"},
+    {"fragment": "#list=3&list=2&r=soup.2", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&t=%", "error": "format"},
+    {"fragment": "#list=3&r=", "error": "format"},
+    {"fragment": "#list=3&r", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&t=", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&t", "error": "format"},
+    {"fragment": "#list=3&r=soup.02", "error": "format"},
+    {"fragment": "#list=3&r=-soup.2", "error": "format"},
+    {"fragment": "#list=3&r=soup--pan.2", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&t=egg+milk", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&t=egg&t=milk", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&t=egg,egg", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&w=", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&w=Corner%20Shop", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&w=corner-shop,big-market", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&w=<b>", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&w=corner-shop-", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&w=%", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&w=corner-shop&w=big-market", "error": "format"},
+    {"fragment": "#list=2&r=soup.2&w=corner-shop", "error": "format"},
+    {"fragment": "#list=1&r=soup.2&w=corner-shop", "error": "format"},
+    {"fragment": "#list=2&r=soup.2&s=salt", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&s=salt", "error": "format"},
+    {"fragment": "#list=1&r=soup.2&a=salt", "error": "format"},
+    {"fragment": "#list=1&r=soup", "error": "format"}
+  ],
+  "no_list": ["", "#", "#content", "#ingredients-heading", "#r=soup.2", "#tags=soup&q=lax", "#lists=3&r=soup.2"],
+  "same": [
+    {
+      "name": "two lists are the same whatever order their items were ticked in",
+      "lists": [
+        {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg", "milk"], "store": null},
+        {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["milk", "egg"], "store": null}
+      ],
+      "same": true
+    },
+    {
+      "name": "a tick tells two lists apart",
+      "lists": [
+        {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg", "milk"], "store": null},
+        {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["milk"], "store": null}
+      ],
+      "same": false
+    },
+    {
+      "name": "the servings tell two lists apart",
+      "lists": [
+        {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg", "milk"], "store": null},
+        {"v": 3, "recipes": [{"slug": "pancakes", "servings": 5}], "added": [], "removed": [], "ticked": ["egg", "milk"], "store": null}
+      ],
+      "same": false
+    },
+    {
+      "name": "the order of the recipes tells two lists apart",
+      "lists": [
+        {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}, {"slug": "soup", "servings": 2}],
+         "added": [], "removed": [], "ticked": [], "store": null},
+        {"v": 3, "recipes": [{"slug": "soup", "servings": 2}, {"slug": "pancakes", "servings": 4}],
+         "added": [], "removed": [], "ticked": [], "store": null}
+      ],
+      "same": false
+    },
+    {
+      "name": "two lists that differ only by their store are two lists: a store and none",
+      "lists": [
+        {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg"], "store": null},
+        {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg"], "store": "corner-shop"}
+      ],
+      "same": false
+    },
+    {
+      "name": "two lists that differ only by their store are two lists: two stores",
+      "lists": [
+        {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg"], "store": "corner-shop"},
+        {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg"], "store": "big-market"}
+      ],
+      "same": false
+    },
+    {
+      "name": "two lists with the same store are the same",
+      "lists": [
+        {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg"], "store": "corner-shop"},
+        {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg"], "store": "corner-shop"}
+      ],
+      "same": true
+    }
+  ]
+}

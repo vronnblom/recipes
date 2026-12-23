@@ -279,7 +279,7 @@ The [recipe format](../reference/recipe-format.md#stores) says what each field m
 | `_site/` | The output folder. Git ignores it. |
 | `.github/workflows/pages.yml` | The Pages workflow: it builds, uploads `_site/` and deploys |
 | `tests/test_build_site.py` | The build exercised on a small collection with two site languages, and on the repository's own recipes |
-| `tests/numbers.json` | Numbers and how a page writes them, which the Node tests read too |
+| `tests/numbers.json` | Numbers and how a page writes them, which the Node tests read too ([tables of cases](shopping-list.md#the-tables-of-cases)) |
 | `tests/figures.json` | Figures of energy and of nutrients, and how a page writes them, which the Node tests read too ([nutrients](nutrients.md#how-a-figure-is-written)) |
 
 A template is filled by Python's `string.Template`: `$name` is a place the script fills. The script escapes every text it puts there, and builds the repeated parts (the lists of ingredients with their groups' headings and the box around a choice, a step, a tag, a line of an ingredient's figures, a row of a recipe's estimate, a food table's credit) itself. The service worker's template is filled the same way, with JSON.

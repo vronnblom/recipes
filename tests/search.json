@@ -1,0 +1,108 @@
+{
+  "cards": {
+    "artsoppa": {"lines": ["Ärtsoppa", "gula ärtor", "lök", "rimmat fläsk", "salt"], "tags": ["soup", "main", "meat"]},
+    "lohikeitto": {"lines": ["Laxsoppa", "lax", "potatis", "lök", "vispgrädde", "dill"], "tags": ["soup", "main", "fish"]},
+    "pannkakor": {"lines": ["Pannkakor", "vetemjöl", "mjölk", "ägg", "smör"], "tags": ["dessert"]},
+    "borscht": {"lines": ["Борщ", "Свёкла", "капуста", "Йогурт"], "tags": ["soup"]},
+    "plain": {"lines": ["Kokt potatis", "potatis"], "tags": []},
+    "smorgastarta": {"lines": ["Smörgåstårta", "rågbröd", "räkor", "crème fraiche"], "tags": ["main", "fish"]}
+  },
+  "found": [
+    {"name": "no search and no tag shows every recipe", "rows": [
+      {"query": "", "tags": [], "shown": ["artsoppa", "lohikeitto", "pannkakor", "borscht", "plain", "smorgastarta"]},
+      {"query": "   ", "tags": [], "shown": ["artsoppa", "lohikeitto", "pannkakor", "borscht", "plain", "smorgastarta"]}
+    ]},
+    {"name": "a recipe is found by its title", "rows": [
+      {"query": "laxsoppa", "tags": [], "shown": ["lohikeitto"]},
+      {"query": "soppa", "tags": [], "shown": ["artsoppa", "lohikeitto"]}
+    ]},
+    {"name": "a recipe is found by an ingredient", "rows": [
+      {"query": "lök", "tags": [], "shown": ["artsoppa", "lohikeitto"]},
+      {"query": "mjölk", "tags": [], "shown": ["pannkakor"]},
+      {"query": "potatis", "tags": [], "shown": ["lohikeitto", "plain"]},
+      {"query": "rågbröd", "tags": [], "shown": ["smorgastarta"]}
+    ]},
+    {"name": "the case of a letter does not matter, in Cyrillic either", "rows": [
+      {"query": "LAX", "tags": [], "shown": ["lohikeitto"]},
+      {"query": "борщ", "tags": [], "shown": ["borscht"]},
+      {"query": "БОРЩ", "tags": [], "shown": ["borscht"]},
+      {"query": "КАПУСТА", "tags": [], "shown": ["borscht"]},
+      {"query": "свёкла", "tags": [], "shown": ["borscht"]},
+      {"query": "СВЁКЛА", "tags": [], "shown": ["borscht"]}
+    ]},
+    {"name": "a letter is found without its mark", "rows": [
+      {"query": "artsoppa", "tags": [], "shown": ["artsoppa"]},
+      {"query": "ÄRT", "tags": [], "shown": ["artsoppa", "smorgastarta"]},
+      {"query": "flask", "tags": [], "shown": ["artsoppa"]},
+      {"query": "agg", "tags": [], "shown": ["pannkakor"]},
+      {"query": "smorgastarta", "tags": [], "shown": ["smorgastarta"]},
+      {"query": "ragbrod", "tags": [], "shown": ["smorgastarta"]},
+      {"query": "creme", "tags": [], "shown": ["smorgastarta"]},
+      {"query": "свекла", "tags": [], "shown": ["borscht"]},
+      {"query": "иогурт", "tags": [], "shown": ["borscht"]},
+      {"query": "йогурт", "tags": [], "shown": ["borscht"]}
+    ]},
+    {"name": "a mark that the recipe does not have is no hindrance either", "rows": [
+      {"query": "läx", "tags": [], "shown": ["lohikeitto"]},
+      {"query": "potátis", "tags": [], "shown": ["lohikeitto", "plain"]},
+      {"query": "бо́рщ", "tags": [], "shown": ["borscht"]},
+      {"query": "капу́ста", "tags": [], "shown": ["borscht"]}
+    ]},
+    {"name": "every word of a search must be found, each in the title or in an ingredient", "rows": [
+      {"query": "soppa lök", "tags": [], "shown": ["artsoppa", "lohikeitto"]},
+      {"query": "lök  soppa   dill", "tags": [], "shown": ["lohikeitto"]},
+      {"query": "soppa mjölk", "tags": [], "shown": []},
+      {"query": "\tlax\npotatis ", "tags": [], "shown": ["lohikeitto"]}
+    ]},
+    {"name": "a word is not found across two ingredients", "rows": [
+      {"query": "laxpotatis", "tags": [], "shown": []},
+      {"query": "ärtorlök", "tags": [], "shown": []},
+      {"query": "potatis potatis", "tags": [], "shown": ["lohikeitto", "plain"]}
+    ]},
+    {"name": "a tag shows the recipes that carry it", "rows": [
+      {"query": "", "tags": ["soup"], "shown": ["artsoppa", "lohikeitto", "borscht"]},
+      {"query": "", "tags": ["dessert"], "shown": ["pannkakor"]},
+      {"query": "", "tags": ["baking"], "shown": []}
+    ]},
+    {"name": "two tags show the recipes that carry both", "rows": [
+      {"query": "", "tags": ["soup", "fish"], "shown": ["lohikeitto"]},
+      {"query": "", "tags": ["fish", "soup"], "shown": ["lohikeitto"]},
+      {"query": "", "tags": ["soup", "dessert"], "shown": []}
+    ]},
+    {"name": "a search and a tag narrow each other", "rows": [
+      {"query": "lök", "tags": ["fish"], "shown": ["lohikeitto"]},
+      {"query": "potatis", "tags": ["soup"], "shown": ["lohikeitto"]},
+      {"query": "potatis", "tags": ["dessert"], "shown": []}
+    ]},
+    {"name": "a tag is not found as a word, and a word is not read as a tag", "rows": [
+      {"query": "dessert", "tags": [], "shown": []},
+      {"query": "", "tags": ["lax"], "shown": []},
+      {"query": "", "tags": ["Soup"], "shown": []}
+    ]}
+  ],
+  "folded": [
+    {"text": "Свёкла Ärtor Öl Å", "folded": "свекла artor ol a"},
+    {"text": "Smörgåstårta", "folded": "smorgastarta"},
+    {"text": "crème fraîche", "folded": "creme fraiche"},
+    {"text": "ЙОГУРТ", "folded": "иогурт"},
+    {"text": "Ёжики", "folded": "ежики"},
+    {"text": "lök  dill", "folded": "lok  dill"},
+    {"text": "Kokt potatis\npotatis", "folded": "kokt potatis\npotatis"},
+    {"text": "7 dl", "folded": "7 dl"},
+    {"text": "", "folded": ""}
+  ],
+  "active": [
+    {"query": "", "tags": [], "active": false},
+    {"query": "  ", "tags": [], "active": false},
+    {"query": "lax", "tags": [], "active": true},
+    {"query": "", "tags": ["soup"], "active": true},
+    {"query": "lax", "tags": ["soup"], "active": true}
+  ],
+  "toggled": [
+    {"tags": [], "tag": "soup", "gives": ["soup"]},
+    {"tags": ["soup"], "tag": "fish", "gives": ["soup", "fish"]},
+    {"tags": ["soup", "fish"], "tag": "soup", "gives": ["fish"]},
+    {"tags": ["soup", "fish"], "tag": "fish", "gives": ["soup"]},
+    {"tags": ["soup"], "tag": "soup", "gives": []}
+  ]
+}

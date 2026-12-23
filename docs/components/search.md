@@ -1,4 +1,4 @@
-<!-- last_reviewed: 2026-12-22; review_every: 180 -->
+<!-- last_reviewed: 2026-12-23; review_every: 180 -->
 # Search
 
 The search lets a reader find a recipe on an index: by a word of its title or of an ingredient, and by tag. It runs in the reader's browser, on what the [build script](build-script.md) wrote into the index. It must never send what a reader types anywhere: it calls no service, and it keeps the search in the address's fragment, which a browser does not send to the server ([ADR 0012](../adr/0012-the-search-runs-in-the-browser-and-sends.md)). [Use the site](../guides/use-the-site.md) is the guide for readers.
@@ -19,7 +19,7 @@ search-page.js shows the search, and on each letter and each button:
 
 Two scripts do the work, and only an index loads them:
 
-- **`search.js` is the search without the page.** It holds how text is compared, which recipes a search shows, and how a choice is written in an address. It never touches the document, so Node tests all of it.
+- **`search.js` is the search without the page.** It holds how text is compared, which recipes a search shows, and how a choice is written in an address. It never touches the document, so Node tests all of it, what a search finds against a [table of cases](#the-table-of-cases).
 - **`search-page.js` is the part a reader sees.** It shows the search, listens to the box and the buttons, hides the cards that do not match, and keeps the address in step. No test runs it.
 
 Without scripts there is no search. It stays hidden, and the index lists every recipe.
@@ -59,6 +59,22 @@ A fragment that holds neither key is a place on the page, such as the `#content`
 
 This format carries no version, and may change (ADR 0012). Nothing stores it: an address of another form reads as no search, and the index then shows every recipe.
 
+## The table of cases
+
+What a search finds is held by a table, `tests/search.json`. The [application](../glossary.md) writes the rule again in Kotlin, and its tests are to read the same file ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). `tests/js/search.test.js` reads the table and runs the script on it. The [shopping list](shopping-list.md#the-tables-of-cases)'s page says what holds for every such table.
+
+| Part | Rule | One row or case |
+|---|---|---|
+| `cards` | No rule: the recipes that `found` searches | A slug, with the `lines` of its title and its ingredients' names, and its `tags` |
+| `found` | `matches()` | A `name`, and `rows`: a `query`, the chosen `tags`, and the slugs that are `shown`, in the order of `cards` |
+| `folded` | `fold()` | A `text`, and how it is `folded` |
+| `active` | `active()`: whether a search narrows the index at all | A `query`, `tags`, and whether the search is `active` |
+| `toggled` | `toggle()` | The chosen `tags`, the `tag` that is pressed, and the tags that this `gives` |
+
+- **A card's `lines` and `tags` are lists.** The build writes the first into `data-search` with a line feed between two names, and the second into `data-tags` with a space. The Node test joins them the same way before it hands them to `entry()`.
+- **The cards hold å, ä, ö, ё and й,** and the cases search for each with and without its mark.
+- **The choice in an address is in no table.** Only a page in a browser has an address, so the cases of `toFragment()`, `fromFragment()`, `carries()` and `tagsOnly()` are in the test file.
+
 ## Settings
 
 These are constants in `search.js`. No file sets them.
@@ -75,7 +91,8 @@ These are constants in `search.js`. No file sets them.
 | `site/static/search-page.js` | The box, the tag buttons and which cards show |
 | `site/templates/search.html` | The search on an index, with its texts |
 | `site/templates/card.html` | One recipe on an index, with `data-search` and `data-tags` |
-| `tests/js/search.test.js` | The Node tests of `search.js` |
+| `tests/js/search.test.js` | The Node tests of `search.js`: they run the script on the table of cases, and hold the cases of the choice in an address |
+| `tests/search.json` | [The table of cases](#the-table-of-cases) of what a search finds |
 | `tests/test_build_site.py` | The search and the cards as the build writes them, for the small collection and for the repository's own recipes |
 
 Run the Node tests from the repository root. They use Node's own test runner and install nothing:
@@ -86,8 +103,9 @@ node --test tests/js/*.test.js
 
 ## Pitfalls
 
-- **The build and the script agree on the card's two attributes.** `data-search` holds one name on each line, and `data-tags` holds ids with spaces between them. `test_the_search_data_holds_every_title_and_ingredient_name` holds what the build writes, and the Node tests read the same form. Change the two together.
-- **A word is never found across two names,** because a word holds no white space and each name is on its own line. Joining the names with nothing between them would let `laxpotatis` find a recipe with salmon and potatoes. A Node test holds that.
+- **The build and the script agree on the card's two attributes.** `data-search` holds one name on each line, and `data-tags` holds ids with spaces between them. `test_the_search_data_holds_every_title_and_ingredient_name` holds what the build writes, and the Node test makes the same form from the table's cards. Change the two together.
+- **A word is never found across two names,** because a word holds no white space and each name is on its own line. Joining the names with nothing between them would let `laxpotatis` find a recipe with salmon and potatoes. A case of `tests/search.json` holds that.
+- **What a search finds changes in the table first** (ADR 0021). A case written into the test file holds the script alone. The Node test fails on a row with a key that it does not read, and on a part of the table that it does not know.
 - **The marks are taken from every letter, in every language.** So å, ä and ö read as a and o, and й reads as и. A search finds a little more than was typed, and never less.
 - **No test runs `search-page.js`.** Check the search in a browser when you change it, a template or the stylesheet: [Preview the site](../guides/preview-the-site.md#6-check-the-search).
 - **The script and the templates name the same attributes,** such as `data-search-form`, `data-card` and `data-tag`. Rename one in both places. A part the script can't find stops the script.

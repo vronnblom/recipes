@@ -1,4 +1,4 @@
-<!-- last_reviewed: 2026-12-22; review_every: 180 -->
+<!-- last_reviewed: 2026-12-23; review_every: 180 -->
 # Nutrients
 
 The site shows the energy and the nutrients of food in two places:
@@ -148,7 +148,8 @@ Neither page has a setting of its own. What they show comes from these:
 | `site/static/site.css` | How both look on a screen, how the estimate is laid out on a phone, how the page of the ingredients' figures looks on paper, and the rule that leaves the estimate off paper |
 | `tests/figures.json` | Figures and how a page writes them, for the tests of the build and of the script |
 | `tests/test_build_site.py` | The estimate of a small recipe, worked out by hand for one serving and for the whole recipe, with what it leaves out, its notice and what the script scales from. The page of the ingredients' figures with its entries, credits and links, and the cases of how a figure is written. |
-| `tests/js/shopping-list.test.js` | The same cases for the script's `figure()`, and a figure at other servings |
+| `tests/js/shopping-list.test.js` | The same cases for the script's `figure()` |
+| `tests/scaled-figures.json` | A figure of the whole recipe at other servings, for the tests of the script ([tables of cases](shopping-list.md#the-tables-of-cases)) |
 
 ## Pitfalls
 

@@ -1,0 +1,181 @@
+[
+  {
+    "name": "a link that holds no list never replaces a reader's list, and asks nothing",
+    "data": "en",
+    "mine": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg"], "store": null},
+    "linked": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "answer": "empty"
+  },
+  {
+    "name": "a link that holds no list is no list for a reader without one either",
+    "data": "en",
+    "mine": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "linked": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "answer": "empty"
+  },
+  {
+    "name": "ids alone are no list: nothing is bought without a recipe",
+    "data": "en",
+    "mine": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg"], "store": null},
+    "linked": {"v": 3, "recipes": [], "added": ["salt"], "removed": [], "ticked": ["egg"], "store": null},
+    "answer": "empty"
+  },
+  {
+    "name": "ids alone are no list for a reader without one either",
+    "data": "en",
+    "mine": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "linked": {"v": 3, "recipes": [], "added": ["salt"], "removed": [], "ticked": ["egg"], "store": null},
+    "answer": "empty"
+  },
+  {
+    "name": "a link whose only recipe the site no longer has holds no list",
+    "data": "en",
+    "mine": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": null},
+    "linked": {"v": 3, "recipes": [{"slug": "borscht", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": null},
+    "answer": "empty"
+  },
+  {
+    "name": "a link whose recipes are all gone holds no list for a reader without one either",
+    "data": "en",
+    "mine": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "linked": {"v": 3, "recipes": [{"slug": "borscht", "servings": 4}, {"slug": "stew", "servings": 2}],
+               "added": [], "removed": [], "ticked": ["egg"], "store": null},
+    "answer": "empty"
+  },
+  {
+    "name": "a link with one recipe the site still has is a list: a reader with a list of their own chooses",
+    "data": "en",
+    "mine": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": null},
+    "linked": {"v": 3, "recipes": [{"slug": "borscht", "servings": 4}, {"slug": "soup", "servings": 2}],
+               "added": [], "removed": [], "ticked": [], "store": null},
+    "answer": "ask"
+  },
+  {
+    "name": "a link with one recipe the site still has is a list: a reader without one gets the link's",
+    "data": "en",
+    "mine": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "linked": {"v": 3, "recipes": [{"slug": "borscht", "servings": 4}, {"slug": "soup", "servings": 2}],
+               "added": [], "removed": [], "ticked": [], "store": null},
+    "answer": "take"
+  },
+  {
+    "name": "a reader whose own recipes are all gone has no list to lose",
+    "data": "en",
+    "mine": {"v": 3, "recipes": [{"slug": "borscht", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": null},
+    "linked": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "answer": "take"
+  },
+  {
+    "name": "the same list is no choice",
+    "data": "en",
+    "mine": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "linked": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "answer": "take"
+  },
+  {
+    "name": "what neither list holds any longer does not tell them apart",
+    "data": "en",
+    "mine": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "linked": {"v": 3, "recipes": [{"slug": "borscht", "servings": 4}, {"slug": "soup", "servings": 2}],
+               "added": [], "removed": [], "ticked": ["eg"], "store": null},
+    "answer": "take"
+  },
+  {
+    "name": "other servings are another list",
+    "data": "en",
+    "mine": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "linked": {"v": 3, "recipes": [{"slug": "soup", "servings": 3}], "added": [], "removed": [], "ticked": [], "store": null},
+    "answer": "ask"
+  },
+  {
+    "name": "a link with a store asks a reader who has none",
+    "data": "stocked",
+    "mine": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "linked": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+    "answer": "ask"
+  },
+  {
+    "name": "a link with no store asks a reader who has one",
+    "data": "stocked",
+    "mine": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+    "linked": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "answer": "ask"
+  },
+  {
+    "name": "a link with another store than the reader's asks which list to keep",
+    "data": "stocked",
+    "mine": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+    "linked": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "big-market"},
+    "answer": "ask"
+  },
+  {
+    "name": "the same list with the same store is no choice",
+    "data": "stocked",
+    "mine": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+    "linked": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+    "answer": "take"
+  },
+  {
+    "name": "a reader without a list gets the link's, with its store",
+    "data": "stocked",
+    "mine": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "linked": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+    "answer": "take"
+  },
+  {
+    "name": "the same list with no store is no choice, in a data file with stores",
+    "data": "stocked",
+    "mine": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "linked": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "answer": "take"
+  },
+  {
+    "name": "a store the site no longer has decides nothing: in the link",
+    "data": "stocked",
+    "mine": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "linked": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "old-shop"},
+    "answer": "take"
+  },
+  {
+    "name": "a store the site no longer has decides nothing: in the reader's list",
+    "data": "stocked",
+    "mine": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "old-shop"},
+    "linked": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "answer": "take"
+  },
+  {
+    "name": "a store the site no longer has decides nothing: in both",
+    "data": "stocked",
+    "mine": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "old-shop"},
+    "linked": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "other-old-shop"},
+    "answer": "take"
+  },
+  {
+    "name": "a data file from before the stores has no store to tell two lists apart",
+    "data": "en",
+    "mine": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "linked": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+    "answer": "take"
+  },
+  {
+    "name": "a store alone is no list: nothing is bought without a recipe",
+    "data": "stocked",
+    "mine": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "linked": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+    "answer": "empty"
+  },
+  {
+    "name": "a store with a recipe that is gone is no list",
+    "data": "stocked",
+    "mine": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null},
+    "linked": {"v": 3, "recipes": [{"slug": "borscht", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
+    "answer": "empty"
+  },
+  {
+    "name": "a reader with a store and no recipe has no list to lose",
+    "data": "stocked",
+    "mine": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": "big-market"},
+    "linked": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "answer": "take"
+  }
+]

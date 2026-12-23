@@ -6,7 +6,7 @@ The words this repository uses, and the words it avoids. Use a term exactly as i
 |---|---|---|
 | ADR | An architecture decision record: one decision, its context and its consequences, in `docs/adr/`. It is never rewritten, only superseded. | decision doc, design doc |
 | agent file | `AGENTS.md`, `CLAUDE.md`, or a nested `CLAUDE.md` in a subfolder. It holds the rules and pointers an agent needs every session. | prompt file |
-| application | The Android application that packs the recipes and asks no host for anything ([ADR 0021](adr/0021-a-native-android-application-packs-the-recipes-and.md)). It is decided and not built yet. A chain's application is another thing: a store chain's own, which is no source of a shelf ([ADR 0020](adr/0020-the-list-follows-a-chosen-store-s-shelves.md)). || — |
+| application | The Android application that packs the recipes and asks no host for anything ([ADR 0021](adr/0021-a-native-android-application-packs-the-recipes-and.md)). It is decided and not built yet. A chain's application is another thing: a store chain's own, which is no source of a shelf ([ADR 0020](adr/0020-the-list-follows-a-chosen-store-s-shelves.md)). | — |
 | backlog item | One piece of open work, in its own file in `docs/backlog/items/`, with a number that never changes. | ticket |
 | build script | `tools/build_site.py`, which turns the recipe files into the pages of the site ([build-script](components/build-script.md)). | — |
 | catalogue | The six files in `catalogue/`: the ingredient catalogue, the store sections, the tags, the units, the food tables and the stores. Its fields are in the [recipe format](reference/recipe-format.md#the-catalogue). | — |
@@ -36,6 +36,7 @@ The words this repository uses, and the words it avoids. Use a term exactly as i
 | status table | The task table in [status.md](roadmap/status.md). It is the only place a task's status is written. | — |
 | store | One shop in particular, which the catalogue names, with its walk and its shelves ([recipe format](reference/recipe-format.md#stores), [ADR 0020](adr/0020-the-list-follows-a-chosen-store-s-shelves.md)). "Shop" stays the plain word for any place that sells food, and for being in one. | — |
 | store section | The part of a shop an ingredient is found in, in any shop: no store in particular. The shopping list is grouped by it: every item with no store chosen, and with one chosen the items that have no shelf there. | aisle |
+| table of cases | A JSON file in `tests/` that holds the cases of one rule of the site's scripts: what goes in and what comes out. The Node tests read it, and the application's tests are to read the same file ([shopping-list](components/shopping-list.md#the-tables-of-cases), [ADR 0021](adr/0021-a-native-android-application-packs-the-recipes-and.md)). On the recipe format's page a table is a TOML table. | — |
 | tag | A label from a closed list in the catalogue, with a name in each site language. A tag filters the same recipes in every language. | — |
 | tier | How much process a piece of work gets: core, planned or staged ([ADR 0004](adr/0004-work-tiers.md)). | — |
 | unit | A measure from the closed list in the catalogue: its dimension (volume, mass or count), its size and its label in each site language. | — |
