@@ -169,8 +169,8 @@ From WS 5 on, each workstage's pull request builds a file that is no release. Th
 |---|---|---|---|
 | 1 | Tables of cases for the rules that will exist twice | Done | [#41](https://github.com/vronnblom/recipes/pull/41) |
 | 2 | A step's times in the recipe format | Done | [#42](https://github.com/vronnblom/recipes/pull/42) |
-| 3 | The application's data | In review | [#43](https://github.com/vronnblom/recipes/pull/43) |
-| 4 | The Android project, its workflow, and the small rules in Kotlin | Not started | — |
+| 3 | The application's data | Done | [#43](https://github.com/vronnblom/recipes/pull/43) |
+| 4 | The Android project, its workflow, and the small rules in Kotlin | In review | [#44](https://github.com/vronnblom/recipes/pull/44) |
 | 5 | The first application: the index, a recipe and its servings | Not started | — |
 | 6 | Releases and the signing key | Not started | — |
 | 7 | The search, the tags, the estimate and the ingredients' figures | Not started | — |
