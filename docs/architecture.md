@@ -122,5 +122,6 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 
 Each part gets its row under Components when it exists.
 
+- The choice of a store on the shopping list: the stores and their shelves in the catalogue, and a list that follows the chosen store's walk ([ADR 0019](adr/0019-the-shopping-list-follows-a-chosen-store-s.md)). [status.md](roadmap/status.md) has the task.
 - A generator for indexes. The ADR and backlog indexes are written by hand, through `scaffold.py`, and the checker holds them to the files.
 - A check that a page's words match the code. That stays with review.

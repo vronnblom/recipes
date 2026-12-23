@@ -1,7 +1,7 @@
 # 017. Choose a store and show each item's shelf on the shopping list
 
-- **Status:** Open
-- **Closed:** none
+- **Status:** Done
+- **Closed:** 2026-12-23
 - **Opened:** 2026-12-22
 
 The [shopping list](../../components/shopping-list.md#adding-up) knows one shop, and it is no shop in particular. It groups the items by store section, in the one order of `catalogue/sections.toml`, and an ingredient of the catalogue names its section and nothing closer ([recipe format](../../reference/recipe-format.md#the-catalogue)). A reader can't say which store they are in, and the list can't say which shelf an item stands on. The owner asked for both on 2026-12-22: choose the store, and see the exact shelf number of each item.
@@ -15,3 +15,5 @@ Three things need settling before the list can show a shelf:
 The chosen store is part of what the list keeps, so the stored list gains a key and its version is raised. Whether a shared link carries the store has to be said too ([Changing a format](../../components/shopping-list.md#changing-a-format)). Stores in the catalogue are a change to the recipe format, which names every file and key (RF-17), and ADR 0008 lists what the list does. So this may need an ADR, and it becomes a task when it is planned.
 
 **What would close it:** on the list's page a reader chooses a store from those the list knows. Each item then shows its shelf in that store, and the items come in the order of the walk through it. An item with no shelf there is shown under its store section. The choice is kept on the device, and with no store chosen the list is as it is now. A list stored before the change still opens. A Node test in `tests/js/` holds the order and the shelves of a list with a store chosen, and one with none. If the stores are in the catalogue, `tests/test_recipe_check.py` has a store that passes and one that names an ingredient the catalogue lacks.
+
+**Done on 2026-12-23:** the item became task 003 in [status.md](../../roadmap/status.md), which carries the work from here: its plan holds what would close this item as its Done when criteria, and all its tests. The owner settled the three questions above, and the ADR this item asks for is [ADR 0019](../../adr/0019-the-shopping-list-follows-a-chosen-store-s.md): the stores are in the catalogue, as a sixth file, under their real names. The owner also chose that a store's own website may be a source of its shelves once its terms were read on its site and allow it. A chain's application stays ruled out, as above. The stored list is of version 2 today, so the new version is 3 and reads both earlier ones. Test: none of its own; the task's review shows each criterion.
