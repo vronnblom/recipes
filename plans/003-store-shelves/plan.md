@@ -97,7 +97,7 @@ Each workstage is one pull request that leaves the site publishable. A reader se
 | 1 | The stores in the catalogue, and the recipe check | Done | [#35](https://github.com/vronnblom/recipes/pull/35) |
 | 2 | The data file and the list without the page | Done | [#36](https://github.com/vronnblom/recipes/pull/36) |
 | 3 | The choice of a store on the list's page | Done | [#37](https://github.com/vronnblom/recipes/pull/37) |
-| 4 | The shelves of the first store | Not started | — |
+| 4 | The shelves of the first store | In review | [#38](https://github.com/vronnblom/recipes/pull/38) |
 
 ### WS 1: The stores in the catalogue, and the recipe check
 
@@ -204,4 +204,8 @@ Each workstage is one pull request that leaves the site publishable. A reader se
 
 ## Amendments
 
-Changes to the plan after it was approved, dated, each with its reason. None yet.
+Changes to the plan after it was approved, dated, each with its reason.
+
+- **2026-12-23, WS 4: the first store's shelves are from its site under ADR 0020.** The plan has WS 4 take a store's site only where its terms allow copying the shelves, as [ADR 0019](../../docs/adr/0019-the-shopping-list-follows-a-chosen-store-s.md) decided. The terms of the first store's site say nothing of it. The owner read them, found nothing against it and chose the site. So [ADR 0020](../../docs/adr/0020-the-list-follows-a-chosen-store-s-shelves.md) supersedes ADR 0019: a site serves once its terms were read and the owner found nothing in them against it. Where a criterion or a workstage names ADR 0019, read ADR 0020.
+- **2026-12-23, WS 4: its scope grows by that decision.** The plan keeps any change to the format out of WS 4. The workstage changes the sentence of RF-36 on where a shelf may come from, and no field and no check. It also changes the pages that state the rule: SECURITY.md, the header of the stores' file, the guide, `AGENTS.md`, the README and the LICENSE. And it moves the ADR's number wherever a durable file cites it, in code and tests too.
+- **2026-12-23, WS 4: the order of the walk came as a picture.** The plan has the owner hand over typed text. A site gives a place and no order, and the owner showed the order as a line drawn on a map of the store. ADR 0020 says that only the order is taken from such a picture, and that it is never committed.
