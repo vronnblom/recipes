@@ -6,14 +6,39 @@
 android-gradle-plugin = "9.5.3"
 kotlin = "2.5.0"
 kotlinx-serialization = "1.13.0"
+activity = "1.13.1"
+compose = "1.13.1"
+compose-material3 = "1.5.0"
 junit = "4.13.2"
+robolectric = "4.18.1"
+# The Android that Robolectric runs the tests of the screens on: Android 17, which is what the
+# application is built for. Robolectric names its files so, and each version of it knows one name.
+robolectric-android = "17-robolectric-16653203-i7"
+roborazzi = "1.82.0"
+androidx-test-runner = "1.7.0"
 
 [libraries]
+# The application packs these, and what they need themselves. Each is of Google's AndroidX or of
+# Kotlin's makers (ADR 0021). A test of the application fails on a packed library of anyone else.
+activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }
+compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "compose-material3" }
+compose-ui = { module = "androidx.compose.ui:ui", version.ref = "compose" }
+# The application reads its data with it. The tests of the rules read the tables of cases with it.
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+
 # Only the tests use these. None is packed into the application.
 kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
-kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 junit = { module = "junit:junit", version.ref = "junit" }
+compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4", version.ref = "compose" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+robolectric-android = { module = "org.robolectric:android-all-instrumented", version.ref = "robolectric-android" }
+roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
+# What starts the one test that runs on an emulator.
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test-runner" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "android-gradle-plugin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+# The compiler's part for Compose. It comes with Kotlin, and has Kotlin's version.
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

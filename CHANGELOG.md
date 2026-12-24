@@ -42,6 +42,8 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 - A recipe file can state the times of a step, for the timers of the coming Android application, and the seven recipes state theirs. The `add-recipe` skill writes them, and no page of the site changes ([recipe format](docs/reference/recipe-format.md#the-recipe-file), [ADR 0021](docs/adr/0021-a-native-android-application-packs-the-recipes-and.md)).
 - `python3 tools/build_site.py --app` also writes the data that the coming Android application will pack: every recipe, language and photo, with all that a page of the site shows. The site is the same with it and without it, and nothing reads it yet ([application data](docs/reference/application-data.md)).
 - The coming Android application has its build, in `android/`, and the first of its rules: how a number and a figure are written and scaled, and what a search finds, each held to the same cases as the site's. A workflow of its own builds and tests it. There is nothing to install yet ([application](docs/components/application.md)).
+- The Android application has its first screens: it lists the recipes, shows one in each site language with its ingredients, its steps, its notes and its source, and scales it to the servings you set. It follows the phone's language and its light or dark setting, and has an icon. There is no release yet: a pull request's checks keep a build to try on a phone ([application](docs/components/application.md#try-a-change-on-a-phone)).
+- The decision that the application also packs two small libraries that Google's own need, of other makers. It is ADR 0024 in the [ADR index](docs/adr/README.md#index).
 
 ### Changed
 

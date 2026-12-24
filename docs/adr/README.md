@@ -65,3 +65,4 @@ A bug fix, a refactor or a new field does not need one. A decision about one bac
 | [0021](0021-a-native-android-application-packs-the-recipes-and.md) | A native Android application packs the recipes and asks no host for anything | Accepted |
 | [0022](0022-releases-of-this-repository-carry-the-application-signed.md) | Releases of this repository carry the application, signed by a key in a secret | Accepted |
 | [0023](0023-the-estimate-counts-what-every-cook-needs-on.md) | The estimate counts what every cook needs, on the site and in the application | Accepted |
+| [0024](0024-the-application-also-packs-the-two-small-libraries.md) | The application also packs the two small libraries that AndroidX itself needs | Accepted |

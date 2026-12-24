@@ -1,6 +1,7 @@
 # The application's own checks (ADR 0021): builds the application's data with
-# Python, then builds and tests android/ with Gradle
-# (docs/components/application.md). The site never waits for this workflow:
+# Python, then builds and tests android/ with Gradle, and keeps the file that
+# installs on a phone (docs/components/application.md). A second job runs the
+# application once on an emulator. The site never waits for this workflow:
 # the site's checks and the Pages workflow name nothing of it.
 name: android
 
@@ -34,8 +35,67 @@ jobs:
           published="$(curl --fail --silent --show-error --location "https://services.gradle.org/distributions/gradle-${version}-wrapper.jar.sha256")"
           echo "${published}  android/gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
       - name: Build the application's data
-        # The site that the same run writes is thrown away: Pages builds its own.
+        # The application's build packs it. The site that the same run writes is thrown away:
+        # Pages builds its own.
         run: python3 tools/build_site.py --app --out "$RUNNER_TEMP/site"
       - name: Build and test the application
         working-directory: android
         run: ./gradlew --no-daemon build
+      - name: Keep the file that installs on a phone
+        # A build that is no release: it has another identifier than a release has, and a key
+        # that this machine made and throws away (ADR 0022). The owner installs it from the
+        # pull request's checks to look at a change on a phone.
+        uses: actions/upload-artifact@v4
+        with:
+          name: recipes-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Keep the pictures that differ
+        # A test failed on a screen that no longer looks like its picture: these show how.
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures-that-differ
+          path: android/app/build/outputs/roborazzi
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # The application on an Android that runs: one test, on an emulator with the oldest Android
+  # the application runs on. Every other test runs on a plain JVM, in the job above.
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Let the emulator use the machine's own processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build the application's data
+        run: python3 tools/build_site.py --app --out "$RUNNER_TEMP/site"
+      - name: Start a phone with Android 10
+        run: |
+          image="system-images;android-29;default;x86_64"
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
+          echo no | "$tools/avdmanager" create avd --force --name phone --package "$image"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          adb="$ANDROID_HOME/platform-tools/adb"
+          "$adb" wait-for-device
+          timeout 600 sh -c "until [ \"\$('$adb' shell getprop sys.boot_completed | tr -d '\r')\" = 1 ]; do sleep 5; done"
+          "$adb" shell input keyevent 82
+      - name: Run the application on it
+        working-directory: android
+        run: ./gradlew --no-daemon connectedDebugAndroidTest
+      - name: Show what the emulator said
+        if: failure()
+        run: tail -n 100 "$RUNNER_TEMP/emulator.log" || true

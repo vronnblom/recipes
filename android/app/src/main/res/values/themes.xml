@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  What the window looks like before the first screen is drawn: the site's paper, with no bar of
+  Android's own. The screens bring their own colours (screens/Theme.kt), which are the same.
+-->
+<resources>
+    <color name="paper">#FAF7F1</color>
+
+    <style name="Theme.Recipes" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+    </style>
+</resources>

@@ -5,7 +5,9 @@ The application has a build of its own, with Gradle and what Gradle downloads
 These tests hold what can be read from the files alone. Every version is
 pinned exactly, the build downloads from the hosts its settings name, the
 part that holds the rules has nothing of Android in it, and the site's checks
-and its publishing never wait for the application.
+and its publishing never wait for the application. The screens read the
+version of the application's data that the build script writes, name only
+site texts that the data holds, and have the site's own colours.
 """
 from __future__ import annotations
 
@@ -15,12 +17,19 @@ import unittest
 
 from support import ROOT
 
+from tools import build_site
+
 ANDROID = ROOT / "android"
 CATALOGUE = ANDROID / "gradle/libs.versions.toml"
 WRAPPER = ANDROID / "gradle/wrapper/gradle-wrapper.properties"
 WORKFLOWS = ROOT / ".github/workflows"
 # A released version, written out: no range, no "+", and no release candidate or snapshot.
 EXACT = re.compile(r"^\d+(\.\d+)+$")
+# The one version that is no row of numbers: Robolectric's name for the Android it runs tests on.
+# It is as exact as the others: one file, named by Android's version and the build it was made from.
+ANDROID_FOR_TESTS = re.compile(r"^\d+-robolectric-\d+(-\d+)?-i\d+$")
+APP = ANDROID / "app/src"
+SOURCES = APP / "main/kotlin/io/github/vronnblom/recipes"
 # The module of a library with a version after it, as a build file could write one past the catalogue.
 COORDINATES = re.compile(r"""["'][\w.-]+:[\w.-]+:[^"']+["']""")
 
@@ -39,7 +48,7 @@ class Versions(unittest.TestCase):
         self.assertTrue(catalogue["versions"])
         for name, version in catalogue["versions"].items():
             self.assertIsInstance(version, str, name)
-            self.assertRegex(version, EXACT, name)
+            self.assertRegex(version, ANDROID_FOR_TESTS if name == "robolectric-android" else EXACT, name)
         # A library or a plugin takes its version from the list above, so that the list is all of them.
         for kind in ("libraries", "plugins"):
             self.assertTrue(catalogue[kind], kind)
@@ -109,9 +118,32 @@ class Parts(unittest.TestCase):
 
     def test_the_application_asks_for_no_permission(self) -> None:
         # ADR 0021: it asks no host for anything, and Android holds it to that while it has no permission to.
+        # A test of the application reads the same from the built file, with what a library adds.
         manifests = sorted((ANDROID / "app/src").rglob("AndroidManifest.xml"))
         self.assertEqual([path.relative_to(ANDROID).as_posix() for path in manifests], ["app/src/main/AndroidManifest.xml"])
         self.assertNotIn("uses-permission", manifests[0].read_text(encoding="utf-8"))
+
+    def test_nothing_a_reader_keeps_goes_into_androids_backup(self) -> None:
+        # ADR 0021: the backup would send the reader's list to a Google account, which is another host.
+        manifest = (APP / "main/AndroidManifest.xml").read_text(encoding="utf-8")
+        self.assertIn('android:allowBackup="false"', manifest)
+        self.assertIn('android:fullBackupContent="false"', manifest)
+        self.assertIn('android:dataExtractionRules="@xml/data_extraction_rules"', manifest)
+        rules = (APP / "main/res/xml/data_extraction_rules.xml").read_text(encoding="utf-8")
+        rules = re.sub(r"<!--.*?-->", "", rules, flags=re.S)
+        self.assertEqual(len(re.findall(r'<exclude domain="\w+" />', rules)), 9)
+        self.assertNotIn("<include", rules)
+        # A move from phone to phone takes everything: no rule leaves anything out of one.
+        self.assertNotIn("device-transfer", rules)
+
+    def test_other_applications_start_the_one_window_and_nothing_else(self) -> None:
+        manifest = (APP / "main/AndroidManifest.xml").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r'android:exported="(\w+)"', manifest), ["true"])
+        self.assertEqual(re.findall(r"<(activity|service|receiver|provider)\b", manifest), ["activity"])
+        # A link that is tapped in a message opens in the browser (ADR 0021): the window is started
+        # from the phone's list of applications, and takes no address.
+        self.assertEqual(re.findall(r'<action android:name="([^"]+)"', manifest), ["android.intent.action.MAIN"])
+        self.assertNotIn("<data", manifest)
 
     def test_the_identifier_is_the_decided_one_and_a_build_that_is_no_release_has_another(self) -> None:
         # ADR 0021: the identifier never changes. ADR 0022: a build that is no release installs beside the
@@ -129,6 +161,84 @@ class Parts(unittest.TestCase):
         for line in ("/android/.gradle/", "/android/.kotlin/", "/android/build/", "/android/*/build/",
                      "/android/local.properties"):
             self.assertIn(line, ignored)
+
+
+class Screens(unittest.TestCase):
+    """What the application's own part must agree on with the site, read without building it."""
+
+    def sources(self) -> dict:
+        found = {path.relative_to(SOURCES).as_posix(): path.read_text(encoding="utf-8") for path in sorted(SOURCES.rglob("*.kt"))}
+        self.assertGreater(len(found), 5)
+        return found
+
+    def test_the_code_reads_the_version_of_the_data_that_the_build_writes(self) -> None:
+        # The contract's Versioning: one commit writes the data and reads it. A raise of one alone
+        # fails here, on a machine with no SDK, and in the application's own tests.
+        found = re.findall(r"^const val DATA_VERSION = (\d+)$", self.sources()["Data.kt"], re.M)
+        self.assertEqual(found, [str(build_site.APP_VERSION)])
+
+    def test_a_screen_names_only_site_texts_that_the_data_holds(self) -> None:
+        # AD-7: the data's `texts` hold every site text but those the build fills in or a browser alone shows.
+        held = {key for key in build_site.TEXT_KEYS if key not in build_site.APP_WRITTEN and key not in build_site.SITE_ONLY}
+        named = set()
+        for name, text in self.sources().items():
+            # A screen has what it shows in a language as `shown`, and asks it for a text by the text's key.
+            for key in re.findall(r'\bshown\.text\("(\w+)"\)', text):
+                self.assertIn(key, held, f"{name} names the site text {key}")
+                named.add(key)
+        for key in ("site_title", "servings", "ingredients", "optional", "one_of", "method", "notes", "source", "list_fewer",
+                    "list_more", "active_time", "total_time", "no_recipes", "language_switcher"):
+            self.assertIn(key, named)
+        # A text of the application alone is one that a screen names, and that no page of the site shows.
+        own = {key for key in build_site.TEXT_KEYS if key.startswith("app_")}
+        self.assertTrue(own)
+        self.assertEqual(sorted(own - named), [])
+        pages = "".join(path.read_text(encoding="utf-8") for path in sorted((ROOT / "site").rglob("*")) if path.suffix in (".html", ".js"))
+        for key in own:
+            self.assertNotIn(key, pages)
+
+    def test_the_screens_and_the_icon_have_the_sites_own_colours(self) -> None:
+        # ADR 0021: the application looks as the site does, on a light and on a dark phone.
+        css = (ROOT / "site/static/site.css").read_text(encoding="utf-8")
+        light, dark = (dict(re.findall(r"--([\w-]+):\s*(#[0-9a-f]{6});", block)) for block in
+                       (css.split(":root {", 1)[1].split("}", 1)[0], css.split("prefers-color-scheme: dark", 1)[1].split("}\n}", 1)[0]))
+        self.assertEqual(sorted(light), sorted(dark))
+        self.assertEqual(sorted(light), ["accent", "accent-ink", "ink", "line", "muted", "paper", "surface"])
+        theme = self.sources()["screens/Theme.kt"]
+        for name, colours in (("LightColours", light), ("DarkColours", dark)):
+            block = theme.split(f"val {name} = Colours(", 1)[1].split(")\n", 1)[0]
+            written = {key: f"#{value.lower()}" for key, value in re.findall(r"(\w+) = Color\(0xFF([0-9A-Fa-f]{6})", block)}
+            self.assertEqual(written, {key.replace("-ink", "Ink"): value for key, value in colours.items()}, name)
+
+        def colour(rel: str, name: str) -> str:
+            text = (APP / "main/res" / rel).read_text(encoding="utf-8")
+            return re.search(rf'<color name="{name}">(#[0-9A-Fa-f]{{6}})</color>', text).group(1).lower()
+
+        # The window before the first screen is drawn, and the icon: the site's accent behind shapes in the site's paper.
+        self.assertEqual(colour("values/themes.xml", "paper"), light["paper"])
+        self.assertEqual(colour("values-night/themes.xml", "paper"), dark["paper"])
+        self.assertEqual(colour("values/icon.xml", "icon_background"), light["accent"])
+        drawn = set(re.findall(r'android:(?:fill|stroke)Color="(#[0-9A-Fa-f]{6})"', (APP / "main/res/drawable/ic_launcher_foreground.xml").read_text(encoding="utf-8")))
+        self.assertEqual({value.lower() for value in drawn}, {light["paper"]})
+
+    def test_each_picture_of_a_screen_is_one_that_a_test_takes(self) -> None:
+        # A picture that no test takes is compared with nothing, and one that is not committed fails in the workflow.
+        test = (APP / "test/kotlin/io/github/vronnblom/recipes/PicturesTest.kt").read_text(encoding="utf-8")
+        taken = sorted(re.findall(r'take\("([\w-]+)"\)', test))
+        self.assertGreater(len(taken), 5)
+        self.assertEqual(len(taken), len(set(taken)))
+        self.assertEqual(sorted(path.name for path in (APP / "test/pictures").iterdir()), sorted(f"{name}.png" for name in taken))
+        # One recipe in each site language.
+        for language in tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))["languages"]:
+            self.assertIn(f"recipe-{language}", taken)
+
+    def test_the_licence_of_what_is_packed_is_committed_whole(self) -> None:
+        text = (APP / "main/assets/licences/apache-2.0.txt").read_text(encoding="utf-8")
+        self.assertIn("Apache License", text.splitlines()[0])
+        self.assertIn("Version 2.0, January 2004", text)
+        self.assertIn("END OF TERMS AND CONDITIONS", text)
+        # The LICENSE says whose it is, and that the application shows it.
+        self.assertIn("android/app/src/main/assets/licences/apache-2.0.txt", (ROOT / "LICENSE").read_text(encoding="utf-8"))
 
 
 class Workflows(unittest.TestCase):
@@ -163,6 +273,15 @@ class Workflows(unittest.TestCase):
         self.assertNotIn("secrets.", text)
         self.assertNotIn("environment:", text)
         self.assertNotIn("pull_request_target", text)
+
+    def test_the_applications_workflow_keeps_the_build_that_is_no_release_and_no_other(self) -> None:
+        # ADR 0022: a pull request's checks make a build under another identifier, signed with a key that
+        # is thrown away. The file of a release is made by the release workflow alone, which signs it.
+        text = workflow("android.yml")
+        kept = re.findall(r"^\s+path: (\S+)$", text, re.M)
+        self.assertEqual(kept, ["android/app/build/outputs/apk/debug/app-debug.apk", "android/app/build/outputs/roborazzi"])
+        self.assertNotIn("release", "".join(kept))
+        self.assertNotRegex(text, r"(?i)keystore|signing")
 
 
 if __name__ == "__main__":
