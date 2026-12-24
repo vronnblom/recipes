@@ -233,3 +233,47 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
   - **The emulator's job takes about three and a half minutes,** beside the first job's. It runs `OnAPhoneTest` alone. A later workstage may give it what only an Android that runs can show.
   - **No test decodes a photo as the application does.** No recipe has one, and the tests give the screens a picture of their own.
 - **Follow-ups:** backlog item 025, on a corrected recipe that fails the application's workflow.
+
+## WS 6: Releases and the signing key (2026-12-24)
+
+- **PR:** [#46](https://github.com/vronnblom/recipes/pull/46)
+- **Landed:**
+  - **The release workflow,** `.github/workflows/release.yml`, as ADR 0022 has it. It starts by hand alone and refuses another branch than `main`. Its job `build` holds no secret, asks whether the commit may be released, and builds the release's file. Its job `sign` is the only place that names the environment `release`: it has no checkout, runs nothing that the first job handed it, signs with `apksigner` of the machine's own Android SDK, and attaches `recipes-<version>.apk` to the release `v<version>`.
+  - **`tools/release_check.py`** is what the first job asks before it builds: the workflows `docs` and `android` passed for the push of the commit to `main`, nothing stands under Unreleased, the version is the CHANGELOG's newest with a code that is the number of versions, and the version has no tag. It also writes the release's notes from the version's section, with each link into the repository written whole.
+  - **The version is 0.1.0, with code 1,** and the CHANGELOG's Unreleased section became its section. A version rises in a pull request with its section, and a version below 1.0.0 is a pre-release. A test runs the script on the repository's own files for every pull request.
+  - **The names:** the secrets `SIGNING_KEYSTORE` and `SIGNING_PASSWORD` and the variable `SIGNING_CERTIFICATE`, all of the environment `release`. The variable is the fingerprint of the key's certificate. The job that signs refuses a file whose certificate is another's.
+  - **The five actions are pinned to a commit:** checkout 4.4.0, setup-python 5.6.0, setup-java 4.9.1, upload-artifact 4.6.2 and download-artifact 4.3.0, each read with `git ls-remote` on 2026-12-24. They are the newest of the versions that the other workflows run by a tag.
+  - **`tests/test_release.py` has 35 tests.** They read the workflow's file against ADR 0022, run the script on a version and a CHANGELOG that a test wrote, and hold the repository's own.
+  - **Faults were planted in the script and the workflow,** 63 of them, one at a time: a test failed on each. The first round let three through, and three tests were made to say more.
+  - **The workflow's three scripts were run on the session's machine,** copied out of the file. The signing step signed the release's unsigned file with a key that was made for the trial in the scratch folder and deleted after. `apksigner` verified the file, by the v3 scheme, and the file was aligned. The step refused a wrong password, another certificate, a missing secret, a secret that is no key file, no version and a version that is a command. The first step got GitHub's real answers: it passed two commits of `main`, and refused a commit of a branch. The last step ran against a stand-in for `gh`.
+  - **The screen of licences names the food tables,** above the libraries: each with its credit, its edition and its licence, and the name and the licence open in the phone's browser. `Shown.tables` in `Data.kt` reads them. Four new tests, the picture taken anew, and ten planted faults, each caught.
+  - **What it means that a store's shelves are taken away** is in the guide, and the LICENSE, SECURITY.md, RF-36, the guide to adding a recipe and the header of `catalogue/stores.toml` say it.
+  - **The docs:** the component page `releases.md` and the guide `make-a-release.md`, both new; a section on the signing key in SECURITY.md; a section of ten entries in troubleshooting; the application's page, the contract page (AD-16), the nutrients' and the build script's pages, architecture.md, the glossary (`release`), the README, the CHANGELOG with its rules, two indexes, `.claude/rules/android.md`, and `AGENTS.md`: the Map and three new rows. It is 112 lines long.
+  - **The docs reviewer read the change** before the pull request was final, and found four contradictions and 24 smaller things. The third commit has the answers. Two of them changed code: the script refuses an entry under Unreleased, and a test's comment cited the plan. Three were left: the dates of four pages, the copies of a promise in files that can't link, and a guard for the hook, which is backlog item 026.
+  - **The checks:** the docs check, the recipe check, 265 tests and 265 Node tests pass, and `./gradlew build` in the session, with 78 Kotlin tests.
+- **Deviations:**
+  - **Nothing has run the workflow on GitHub.** No session may start it (ADR 0022), so the owner's first start is its first run. The trials above are what stands in for it.
+  - **A version rises in a pull request,** and the workflow refuses a version that has a release. The plan has the owner start the workflow again "after the next merge". The plan's first amendment says what follows for the later workstages.
+  - **This pull request made the CHANGELOG's Unreleased section the section of 0.1.0,** so that the owner can release once it is merged. The notes of 0.1.0 are everything since the repository began, about 50 entries. Five phrases of earlier entries were reworded, such as "the coming Android application": the section is now the text of a release.
+  - **The script is a tool of its own,** which the plan's files do not name. The alternative was the same questions in the workflow's own shell, where no test reaches them.
+  - **The environment has a third value,** `SIGNING_CERTIFICATE`, which ADR 0022 does not name. It is no secret. Without it a release that is signed with a wrong key is found on the readers' phones.
+  - **The food tables are on the screen of licences,** which the plan gives to no workstage. The notes of WS 5 asked for it, or for WS 7 first: the first release packs the figures.
+  - **A release is not shrunk.** The notes of WS 5 left it open. The file is 25.9 MB.
+  - **The release's job does not hold Gradle's wrapper to its checksum.** The application's workflow did, on the same commit, and the release is refused unless that workflow passed.
+  - **The test that a build that is no release has the other identifier** was there from WS 4 and WS 5. None was added.
+  - **The tests are in a file of their own,** `tests/test_release.py`.
+  - **The step of the guide that makes the environment was written from what the session knows of GitHub's settings.** The session's network does not reach GitHub's own pages on them. The step says what must hold, whatever a setting is called.
+  - **A key that is saved as a secret of the repository would sign too,** and no test or step can see it. The guide has the owner look.
+  - **`last_reviewed` did not move on four pages** that gained a line or a section: architecture.md, troubleshooting, the build script's page and the nutrients'. They were not read whole against the code.
+  - **The reviewer read two Kotlin files while faults were planted in them,** and said so. Run the two apart.
+- **Notes for the next workstage:**
+  - **End each workstage with the raise,** as the plan's amendment says: `versionCode` by one, `versionName` to the next middle number, and every entry under Unreleased moved to `## [0.2.0] - <the day>`. `python3 tools/release_check.py` says whether they agree, and the four checks fail when they do not.
+  - **Write a workstage's CHANGELOG entries straight into the new version's section,** or move them there last. The workflow refuses a commit with an entry under Unreleased.
+  - **Ask the owner how the first run went.** If it failed, read the run with the two `gh api` commands of the guide to setting up the build, and fix the workflow in a pull request. What may differ on GitHub's machine: the newest build tools it has, how its `apksigner` words a certificate, and what `gh release create` takes.
+  - **To try a step of the workflow,** copy its script out of the file, set `RUNNER_TEMP`, `ANDROID_HOME`, `VERSION` and the three `SIGNING_…` yourself, and make a key with `keytool` in the scratch folder. Delete the key after. Never make one inside the repository.
+  - **A comment in a build file must not have the word "version" before a quote or a bracket.** `test_no_build_file_writes_a_version_of_its_own` reads comments too.
+  - **For WS 7, `Shown.tables` is read already,** and the screen of licences names the food tables. The screen of the ingredients' figures still needs their credits one step away (AD-16), and may lead to that screen.
+  - **For WS 9, D-16 still lacks the list that an update keeps.** It needs two releases with the list's screen in both.
+  - **For WS 12:** the guide to installing, the site's link to the releases, `1.0.0`, and the line that a release is downloaded only while the repository is public. `make-a-release.md` has a short step on installing until then.
+  - **The Python tests take about 100 s on a session's machine,** and a full Gradle build about four minutes from an empty folder, one minute after.
+- **Follow-ups:** backlog item 026, for a guard hook that refuses a command that makes a release.
