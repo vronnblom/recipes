@@ -6,15 +6,24 @@ Rules (from [ADR 0002](docs/adr/0002-documentation-system.md)):
 - An entry is at most three lines. It links the ADR, issue or pull request for detail, and leaves out implementation notes.
 - Sections are Added, Changed, Deprecated, Removed, Fixed and Security.
 - Move Unreleased into a dated version when you release. An Unreleased section that only grows is a design log, and design logs belong in `log.md` and the ADRs.
-- A version is a release of the Android application, and its section is the text of that release. The application's version rises in the same pull request, and `tools/release_check.py` holds the two together ([Make a release](docs/guides/make-a-release.md#5-raise-the-version)).
+- A version is a release of the Android application, and its section is the text of that release. A version that was passed over says at its top that no release was made of it. The application's version rises in the same pull request, and `tools/release_check.py` holds the two together ([Make a release](docs/guides/make-a-release.md#5-raise-the-version)).
 
 A recipe added to the collection gets no entry. The site's index is the list of the recipes.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-24
+
+The first release of the Android application. It holds every recipe of the site, in Swedish, Finnish, English and Russian, from the moment it is installed, and needs no connection and no account. It lists the recipes, finds one by a search and by tag, shows it with its estimate and scales it, shows the ingredients' figures, has the shopping list, puts what is still to buy on the phone's home screen, as a widget, and rings a timer that is started from a recipe's step. It runs on Android 10 and later, and sends nothing anywhere. [Install the application](docs/guides/install-the-application.md) says how to get it onto a phone, and [Use the application](docs/guides/use-the-application.md) what it does there.
+
+### Added
+
+- A guide to installing the application: where its file is, what the phone asks, and how a newer release is installed over the one on the phone. The application never updates itself ([guide](docs/guides/install-the-application.md), [ADR 0022](docs/adr/0022-releases-of-this-repository-carry-the-application-signed.md)).
+- The first page of the site, in each language, has a link under its recipes to where the application is: the newest release of this repository ([build-script](docs/components/build-script.md#how-it-works), [ADR 0022](docs/adr/0022-releases-of-this-repository-carry-the-application-signed.md)).
+
 ## [0.6.0] - 2026-12-24
 
-A pre-release of the Android application: it lists the recipes, finds one by a search and by tag, shows it with its estimate and scales it, shows the ingredients' figures, has the shopping list, puts what is still to buy on the phone's home screen, as a widget, and rings a timer that is started from a recipe's step.
+A version of the Android application of which no release was made: it lists the recipes, finds one by a search and by tag, shows it with its estimate and scales it, shows the ingredients' figures, has the shopping list, puts what is still to buy on the phone's home screen, as a widget, and rings a timer that is started from a recipe's step.
 
 ### Added
 
@@ -23,7 +32,7 @@ A pre-release of the Android application: it lists the recipes, finds one by a s
 
 ## [0.5.0] - 2026-12-24
 
-A pre-release of the Android application: it lists the recipes, finds one by a search and by tag, shows it with its estimate and scales it, shows the ingredients' figures, has the shopping list, and puts what is still to buy on the phone's home screen, as a widget. It has no timer yet.
+A version of the Android application of which no release was made: it lists the recipes, finds one by a search and by tag, shows it with its estimate and scales it, shows the ingredients' figures, has the shopping list, and puts what is still to buy on the phone's home screen, as a widget. It has no timer yet.
 
 ### Added
 
