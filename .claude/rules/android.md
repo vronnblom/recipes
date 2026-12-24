@@ -15,7 +15,7 @@ The facts are on the [application](../../docs/components/application.md)'s page,
 - **No test names a recipe or counts them,** but `PicturesTest`. A new recipe must not fail the application's workflow.
 - **A changed screen changes its picture.** Take the pictures anew with `-Precipes.pictures=record`, look at each, and say in the pull request what the owner looks at on a phone.
 - **Every version is pinned in `gradle/libs.versions.toml`,** and Gradle's own in the wrapper's settings. No build file writes one, and a raise is a pull request.
-- **The application asks for no permission** but what ADR 0021 names for the timers. Never the network. `BuiltFileTest` reads the built file's.
+- **The application asks for no permission** but what ADR 0021 names for the timers. Never the network. `BuiltFileTest` reads the built file's, which has the one that AndroidX adds ([ADR 0025](../../docs/adr/0025-the-built-file-keeps-the-permission-that-androidx.md)).
 - **It packs libraries of Google's AndroidX and of Kotlin's makers,** and the two of [ADR 0024](../../docs/adr/0024-the-application-also-packs-the-two-small-libraries.md). `LicencesTest` fails on any other.
 - **It works out no sum of energy or nutrients.** It reads the build's ([ADR 0023](../../docs/adr/0023-the-estimate-counts-what-every-cook-needs-on.md)).
 - **A machine's own settings are never committed:** `local.properties`, and Gradle's pointer to a copy of Maven Central.

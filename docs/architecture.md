@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-23; review_every: 180 -->
 # Architecture
 
-How the parts of the repository fit together. The parts are the documentation system with its checks, the recipes with theirs, the `add-recipe` skill that writes a recipe, the build script that turns the recipes into the published site with the estimate of what a serving and the whole recipe hold and the page of the ingredients' figures, and what runs in a reader's browser: the shopping list, the search and the service worker. The build script also writes the data of the Android application. That application has a build of its own in `android/`, with the first of its rules, and no screen yet. [Not built yet](#not-built-yet) lists what is decided and has no code.
+How the parts of the repository fit together. The parts are the documentation system with its checks, the recipes with theirs, the `add-recipe` skill that writes a recipe, the build script that turns the recipes into the published site with the estimate of what a serving and the whole recipe hold and the page of the ingredients' figures, and what runs in a reader's browser: the shopping list, the search and the service worker. The build script also writes the data of the Android application. That application has a build of its own in `android/`, with its first rules and its first screens. [Not built yet](#not-built-yet) lists what is decided and has no code.
 
 ## Components
 
@@ -54,7 +54,7 @@ review ───────► a person (or the review skill) reads the page ag
 
 The docs checker cannot tell whether the words are still true, and the recipe checker cannot tell whether a translation is right. The last step stays human.
 
-A change to `android/`, or to a table of cases that the Kotlin reads, is also checked by the application's workflow on its pull request. No hook runs Gradle: a session that changes `android/` runs it itself ([application](components/application.md#build-and-test-it)).
+A change to `android/`, to a table of cases that the Kotlin reads, or to what a picture of a screen shows is also checked by the application's workflow on its pull request. No hook runs Gradle: a session that changes `android/` runs it itself ([application](components/application.md#build-and-test-it)).
 
 The tests build the site from the repository's own recipes, so a change that breaks the build fails the Stop hook and CI. The Node tests are those of the shopping list's and the search's scripts: they need Node and install nothing ([ADR 0008](adr/0008-the-shopping-list-lives-in-the-browser-with.md), [ADR 0012](adr/0012-the-search-runs-in-the-browser-and-sends.md)). The site's build needs only Python.
 
@@ -77,12 +77,12 @@ main ──► Pages workflow: build_site.py ──► _site/ ──► GitHub P
 
 A build that fails deploys nothing, and the published site stays as it was.
 
-The application's data takes another way, and never reaches GitHub Pages. The application's workflow writes it, and nothing packs it yet:
+The application's data takes another way, and never reaches GitHub Pages. The application's workflow writes it, and the application's build packs it:
 
 ```text
 a checkout ──► build_site.py --app ──► _site/, as above
                     │
-                    └────────────────► _app/ ──► the Android application's build, which does not read it yet
+                    └────────────────► _app/ ──► the Android application's build, which packs it
 ```
 
 A reader's shopping list never reaches the repository or any server:

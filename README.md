@@ -66,4 +66,4 @@ The figures of energy and nutrients in the catalogue are not the owner's. They c
 
 The shelves of a store whose entry in `catalogue/stores.toml` says `from = "site"` are not the owner's either. They are as the store's own site shows them, and the LICENSE names each such store.
 
-Gradle's wrapper in `android/` is Gradle's, under the Apache License 2.0, which the LICENSE says too.
+Gradle's wrapper in `android/` is Gradle's, under the Apache License 2.0, which the LICENSE says too. So are the libraries that the Android application packs: each is its own authors', under the same licence, and the LICENSE names them.

@@ -113,7 +113,7 @@ class Parts(unittest.TestCase):
                 if line.startswith("import "):
                     self.assertNotRegex(line, r"^import\s+(android|androidx|com\.google\.android)\b",
                                         path.relative_to(ROOT).as_posix())
-        # The application's own part is where the screens are to be, and it reads the rules.
+        # The application's own part is where the screens are, and it reads the rules.
         self.assertIn('project(":rules")', (ANDROID / "app/build.gradle.kts").read_text(encoding="utf-8"))
 
     def test_the_application_asks_for_no_permission(self) -> None:

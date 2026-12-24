@@ -344,7 +344,7 @@ Gradle does not know where the Android SDK is. Set `ANDROID_HOME` to its folder,
 
 ### Gradle says that licences have not been accepted
 
-The build needs a package of the SDK that the machine lacks, and may not fetch it. The message names each package, such as `platforms;android-37.1`. Install them with Google's tool ([step 3](../guides/set-up-the-android-build.md#3-install-the-platform-and-the-build-tools)). It happens after a raise of the Android Gradle plugin, which decides the packages.
+The build needs a package of the SDK that the machine lacks, and may not fetch it. The message names each package, such as `platforms;android-37.1`. Install them with Google's tool ([step 3](../guides/set-up-the-android-build.md#3-install-the-platform-and-the-build-tools)). It happens after a raise of the Android Gradle plugin, which decides the build tools, or of `compileSdk`, which is the platform.
 
 ### Gradle could not find a file, or could not get it
 
@@ -380,7 +380,7 @@ The build packs a library whose maker no decision names. A raise of a library br
 
 ### `BuiltFileTest` fails on a permission
 
-The built file asks for a permission that its written list lacks. A library added it to the manifest, or a change to the manifest did. The application asks for no permission but what ADR 0021 names for the timers, and never for the network. Find the library in `android/app/build/outputs/logs/manifest-merger-release-report.txt`, and do not add the permission to the list without the decision.
+The built file asks for a permission that its written list lacks. A library added it to the manifest, or a change to the manifest did. The application asks for no permission but what ADR 0021 names for the timers and the one of [ADR 0025](../adr/0025-the-built-file-keeps-the-permission-that-androidx.md), and never for the network. Find the library in `android/app/build/outputs/logs/manifest-merger-release-report.txt`, and do not add the permission to the list without the decision.
 
 ### A Kotlin test fails on a key or a value of a row, and not on what the rule gives
 

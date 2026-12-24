@@ -58,7 +58,7 @@ the built file ──► data/ among its own files ──► Data.kt ──► t
 
 The manifest decides it, and a test reads it from the built file:
 
-- **It asks for no permission.** The built file has one all the same, which AndroidX adds to every application under the application's own identifier: `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It lets the application alone send to its own receivers, and reaches nothing outside. `BuiltFileTest` holds the written list, which has that one and never the network (ADR 0021).
+- **It asks for no permission.** The built file has one all the same, which AndroidX adds to every application under the application's own identifier: `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It lets the application alone send to its own receivers, and reaches nothing outside ([ADR 0025](../adr/0025-the-built-file-keeps-the-permission-that-androidx.md)). `BuiltFileTest` holds the written list, which has that one and never the network (ADR 0021).
 - **Nothing a reader keeps goes into Android's backup.** `allowBackup` and `fullBackupContent` say so for Android 10 and 11. From Android 12 on, `res/xml/data_extraction_rules.xml` leaves everything out of the backup, and lets a direct move from phone to phone take everything.
 - **Other applications start the one window, and nothing else of the application's own.** The window takes no address: a link that is tapped in a message opens in the browser.
 - **Its name under the icon is the site's title** in the phone's language, and the first site language's on a phone in no site language. The build writes it from `data.json`. A build that is no release has ` (debug)` after it, and `.debug` after its identifier, so that it stands beside a released application on a phone ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)).
@@ -95,7 +95,7 @@ Build both parts and run every test, from `android/`:
 ./gradlew build
 ```
 
-It leaves two files that install on a phone: `app/build/outputs/apk/debug/app-debug.apk`, and the release's file, which nothing has signed and no phone takes.
+It leaves two built files: `app/build/outputs/apk/debug/app-debug.apk`, which installs on a phone, and the release's file, which nothing has signed and no phone takes.
 
 Run the tests of the rules alone:
 
@@ -138,7 +138,7 @@ They are in `android/app/src/test/`, and run on a plain JVM with `./gradlew :app
 
 ## The pictures of the screens
 
-`android/app/src/test/pictures/` holds a picture of each screen, as `PicturesTest` drew it: the index, a recipe in each site language, a recipe at twice its servings on a dark phone, a recipe with a choice, and the licences. They are committed, so a pull request that changes a screen shows the old picture beside the new.
+`android/app/src/test/pictures/` holds a picture of each screen, as `PicturesTest` drew it: the index on a light and on a dark phone, a recipe in each site language, a recipe at twice its servings on a dark phone, a recipe with a choice, and the licences. They are committed, so a pull request that changes a screen shows the old picture beside the new.
 
 `./gradlew build` fails when a screen no longer looks like its picture, and leaves both with their difference in `app/build/outputs/roborazzi/`. Take the pictures anew, and look at each before you commit it:
 
@@ -215,9 +215,9 @@ Gradle writes `android/.gradle/`, `android/.kotlin/` and a `build/` folder in ea
 - **White space is the site's, not Kotlin's.** A browser parts the words of a search at a no-break space, and Kotlin's `\s` does not. `Search.kt` names the characters, and `tests/search.json` holds a search with them.
 - **The tests run on a JVM, not on a phone.** Lower case and the marks of a letter come from the JVM's own tables of Unicode there, and from Android's on a phone. The letters of the site languages are the same in both. No test here can show a phone.
 - **Google's host is asked for Google's own groups alone.** `android/settings.gradle.kts` lists them, twice: for plugins and for libraries. A library of Google's from a group that is not listed is looked for on Maven Central, and not found. Add the group in both places.
-- **The Android Gradle plugin decides which SDK packages a build needs.** After a raise the build names a package that a machine lacks, and a session installs it by the [guide](../guides/set-up-the-android-build.md#3-install-the-platform-and-the-build-tools). GitHub's machine has an SDK of its own, and the workflow has passed only with packages that were already there. One that it lacks may need a step that installs it.
+- **The Android Gradle plugin and `compileSdk` decide which SDK packages a build needs:** the plugin the build tools, and `compileSdk` the platform, which the Compose libraries ask for. After a raise of either the build names a package that a machine lacks, and a session installs it by the [guide](../guides/set-up-the-android-build.md#3-install-the-platform-and-the-build-tools). GitHub's machine has an SDK of its own, and the workflow has passed with the packages of today.
 - **A raise of Gradle runs the wrapper task twice.** The first run changes the version, and the second, run by the new Gradle, writes its own `gradle-wrapper.jar`. The workflow fails while the file is another version's. Give the task the checksum of the distribution too: `--gradle-distribution-sha256-sum`.
-- **A library that the application packs is a decision.** It packs only libraries of Google's AndroidX and of Kotlin's makers (ADR 0021). What only a test or the build uses is not packed: `testImplementation` and a plugin.
+- **A library that the application packs is a decision.** It packs only libraries of Google's AndroidX and of Kotlin's makers (ADR 0021), and the two of ADR 0024. What only a test or the build uses is not packed: `testImplementation` and a plugin.
 - **No session can run the application.** A session's machine has no emulator that stays up. What a screen does is shown by a test on a JVM, and what only a phone shows by the owner [on a phone](#try-a-change-on-a-phone).
 - **Gradle packs the data that is in `_app/`, and does not write it.** After a change to a recipe, a site text or the build script, run `python3 tools/build_site.py --app` again, or the tests read the old data. The workflow always writes it first.
 - **A new recipe must not fail the application's workflow.** A test that names a recipe, or counts them, fails the pull request of the next recipe, whose session has no SDK. The tests read whatever the data holds, and the pictures name their recipes.

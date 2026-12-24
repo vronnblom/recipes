@@ -19,7 +19,8 @@ androidx-test-runner = "1.7.0"
 
 [libraries]
 # The application packs these, and what they need themselves. Each is of Google's AndroidX or of
-# Kotlin's makers (ADR 0021). A test of the application fails on a packed library of anyone else.
+# Kotlin's makers (ADR 0021), but for the two that AndroidX needs (ADR 0024). A test of the
+# application fails on a packed library of anyone else.
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }
 compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "compose-material3" }

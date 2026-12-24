@@ -22,7 +22,8 @@ class BuiltFileTest {
      * refuses the application every connection.
      *
      * The one that is here lets the application alone send to its own receivers. AndroidX adds it
-     * to every application, under the application's own identifier, and it reaches nothing outside.
+     * to every application, under the application's own identifier, and it reaches nothing
+     * outside (ADR 0025). Another permission is a decision before it is a line here.
      */
     private val allowed = listOf("DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
 
