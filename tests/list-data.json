@@ -361,5 +361,160 @@
         "shelves": {"yogurt": "3", "toffee": "3", "raisins": "3", "jelly": "3", "meatballs": "7", "dace": "7", "blackberry": "7"}
       }
     ]
+  },
+  "en-lines": {
+    "like": "en",
+    "but": {
+      "recipes": {
+        "soup": {"ingredients": [
+          {"id": "onion", "quantity": 4, "unit": "pcs"},
+          {"id": "jam", "unit": "dl"},
+          {"id": "egg", "quantity": 2},
+          {"id": "milk", "quantity": 1, "unit": "cup"},
+          {"id": "butter", "quantity": 1, "unit": "tbsp", "off": false},
+          {"id": "flour", "quantity": 1, "unit": "tbsp", "off": "true"},
+          {"id": "oil", "quantity": 1, "unit": "tbsp", "off": true}
+        ]}
+      }
+    }
+  },
+  "en-order": {
+    "like": "en",
+    "but": {
+      "recipes": {
+        "pancakes": {"ingredients": [
+          {"id": "flour", "quantity": 1.1, "unit": "tsp"}
+        ]},
+        "soup": {"ingredients": [
+          {"id": "butter", "quantity": 0.35, "unit": "tsp"}
+        ]}
+      }
+    }
+  },
+  "en-marks": {
+    "like": "en",
+    "but": {
+      "ingredients": {
+        "pate": {"name": "pate", "section": "pantry", "staple": false},
+        "patty": {"name": "patty", "section": "pantry", "staple": false},
+        "pate-fr": {"name": "pâté", "section": "pantry", "staple": false},
+        "pastry": {"name": "pâte", "section": "pantry", "staple": false},
+        "seabass": {"name": "seabass", "section": "pantry", "staple": false},
+        "buckthorn": {"name": "sea-buckthorn", "section": "pantry", "staple": false},
+        "sea-salt": {"name": "sea salt", "section": "pantry", "staple": false},
+        "grain-bread": {"name": "7-grain bread", "section": "pantry", "staple": false},
+        "fine-flour": {"name": "00 flour", "section": "pantry", "staple": false},
+        "tabasco": {"name": "Tabasco", "section": "pantry", "staple": false},
+        "tabasco-pepper": {"name": "tabasco", "section": "pantry", "staple": false},
+        "jalapeno": {"name": "jalapeño", "section": "pantry", "staple": false},
+        "jalapa": {"name": "jalapa", "section": "pantry", "staple": false},
+        "frappe-a": {"name": "frappè", "section": "pantry", "staple": false},
+        "frappe-b": {"name": "frappé", "section": "pantry", "staple": false}
+      },
+      "recipes": {
+        "larder": {"title": "Larder", "servings": 2, "ingredients": [
+          {"id": "pate"}, {"id": "patty"}, {"id": "pate-fr"}, {"id": "pastry"}, {"id": "seabass"}, {"id": "buckthorn"}, {"id": "sea-salt"},
+          {"id": "grain-bread"}, {"id": "fine-flour"}, {"id": "tabasco"}, {"id": "tabasco-pepper"}, {"id": "jalapeno"}, {"id": "jalapa"}, {"id": "frappe-a"},
+          {"id": "frappe-b"}, {"id": "jam"}
+        ]}
+      }
+    }
+  },
+  "en-letters": {
+    "like": "en",
+    "but": {
+      "ingredients": {
+        "sausage-a": {"name": "weißwurst", "section": "pantry", "staple": false},
+        "sausage-b": {"name": "weisswurst", "section": "pantry", "staple": false},
+        "beer": {"name": "weizenbier", "section": "pantry", "staple": false},
+        "beef-a": {"name": "bœuf", "section": "pantry", "staple": false},
+        "beef-b": {"name": "boeuf", "section": "pantry", "staple": false},
+        "bok-choy": {"name": "bok choy", "section": "pantry", "staple": false},
+        "dumpling-a": {"name": "æbleskiver", "section": "pantry", "staple": false},
+        "dumpling-b": {"name": "aebleskiver", "section": "pantry", "staple": false},
+        "agar": {"name": "agar", "section": "pantry", "staple": false},
+        "sandwich-a": {"name": "smørrebrød", "section": "pantry", "staple": false},
+        "sandwich-b": {"name": "smorrebrod", "section": "pantry", "staple": false},
+        "onions": {"name": "smothered onions", "section": "pantry", "staple": false},
+        "germ-b": {"name": "wheat\u00adgerm", "section": "pantry", "staple": false},
+        "germ-a": {"name": "wheatgerm", "section": "pantry", "staple": false},
+        "wheatgrass": {"name": "wheatgrass", "section": "pantry", "staple": false},
+        "borscht": {"name": "борщ", "section": "pantry", "staple": false}
+      },
+      "recipes": {
+        "deli": {"title": "Deli", "servings": 2, "ingredients": [
+          {"id": "sausage-a"}, {"id": "sausage-b"}, {"id": "beer"}, {"id": "beef-a"}, {"id": "beef-b"}, {"id": "bok-choy"}, {"id": "dumpling-a"},
+          {"id": "dumpling-b"}, {"id": "agar"}, {"id": "sandwich-a"}, {"id": "sandwich-b"}, {"id": "onions"}, {"id": "germ-b"}, {"id": "germ-a"},
+          {"id": "wheatgrass"}, {"id": "borscht"}
+        ]}
+      }
+    }
+  },
+  "sv-marks": {
+    "like": "sv",
+    "but": {
+      "ingredients": {
+        "musli": {"name": "müsli", "section": "pantry", "staple": false},
+        "mint": {"name": "mynta", "section": "pantry", "staple": false},
+        "doughnut": {"name": "munk", "section": "pantry", "staple": false},
+        "turnip": {"name": "rova", "section": "pantry", "staple": false},
+        "roast": {"name": "rôti", "section": "pantry", "staple": false},
+        "wine": {"name": "rött vin", "section": "pantry", "staple": false},
+        "butter": {"name": "smör", "section": "pantry", "staple": false},
+        "sandwich": {"name": "smørrebröd", "section": "pantry", "staple": false},
+        "crumb": {"name": "smula", "section": "pantry", "staple": false},
+        "shrimp": {"name": "räka", "section": "pantry", "staple": false},
+        "fish": {"name": "ræstur fisk", "section": "pantry", "staple": false},
+        "rhubarb": {"name": "rabarber", "section": "pantry", "staple": false},
+        "radish": {"name": "rädisa", "section": "pantry", "staple": false},
+        "eel": {"name": "a\u030al", "section": "pantry", "staple": false}
+      },
+      "recipes": {
+        "skafferi": {"title": "Skafferi", "servings": 2, "ingredients": [
+          {"id": "musli"}, {"id": "mint"}, {"id": "doughnut"}, {"id": "turnip"}, {"id": "roast"}, {"id": "wine"}, {"id": "butter"},
+          {"id": "sandwich"}, {"id": "crumb"}, {"id": "shrimp"}, {"id": "fish"}, {"id": "rhubarb"}, {"id": "radish"}, {"id": "eel"}
+        ]}
+      }
+    }
+  },
+  "fi-marks": {
+    "like": "fi",
+    "but": {
+      "ingredients": {
+        "egg": {"name": "muna", "section": "pantry", "staple": false},
+        "muesli": {"name": "mysli", "section": "pantry", "staple": false},
+        "musli": {"name": "müsli", "section": "pantry", "staple": false},
+        "rosemary": {"name": "rosmariini", "section": "pantry", "staple": false},
+        "roast": {"name": "rôti", "section": "pantry", "staple": false},
+        "groats": {"name": "rouhe", "section": "pantry", "staple": false},
+        "shallot": {"name": "šalottisipuli", "section": "pantry", "staple": false},
+        "salad": {"name": "salaatti", "section": "pantry", "staple": false},
+        "onion": {"name": "sipuli", "section": "pantry", "staple": false}
+      },
+      "recipes": {
+        "kaappi": {"title": "Kaappi", "servings": 2, "ingredients": [
+          {"id": "egg"}, {"id": "muesli"}, {"id": "musli"}, {"id": "rosemary"}, {"id": "roast"}, {"id": "groats"}, {"id": "shallot"},
+          {"id": "salad"}, {"id": "onion"}
+        ]}
+      }
+    }
+  },
+  "ru-latin": {
+    "like": "ru",
+    "but": {
+      "ingredients": {
+        "tabasco": {"name": "tabasco", "section": "pantry", "staple": false},
+        "grains": {"name": "7 злаков", "section": "pantry", "staple": false},
+        "worcester": {"name": "worcester", "section": "pantry", "staple": false},
+        "apple": {"name": "яблоко", "section": "pantry", "staple": false},
+        "bez-kostochek": {"name": "изюм без косточек", "section": "pantry", "staple": false}
+      },
+      "recipes": {
+        "polka": {"title": "Полка", "servings": 2, "ingredients": [
+          {"id": "tabasco"}, {"id": "grains"}, {"id": "worcester"}, {"id": "apple"}, {"id": "bez-kostochek"}, {"id": "raisins"}, {"id": "egg"},
+          {"id": "toffee"}
+        ]}
+      }
+    }
   }
 }

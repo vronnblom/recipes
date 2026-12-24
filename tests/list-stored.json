@@ -19,6 +19,11 @@
       "name": "a list with no recipe keeps its store: the reader chose it for the next list",
       "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": "big-market"},
       "stored": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": "big-market"}
+    },
+    {
+      "name": "a store in any other form than an id's is not stored",
+      "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "Corner Shop"},
+      "stored": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null}
     }
   ],
   "read": [
@@ -206,6 +211,46 @@
       "name": "a stored list that can't be read is an empty list: no recipes at all",
       "text": "{\"v\":3,\"store\":\"corner-shop\"}",
       "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: a word with no quotes around it",
+      "text": "{\"v\":3,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}],\"ticked\":[egg]}",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: quotes of another kind",
+      "text": "{'v':3,'recipes':[{'slug':'soup','servings':2}]}",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: a comma with nothing after it",
+      "text": "{\"v\":3,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}],}",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: a number with a zero in front",
+      "text": "{\"v\":03,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}]}",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: servings that are no number at all",
+      "text": "{\"v\":3,\"recipes\":[{\"slug\":\"soup\",\"servings\":2},{\"slug\":\"bread\",\"servings\":NaN}]}",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a stored list that can't be read is an empty list: text after the list",
+      "text": "{\"v\":3,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}]} and more",
+      "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a version and servings are the numbers they are, however they are written",
+      "text": "{\"v\":3.0,\"recipes\":[{\"slug\":\"soup\",\"servings\":2e0},{\"slug\":\"bread\",\"servings\":4.0}]}",
+      "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}, {"slug": "bread", "servings": 4}], "added": [], "removed": [], "ticked": [], "store": null}
+    },
+    {
+      "name": "a key that is there twice counts by its last",
+      "text": "{\"v\":4,\"recipes\":[],\"v\":3,\"recipes\":[{\"slug\":\"soup\",\"servings\":2}]}",
+      "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null}
     }
   ]
 }
