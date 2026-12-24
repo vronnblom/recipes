@@ -234,6 +234,8 @@ class StepTimersTest {
         screen.back(language)
         screen.onNodeWithTag(INDEX_TAG).assertIsDisplayed()
         assertEquals(all, rows())
+        // Above the screen, where a reader who cooks looks first, and not under it.
+        assertTrue(screen.onNodeWithTag(TIMERS_TAG).fetchSemanticsNode().positionInRoot.y < screen.onNodeWithTag(INDEX_TAG).fetchSemanticsNode().positionInRoot.y)
         screen.openList(language)
         assertEquals(all, rows())
         screen.back(language)
