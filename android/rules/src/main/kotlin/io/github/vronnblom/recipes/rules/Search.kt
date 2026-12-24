@@ -3,8 +3,9 @@ package io.github.vronnblom.recipes.rules
 import java.text.Normalizer
 
 // Which recipes an index shows for a search and a choice of tags: what site/static/search.js
-// decides on the site (ADR 0012). tests/search.json holds both. The site's script also writes
-// the choice into a page's address, which the application has none of.
+// decides on the site (ADR 0012), and what is kept of a search in another language.
+// tests/search.json holds both. The site's script also writes the choice into a page's address,
+// which the application has none of.
 
 /** What a reader searches for: the words they typed, and the tags they chose, by id. */
 data class Search(val query: String = "", val tags: List<String> = emptyList())
@@ -47,6 +48,12 @@ fun active(search: Search): Boolean = search.tags.isNotEmpty() || words(search.q
  */
 fun matches(recipe: Entry, search: Search): Boolean =
     search.tags.all { it in recipe.tags } && words(search.query).all { it in recipe.text }
+
+/**
+ * What the same index in another language is asked to show: a tag is the same recipes in every
+ * language, and a word is not.
+ */
+fun tagsOnly(search: Search): Search = Search(tags = search.tags)
 
 /** Chooses a tag, or drops it when it is chosen. */
 fun toggle(search: Search, tag: String): Search =
