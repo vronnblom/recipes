@@ -30,9 +30,9 @@ android {
         targetSdk = 37
         // What a release is numbered by. A pull request raises both together with their section of
         // the CHANGELOG, and tools/release_check.py holds them to it (docs/components/releases.md).
-        versionCode = 1
-        versionName = "0.1.0"
-        // What starts the one test that runs on an emulator, in the application's workflow.
+        versionCode = 2
+        versionName = "0.2.0"
+        // What starts the tests that run on an emulator, in the application's workflow.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -251,6 +251,11 @@ tasks.withType<Test>().configureEach {
     val record = providers.gradleProperty("recipes.pictures").orNull == "record"
     systemProperty(if (record) "roborazzi.test.record" else "roborazzi.test.verify", "true")
     inputs.dir(layout.projectDirectory.dir("src/test/pictures")).withPropertyName("pictures").withPathSensitivity(PathSensitivity.RELATIVE)
+    // The tables of cases are the site's, in tests/ of the repository. The tests of the screens hold
+    // a screen to them. They are named as an input, or a changed table would run no test.
+    val tables = rootDir.resolve("../tests")
+    inputs.files(fileTree(tables) { include("*.json") }).withPropertyName("tablesOfCases").withPathSensitivity(PathSensitivity.NAME_ONLY)
+    systemProperty("recipes.tables", tables.path)
     testLogging {
         events("failed")
         showStandardStreams = true

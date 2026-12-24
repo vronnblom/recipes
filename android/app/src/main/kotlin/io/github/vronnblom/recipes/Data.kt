@@ -9,7 +9,8 @@ import kotlinx.serialization.json.JsonPrimitive
 
 // The application's data, as the build script writes it and the application's build packs it
 // (ADR 0021). docs/reference/application-data.md is the contract: the rules it names as AD-n.
-// What is read here is what a screen shows today. A screen that needs another key reads it here.
+// What is read here is what a screen shows today: the shopping list's part and a step's times are
+// not read yet. A screen that needs another key reads it here.
 
 /** The version of the data's form that this code reads. Data of another version is refused. */
 const val DATA_VERSION = 1
@@ -28,6 +29,8 @@ data class Shown(
     val recipes: List<Recipe>,
     /** The food tables that the ingredients' figures come from, in the catalogue's order (AD-16). */
     val tables: List<FoodTable>,
+    /** Every ingredient of the catalogue with its figures, in the order of the names in the language (AD-16). */
+    val foods: List<Food>,
 ) {
     /** A site text, by its key. A key that the data lacks is a fault of the build, and is named. */
     fun text(key: String): String = texts[key] ?: throw DataError("$language.json has no text $key")
@@ -46,10 +49,14 @@ data class Recipe(
     val tags: List<String>,
     /** The file names of the photos, the main one first (AD-18). */
     val photos: List<String>,
+    /** What a search finds the recipe by: its title, then each ingredient's name (AD-10). */
+    val search: List<String>,
     val parts: List<Part>,
     val steps: List<String>,
     val notes: List<String>,
     val source: Source,
+    /** Null for a recipe with no counted line: such a recipe shows no figure and no notice (AD-15). */
+    val estimate: Estimate?,
 )
 
 /** A run of groups. With [oneOf] they are the alternatives of one choice (AD-11). */
@@ -69,6 +76,41 @@ data class Line(
 )
 
 data class Source(val text: String, val url: String?)
+
+/**
+ * A recipe's estimate: its figures, and the notice that says what they are. They are one object
+ * here as in the data, so that no screen gets the figures without the notice (AD-15, ADR 0023).
+ */
+data class Estimate(
+    /** The figures of a food label, in a label's order. */
+    val label: List<Row<Counted>>,
+    /** The vitamins and the minerals. */
+    val others: List<Row<Counted>>,
+    /** The paragraphs of the notice, in order. There are always some. */
+    val notice: List<String>,
+    /** The words of the way from the notice to the ingredients' figures. */
+    val how: String,
+)
+
+/** A figure by its name, with its numbers: two for the energy, one for any other. With [part] it is part of the row above it. */
+data class Row<N>(val name: String, val part: Boolean, val numbers: List<N>)
+
+/**
+ * A number of an estimate: for one serving and for the whole recipe as the build wrote them, and
+ * what the whole recipe's is scaled from at other servings.
+ */
+data class Counted(val serving: String, val recipe: String, val figure: Double, val whole: Boolean, val unit: String)
+
+/** An ingredient of the catalogue: its figures where it has some, and what a decilitre and a piece of it weigh (AD-16). */
+data class Food(val id: String, val name: String, val figures: Figures?, val weights: List<Weight>)
+
+/** What 100 g of an ingredient holds, and the food of a food table that the figures are of. */
+data class Figures(val label: List<Row<Per100>>, val others: List<Row<Per100>>, val source: String, val table: String)
+
+data class Per100(val text: String, val unit: String)
+
+/** What a measure of an ingredient weighs: the words before the weight, the weight, and where it came from. */
+data class Weight(val label: String, val amount: String, val unit: String, val origin: String)
 
 /** A food table: its name and address, the words it asks to be named by, its edition and its licence (AD-16). */
 data class FoodTable(
@@ -117,17 +159,17 @@ class Library(private val folder: Folder) {
         last?.takeIf { it.language == code }?.let { return it }
         val name = "$code.json"
         val file = Read(name, parse(name))
+        val nutrition = file.objectOf("nutrition")
         return Shown(
             language = file.text("language"),
             decimalMark = file.text("decimal_mark"),
             texts = file.objectOf("texts").texts(),
             tags = file.objects("tags").associate { it.text("id") to it.text("name") },
             recipes = file.objects("recipes").map(::recipe),
-            // The figures themselves are read when a screen shows them. Whose they are is said now,
-            // because the application packs them now (ADR 0017).
-            tables = file.objectOf("nutrition").objects("tables").map {
+            tables = nutrition.objects("tables").map {
                 FoodTable(it.text("id"), it.text("name"), it.text("address"), it.text("credit"), it.text("edition"), it.text("licence"), it.text("licence_address"))
             },
+            foods = nutrition.objects("ingredients").map(::food),
         ).also { last = it }
     }
 
@@ -147,6 +189,7 @@ class Library(private val folder: Folder) {
         totalTime = read.textOrNull("total_time"),
         tags = read.textList("tags"),
         photos = read.textList("photos"),
+        search = read.textList("search"),
         parts = read.objects("ingredients").map { part ->
             Part(
                 oneOf = part.mark("one_of"),
@@ -159,7 +202,51 @@ class Library(private val folder: Folder) {
         steps = read.objects("steps").map { it.text("text") },
         notes = read.textList("notes"),
         source = read.objectOf("source").let { Source(it.text("text"), it.textOrNull("url")) },
+        estimate = read.objectOrNull("estimate")?.let(::estimate),
     )
+
+    private fun estimate(read: Read): Estimate {
+        val notice = read.textList("notice")
+        // The figures never stand without their notice (ADR 0023). An estimate that came with none is
+        // a fault of the build, and nothing is shown from it.
+        if (notice.isEmpty()) {
+            throw DataError("${read.where} has figures and no notice")
+        }
+        return Estimate(label = read.objects("label").map { row(it, ::counted) }, others = read.objects("others").map { row(it, ::counted) }, notice = notice, how = read.text("how"))
+    }
+
+    private fun <N> row(read: Read, number: (Read) -> N) = Row(name = read.text("name"), part = read.mark("part"), numbers = read.objects("numbers").map(number))
+
+    private fun counted(read: Read) = Counted(
+        serving = read.text("serving"),
+        recipe = read.text("recipe"),
+        // Written 15 or 15.0: both are the number a page of the site holds as data-figure.
+        figure = read.numberOrNull("figure") ?: throw DataError("${read.where} has no figure"),
+        whole = read.mark("whole_number"),
+        unit = read.text("unit"),
+    )
+
+    private fun food(read: Read): Food {
+        val figures = read.objectOrNull("figures")
+        val source = read.objectOrNull("source")
+        // An ingredient has both or neither: figures that name no food table could not be credited (ADR 0017).
+        if ((figures == null) != (source == null)) {
+            throw DataError("${read.where} has figures or their source, and not both")
+        }
+        return Food(
+            id = read.text("id"),
+            name = read.text("name"),
+            figures = if (figures == null || source == null) null else Figures(
+                label = figures.objects("label").map { row(it, ::per100) },
+                others = figures.objects("others").map { row(it, ::per100) },
+                source = source.text("text"),
+                table = source.text("table"),
+            ),
+            weights = read.objects("weights").map { Weight(it.text("label"), it.text("amount"), it.text("unit"), it.text("origin")) },
+        )
+    }
+
+    private fun per100(read: Read) = Per100(read.text("per_100g"), read.text("unit"))
 
     private fun line(read: Read) = Line(
         id = read.text("id"),
@@ -181,7 +268,7 @@ class Library(private val folder: Folder) {
  * One object of the data, read by the type the contract gives each key. A key of another type is
  * refused and named: read more kindly, a text would show as "null" on a phone that no test saw.
  */
-private class Read(private val where: String, element: JsonElement?) {
+private class Read(val where: String, element: JsonElement?) {
     private val keys: JsonObject = element as? JsonObject ?: throw DataError("$where is no object")
 
     private fun primitive(key: String): JsonPrimitive? = when (val value = keys[key]) {
@@ -221,7 +308,9 @@ private class Read(private val where: String, element: JsonElement?) {
         if (item is JsonPrimitive && item.isString) item.content else throw DataError("$key of $where holds what is no text")
     }
 
-    fun objectOf(key: String): Read = Read("$key of $where", keys[key] ?: throw DataError("$where has no $key"))
+    fun objectOrNull(key: String): Read? = keys[key]?.let { Read("$key of $where", it) }
+
+    fun objectOf(key: String): Read = objectOrNull(key) ?: throw DataError("$where has no $key")
 
     fun texts(): Map<String, String> = keys.mapValues { (key, value) ->
         if (value is JsonPrimitive && value.isString) value.content else throw DataError("$key of $where is no text")

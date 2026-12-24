@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
                 },
                 packed = packed,
                 licence = licence,
-                open = ::browse,
+                browse = ::browse,
             )
         }
     }

@@ -58,8 +58,9 @@ import io.github.vronnblom.recipes.rules.scaled
 import java.util.Locale
 
 // A recipe, as its page on the site reads: its facts, its ingredients in their groups, its steps,
-// its notes, its photos and its source. The servings scale the amounts, by the rule that the
-// site's script has too (rules/Scaled.kt), and nothing else on the screen.
+// its notes, its photos, its estimate and its source. The servings scale the amounts and the whole
+// recipe's figures, by the rules that the site's script has too (rules/Scaled.kt), and nothing
+// else on the screen.
 
 /** What a test finds the parts of the screen by. */
 const val LINE_TAG = "line"
@@ -69,8 +70,12 @@ const val NOTE_TAG = "note"
 const val SERVINGS_TAG = "servings"
 const val NOTICE_TAG = "servings-notice"
 
+/**
+ * @param onTag leads to the index narrowed by a tag of the recipe
+ * @param onFigures leads to the ingredients' figures, from the notice of the estimate
+ */
 @Composable
-fun RecipeScreen(shown: Shown, recipe: Recipe, photos: Photos, open: (String) -> Unit) {
+fun RecipeScreen(shown: Shown, recipe: Recipe, photos: Photos, open: (String) -> Unit, onTag: (String) -> Unit, onFigures: () -> Unit) {
     val colours = LocalColours.current
     // Kept while the recipe is open, and over a turn of the phone. Opening the recipe again starts from its own servings.
     var servings by rememberSaveable { mutableIntStateOf(recipe.servings) }
@@ -78,7 +83,7 @@ fun RecipeScreen(shown: Shown, recipe: Recipe, photos: Photos, open: (String) ->
         Text(recipe.title, style = Heading1, modifier = Modifier.semantics { heading() })
         recipe.description?.let { Text(it, color = colours.muted, fontSize = 19.sp, lineHeight = 29.sp, modifier = Modifier.padding(top = 8.dp)) }
         if (recipe.tags.isNotEmpty()) {
-            Box(Modifier.padding(top = 14.dp)) { Tags(shown, recipe) }
+            Box(Modifier.padding(top = 14.dp)) { Tags(shown, recipe, onTag) }
         }
         Facts(shown, recipe, servings) { servings = it.coerceIn(1, MAX_SERVINGS) }
         recipe.photos.firstOrNull()?.let { name -> RecipePhoto(photos, recipe, name) }
@@ -101,6 +106,8 @@ fun RecipeScreen(shown: Shown, recipe: Recipe, photos: Photos, open: (String) ->
         for (name in recipe.photos.drop(1)) {
             RecipePhoto(photos, recipe, name)
         }
+        // A recipe with no counted line has no estimate, and then nothing of one stands here (AD-15).
+        recipe.estimate?.let { EstimateBox(shown, recipe, it, servings, onFigures) }
         SourceLine(shown.text("source"), recipe, open)
     }
 }
@@ -216,7 +223,7 @@ private fun IngredientLine(shown: Shown, recipe: Recipe, line: Line, servings: I
 }
 
 /** A catalogue name is written in lower case. At the head of a line it gets a capital, as the site's stylesheet gives it. */
-private fun headed(name: String, language: String): String = name.take(1).uppercase(Locale.forLanguageTag(language)) + name.drop(1)
+internal fun headed(name: String, language: String): String = name.take(1).uppercase(Locale.forLanguageTag(language)) + name.drop(1)
 
 @Composable
 private fun Notice(text: String) {

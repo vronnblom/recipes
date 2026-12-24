@@ -1,5 +1,6 @@
 package io.github.vronnblom.recipes
 
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -11,10 +12,16 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextReplacement
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.vronnblom.recipes.screens.FIGURES_TAG
+import io.github.vronnblom.recipes.screens.FILTER_TAG
+import io.github.vronnblom.recipes.screens.FOOD_TAG
 import io.github.vronnblom.recipes.screens.INDEX_TAG
 import io.github.vronnblom.recipes.screens.ONE_OF_TAG
+import io.github.vronnblom.recipes.screens.SEARCH_TAG
 import kotlin.test.assertEquals
+import kotlinx.serialization.json.JsonArray
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,8 +34,8 @@ import org.robolectric.annotation.GraphicsMode
  * picture was last taken, and a test fails when the screen no longer looks so. A pull request
  * that changes a screen changes its picture, and GitHub shows the two side by side.
  *
- * The pictures show recipes that are named here, so a new recipe changes none of them. A change
- * to one of the named recipes, or to a site text, changes some: take them anew with
+ * The pictures show recipes and ingredients that are named here, so a new recipe changes none of
+ * them. A change to one of those, to a site text or to a food table changes some: take them anew with
  * `./gradlew :app:testDebugUnitTest -Precipes.pictures=record`, and look at each.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -46,13 +53,16 @@ class PicturesTest {
     /** A short recipe with a note, for the pictures of a whole recipe. */
     private val whole = "pannkakor"
 
-    /** A recipe with a choice. */
+    /** A recipe with a choice, which the notice of its estimate speaks of. */
     private val choice = "focaccia"
 
-    // A window as tall as a whole short recipe, so that one picture shows all of it.
+    /** The ingredients that the pictures of their figures show: two with figures and a weight, and one with no figures. */
+    private val foods = listOf("butter", "egg", "italian-salad-seasoning")
+
+    // A window as tall as a whole short recipe with its estimate, so that one picture shows all of it.
     private companion object {
-        const val DARK_PHONE = "w412dp-h915dp-night-xhdpi"
-        const val TALL = "w412dp-h1700dp-xhdpi"
+        const val WHOLE = "w412dp-h2300dp-xhdpi"
+        const val WHOLE_DARK = "w412dp-h2300dp-night-xhdpi"
         const val TALL_DARK = "w412dp-h1700dp-night-xhdpi"
     }
 
@@ -64,7 +74,14 @@ class PicturesTest {
     private fun title(language: String, slug: String): String = tree("$language.json").recipes().first { it.text("slug") == slug }.text("title")
 
     private fun index(language: String) {
-        val library = Library(made(language) { recipes -> recipes.filter { it.text("slug") in onIndex } })
+        // The recipes that are named, and the tags that they carry: a new recipe changes no picture, with a new tag either.
+        val library = Library(
+            changed(language) { whole ->
+                val named = whole.recipes().filter { it.text("slug") in onIndex }
+                val carried = named.flatMap { it.texts("tags") }
+                whole.with("recipes" to JsonArray(named), "tags" to JsonArray(whole.objects("tags").filter { it.text("id") in carried }))
+            },
+        )
         assertEquals(onIndex.size, library.shown(language).recipes.size, "a recipe of the picture is gone")
         screen.show(library = library, phone = listOf(language))
     }
@@ -89,35 +106,35 @@ class PicturesTest {
     }
 
     @Test
-    @Config(qualifiers = TALL)
+    @Config(qualifiers = WHOLE)
     fun `a recipe in Swedish`() {
         recipe("sv")
         take("recipe-sv")
     }
 
     @Test
-    @Config(qualifiers = TALL)
+    @Config(qualifiers = WHOLE)
     fun `a recipe in Finnish`() {
         recipe("fi")
         take("recipe-fi")
     }
 
     @Test
-    @Config(qualifiers = TALL)
+    @Config(qualifiers = WHOLE)
     fun `a recipe in English`() {
         recipe("en")
         take("recipe-en")
     }
 
     @Test
-    @Config(qualifiers = TALL)
+    @Config(qualifiers = WHOLE)
     fun `a recipe in Russian`() {
         recipe("ru")
         take("recipe-ru")
     }
 
     @Test
-    @Config(qualifiers = TALL_DARK)
+    @Config(qualifiers = WHOLE_DARK)
     fun `a recipe at twice its servings, on a dark phone`() {
         val file = tree("en.json")
         val own = file.recipes().first { it.text("slug") == whole }.getValue("servings").toString().toInt()
@@ -143,5 +160,65 @@ class PicturesTest {
         screen.onNodeWithTag(INDEX_TAG).performScrollToNode(hasText(file.siteText("app_licences")))
         screen.onNodeWithText(file.siteText("app_licences")).performClick()
         take("licences-en")
+    }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun `the index narrowed by a search and a tag`() {
+        index("en")
+        screen.onNodeWithTag(SEARCH_TAG).performTextReplacement("SOUP")
+        screen.onNodeWithTag(FILTER_TAG + "meat").performClick()
+        take("index-search-en")
+    }
+
+    private fun estimate(language: String) {
+        val file = tree("$language.json")
+        screen.show(phone = listOf(language))
+        screen.openRecipe(title(language, choice))
+        screen.onNode(hasText(file.siteText("estimate_more")) and hasClickAction()).performScrollTo().performClick()
+        screen.onNode(hasText(file.siteText("source"), substring = true)).performScrollTo()
+    }
+
+    @Test
+    @Config(qualifiers = TALL)
+    fun `the estimate of a recipe, with its vitamins and minerals open`() {
+        estimate("en")
+        take("estimate-en")
+    }
+
+    @Test
+    @Config(qualifiers = TALL_DARK)
+    fun `the estimate of a recipe in Russian, on a dark phone`() {
+        estimate("ru")
+        take("estimate-ru-dark")
+    }
+
+    private fun figures(language: String) {
+        val file = tree("$language.json")
+        val library = Library(
+            changed(language) { whole ->
+                val named = whole.nutrition().objects("ingredients").filter { it.text("id") in foods }
+                assertEquals(foods.size, named.size, "an ingredient of the picture is gone")
+                whole.with("nutrition" to whole.nutrition().with("ingredients" to JsonArray(named)))
+            },
+        )
+        screen.show(library = library, phone = listOf(language))
+        screen.onNodeWithTag(INDEX_TAG).performScrollToNode(hasText(file.siteText("nutrition_title")))
+        screen.onNode(hasText(file.siteText("nutrition_title")) and hasClickAction()).performClick()
+    }
+
+    @Test
+    @Config(qualifiers = TALL)
+    fun `the ingredients' figures`() {
+        figures("en")
+        take("figures-en")
+    }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun `an entry of the ingredients' figures, in Finnish`() {
+        figures("fi")
+        screen.onNodeWithTag(FIGURES_TAG).performScrollToNode(hasTestTag(FOOD_TAG + "egg"))
+        take("figures-entry-fi")
     }
 }

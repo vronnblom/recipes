@@ -3,6 +3,8 @@ package io.github.vronnblom.recipes.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.DropdownMenu
@@ -17,9 +19,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -38,22 +43,26 @@ import io.github.vronnblom.recipes.Language
 import io.github.vronnblom.recipes.Library
 import io.github.vronnblom.recipes.Shown
 import io.github.vronnblom.recipes.chosen
+import io.github.vronnblom.recipes.rules.Search
+import io.github.vronnblom.recipes.rules.tagsOnly
 
-// The whole application: which screen is open and in which language. Everything it shows comes
-// from the packed data, and what it is given here is all it knows of the phone.
+// The whole application: which screens are open, in which language, and what the reader searches
+// the index for. Everything it shows comes from the packed data, and what it is given here is
+// all it knows of the phone.
 
 /** Loads a recipe's photo by the recipe's slug and the photo's file name, or gives null for a file that is no picture. */
 typealias Photos = suspend (slug: String, name: String) -> ImageBitmap?
 
 private const val INDEX = "index"
 private const val LICENCES = "licences"
+private const val FIGURES = "figures"
 private const val RECIPE = "recipe:"
 
 /**
  * @param phone the phone's languages, the reader's first choice first, as `sv-FI`
  * @param packed the libraries that the application packs, a line for each as `group:name:version`
  * @param licence the text of the licence they are under
- * @param open opens an address in the phone's browser. The application loads nothing from it.
+ * @param browse opens an address in the phone's browser. The application loads nothing from it.
  */
 @Composable
 fun App(
@@ -63,39 +72,76 @@ fun App(
     photos: Photos,
     packed: String,
     licence: String,
-    open: (String) -> Unit,
+    browse: (String) -> Unit,
 ) {
     // A choice is kept on the phone. Until a reader makes one, the phone's languages decide,
     // each time anew: a reader who changes the phone's language gets the application in it.
     var choice by remember { mutableStateOf(kept.language) }
     val language = chosen(choice, phone, library.languages.map { it.code })
     val shown = remember(language) { library.shown(language) }
+    // What the reader searches the index for. It lasts as long as this visit to the application:
+    // it is no choice of the reader's, and is not kept on the phone as the language is.
+    var search by rememberSaveable(stateSaver = SearchSaver) { mutableStateOf(Search()) }
     val choose = { code: String ->
+        if (code != language) {
+            // Another language keeps what the rule says: the site's language switcher carries the same.
+            search = tagsOnly(search)
+        }
         kept.language = code
         choice = code
     }
 
-    var screen by rememberSaveable { mutableStateOf(INDEX) }
-    // The index stays where a reader left it while they read a recipe. Another language has another order.
-    val index = rememberSaveable(language, saver = LazyListState.Saver) { LazyListState() }
+    // The screens that are open, the one in view last. The arrow and the phone's Back close it.
+    var open by rememberSaveable(stateSaver = ScreensSaver) { mutableStateOf(listOf(INDEX)) }
+    val screen = open.last()
+    // What a screen holds is kept while it is open under another: a recipe's servings, while a reader
+    // looks at the ingredients' figures. Closing a screen forgets it, so a recipe opens at its own servings each time.
+    val holder = rememberSaveableStateHolder()
+    val close = {
+        holder.removeState(screen)
+        open = open.dropLast(1).ifEmpty { listOf(INDEX) }
+    }
+    // The index stays where a reader left it while they read a recipe. Another language has another
+    // order, and a tag of a recipe leads to the top of the index narrowed by it.
+    var fromTop by rememberSaveable { mutableIntStateOf(0) }
+    val index = rememberSaveable(language, fromTop, saver = LazyListState.Saver) { LazyListState() }
     val recipe = if (screen.startsWith(RECIPE)) shown.recipe(screen.removePrefix(RECIPE)) else null
-    BackHandler(enabled = screen != INDEX) { screen = INDEX }
+    BackHandler(enabled = open.size > 1, onBack = close)
 
     RecipesTheme {
-        when {
-            recipe != null -> Screen(shown, library.languages, choose, back = { screen = INDEX }) {
-                // A recipe opens at its own servings each time: the key forgets what an earlier visit set.
-                androidx.compose.runtime.key(recipe.slug) { RecipeScreen(shown, recipe, photos, open) }
-            }
-            screen == LICENCES -> Screen(shown, library.languages, choose, back = { screen = INDEX }) {
-                LicencesScreen(shown, packed, licence, open)
-            }
-            else -> Screen(shown, library.languages, choose, back = null) {
-                IndexScreen(shown, photos, index, onRecipe = { screen = RECIPE + it }, onLicences = { screen = LICENCES })
+        val back = if (open.size > 1) close else null
+        Screen(shown, library.languages, choose, back) {
+            holder.SaveableStateProvider(screen) {
+                when {
+                    recipe != null -> RecipeScreen(
+                        shown, recipe, photos, browse,
+                        onTag = { tag ->
+                            open.forEach(holder::removeState)
+                            open = listOf(INDEX)
+                            search = Search(tags = listOf(tag))
+                            fromTop++
+                        },
+                        onFigures = { open = open + FIGURES },
+                    )
+                    screen == FIGURES -> FiguresScreen(shown, browse)
+                    screen == LICENCES -> LicencesScreen(shown, packed, licence, browse)
+                    else -> IndexScreen(
+                        shown, photos, index, search,
+                        onSearch = { search = it },
+                        onRecipe = { open = open + (RECIPE + it) },
+                        onFigures = { open = open + FIGURES },
+                        onLicences = { open = open + LICENCES },
+                    )
+                }
             }
         }
     }
 }
+
+// A search as a list of texts: the words, then the chosen tags.
+private val SearchSaver = listSaver<Search, String>(save = { listOf(it.query) + it.tags }, restore = { Search(it.first(), it.drop(1)) })
+
+private val ScreensSaver = listSaver<List<String>, String>(save = { it.toList() }, restore = { it })
 
 /** A screen under the bar that every screen has: the way back, the site's title and the choice of a language. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -127,7 +173,11 @@ private fun Screen(
                 ),
             )
         },
-    ) { inner -> Box(Modifier.padding(inner)) { content() } }
+    ) { inner ->
+        // The keyboard of the search covers the foot of the window. The screen ends above it, so
+        // that a reader can scroll to every card while they type.
+        Box(Modifier.padding(inner).consumeWindowInsets(inner).imePadding()) { content() }
+    }
 }
 
 /** The language switcher: the language's own name, which opens the list of the site languages. */

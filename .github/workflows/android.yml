@@ -1,7 +1,7 @@
 # The application's own checks (ADR 0021): builds the application's data with
 # Python, then builds and tests android/ with Gradle, and keeps the file that
 # installs on a phone (docs/components/application.md). A second job runs the
-# application once on an emulator. The site never waits for this workflow:
+# application on an emulator. The site never waits for this workflow:
 # the site's checks and the Pages workflow name nothing of it.
 name: android
 
@@ -61,7 +61,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # The application on an Android that runs: one test, on an emulator with the oldest Android
+  # The application on an Android that runs: two tests, on an emulator with the oldest Android
   # the application runs on. Every other test runs on a plain JVM, in the job above.
   emulator:
     runs-on: ubuntu-24.04

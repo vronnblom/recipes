@@ -5,6 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -76,6 +77,7 @@ class DataTest {
                 assertEquals(written.textOrNull("total_time"), read.totalTime, where)
                 assertEquals(written.texts("tags"), read.tags, where)
                 assertEquals(written.texts("photos"), read.photos, where)
+                assertEquals(written.texts("search"), read.search, where)
                 assertEquals(written.objects("steps").map { it.text("text") }, read.steps, where)
                 assertEquals(written.texts("notes"), read.notes, where)
                 assertEquals(written.getValue("source").jsonObject.text("text"), read.source.text, where)
@@ -99,6 +101,95 @@ class DataTest {
                 }
             }
         }
+    }
+
+    private fun JsonObject.rows(key: String, number: (JsonObject) -> Any): List<Row<Any>> =
+        objects(key).map { row -> Row(row.text("name"), row.has("part"), row.objects("numbers").map(number)) }
+
+    @Test
+    fun `every recipe's estimate is there in every language, as the data has it`() {
+        // AD-15: the figures, with every paragraph of their notice.
+        val library = packedLibrary()
+        var some = 0
+        for (language in languages()) {
+            for ((written, read) in tree("$language.json").recipes().zip(library.shown(language).recipes)) {
+                val where = "$language/${read.slug}"
+                val estimate = written["estimate"]?.jsonObject
+                if (estimate == null) {
+                    assertNull(read.estimate, where)
+                    continue
+                }
+                some++
+                val counted = { number: JsonObject ->
+                    Counted(number.text("serving"), number.text("recipe"), number.getValue("figure").jsonPrimitive.content.toDouble(), number.has("whole_number"), number.text("unit"))
+                }
+                assertEquals<Any?>(Estimate(estimate.rows("label", counted).typed(), estimate.rows("others", counted).typed(), estimate.texts("notice"), estimate.text("how")), read.estimate, where)
+                assertTrue(estimate.texts("notice").size >= 2, where)
+            }
+        }
+        assertTrue(some > 0, "no recipe of the repository has an estimate")
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun <N> List<Row<Any>>.typed(): List<Row<N>> = this as List<Row<N>>
+
+    @Test
+    fun `every ingredient's figures are there in every language, as the data has them`() {
+        // AD-16: every ingredient of the catalogue, with its figures where it has some, and its weights.
+        val library = packedLibrary()
+        for (language in languages()) {
+            val written = tree("$language.json").getValue("nutrition").jsonObject.objects("ingredients")
+            assertTrue(written.isNotEmpty(), language)
+            val expected = written.map { food ->
+                val figures = food["figures"]?.jsonObject
+                val per100 = { number: JsonObject -> Per100(number.text("per_100g"), number.text("unit")) }
+                Food(
+                    id = food.text("id"),
+                    name = food.text("name"),
+                    figures = figures?.let {
+                        val source = food.getValue("source").jsonObject
+                        Figures(it.rows("label", per100).typed(), it.rows("others", per100).typed(), source.text("text"), source.text("table"))
+                    },
+                    weights = food.objects("weights").map { Weight(it.text("label"), it.text("amount"), it.text("unit"), it.text("origin")) },
+                )
+            }
+            assertEquals(expected, library.shown(language).foods, language)
+            assertTrue(expected.any { it.figures != null }, language)
+        }
+    }
+
+    @Test
+    fun `an estimate with no notice is refused`() {
+        // ADR 0023: a recipe's figures never stand without the notice. Figures that came without one are shown nowhere.
+        val language = languages().first()
+        fun refused(change: (JsonObject) -> JsonObject): String {
+            val library = Library(made(language) { recipes -> listOf(recipes.first { "estimate" in it }.let { it.with("estimate" to change(it.getValue("estimate").jsonObject)) }) })
+            return assertFailsWith<DataError> { library.shown(language) }.message.orEmpty()
+        }
+        assertContains(refused { it.with("notice" to json("[]")) }, "notice")
+        assertContains(refused { JsonObject(it - "notice") }, "notice")
+        assertContains(refused { JsonObject(it - "how") }, "how")
+        assertContains(refused { it.with("label" to json("""[{"name": "x", "numbers": [{"serving": "1", "recipe": "2", "unit": "g"}]}]""")) }, "figure")
+        assertContains(refused { it.with("label" to json("""[{"name": "x", "numbers": [{"serving": "1", "recipe": "2", "figure": "3", "unit": "g"}]}]""")) }, "figure")
+        assertContains(refused { it.with("others" to json("""[{"name": "x", "part": false, "numbers": []}]""")) }, "part")
+    }
+
+    @Test
+    fun `an ingredient with figures and no source, or a source and no figures, is refused`() {
+        val language = languages().first()
+        fun refused(change: (JsonObject) -> JsonObject): String {
+            val library = Library(
+                changed(language) { file ->
+                    val nutrition = file.getValue("nutrition").jsonObject
+                    val food = nutrition.objects("ingredients").first { "figures" in it }
+                    file.with("nutrition" to nutrition.with("ingredients" to JsonArray(listOf(change(food)))))
+                },
+            )
+            return assertFailsWith<DataError> { library.shown(language) }.message.orEmpty()
+        }
+        assertContains(refused { JsonObject(it - "source") }, "source")
+        assertContains(refused { JsonObject(it - "figures") }, "figures")
+        assertContains(refused { JsonObject(it - "weights") }, "weights")
     }
 
     @Test

@@ -26,7 +26,7 @@ function rows(part, keys, where) {
   return part;
 }
 
-assert.deepEqual(Object.keys(table).sort(), ["active", "cards", "folded", "found", "toggled"], "tests/search.json");
+assert.deepEqual(Object.keys(table).sort(), ["active", "cards", "folded", "found", "tags_only", "toggled"], "tests/search.json");
 
 // The cards of an index, as tools/build_site.py writes their data: one line
 // for the title and one for each ingredient, and the tags by id with a
@@ -64,6 +64,15 @@ test("tests/search.json, active: a search with no word and no tag shows every re
     assert.equal(search.active({ query: row.query, tags: row.tags }), row.active, JSON.stringify(row));
   }
   assert.equal(search.active(search.empty()), false);
+});
+
+test("tests/search.json, tags_only: another language keeps the chosen tags and not the words", () => {
+  for (const row of rows(table.tags_only, ["query", "tags", "keeps"], "tests/search.json, tags_only")) {
+    const state = { query: row.query, tags: row.tags.slice() };
+    assert.deepEqual(search.tagsOnly(state), { query: "", tags: row.keeps }, JSON.stringify(row));
+    // The state it was given is left alone.
+    assert.deepEqual(state, { query: row.query, tags: row.tags });
+  }
 });
 
 test("tests/search.json, toggled: choosing a tag adds it, and choosing it again takes it away", () => {

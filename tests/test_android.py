@@ -187,7 +187,14 @@ class Screens(unittest.TestCase):
                 self.assertIn(key, held, f"{name} names the site text {key}")
                 named.add(key)
         for key in ("site_title", "servings", "ingredients", "optional", "one_of", "method", "notes", "source", "list_fewer",
-                    "list_more", "active_time", "total_time", "no_recipes", "language_switcher"):
+                    "list_more", "active_time", "total_time", "no_recipes", "language_switcher",
+                    # The search (ADR 0012), the estimate with its headings (ADR 0023), and the ingredients' figures with
+                    # how a recipe's figures are estimated and whose the figures are (ADR 0017).
+                    "search_label", "search_tags", "search_shown", "search_reset", "search_none",
+                    "estimate_title", "estimate_per_serving", "estimate_whole_recipe", "estimate_more",
+                    "nutrition_title", "nutrition_intro", "nutrition_how", "nutrition_how_sum", "nutrition_how_left_out",
+                    "nutrition_how_estimate", "nutrition_sources", "nutrition_sources_text", "nutrition_edition",
+                    "nutrition_licence", "nutrition_per_100g", "nutrition_none"):
             self.assertIn(key, named)
         # A text of the application alone is one that a screen names, and that no page of the site shows.
         own = {key for key in build_site.TEXT_KEYS if key.startswith("app_")}

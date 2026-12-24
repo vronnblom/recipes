@@ -13,7 +13,7 @@ import org.junit.runners.Parameterized
 private const val WHERE = "tests/search.json"
 
 private val searchTable: JsonObject by lazy {
-    parts(table("search.json"), listOf("active", "cards", "folded", "found", "toggled"), WHERE)
+    parts(table("search.json"), listOf("active", "cards", "folded", "found", "tags_only", "toggled"), WHERE)
 }
 
 /** The cards of an index, in the table's order: each recipe as the search sees it, by its slug. */
@@ -63,6 +63,13 @@ class SearchTest {
             assertEquals(row.mark("active"), active(Search(row.text("query"), row.texts("tags"))), row.toString())
         }
         assertFalse(active(Search()))
+    }
+
+    @Test
+    fun `another language keeps the chosen tags and not the words`() {
+        for (row in rows(searchTable["tags_only"], listOf("query", "tags", "keeps"), "$WHERE, tags_only")) {
+            assertEquals(Search("", row.texts("keeps")), tagsOnly(Search(row.text("query"), row.texts("tags"))), row.toString())
+        }
     }
 
     @Test

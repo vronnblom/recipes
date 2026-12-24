@@ -4,16 +4,21 @@ import android.app.Application
 import android.content.ComponentName
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -22,6 +27,7 @@ import io.github.vronnblom.recipes.screens.App
 import io.github.vronnblom.recipes.screens.CARD_TAG
 import io.github.vronnblom.recipes.screens.INDEX_TAG
 import io.github.vronnblom.recipes.screens.Photos
+import java.io.File
 import java.io.FileNotFoundException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -96,6 +102,24 @@ fun made(language: String, files: Map<String, ByteArray> = emptyMap(), change: (
     )
 }
 
+/** The packed data with one language's file changed: its recipes, its tags or its ingredients' figures. */
+fun changed(language: String, change: (JsonObject) -> JsonObject): Made = Made(
+    mapOf(
+        "data.json" to packedFile("$PACKED_DATA/data.json"),
+        "$language.json" to change(tree("$language.json")).toString().toByteArray(Charsets.UTF_8),
+    ),
+)
+
+/**
+ * One table of cases, by its file's name in tests/ of the repository, which the site's Node tests
+ * read too (ADR 0021). tests/test_tables.py finds the tables that the Kotlin tests read by this
+ * call, with the name written out.
+ */
+fun table(name: String): JsonElement {
+    val folder = checkNotNull(System.getProperty("recipes.tables")) { "recipes.tables is not set: run the tests with Gradle" }
+    return Json.parseToJsonElement(File(folder, name).readText(Charsets.UTF_8))
+}
+
 /** A recipe with some of its keys replaced. */
 fun JsonObject.with(vararg keys: Pair<String, JsonElement>): JsonObject = JsonObject(this + keys)
 
@@ -133,12 +157,15 @@ fun ComposeContentTestRule.show(
     phone: List<String> = listOf("en"),
     photos: Photos = { _, _ -> null },
     open: (String) -> Unit = {},
+    restoring: StateRestorationTester? = null,
 ) {
     val packed = packedFile(PACKED_LIBRARIES).toString(Charsets.UTF_8)
     val licence = packedFile(PACKED_LICENCE).toString(Charsets.UTF_8)
     // A pressed button ripples for a moment, and Android draws the ripple with a sparkle that is
     // never the same twice. No test is about it, and a picture must come out the same each time.
-    setContent { CompositionLocalProvider(LocalRippleConfiguration provides null) { App(library, kept, phone, photos, packed, licence, open) } }
+    val content = @Composable { CompositionLocalProvider(LocalRippleConfiguration provides null) { App(library, kept, phone, photos, packed, licence, open) } }
+    // With `restoring`, a test can have Android throw the window away and make it anew, as it does when a phone is turned.
+    if (restoring == null) setContent(content) else restoring.setContent(content)
 }
 
 /** Chooses a language as a reader does: by the language switcher in the bar. `now` is the language shown. */
@@ -159,7 +186,7 @@ fun ComposeContentTestRule.openRecipe(title: String) {
     waitForIdle()
 }
 
-/** Goes back to the index by the arrow in the bar. */
+/** Goes back one screen by the arrow in the bar. */
 fun ComposeContentTestRule.back(language: String) {
     onNode(hasContentDescription(tree("$language.json").siteText("app_back"))).performClick()
     waitForIdle()
@@ -173,3 +200,25 @@ fun headed(name: String): String = name.replaceFirstChar { it.uppercase() }
 
 /** A picture that a test made, of any colour. */
 fun picture(): ImageBitmap = ImageBitmap(30, 20)
+
+/** The texts of every part of a screen that matches, in the order of the screen. */
+fun ComposeContentTestRule.wordsOf(matcher: SemanticsMatcher): List<List<String>> = onAllNodes(matcher).fetchSemanticsNodes().map { it.words() }
+
+/** The numbers of a row of figures as a screen writes them: each with its unit, which a no-break space keeps beside it. */
+fun JsonObject.written(number: (JsonObject) -> String): String = objects("numbers").joinToString(" / ") { "${number(it)}\u00a0${it.text("unit")}" }
+
+/** The ingredients' figures of a language's file. */
+fun JsonObject.nutrition(): JsonObject = getValue("nutrition").jsonObject
+
+/** The same phone with its dark setting on. */
+const val DARK_PHONE = "w412dp-h915dp-night-xhdpi"
+
+/** The colour that a text of a screen is drawn in. */
+fun SemanticsNode.colour(): Color {
+    val drawn = mutableListOf<TextLayoutResult>()
+    config[SemanticsActions.GetTextLayoutResult].action?.invoke(drawn)
+    return drawn.single().layoutInput.style.color
+}
+
+/** A window as tall as a whole short recipe, or a whole small index, so that a test reads all of it at once. */
+const val TALL = "w412dp-h1700dp-xhdpi"

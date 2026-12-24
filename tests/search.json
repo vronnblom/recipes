@@ -111,5 +111,11 @@
     {"tags": ["soup", "fish"], "tag": "soup", "gives": ["fish"]},
     {"tags": ["soup", "fish"], "tag": "fish", "gives": ["soup"]},
     {"tags": ["soup"], "tag": "soup", "gives": []}
+  ],
+  "tags_only": [
+    {"query": "lök dill", "tags": ["soup", "fish"], "keeps": ["soup", "fish"]},
+    {"query": "lök", "tags": [], "keeps": []},
+    {"query": "", "tags": ["dessert"], "keeps": ["dessert"]},
+    {"query": "", "tags": [], "keeps": []}
   ]
 }

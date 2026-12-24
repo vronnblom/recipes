@@ -61,7 +61,8 @@ Version 2.0:
 - JSpecify's annotations. The JSpecify Authors.
 
 The application also packs the figures of energy and nutrients named
-above, and names their food tables on its screen of licences.
+above, and names their food tables on its screen of those figures and
+on its screen of licences.
 
 The application names each packed library and its version on its own
 screen of licences, with the licence's text. That text is

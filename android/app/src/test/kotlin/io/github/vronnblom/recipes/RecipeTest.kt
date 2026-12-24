@@ -38,7 +38,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * A recipe's screen: it reads as the recipe's page on the site, from the application's data
- * (AD-9 to AD-14 of docs/reference/application-data.md), and the servings scale its amounts
+ * (AD-9, AD-11, AD-12 and AD-14 of docs/reference/application-data.md), and the servings scale its amounts
  * and nothing else.
  */
 @RunWith(RobolectricTestRunner::class)

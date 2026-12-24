@@ -61,7 +61,7 @@ This format carries no version, and may change (ADR 0012). Nothing stores it: an
 
 ## The table of cases
 
-What a search finds is held by a table, `tests/search.json`. The [application](application.md#the-rules-in-kotlin) writes the rule again in Kotlin, and its tests read the same file ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). `tests/js/search.test.js` reads the table and runs the script on it. The [shopping list](shopping-list.md#the-tables-of-cases)'s page says what holds for every such table.
+What a search finds is held by a table, `tests/search.json`. The [application](application.md#the-rules-in-kotlin) writes the rule again in Kotlin, and its tests read the same file ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)): the tests of the rule, and a test of its index, which has the same box and the same buttons ([the screens](application.md#the-screens)). `tests/js/search.test.js` reads the table and runs the script on it. The [shopping list](shopping-list.md#the-tables-of-cases)'s page says what holds for every such table.
 
 | Part | Rule | One row or case |
 |---|---|---|
@@ -70,11 +70,12 @@ What a search finds is held by a table, `tests/search.json`. The [application](a
 | `folded` | `fold()` | A `text`, and how it is `folded` |
 | `active` | `active()`: whether a search narrows the index at all | A `query`, `tags`, and whether the search is `active` |
 | `toggled` | `toggle()` | The chosen `tags`, the `tag` that is pressed, and the tags that this `gives` |
+| `tags_only` | `tagsOnly()`: what another language keeps of a search | A `query`, the chosen `tags`, and the tags that the other language `keeps`. It keeps no word. |
 
 - **A card's `lines` and `tags` are lists.** The build writes the first into `data-search` with a line feed between two names, and the second into `data-tags` with a space. The Node test joins them the same way before it hands them to `entry()`.
 - **The cards hold å, ä, ö, ё and й,** and the cases search for each with and without its mark.
 - **A case parts two words by a no-break space and by other spaces that are not the space bar's.** A browser takes each for white space. Another language's own idea of white space may leave them out.
-- **The choice in an address is in no table.** Only a page in a browser has an address, so the cases of `toFragment()`, `fromFragment()`, `carries()` and `tagsOnly()` are in the test file.
+- **The choice in an address is in no table.** Only a page in a browser has an address, so the cases of `toFragment()`, `fromFragment()` and `carries()` are in the test file.
 
 ## Settings
 
