@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-24; review_every: 180 -->
 # Application
 
-The Android [application](../glossary.md) and its build, in `android/`. It is written natively, in Kotlin, and packs the recipes when it is built ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). What exists is an application that installs: it lists the recipes, shows one in each site language and scales it to the servings a reader sets. It has no search, no estimate, no shopping list, no widget and no timer yet, and no release. The application must never ask for the permission to use the network, never hold a rule in a screen, and never work out a sum of energy or nutrients ([ADR 0023](../adr/0023-the-estimate-counts-what-every-cook-needs-on.md)).
+The Android [application](../glossary.md) and its build, in `android/`. It is written natively, in Kotlin, and packs the recipes when it is built ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). What exists is an application that installs: it lists the recipes, shows one in each site language and scales it to the servings a reader sets. It has no search, no estimate, no shopping list, no widget and no timer yet. A reader gets it as a file from a [release](releases.md) of this repository ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)). The application must never ask for the permission to use the network, never hold a rule in a screen, and never work out a sum of energy or nutrients ([ADR 0023](../adr/0023-the-estimate-counts-what-every-cook-needs-on.md)).
 
 ## How it works
 
@@ -95,7 +95,7 @@ Build both parts and run every test, from `android/`:
 ./gradlew build
 ```
 
-It leaves two built files: `app/build/outputs/apk/debug/app-debug.apk`, which installs on a phone, and the release's file, which nothing has signed and no phone takes.
+It leaves two built files: `app/build/outputs/apk/debug/app-debug.apk`, which installs on a phone, and the release's file, `app/build/outputs/apk/release/app-release-unsigned.apk`, which nothing has signed and no phone takes. The [release workflow](releases.md) builds such a file and signs it. No build on a session's machine or in this workflow is ever signed with the release's key.
 
 Run the tests of the rules alone:
 
@@ -157,7 +157,7 @@ No session can run the application. The owner looks at a change on a phone, with
 2. Open the file on the phone. The phone asks once to let the browser, or the file manager, install applications.
 3. An earlier build of a pull request must be uninstalled first. Each is signed with a key that its machine made and threw away, and Android installs a file over an application only when both have one key.
 
-It installs as another application than a released one, with ` (debug)` after its name.
+It installs as another application than a released one, with ` (debug)` after its name. The released one comes from a release's page, and installs over the release before it ([Make a release](../guides/make-a-release.md#7-look-at-the-release)).
 
 ## Settings
 
@@ -169,6 +169,7 @@ Every version is pinned exactly, and a raise is a pull request (ADR 0021).
 | Gradle's version, with its checksum | `android/gradle/wrapper/gradle-wrapper.properties` | The Gradle that `./gradlew` fetches |
 | `compileSdk`, `targetSdk` | `android/app/build.gradle.kts` | The Android that the application is built against: the platform `37.1`, which the Compose libraries ask for, and Android 17 |
 | `org.gradle.jvmargs` | `android/gradle.properties` | The memory of the JVM that runs the build: 2 GiB. Gradle's own 512 MiB does not put the application together. |
+| `versionCode`, `versionName` | `android/app/build.gradle.kts` | The version of a release. A pull request raises both with the version's section of the CHANGELOG ([releases](releases.md#how-it-works)). A build that is no release has them too. |
 | `DATA_VERSION` | `Data.kt` in `android/app/` | The version of the application's data that the code reads. It is `APP_VERSION` of `tools/build_site.py`, which `tests/test_android.py` holds. |
 | `recipes.pictures` | A property of Gradle, given as `-Precipes.pictures=record` | Takes the pictures of the screens anew. Without it they are compared. |
 | `robolectric-android` | `android/gradle/libs.versions.toml` | The Android that the tests of the screens run on, by Robolectric's name for its file. A raise of Robolectric may want another. |
@@ -200,7 +201,7 @@ Every version is pinned exactly, and a raise is a pull request (ADR 0021).
 | `android/app/src/main/res/` | The icon, the window's colour before the first screen is drawn, and the rules for Android's backup |
 | `android/app/src/test/` | The tests of the screens, and `pictures/` |
 | `android/app/src/androidTest/` | `OnAPhoneTest`, which the workflow runs on an emulator |
-| `.github/workflows/android.yml` | The application's workflow |
+| `.github/workflows/android.yml` | The application's workflow. The release workflow is another file, on the [releases](releases.md#files) page. |
 | `tests/test_android.py` | What a machine without the SDK can hold: the pinned versions, the repositories, the wrapper, the rules without Android, the manifest, the version of the data, the site texts and the colours of the screens, the pictures' names, and the workflows |
 | `tests/test_tables.py` | The test that both implementations read every table |
 
@@ -223,7 +224,7 @@ Gradle writes `android/.gradle/`, `android/.kotlin/` and a `build/` folder in ea
 - **A new recipe must not fail the application's workflow.** A test that names a recipe, or counts them, fails the pull request of the next recipe, whose session has no SDK. The tests read whatever the data holds, and the pictures name their recipes.
 - **A pressed button ripples, and no two ripples are alike.** The tests draw the screens without the ripple, or a picture taken after a press differs each time.
 - **A part that is scrolled out of view has no bounds.** A test that compares where two parts are reads `positionInRoot`, not `boundsInRoot`.
-- **The built file is far larger than what it packs of the repository.** The libraries are packed whole: nothing shrinks the code yet. The four languages' data is under half a megabyte of it.
+- **The built file is far larger than what it packs of the repository.** The libraries are packed whole, in a release too: nothing shrinks the code ([releases](releases.md#how-it-works)). The four languages' data is under half a megabyte of it.
 - **A release names its files anew.** `res/xml/data_extraction_rules.xml` is `res/4j.xml` or the like in the release's file. `BuiltFileTest` asks the file where a resource is.
 - **`rules` has no `capital()` yet.** The shopping list's rule for a name at the head of a line comes with the list's rules. A recipe's screen has its own two lines for it until then.
 - **A photo is decoded whole.** A photo may be 400 kB (RF-16), and no recipe has one today. A collection with many photos may need them read smaller for the index.

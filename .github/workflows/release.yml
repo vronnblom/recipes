@@ -1,0 +1,144 @@
+# Makes a release of the Android application (ADR 0022, docs/components/releases.md).
+# The owner starts it by hand, from main. Nothing else starts it: no push, no merge,
+# no schedule and no Claude Code session.
+#
+# It has two jobs. `build` holds no secret: it asks whether this commit may be
+# released, and builds the release's file. `sign` holds the signing key, and runs no
+# code of the build: it has no checkout and no Gradle, and runs nothing that the
+# other job handed it. It signs the file with the signing tool of the Android SDK,
+# and attaches it to a release. tests/test_release.py holds this file to those rules.
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One release at a time. A second start waits, and then finds its version released.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      prerelease: ${{ steps.release.outputs.prerelease }}
+    steps:
+      - name: A release is made from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::A release is made from main. This run was started from $GITHUB_REF_NAME."
+          exit 1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # The token is not left in the checkout, where the build could read it.
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11"
+      - name: This commit may be released
+        # Before anything is built: the checks passed on this commit, its version is the
+        # CHANGELOG's newest, and that version has no release yet. The script also writes
+        # the release's notes, and says the version to the job that signs.
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/release"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=100" > "$RUNNER_TEMP/runs.json"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --jq '.[].ref' > "$RUNNER_TEMP/tags.txt"
+          python3 tools/release_check.py --commit "$GITHUB_SHA" --runs "$RUNNER_TEMP/runs.json" --tags "$RUNNER_TEMP/tags.txt" \
+            --notes "$RUNNER_TEMP/release/notes.md" --repository "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Build the application's data
+        run: python3 tools/build_site.py --app --out "$RUNNER_TEMP/site"
+      - name: Build the release's file
+        # The application's workflow held Gradle's wrapper to its checksum, and ran every
+        # test, on this very commit: the step above asked.
+        working-directory: android
+        run: ./gradlew --no-daemon :app:assembleRelease
+      - name: Hand the file to the job that signs
+        run: cp android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/release/unsigned.apk"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: unsigned
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # The key is in this environment's secrets, and this job alone names it.
+    environment: release
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      PRERELEASE: ${{ needs.build.outputs.prerelease }}
+    steps:
+      - name: A release is made from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::A release is made from main. This run was started from $GITHUB_REF_NAME."
+          exit 1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: unsigned
+          path: ${{ runner.temp }}/release
+      - name: Sign the file
+        # What the other job handed over is read, and never run. The key's file is on this
+        # machine for the signing alone. The password reaches the signing tool through this
+        # step's own setting, so it is on no command line and in no log.
+        env:
+          SIGNING_KEYSTORE: ${{ secrets.SIGNING_KEYSTORE }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          SIGNING_CERTIFICATE: ${{ vars.SIGNING_CERTIFICATE }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "The job that builds gave no version."
+          for name in SIGNING_KEYSTORE SIGNING_PASSWORD SIGNING_CERTIFICATE; do
+            [ -n "${!name:-}" ] || fail "The environment release has no $name. See docs/guides/make-a-release.md."
+          done
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)"
+          [ -x "$tools/apksigner" ] || fail "This machine has no signing tool of the Android SDK."
+          key="$RUNNER_TEMP/key"
+          trap 'rm -f "$key"' EXIT
+          (umask 077 && printf '%s' "$SIGNING_KEYSTORE" | base64 --decode --ignore-garbage > "$key") \
+            || fail "SIGNING_KEYSTORE is not a key file written as base64."
+          mkdir "$RUNNER_TEMP/signed"
+          signed="$RUNNER_TEMP/signed/recipes-$VERSION.apk"
+          "$tools/apksigner" sign --ks "$key" --ks-pass env:SIGNING_PASSWORD --in "$RUNNER_TEMP/release/unsigned.apk" --out "$signed" \
+            || fail "The file could not be signed. SIGNING_PASSWORD may not be the password of the key in SIGNING_KEYSTORE."
+          rm -f "$key"
+          # A phone takes a release as an update only when it is signed with the key of the
+          # release before it. The environment says which key that is, where anyone can read it.
+          certificate="$("$tools/apksigner" verify --print-certs "$signed" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          wanted="$(printf '%s' "$SIGNING_CERTIFICATE" | tr -d ': \r\n' | tr 'A-F' 'a-f')"
+          [ -n "$certificate" ] || fail "The signed file names no certificate."
+          [ "$certificate" = "$wanted" ] || fail "The file is signed with another key than SIGNING_CERTIFICATE names, so it is not released: $certificate."
+          echo "Signed with the key whose certificate has the SHA-256 fingerprint $certificate."
+      - name: Attach it to a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "$PRERELEASE" in
+            true) kind=--prerelease ;;
+            false) kind=--latest ;;
+            *) echo "::error::The job that builds did not say whether this is a pre-release."; exit 1 ;;
+          esac
+          gh release create "v$VERSION" "$RUNNER_TEMP/signed/recipes-$VERSION.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "$VERSION" --notes-file "$RUNNER_TEMP/release/notes.md" "$kind"

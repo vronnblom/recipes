@@ -185,7 +185,7 @@ A store's own website may serve in place of a walk, once its terms were read and
 6. **The entry says** `from = "site"`, with the site's address, the day the terms were read as `terms_read`, and the day the shelves were taken as `checked`. Where the terms ask for the store to be named in some way, `credit` holds those words.
 7. **The [LICENSE](../../LICENSE) says whose the shelves are,** and the README's words on the licence point at it. They are the store's, not yours.
 
-A store that asks for its shelves to be taken away has them taken away. A chain's application is never a source, whatever its terms say.
+A store that asks for its shelves to be taken away has them taken away. Taking them out of the catalogue takes them off the site. The application packs them when it is built, so a release without them follows, and the files of the older releases are deleted ([Make a release](make-a-release.md#when-a-stores-shelves-are-taken-away)). A chain's application is never a source, whatever its terms say.
 
 ### What stays out of the repository
 

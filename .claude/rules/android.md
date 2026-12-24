@@ -19,4 +19,5 @@ The facts are on the [application](../../docs/components/application.md)'s page,
 - **It packs libraries of Google's AndroidX and of Kotlin's makers,** and the two of [ADR 0024](../../docs/adr/0024-the-application-also-packs-the-two-small-libraries.md). `LicencesTest` fails on any other.
 - **It works out no sum of energy or nutrients.** It reads the build's ([ADR 0023](../../docs/adr/0023-the-estimate-counts-what-every-cook-needs-on.md)).
 - **A machine's own settings are never committed:** `local.properties`, and Gradle's pointer to a copy of Maven Central.
-- **No session makes a release** or is given the signing key ([ADR 0022](../../docs/adr/0022-releases-of-this-repository-carry-the-application-signed.md)).
+- **A release's version rises in a pull request,** with its section of the CHANGELOG ([releases](../../docs/components/releases.md)). A session may write that pull request.
+- **No session makes a release,** starts the release workflow or is given the signing key ([ADR 0022](../../docs/adr/0022-releases-of-this-repository-carry-the-application-signed.md)).

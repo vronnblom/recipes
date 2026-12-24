@@ -6,10 +6,15 @@ Rules (from [ADR 0002](docs/adr/0002-documentation-system.md)):
 - An entry is at most three lines. It links the ADR, issue or pull request for detail, and leaves out implementation notes.
 - Sections are Added, Changed, Deprecated, Removed, Fixed and Security.
 - Move Unreleased into a dated version when you release. An Unreleased section that only grows is a design log, and design logs belong in `log.md` and the ADRs.
+- A version is a release of the Android application, and its section is the text of that release. The application's version rises in the same pull request, and `tools/release_check.py` holds the two together ([Make a release](docs/guides/make-a-release.md#5-raise-the-version)).
 
 A recipe added to the collection gets no entry. The site's index is the list of the recipes.
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-24
+
+The first release of the Android application, and a pre-release: the application lists the recipes, shows one and scales it, and has no search, no shopping list, no widget and no timer yet. This section also holds everything the site gained before it.
 
 ### Added
 
@@ -42,8 +47,9 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 - A recipe file can state the times of a step, for the timers of the coming Android application, and the seven recipes state theirs. The `add-recipe` skill writes them, and no page of the site changes ([recipe format](docs/reference/recipe-format.md#the-recipe-file), [ADR 0021](docs/adr/0021-a-native-android-application-packs-the-recipes-and.md)).
 - `python3 tools/build_site.py --app` also writes the data that the coming Android application will pack: every recipe, language and photo, with all that a page of the site shows. The site is the same with it and without it ([application data](docs/reference/application-data.md)).
 - The coming Android application has its build, in `android/`, and the first of its rules: how a number and a figure are written and scaled, and what a search finds, each held to the same cases as the site's. A workflow of its own builds and tests it ([application](docs/components/application.md)).
-- The Android application has its first screens: it lists the recipes, shows one in each site language with its ingredients, its steps, its notes and its source, and scales it to the servings you set. It follows the phone's language and its light or dark setting, and has an icon. There is no release yet: a pull request's checks keep a build to try on a phone ([application](docs/components/application.md#try-a-change-on-a-phone)).
+- The Android application has its first screens: it lists the recipes, shows one in each site language with its ingredients, its steps, its notes and its source, and scales it to the servings you set. It follows the phone's language and its light or dark setting, and has an icon. A pull request's checks keep a build to try on a phone ([application](docs/components/application.md#try-a-change-on-a-phone)).
 - Two decisions for what the application's built file holds of others' work: two small libraries that Google's own need, and one permission that they add, which reaches nothing outside the application. They are ADRs 0024 and 0025 in the [ADR index](docs/adr/README.md#index).
+- The Android application comes as a file attached to a release of this repository. The owner makes a release by starting a workflow, which signs the file, and a version below 1 is a pre-release ([guide](docs/guides/make-a-release.md), [releases](docs/components/releases.md), [ADR 0022](docs/adr/0022-releases-of-this-repository-carry-the-application-signed.md)).
 
 ### Changed
 

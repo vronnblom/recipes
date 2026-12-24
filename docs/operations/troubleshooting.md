@@ -394,6 +394,59 @@ The two implementations differ, on a case that the table holds. The site is the 
 
 `android/gradle/wrapper/gradle-wrapper.jar` is not the file that Gradle published for the version in `gradle-wrapper.properties`. After a raise of Gradle the wrapper task was run once only: run it again, so that the new Gradle writes its own file ([pitfalls](../components/application.md#pitfalls)). On any other pull request, do not merge it: the file is code that every build runs.
 
+## Releases
+
+These are for the owner, who starts the release workflow, and for a session that prepares a release. [Make a release](../guides/make-a-release.md) has the steps, and [releases](../components/releases.md) says what the workflow does. A refusal stands at the top of the run's page on GitHub.
+
+### The release workflow says that a check has not run, has not finished or did not pass
+
+A release is made from a commit of `main` that the checks passed on: the workflows `docs` and `android`, each for the push of that commit.
+
+- **Has not finished:** the checks take a few minutes after a merge. Wait for both to show a green tick on the commit, and start the workflow again.
+- **Did not pass:** open the check on the commit. A check that failed for no fault of the commit can be run again on GitHub, and its last run counts. Any other failure is fixed in a pull request, and the release is made from the commit of that merge.
+- **Has not run:** the commit was never pushed to `main`, or the run was started from another branch. Run the workflow from `main`.
+
+### The release workflow says that the version has a release already, or is below one
+
+Each release has a version of its own, and a version only rises. Raise `versionCode` and `versionName`, with the version's section of the CHANGELOG, in a pull request ([step 5](../guides/make-a-release.md#5-raise-the-version)). Then start the workflow again.
+
+### The tests or the release workflow say that versionName or versionCode and the CHANGELOG do not agree
+
+`tools/release_check.py` holds the application's version to the [CHANGELOG](../../CHANGELOG.md), in the tests of every pull request and in the workflow. The message names what differs:
+
+- **`versionName` is not the newest version of the CHANGELOG:** the version was raised without its section, or a section was written without the raise. Both change in one pull request.
+- **`versionCode` is not the number of versions:** the code rises by one with each version that the CHANGELOG gains.
+- **A heading is no version, or has no day:** a version's heading is written as `## [0.2.0] - 2026-12-27`.
+- **A version has no entry:** a release says what it changed. Move the entries under Unreleased to it.
+
+### The release workflow says that the environment release has no SIGNING_KEYSTORE, SIGNING_PASSWORD or SIGNING_CERTIFICATE
+
+The job that signs got an empty value. The environment `release` does not exist yet, or lacks that secret or variable, or the value is a secret of the repository and not of the environment ([step 4](../guides/make-a-release.md#4-make-the-environment-on-github)). GitHub makes an empty environment by itself when a workflow names one that is not there. Nothing was signed, and nothing was published.
+
+### The release workflow says that the file could not be signed
+
+The key's file and its password do not go together, or the secret does not hold the file.
+
+- **"SIGNING_KEYSTORE is not a key file written as base64":** the secret holds something else than the text of [step 4](../guides/make-a-release.md#4-make-the-environment-on-github). Write the file as text again from your own copy, and save all of it as the secret.
+- **"keystore password was incorrect" in the step's log:** `SIGNING_PASSWORD` is not the file's password. A space or a line break after it is part of the secret. Save it again.
+
+Never paste either into a session to have it looked at. Nothing was published.
+
+### The release workflow says that the file is signed with another key than SIGNING_CERTIFICATE names
+
+The key in the secret is not the key whose fingerprint the environment's variable holds. A phone would refuse the file as an update, so it is not released. The message ends with the fingerprint of the key that signed.
+
+- **The secret was replaced with another key by mistake:** save the right key's file again, from your own copy. `keytool -list -v -keystore` on the copy prints its fingerprint ([step 3](../guides/make-a-release.md#3-read-the-keys-fingerprint)).
+- **The variable was mistyped:** it is the line after `SHA256:`, 64 letters and digits, with or without the colons.
+- **The key was replaced on purpose:** the variable is replaced with it, and the release's notes tell readers to install anew ([guide](../guides/make-a-release.md#when-the-key-is-lost-or-someone-else-may-know-it)).
+
+### A phone does not install a release over the application
+
+Android installs a file over an application only when both are signed with one key, and when the file's version is not below the installed one.
+
+- **The installed application has ` (debug)` after its name:** it is a build from a pull request's checks, which is another application. The release installs beside it.
+- **The release was signed with a new key:** copy the link of your shopping list, uninstall the application, and install the release.
+
 ## Claude Code hooks
 
 ### The Stop hook keeps sending me back
