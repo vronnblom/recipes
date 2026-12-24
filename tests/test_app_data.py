@@ -299,7 +299,7 @@ class AppDataTest(unittest.TestCase):
             if key.startswith(("figure_", "unit_")) or key in ("estimate_notice", "estimate_not_counted", "estimate_do_without",
                                                                 "estimate_no_advice", "estimate_how", "decimal_mark"):
                 self.assertNotIn(key, held_texts)
-        for key in ("skip_to_content", "not_found", "not_kept", "list_unavailable", "list_load_failed"):
+        for key in ("skip_to_content", "not_found", "not_kept", "list_unavailable", "list_load_failed", "application_link"):
             self.assertIn(key, build_site.SITE_ONLY)
         # A placeholder that the build fills is filled in the data. What is left is the application's to fill:
         # the day a store was checked, and what a timer is for and what is left of it (ADR 0021).

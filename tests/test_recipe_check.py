@@ -27,11 +27,15 @@ UNITS = "catalogue/units.toml"
 TABLES = "catalogue/food-tables.toml"
 STORES = "catalogue/stores.toml"
 ADDRESS_FORM = "address must be one https:// address that ends in /, with no query, fragment or space"
+# Where the small collection's settings say the Android application is (RF-40), on another host than the site.
+APPLICATION = "https://example.org/recipes/releases/latest"
+APPLICATION_FORM = "application must be one https:// address, with no space"
 
 FILES = {
     "site.toml": """\
 languages = ["sv", "en"]
 address = "https://example.test/recipes/"
+application = "https://example.org/recipes/releases/latest"
 
 [photos]
 max_kb = 1
@@ -639,8 +643,8 @@ CASES = [
     ("language code that ends in a new line", lambda c: c.replace("site.toml", '"en"', '"en\\n"'),
      "is not a code of two or three lower-case letters (RF-1)"),
     ("language listed twice", lambda c: c.replace("site.toml", '"en"', '"sv"'), "languages: 'sv' is listed twice (RF-1)"),
-    ("photo limit", lambda c: c.replace("site.toml", "max_kb = 1", "max_kb = -1"), "site.toml:5: photos.max_kb must be a whole number above zero (RF-16)"),
-    ("unknown setting", lambda c: c.append("site.toml", "\n[theme]\ncolour = 1\n"), "site.toml:7: unknown key 'theme' (RF-17)"),
+    ("photo limit", lambda c: c.replace("site.toml", "max_kb = 1", "max_kb = -1"), "site.toml:6: photos.max_kb must be a whole number above zero (RF-16)"),
+    ("unknown setting", lambda c: c.append("site.toml", "\n[theme]\ncolour = 1\n"), "site.toml:8: unknown key 'theme' (RF-17)"),
     ("address that is not https", lambda c: c.replace("site.toml", "https://example.test", "http://example.test"), f"site.toml:2: {ADDRESS_FORM} (RF-22)"),
     ("address without a host", lambda c: c.replace("site.toml", "https://example.test/recipes/", "/recipes/"), f"site.toml:2: {ADDRESS_FORM} (RF-22)"),
     ("address that does not end in a slash", lambda c: c.replace("site.toml", "/recipes/", "/recipes"), f"site.toml:2: {ADDRESS_FORM} (RF-22)"),
@@ -648,6 +652,11 @@ CASES = [
     ("address with a fragment", lambda c: c.replace("site.toml", "/recipes/", "/recipes/#top/"), f"site.toml:2: {ADDRESS_FORM} (RF-22)"),
     ("address with a space", lambda c: c.replace("site.toml", "/recipes/", "/my recipes/"), f"site.toml:2: {ADDRESS_FORM} (RF-22)"),
     ("address that is not a text", lambda c: c.replace("site.toml", '"https://example.test/recipes/"', "true"), f"site.toml:2: {ADDRESS_FORM} (RF-22)"),
+    ("application's address that is not https", lambda c: c.replace("site.toml", "https://example.org", "http://example.org"), f"site.toml:3: {APPLICATION_FORM} (RF-40)"),
+    ("application's address without a host", lambda c: c.replace("site.toml", APPLICATION, "/recipes/releases/latest"), f"site.toml:3: {APPLICATION_FORM} (RF-40)"),
+    ("application's address with a space", lambda c: c.replace("site.toml", "/releases/latest", "/releases/the latest"), f"site.toml:3: {APPLICATION_FORM} (RF-40)"),
+    ("application's address that ends in a new line", lambda c: c.replace("site.toml", '/latest"', '/latest\\n"'), f"site.toml:3: {APPLICATION_FORM} (RF-40)"),
+    ("application's address that is not a text", lambda c: c.replace("site.toml", f'"{APPLICATION}"', "true"), f"site.toml:3: {APPLICATION_FORM} (RF-40)"),
     ("settings file that is missing", lambda c: c.delete("site.toml"), "site.toml:1: the file is missing"),
 ]
 
@@ -934,6 +943,26 @@ class RecipeCheckTest(unittest.TestCase):
                       + "".join(f'[[ingredients]]\nid = "milk"\ngroup = "{key}"\n\n' for key in ("jam", "cream", "serving")) + "[[steps]]")
             code, out = c.check()
             self.assertEqual(code, 0, out)
+        finally:
+            c.close()
+
+    def test_the_settings_say_where_the_application_is(self):
+        # The site's link to the Android application leads there (RF-40, ADR 0022).
+        c = Collection()
+        try:
+            collection, problems = recipe_check.load(c.root)
+            self.assertEqual((collection.application, problems), (APPLICATION, []))
+        finally:
+            c.close()
+
+    def test_settings_without_the_application_pass(self):
+        # A collection may have no application, and its site then has no link to one (RF-40).
+        c = Collection()
+        try:
+            c.replace("site.toml", f'application = "{APPLICATION}"\n', "")
+            self.assertEqual(c.check()[0], 0)
+            collection, problems = recipe_check.load(c.root)
+            self.assertEqual((collection.application, problems), (None, []))
         finally:
             c.close()
 

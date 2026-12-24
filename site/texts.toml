@@ -39,6 +39,15 @@ fi = "Täällä ei ole vielä reseptejä."
 en = "There are no recipes here yet."
 ru = "Здесь пока нет рецептов."
 
+# The link under an index's recipes to where the Android application is: a
+# release of the repository, with the file to install (ADR 0022). Only a page
+# of the site shows it, so the application's data leaves it out.
+[application_link]
+sv = "Recepten som app för Android"
+fi = "Reseptit Android-sovelluksena"
+en = "The recipes as an Android application"
+ru = "Рецепты в приложении для Android"
+
 # The page for an address that leads nowhere, which shows it in every language.
 [not_found]
 sv = "Sidan hittades inte."

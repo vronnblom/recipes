@@ -1,10 +1,12 @@
 # recipes
 
-A collection of recipes, and the tools that turn it into a website: readable in Swedish, Finnish, English and Russian, with a shopping list for the recipes you pick.
+A collection of recipes, and the tools that turn it into a website and an Android application: readable in Swedish, Finnish, English and Russian, with a shopping list for the recipes you pick.
 
 The site is at <https://vronnblom.github.io/recipes/>. Every push to `main` builds and publishes it. The recipes are in [recipes/](recipes), in the [recipe format](docs/reference/recipe-format.md).
 
 Pick recipes on the site and it adds up one [shopping list](docs/guides/use-the-shopping-list.md) for them, kept in your own browser. Each language's first page has a search and a filter by tag, a recipe prints without the site around it, and after the first visit the site works without a connection in the languages you have opened. A recipe shows an estimate of the energy and the nutrients of one serving and of the whole recipe, and a page in each language shows those of every ingredient ([Use the site](docs/guides/use-the-site.md)).
+
+The same recipes come as an Android application, which holds all of them on the phone and needs no connection. It is a file from this repository's [newest release](https://github.com/vronnblom/recipes/releases/latest): [Install the application](docs/guides/install-the-application.md) says how to get it, and [Use the application](docs/guides/use-the-application.md) what it does.
 
 A recipe gets in through a Claude Code session: send a photo, typed text or a link to the `add-recipe` skill, and review the pull request it opens ([Add a recipe](docs/guides/add-a-recipe.md)). [status.md](docs/roadmap/status.md) shows how far the work has come, and the ADRs below say what was decided.
 
@@ -24,8 +26,8 @@ A recipe gets in through a Claude Code session: send a photo, typed text or a li
 | How a source's amount is written down | As the source's own metric figure, or in a unit of the same dimension; only US butter goes from a volume to grams, and a tin or a packet is written by the weight or volume it holds ([ADR 0015](docs/adr/0015-a-tin-or-a-packet-is-written-by.md)) |
 | Where the energy and the nutrients of an ingredient come from | Three food composition tables whose licences allow it, each named on the site; a weight of a decilitre or a piece serves the estimate only, and no amount is converted ([ADR 0017](docs/adr/0017-nutrient-figures-come-from-open-food-tables-a.md)). The site shows them for each ingredient ([nutrients](docs/components/nutrients.md)). |
 | What a recipe's sum of nutrients counts | What every cook needs and the catalogue can weigh, as an estimate that names what it leaves out and gives no dietary advice ([ADR 0023](docs/adr/0023-the-estimate-counts-what-every-cook-needs-on.md)). A recipe page shows it for one serving and for the whole recipe, at the servings a reader sets. |
-| Whether there is an Android application | There is one, written natively and unfinished: it packs every recipe, language and photo, and asks no host for anything. What exists is in `android/`: it lists the recipes, finds one by a search or a tag, shows it with the estimate of its energy and nutrients, has the shopping list, which moves to and from a browser by its link, puts what is still to buy on the phone's home screen, as a widget, and rings a timer that is started from a recipe's step ([guide](docs/guides/use-the-application.md)). The guide to installing it is not written. While it is unfinished, each release is a pre-release ([application](docs/components/application.md), [ADR 0021](docs/adr/0021-a-native-android-application-packs-the-recipes-and.md)) |
-| How a reader gets the application | As a file from this repository's releases, signed with a key that is never committed. The owner makes each release by starting a workflow by hand ([guide](docs/guides/make-a-release.md), [releases](docs/components/releases.md), [ADR 0022](docs/adr/0022-releases-of-this-repository-carry-the-application-signed.md)) |
+| Whether there is an Android application | There is one, written natively, in `android/`: it packs every recipe, language and photo, has the site's search, servings, shopping list, estimate and ingredients' figures, and asks no host for anything. It adds the shopping list as a widget on the phone's home screen, and timers that are started from a recipe's step ([application](docs/components/application.md), [ADR 0021](docs/adr/0021-a-native-android-application-packs-the-recipes-and.md)) |
+| How a reader gets the application | As a file from this repository's releases, signed with a key that is never committed, and from no collection of applications. It never updates itself ([Install the application](docs/guides/install-the-application.md)). The owner makes each release by starting a workflow by hand ([guide](docs/guides/make-a-release.md), [releases](docs/components/releases.md), [ADR 0022](docs/adr/0022-releases-of-this-repository-carry-the-application-signed.md)) |
 | What may be committed | Never the source material; a recipe from the web is rewritten and linked ([ADR 0010](docs/adr/0010-source-material-is-never-committed-web-recipes-are.md)) |
 
 ## Find your way
@@ -34,7 +36,7 @@ A recipe gets in through a Claude Code session: send a photo, typed text or a li
 - [docs/architecture.md](docs/architecture.md) says how the parts fit together, and what is not built yet.
 - [Add a recipe](docs/guides/add-a-recipe.md) says how a recipe gets in, and what to review.
 - [Preview the site](docs/guides/preview-the-site.md) says how to build the site and look at it on your own machine.
-- [Use the site](docs/guides/use-the-site.md) and [Use the shopping list](docs/guides/use-the-shopping-list.md) are the guides for a reader of the site, and [Use the application](docs/guides/use-the-application.md) for a reader who has the Android application.
+- [Use the site](docs/guides/use-the-site.md) and [Use the shopping list](docs/guides/use-the-shopping-list.md) are the guides for a reader of the site. [Install the application](docs/guides/install-the-application.md) and [Use the application](docs/guides/use-the-application.md) are the guides for a reader with an Android phone.
 - [CONTRIBUTING.md](CONTRIBUTING.md) holds the workflow and the Definition of Done.
 - [AGENTS.md](AGENTS.md) holds the rules for coding agents.
 

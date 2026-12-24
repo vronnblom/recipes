@@ -38,10 +38,12 @@ recipes/<slug>/<photo>        the photos that recipe lists
 |---|---|---|
 | `languages` | yes | The site languages, as a list of language codes. The site offers them in this order, and the first is the one a reader gets whose browser asks for none of them. |
 | `address` | no | The address the site is published at, such as `https://vronnblom.github.io/recipes/` |
+| `application` | no | The address where the Android application is, such as `https://github.com/vronnblom/recipes/releases/latest` |
 | `photos.max_kb` | yes | The largest photo a recipe may list, in kilobytes |
 
 - **RF-1.** `languages` MUST list at least one code. A code MUST be two or three lower-case letters, and MUST NOT appear twice.
 - **RF-22.** `address`, where it is set, MUST be one address that starts with `https://` and ends with `/`, with no query, no fragment and no space in it. The site builds from it what needs a full address: the links between a page's languages, what a search engine or a shared link reads ([build script](../components/build-script.md#what-a-search-engine-reads)), and [the page for an address that does not exist](../components/build-script.md#the-page-for-an-address-that-does-not-exist). Without it the site is built without those. The [application's data](application-data.md#the-folder) is not written without it (AD-3).
+- **RF-40.** `application`, where it is set, MUST be one address that starts with `https://`, with no space in it. Each index of the site links to it, as the place where a reader gets the Android application ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)). Without it no page has such a link.
 
 ## Ids and texts
 

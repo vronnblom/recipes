@@ -69,10 +69,16 @@ The key goes into the secrets of an environment that only `main` may use, and in
 
 A release is made from a commit of `main` whose version has no release yet. Raising the version is a pull request, and a Claude Code session can write it: ask for the next release to be prepared. It changes two files:
 
-- **`android/app/build.gradle.kts`:** `versionCode` rises by one, and `versionName` becomes the new version, such as `0.7.0`.
-- **[CHANGELOG.md](../../CHANGELOG.md):** the entries under Unreleased move to a new section under it, headed by the version and the day of the pull request, such as `## [0.7.0] - 2026-12-27`. That section is what the release's page will say.
+- **`android/app/build.gradle.kts`:** `versionCode` rises by one, and `versionName` becomes the new version, such as `1.1.0`.
+- **[CHANGELOG.md](../../CHANGELOG.md):** the entries under Unreleased move to a new section under it, headed by the version and the day of the pull request, such as `## [1.1.0] - 2027-01-10`. That section is what the release's page will say.
 
-While the application is unfinished, the middle number rises with each release and the first stays 0. GitHub marks a release of such a version as a pre-release.
+A version has three numbers, and says by which of them it rises what a reader gets:
+
+- **The last number** rises for a release that corrects something, or brings new or corrected recipes: `1.0.0` becomes `1.0.1`. A recipe gets no entry in the CHANGELOG when it is added, and a release must say what it changed. So a release that brings recipes has one entry that says so, and may name them.
+- **The middle number** rises when the application does something that it did not do before, and the last becomes 0: `1.1.0`.
+- **The first number** rises for a release that does not install over the one before it, because the [key was replaced](#when-the-key-is-lost-or-someone-else-may-know-it): `2.0.0`.
+
+A version below `1.0.0` would be published as a pre-release, which the site's link passes over.
 
 This command says whether the two files agree:
 
@@ -92,11 +98,11 @@ It refuses when the checks did not pass on the commit, when an entry stands unde
 
 ## 7. Look at the release
 
-The repository's Releases now has a release named by the version, under the tag `v` and the version, with the file `recipes-<version>.apk` and the CHANGELOG's section as its text. While the version is below `1.0.0` it is marked as a pre-release.
+The repository's Releases now has a release named by the version, under the tag `v` and the version, with the file `recipes-<version>.apk` and the CHANGELOG's section as its text. The first page of the site leads to the newest release, in each language.
 
 A reader can download the file only while the repository is public (ADR 0022).
 
-Install the file on a phone: download it there and open it. The phone asks once to let the browser install applications. It installs over the release before it, and the application opens as before.
+Install the file on a phone, as a reader does: [Install the application](install-the-application.md). It installs over the release before it, and the application opens as before, with its list.
 
 - **A release never reaches a phone by itself.** The application asks no host for anything, so it can't ask whether there is a release ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). Tell your readers.
 - **A build from a pull request's checks is another application to the phone,** with ` (debug)` after its name. It stands beside the released one ([Try a change on a phone](../components/application.md#try-a-change-on-a-phone)).
@@ -106,7 +112,7 @@ Install the file on a phone: download it there and open it. The phone asks once 
 A key that is lost in both places ends the updates: no release can be installed over the application that is on a phone. A key that someone else may know must be replaced at once, because whoever holds it can sign a file that a phone takes as an update. Both end in a new key:
 
 1. Make a new key by steps 1 to 3, and replace the two secrets and the variable of step 4 with the new key's.
-2. Raise the version by step 5. Write at the top of the version's section of the CHANGELOG that this release does not install over the last one: a reader copies the link of their shopping list, uninstalls the application, and installs the new file.
+2. Raise the version by step 5. Write at the top of the version's section of the CHANGELOG that this release does not install over the last one, with a link to what a reader then does: [When a release does not install over the last one](install-the-application.md#when-a-release-does-not-install-over-the-last-one).
 3. Start the workflow.
 
 The application's identifier stays as it is.

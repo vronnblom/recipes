@@ -103,6 +103,7 @@ class Collection:
     """What the files hold, as parsed. Only a collection without problems is fit to build from."""
     languages: list[str] = field(default_factory=list)
     address: str | None = None  # where the site is published, when the settings say
+    application: str | None = None  # where the Android application is, when the settings say (ADR 0022)
     max_photo_kb: int | None = None
     sections: dict[str, dict] = field(default_factory=dict)
     tags: dict[str, dict] = field(default_factory=dict)
@@ -227,6 +228,11 @@ def is_link(value: str) -> bool:
         return False
 
 
+def is_secure_link(value: object) -> bool:
+    """An address that a page may send a reader to for a file to install (RF-40): https, and one address."""
+    return isinstance(value, str) and value.startswith("https://") and is_link(value)
+
+
 def is_address(value: object) -> bool:
     """The address a site is published at (RF-22): a page's own address is this and a relative path."""
     if not isinstance(value, str) or any(c.isspace() for c in value):
@@ -323,7 +329,7 @@ class Checker:
         f = self.read(SETTINGS)
         if f is None:
             return False
-        self.unknown_keys(f, None, "", f.data, ("languages", "address", "photos"))
+        self.unknown_keys(f, None, "", f.data, ("languages", "address", "application", "photos"))
         line = f.key_line("languages")
         languages = f.data.get("languages")
         ok = isinstance(languages, list) and bool(languages)
@@ -342,6 +348,11 @@ class Checker:
             else:
                 self.error(f.rel, f.key_line("address"),
                            "address must be one https:// address that ends in /, with no query, fragment or space (RF-22)")
+        if "application" in f.data:
+            if is_secure_link(f.data["application"]):
+                self.c.application = f.data["application"]
+            else:
+                self.error(f.rel, f.key_line("application"), "application must be one https:// address, with no space (RF-40)")
         photos = f.data.get("photos")
         photos = photos if isinstance(photos, dict) else {}
         self.unknown_keys(f, None, "photos: ", photos, ("max_kb",))

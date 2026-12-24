@@ -13,6 +13,11 @@ languages = ["sv", "fi", "en", "ru"]
 # address that does not exist, which is not written without it.
 address = "https://vronnblom.github.io/recipes/"
 
+# Where the Android application is: the newest release of this repository,
+# with the file to install (ADR 0022). Each index of the site links to it.
+# Without this key the site has no such link.
+application = "https://github.com/vronnblom/recipes/releases/latest"
+
 [photos]
 # The largest photo a recipe may carry, in kilobytes. The build copies a
 # photo as it is (ADR 0006), so it is resized before it is committed.

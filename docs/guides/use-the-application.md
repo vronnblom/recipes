@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-24; review_every: 180 -->
 # Use the application
 
-Read the recipes on an Android phone, pick the ones you want to cook, shop by one list for them, keep that list on the home screen, move it to and from a browser, and let the phone ring when a step's time is up. This guide is for a reader who has the Android [application](../components/application.md) on a phone. It comes as a file from a [release](../components/releases.md) of this repository. You need no connection and no account: everything is on the phone from the install, and the application sends nothing anywhere.
+Read the recipes on an Android phone, pick the ones you want to cook, shop by one list for them, keep that list on the home screen, move it to and from a browser, and let the phone ring when a step's time is up. This guide is for a reader who has the Android [application](../components/application.md) on a phone. It comes as a file from a [release](../components/releases.md) of this repository: [Install the application](install-the-application.md) says how to get it. You need no connection and no account: everything is on the phone from the install, and the application sends nothing anywhere.
 
 ## 1. Choose your language
 
@@ -12,6 +12,8 @@ Open the application. It shows the recipes in the phone's language when the site
 The first screen lists the recipes, under a search box and a button for each tag. They work as on the site: [Use the site](use-the-site.md#2-find-a-recipe).
 
 Tap a recipe to open it. The buttons **−** and **+** beside the servings change the amounts, and what the whole recipe holds of energy and nutrients, as on the site ([Use the site](use-the-site.md#6-cook-for-more-or-fewer)). The arrow at the top left, and the phone's Back, lead back.
+
+Under the recipes the first screen has two links. **Energy and nutrients of the ingredients** shows what 100 g of each ingredient holds, as the site's page does ([Use the site](use-the-site.md#8-look-up-what-an-ingredient-holds)). **Licences** names the food tables that those figures come from, and the libraries that the application packs.
 
 ## 3. Pick the recipes and open the list
 
@@ -51,8 +53,9 @@ What happens then is what happens on the site:
 - **You have another list:** the application asks. **Use the list from the link** replaces your own list. **Keep my own list** leaves it as it is.
 - **The link names no recipe that the application has:** the application says so, and your list stays.
 - **The link can't be read:** it was cut short or changed on the way, or made by a newer version of the site. The application says so, and your list stays. Copy the link again, whole and with nothing after it.
+- **What you copied or shared holds no link to a list:** the application says so, and your list stays.
 
-The application has the recipes that the site had when the application was built. A link from the site can name a newer recipe. The application leaves that recipe out of the list, and has it after you install a newer release.
+The application has the recipes that the site had when the application was built. A link from the site can name a newer recipe. The application leaves that recipe out of the list, and has it after you [install a newer release](install-the-application.md#6-install-a-newer-release).
 
 ## 5. Put the list on the home screen
 
@@ -76,7 +79,9 @@ A step that takes its time has a button under it for each time that it names, su
 1. Tap the button when the time starts. The first time, the phone may ask whether the application may show notifications. Answer yes: a timer rings by one.
 2. The step now shows what is left. So does a list of your timers at the top of every screen, each under its recipe's name, and so do the phone's notifications. Tap a timer in the list to open its recipe.
 3. Put the phone away, or open another application. When the time is up the phone rings with its alarm sound, also with its screen off and when it is set to silent.
-4. Tap **Stop**: on the notification, on the step or in the list of timers. Swiping the notification away stops the timer too. **Stop** also ends a timer that still runs.
+4. Tap **Stop**: on the notification, on the step or in the list of timers. Swiping the notification away stops the timer too. **Stop** also ends a timer that still runs. A tap on the notification itself opens the application.
+
+A timer rings until you stop it: it has no limit of its own. Opening the phone's notifications ends the sound, and the timer stays, marked as up, until you stop it.
 
 - **Start as many as you need,** from one recipe or from several. Each rings at its own minute.
 - **The time is the recipe's.** The servings do not change it, and a step that says 25 to 30 minutes rings after 25: that is when you look.

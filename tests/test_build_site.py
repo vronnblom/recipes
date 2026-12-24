@@ -24,7 +24,7 @@ from unittest import mock
 from urllib.parse import urljoin, urlsplit
 
 from support import ROOT, Tree
-from test_recipe_check import FILES, INGREDIENTS, MILK, PHOTO, RECIPE, STORES, TABLES, chosen, figured, grouped, timed
+from test_recipe_check import APPLICATION, FILES, INGREDIENTS, MILK, PHOTO, RECIPE, STORES, TABLES, chosen, figured, grouped, timed
 
 import build_site
 import recipe_check
@@ -355,10 +355,14 @@ class BuildSiteTest(unittest.TestCase):
     # Links ------------------------------------------------------------------
     def test_every_link_resolves_under_the_base_path(self):
         site = self.built()
-        seen = 0
+        seen, leaves = 0, []
         for path in site.out.rglob("*.html"):
             address = urljoin(ADDRESS, path.relative_to(site.out).as_posix())
-            for tag, link, _ in Page(path.read_text(encoding="utf-8")).links:
+            for tag, link, attrs in Page(path.read_text(encoding="utf-8")).links:
+                # One link is meant to leave the site: an index's link to where the application is (RF-40).
+                if (tag, link, attrs.get("class")) == ("a", APPLICATION, "application-link"):
+                    leaves.append(path.relative_to(site.out).as_posix())
+                    continue
                 target = urlsplit(urljoin(address, link))
                 self.assertEqual(target.netloc, "example.test", f"{path}: {link} leaves the site")
                 self.assertTrue(target.path.startswith("/recipes/"), f"{path}: {link} leaves the base path")
@@ -367,6 +371,7 @@ class BuildSiteTest(unittest.TestCase):
                 self.assertTrue(file.is_file(), f"{path}: {link} leads nowhere")
                 seen += 1
         self.assertGreater(seen, 20)
+        self.assertEqual(sorted(leaves), [f"{language}/index.html" for language in sorted(LANGUAGES)])
         self.assertEqual(build_site.broken_links(site.out, ADDRESS), [])
 
     def test_a_broken_link_is_found(self):
@@ -773,6 +778,52 @@ class BuildSiteTest(unittest.TestCase):
             self.assertEqual([attrs["data-card"] for attrs in index.all("data-card")], ["pannkakor"])
         # A recipe page with no estimate does not lead to the page: it is found from an index.
         self.assertNotIn(NUTRITION, [address.rsplit("/", 1)[-1] for _, address, _ in Page(site.page("en/pannkakor/index.html")).links])
+
+    def test_each_index_leads_to_where_the_application_is(self):
+        # The site says where the Android application is (ADR 0022): a link under an index's recipes,
+        # to the address of the settings (RF-40), in the page's own words.
+        site = self.built()
+        for language, words in (("sv", "Recepten som app för Android"), ("en", "The recipes as an Android application")):
+            index = Page(site.page(f"{language}/index.html"))
+            found = index.link(**{"class": "application-link"})
+            self.assertEqual((found["href"], found["rel"]), (APPLICATION, "noopener noreferrer"))
+            self.assertIn(words, index.text)
+            # It stands under the recipes, after the link to the ingredients' figures.
+            html = site.page(f"{language}/index.html")
+            self.assertLess(html.index('class="cards"'), html.index("nutrition-link"))
+            self.assertLess(html.index("nutrition-link"), html.index("application-link"))
+            # An index alone has it: a reader finds the application where they find the recipes.
+            for rel in (f"{language}/pannkakor/index.html", f"{language}/shopping-list.html", f"{language}/{NUTRITION}"):
+                self.assertNotIn(APPLICATION, site.page(rel), rel)
+                self.assertNotIn(words, Page(site.page(rel)).text, rel)
+        for rel in ("index.html", NOT_FOUND, NOT_KEPT):
+            self.assertNotIn(APPLICATION, site.page(rel), rel)
+        # The link leaves the site, and nothing is loaded from where it leads (ADR 0005).
+        self.assertEqual(build_site.broken_links(site.out, ADDRESS), [])
+        self.assertNotIn(APPLICATION, site.page(WORKER))
+
+    def test_an_index_with_no_recipe_still_leads_to_the_application(self):
+        site = self.site
+        shutil.rmtree(site.path("recipes/pannkakor"))
+        self.built()
+        self.assertEqual(Page(site.page("en/index.html")).link(**{"class": "application-link"})["href"], APPLICATION)
+
+    def test_without_the_setting_no_page_leads_to_an_application(self):
+        # A collection whose settings name no application has a site with no word of one (RF-40).
+        site = self.site
+        with_it = self.built().out
+        held = files(with_it)
+        site.replace(SETTINGS, f'application = "{APPLICATION}"\n', "")
+        self.built()
+        without = files(site.out)
+        for language in LANGUAGES:
+            html = site.page(f"{language}/index.html")
+            self.assertNotIn("application-link", html)
+            self.assertNotIn("Android", html)
+        # Nothing else of the site differs but the indexes, and the worker's version, which follows them.
+        self.assertEqual(sorted(without), sorted(held))
+        self.assertEqual(sorted(rel for rel in held if held[rel] != without[rel]),
+                         sorted([*(f"{language}/index.html" for language in LANGUAGES), WORKER]))
 
     def test_the_figures_page_has_an_entry_for_every_ingredient(self):
         site = self.site
@@ -1801,7 +1852,8 @@ class BuildSiteTest(unittest.TestCase):
             page = Page(site.page(rel))
             self.assertEqual((page.head("canonical"), page.head("alternate")), ({}, {}), rel)
             self.assertEqual([key for key in page.meta() if key.startswith("og:")], [], rel)
-            self.assertNotIn("https://", site.page(rel).replace("https://schema.org", ""), rel)
+            # Where the application is has an address of its own, on another host (RF-40).
+            self.assertNotIn("https://", site.page(rel).replace("https://schema.org", "").replace(APPLICATION, ""), rel)
         data = Page(site.page("en/pannkakor/index.html")).recipe_data()
         self.assertEqual((data["name"], "url" in data, "image" in data), ("Pancakes", False, False))
 
@@ -1979,6 +2031,13 @@ class RepositoryTest(unittest.TestCase):
                                  f"{language}/{slug}")
         settings = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
         self.assertEqual(build_site.broken_links(tree.root, settings["address"]), [])
+        # Each index leads to where the Android application is, in its own words (ADR 0022).
+        words = tomllib.loads((ROOT / TEXTS).read_text(encoding="utf-8"))["application_link"]
+        self.assertEqual(len(set(words.values())), len(languages))
+        for language in languages:
+            index = Page((tree.root / language / "index.html").read_text(encoding="utf-8"))
+            self.assertEqual(index.link(**{"class": "application-link"})["href"], settings["application"])
+            self.assertIn(words[language], index.text)
         # The search finds a recipe by any of its ingredients, in each language's own words.
         catalogue = tomllib.loads((ROOT / "catalogue/ingredients.toml").read_text(encoding="utf-8"))
         for language in languages:
