@@ -498,6 +498,9 @@ Each release has a version of its own, and a version only rises. Raise `versionC
 
 The job that signs got an empty value. The environment `release` does not exist yet, or lacks that secret or variable ([step 4](../guides/make-a-release.md#4-make-the-environment-on-github)). GitHub makes an empty environment by itself when a workflow names one that is not there. Nothing was signed, and nothing was published.
 
+- **`SIGNING_KEYSTORE` or `SIGNING_PASSWORD`:** each is a secret of the environment.
+- **`SIGNING_CERTIFICATE`:** it is a variable of the environment, and no secret. A fingerprint that was saved among the secrets is not read: add it under the environment's variables.
+
 ### The release workflow says that the file could not be signed
 
 The key's file and its password do not go together, or the secret does not hold the file.
@@ -516,9 +519,9 @@ The key in the secret is not the key whose fingerprint the environment's variabl
 - **The variable was mistyped:** it is what follows `SHA256:` on its line, 64 letters and digits, with or without the colons.
 - **The key was replaced on purpose:** the variable is replaced with it, and the release's notes tell readers to install anew ([guide](../guides/make-a-release.md#when-the-key-is-lost-or-someone-else-may-know-it)).
 
-### The release workflow says that the job that builds gave no version or did not say whether this is a pre-release, that the machine has no signing tool, or that the signed file names no certificate
+### The release workflow says that the job that builds gave no version or did not say whether this is a pre-release, that the machine has no signing tool, or that the signed file names no certificate, or more than one
 
-None of these is a fault of the key or of the commit. The workflow's own file is wrong, or GitHub's machine changed: it no longer has the Android SDK's build tools, or its signing tool words a certificate otherwise ([pitfalls](../components/releases.md#pitfalls)). Nothing was published. Have a session read the run and fix the workflow in a pull request.
+None of these is a fault of the key or of the commit. The workflow's own file is wrong, or GitHub's machine changed: it no longer has the Android SDK's build tools, or its signing tool words a certificate in a way that the job does not know ([pitfalls](../components/releases.md#pitfalls)). The job reads the words of the build tools 36 to 38. Nothing was published. Have a session read the run and fix the workflow in a pull request.
 
 ### A phone does not install a release over the application
 
