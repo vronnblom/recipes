@@ -29,6 +29,8 @@ EXACT = re.compile(r"^\d+(\.\d+)+$")
 # It is as exact as the others: one file, named by Android's version and the build it was made from.
 ANDROID_FOR_TESTS = re.compile(r"^\d+-robolectric-\d+(-\d+)?-i\d+$")
 APP = ANDROID / "app/src"
+RULES = ANDROID / "rules/src/main/kotlin/io/github/vronnblom/recipes/rules"
+SCRIPT = ROOT / "site/static/shopping-list.js"
 SOURCES = APP / "main/kotlin/io/github/vronnblom/recipes"
 # The module of a library with a version after it, as a build file could write one past the catalogue.
 COORDINATES = re.compile(r"""["'][\w.-]+:[\w.-]+:[^"']+["']""")
@@ -163,6 +165,39 @@ class Parts(unittest.TestCase):
             self.assertIn(line, ignored)
 
 
+class Rules(unittest.TestCase):
+    """What the rules in Kotlin must agree on with the site, read without building them.
+
+    The tables of cases hold the rules themselves, and only Gradle runs the Kotlin on them. These hold
+    what a change to the site alone would break, on a machine with no SDK.
+    """
+
+    def rule(self, name: str) -> str:
+        return (RULES / name).read_text(encoding="utf-8")
+
+    def test_the_stored_list_and_the_link_have_the_sites_version(self) -> None:
+        # ADR 0021: raised on the site alone, the application refuses every link from a browser.
+        script = SCRIPT.read_text(encoding="utf-8")
+        version = re.findall(r"^  var VERSION = (\d+);$", script, re.M)
+        self.assertEqual(len(version), 1)
+        self.assertEqual(re.findall(r"^const val LIST_VERSION = (\d+)$", self.rule("ShoppingList.kt"), re.M), version)
+        # Both read the same earlier versions, each named beside the current one.
+        earlier = re.findall(r"^  var READ = \[(.*), VERSION\];$", script, re.M)
+        self.assertEqual(len(earlier), 1)
+        self.assertEqual(re.findall(r"^internal val READ = listOf\((.*), LIST_VERSION\)$", self.rule("Stored.kt"), re.M), earlier)
+        # The first version with a store is where both start to read one.
+        self.assertIn("if (stored.v >= 3) {", script)
+        self.assertIn("if (Number(version) >= 3) {", script)
+        self.assertIn("internal const val FIRST_WITH_A_STORE = 3\n", self.rule("Stored.kt"))
+
+    def test_the_day_a_store_was_checked_is_written_out_for_each_site_language(self) -> None:
+        # The site's script asks the browser for the day in the page's language. The Kotlin writes it
+        # out, so a new site language needs its line there, or its readers get the day as the data has it.
+        languages = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))["languages"]
+        written = re.findall(r'^    "([a-z-]+)" to \{ year, month, day -> ', self.rule("StoreDay.kt"), re.M)
+        self.assertEqual(sorted(written), sorted(languages))
+
+
 class Screens(unittest.TestCase):
     """What the application's own part must agree on with the site, read without building it."""
 
@@ -271,6 +306,15 @@ class Workflows(unittest.TestCase):
         check = text.index("gradle-wrapper.jar")
         self.assertIn("-wrapper.jar.sha256", text)
         self.assertLess(check, gradle)
+
+    def test_the_applications_workflow_has_node_for_the_comparison(self) -> None:
+        # ADR 0021: one test adds up the repository's own recipes with the site's script, which Node runs,
+        # and with the Kotlin. The machine's own Node may be any: the site's checks pin theirs.
+        job = workflow("android.yml").split("\n  emulator:\n")[0]
+        node = re.findall(r'uses: actions/setup-node@v4\n\s+with:\n\s+node-version: "(\d+)"', job)
+        self.assertEqual(node, re.findall(r'node-version: "(\d+)"', workflow("docs.yml")))
+        self.assertEqual(len(node), 1)
+        self.assertLess(job.index("actions/setup-node@"), job.index("./gradlew "))
 
     def test_the_applications_workflow_reads_and_holds_no_secret(self) -> None:
         # ADR 0022: the signing key is in an environment that only the release workflow names.

@@ -26,6 +26,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      # Node is here for one test: it adds up the repository's own recipes with the site's
+      # script and with the Kotlin, and compares the two (ADR 0021). Nothing is installed with it.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Gradle's wrapper is the file Gradle published
         # android/gradle/wrapper/gradle-wrapper.jar is code that every build runs first,
         # and a pull request does not show what is in it. Gradle publishes the checksum

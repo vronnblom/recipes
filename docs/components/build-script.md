@@ -235,7 +235,7 @@ The docs checker fails on a key in `site/texts.toml` that this page does not nam
 
 ## The data file
 
-`<language>/shopping-list.json` holds what the shopping list adds up from, in that language ([ADR 0008](../adr/0008-the-shopping-list-lives-in-the-browser-with.md)). It changes together with the script that reads it, `site/static/shopping-list.js`. The [shopping list](shopping-list.md#adding-up) page says how the script adds it up. The [application's data](#the-applications-data) holds the same file whole, as `list` in each language's file (AD-17).
+`<language>/shopping-list.json` holds what the shopping list adds up from, in that language ([ADR 0008](../adr/0008-the-shopping-list-lives-in-the-browser-with.md)). It changes together with the script that reads it, `site/static/shopping-list.js`, and with `DataFile.kt` of the [application](application.md#the-rules-in-kotlin)'s rules, which reads the same file from the application's data. The [shopping list](shopping-list.md#adding-up) page says how the script adds it up. The [application's data](#the-applications-data) holds the same file whole, as `list` in each language's file (AD-17).
 
 | Key | Holds |
 |---|---|

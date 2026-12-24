@@ -53,9 +53,9 @@ import io.github.vronnblom.recipes.Part
 import io.github.vronnblom.recipes.Recipe
 import io.github.vronnblom.recipes.Shown
 import io.github.vronnblom.recipes.rules.MAX_SERVINGS
+import io.github.vronnblom.recipes.rules.capital
 import io.github.vronnblom.recipes.rules.isScaled
 import io.github.vronnblom.recipes.rules.scaled
-import java.util.Locale
 
 // A recipe, as its page on the site reads: its facts, its ingredients in their groups, its steps,
 // its notes, its photos, its estimate and its source. The servings scale the amounts and the whole
@@ -206,7 +206,7 @@ private fun IngredientLine(shown: Shown, recipe: Recipe, line: Line, servings: I
             // The words that say it is optional go to a line of their own, whole, where they do not fit beside the name.
             @OptIn(ExperimentalLayoutApi::class)
             FlowRow(Modifier.weight(1f).alignBy { it[FirstBaseline] }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(headed(line.name, shown.language), modifier = Modifier.alignByBaseline())
+                Text(capital(line.name, shown.language), modifier = Modifier.alignByBaseline())
                 if (line.optional) {
                     Text("(${shown.text("optional")})", color = colours.muted, style = Small, modifier = Modifier.alignByBaseline())
                 }
@@ -221,9 +221,6 @@ private fun IngredientLine(shown: Shown, recipe: Recipe, line: Line, servings: I
         line.note?.let { Text(it, color = colours.muted, style = Small) }
     }
 }
-
-/** A catalogue name is written in lower case. At the head of a line it gets a capital, as the site's stylesheet gives it. */
-internal fun headed(name: String, language: String): String = name.take(1).uppercase(Locale.forLanguageTag(language)) + name.drop(1)
 
 @Composable
 private fun Notice(text: String) {

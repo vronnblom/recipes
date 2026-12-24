@@ -5,7 +5,8 @@ in a table, a JSON file in tests/, so that both implementations are held to
 the same cases (ADR 0021). A table that one side does not read holds that
 side to nothing, and no failing test would show it. So the Node tests read
 every table, and the application's tests in Kotlin read every table but the
-ones NOT_YET names: the rules that the application does not have yet.
+ones NOT_YET names: the rules that the application does not have yet. Today
+it has every one, and NOT_YET names none.
 """
 from __future__ import annotations
 
@@ -25,12 +26,10 @@ REQUIRE = re.compile(r"""require\(\s*["']\.\./([^"'/]+\.json)["']\s*\)""")
 KOTLIN_TESTS = "android/*/src/test/kotlin/**/*.kt"
 # How a Kotlin test reads a table: by its name in tests/, written out in a call of table().
 TABLE = re.compile(r"""\btable\(\s*"([^"/]+\.json)"\s*\)""")
-# The tables that the Kotlin tests do not read yet: the rules of the shopping list, which the application
-# is still to write again. A table leaves this list in the change that writes its rule in Kotlin.
-NOT_YET = (
-    "list-added-up.json", "list-as-text.json", "list-changes.json", "list-data.json", "list-link-answers.json",
-    "list-links.json", "list-stored.json", "list-tidied.json", "store-dates.json",
-)
+# The tables that the Kotlin tests do not read yet: those of a rule that the site's script has and the
+# application is still to write again. A table leaves this list in the change that writes its rule in Kotlin.
+# The application has every rule today. A rule that the site gains first is named here until it is written again.
+NOT_YET: tuple[str, ...] = ()
 
 
 def tables(root: Path) -> list[str]:
@@ -76,7 +75,8 @@ class Tables(unittest.TestCase):
         # problems() alone would pass with every table in NOT_YET, and with no Kotlin test at all.
         kotlin = read_by(ROOT, KOTLIN_TESTS, TABLE)
         self.assertEqual(sorted(kotlin), sorted(set(tables(ROOT)) - set(NOT_YET)))
-        for name in ("numbers.json", "figures.json", "scaled-amounts.json", "scaled-figures.json", "search.json"):
+        for name in ("numbers.json", "figures.json", "scaled-amounts.json", "scaled-figures.json", "search.json",
+                     "list-added-up.json", "list-links.json", "list-stored.json", "store-dates.json"):
             self.assertIn(name, kotlin)
         # A rule is in the part without Android, and its own tests hold it to its table on a plain JVM. A test
         # of a screen may read the table too, to hold the screen to it: alone, it would hold the rule to nothing.

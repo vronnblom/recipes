@@ -36,6 +36,11 @@
       "name": "a list with no recipe and a store",
       "list": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": "corner-shop"},
       "fragment": "list=3&w=corner-shop"
+    },
+    {
+      "name": "a store in any other form than an id's is not written into a link",
+      "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "Corner Shop"},
+      "fragment": "list=3&r=soup.2"
     }
   ],
   "read": [
@@ -145,6 +150,16 @@
       "fragment": "#list=3&r=borscht.4,soup.2&w=old-shop&t=eg",
       "list": {"v": 3, "recipes": [{"slug": "borscht", "servings": 4}, {"slug": "soup", "servings": 2}],
                "added": [], "removed": [], "ticked": ["eg"], "store": "old-shop"}
+    },
+    {
+      "name": "a key is read with its escapes, as a value is",
+      "fragment": "#list=%33&%72=soup.2&%74=egg",
+      "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": ["egg"], "store": null}
+    },
+    {
+      "name": "a ? in front of the keys is passed over, as a browser reads a query",
+      "fragment": "#?&list=3&r=soup.2",
+      "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null}
     }
   ],
   "refused": [
@@ -194,9 +209,19 @@
     {"fragment": "#list=2&r=soup.2&s=salt", "error": "format"},
     {"fragment": "#list=3&r=soup.2&s=salt", "error": "format"},
     {"fragment": "#list=1&r=soup.2&a=salt", "error": "format"},
-    {"fragment": "#list=1&r=soup", "error": "format"}
+    {"fragment": "#list=1&r=soup", "error": "format"},
+    {"fragment": "#list=3&r=soup.2=", "error": "format"},
+    {"fragment": "#list=3&r=soup.2%0A", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&t=egg%0A", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&t=%C3%A4gg", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&t=egg%2", "error": "format"},
+    {"fragment": "#list=3&r=soup.2&=", "error": "format"},
+    {"fragment": "#list=3&r=soup.2#list=3", "error": "format"},
+    {"fragment": "#list=3=3&r=soup.2", "error": "version"},
+    {"fragment": "#list=3&r=soup.2&t=egg=milk", "error": "format"}
   ],
-  "no_list": ["", "#", "#content", "#ingredients-heading", "#r=soup.2", "#tags=soup&q=lax", "#lists=3&r=soup.2"],
+  "no_list": ["", "#", "#content", "#ingredients-heading", "#r=soup.2", "#tags=soup&q=lax", "#lists=3&r=soup.2", "#?list=3&r=soup.2", "##list=3&r=soup.2",
+              "#LIST=3&r=soup.2"],
   "same": [
     {
       "name": "two lists are the same whatever order their items were ticked in",
@@ -253,6 +278,14 @@
       "lists": [
         {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg"], "store": "corner-shop"},
         {"v": 3, "recipes": [{"slug": "pancakes", "servings": 4}], "added": [], "removed": [], "ticked": ["egg"], "store": "corner-shop"}
+      ],
+      "same": true
+    },
+    {
+      "name": "a store in any other form than an id's is no store: the list is the same as one with none",
+      "lists": [
+        {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "Corner Shop"},
+        {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null}
       ],
       "same": true
     }

@@ -1377,5 +1377,189 @@
         {"id": "egg", "name": "яйца", "amount": "3 шт.", "staple": false}
       ]
     }
+  },
+  {
+    "name": "a line with a unit and no quantity, with a quantity and no unit, or with a unit that the data file does not have shows its name alone, and only a mark that is true leaves a line off",
+    "data": "en-lines",
+    "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "soup", "title": "Onion soup", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "produce", "name": "Fruit and vegetables", "items": [
+          {"id": "onion", "name": "onion", "amount": "4 pcs", "ticked": false}
+        ]},
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "1 tbsp", "ticked": false},
+          {"id": "egg", "name": "eggs", "amount": "", "ticked": false},
+          {"id": "milk", "name": "milk", "amount": "", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "flour", "name": "wheat flour", "amount": "1 tbsp", "ticked": false}
+        ]}
+      ],
+      "off": [{"id": "oil", "name": "olive oil", "amount": "1 tbsp", "staple": false}]
+    }
+  },
+  {
+    "name": "an amount is its quantity times its unit's size, and that times the servings over the recipe's own: in another order the last digit differs",
+    "data": "en-order",
+    "list": {"v": 3, "recipes": [{"slug": "pancakes", "servings": 11}, {"slug": "soup", "servings": 17}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "pancakes", "title": "Pancakes", "servings": 11}, {"slug": "soup", "title": "Onion soup", "servings": 17}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Dairy", "items": [
+          {"id": "butter", "name": "butter", "amount": "2.98 tsp", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "flour", "name": "wheat flour", "amount": "3.02 tsp", "ticked": false}
+        ]}
+      ],
+      "off": []
+    }
+  },
+  {
+    "name": "English names: a digit comes before a letter, a space before a hyphen and both before a letter, a mark tells two names apart only when their letters do not, and a capital only after that: an acute accent comes before a grave one",
+    "data": "en-marks",
+    "list": {"v": 3, "recipes": [{"slug": "larder", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "larder", "title": "Larder", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "fine-flour", "name": "00 flour", "amount": "", "ticked": false},
+          {"id": "grain-bread", "name": "7-grain bread", "amount": "", "ticked": false},
+          {"id": "frappe-b", "name": "frappé", "amount": "", "ticked": false},
+          {"id": "frappe-a", "name": "frappè", "amount": "", "ticked": false},
+          {"id": "jalapa", "name": "jalapa", "amount": "", "ticked": false},
+          {"id": "jalapeno", "name": "jalapeño", "amount": "", "ticked": false},
+          {"id": "jam", "name": "jam", "amount": "", "ticked": false},
+          {"id": "pate", "name": "pate", "amount": "", "ticked": false},
+          {"id": "pastry", "name": "pâte", "amount": "", "ticked": false},
+          {"id": "pate-fr", "name": "pâté", "amount": "", "ticked": false},
+          {"id": "patty", "name": "patty", "amount": "", "ticked": false},
+          {"id": "sea-salt", "name": "sea salt", "amount": "", "ticked": false},
+          {"id": "buckthorn", "name": "sea-buckthorn", "amount": "", "ticked": false},
+          {"id": "seabass", "name": "seabass", "amount": "", "ticked": false},
+          {"id": "tabasco-pepper", "name": "tabasco", "amount": "", "ticked": false},
+          {"id": "tabasco", "name": "Tabasco", "amount": "", "ticked": false}
+        ]}
+      ],
+      "off": []
+    }
+  },
+  {
+    "name": "English names: æ, œ and ß come as the two letters they join, ø as o with a mark, a soft hyphen decides nothing, two of one name come by their ids, and a Cyrillic name comes last",
+    "data": "en-letters",
+    "list": {"v": 3, "recipes": [{"slug": "deli", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "deli", "title": "Deli", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "pantry", "name": "Dry goods", "items": [
+          {"id": "dumpling-b", "name": "aebleskiver", "amount": "", "ticked": false},
+          {"id": "dumpling-a", "name": "æbleskiver", "amount": "", "ticked": false},
+          {"id": "agar", "name": "agar", "amount": "", "ticked": false},
+          {"id": "beef-b", "name": "boeuf", "amount": "", "ticked": false},
+          {"id": "beef-a", "name": "bœuf", "amount": "", "ticked": false},
+          {"id": "bok-choy", "name": "bok choy", "amount": "", "ticked": false},
+          {"id": "sandwich-b", "name": "smorrebrod", "amount": "", "ticked": false},
+          {"id": "sandwich-a", "name": "smørrebrød", "amount": "", "ticked": false},
+          {"id": "onions", "name": "smothered onions", "amount": "", "ticked": false},
+          {"id": "sausage-b", "name": "weisswurst", "amount": "", "ticked": false},
+          {"id": "sausage-a", "name": "weißwurst", "amount": "", "ticked": false},
+          {"id": "beer", "name": "weizenbier", "amount": "", "ticked": false},
+          {"id": "germ-a", "name": "wheatgerm", "amount": "", "ticked": false},
+          {"id": "germ-b", "name": "wheat\u00adgerm", "amount": "", "ticked": false},
+          {"id": "wheatgrass", "name": "wheatgrass", "amount": "", "ticked": false},
+          {"id": "borscht", "name": "борщ", "amount": "", "ticked": false}
+        ]}
+      ],
+      "off": []
+    }
+  },
+  {
+    "name": "Swedish names: ü comes with y, ô and ø with ö, and æ with ä, and å is the same letter when its ring is written apart",
+    "data": "sv-marks",
+    "list": {"v": 3, "recipes": [{"slug": "skafferi", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "skafferi", "title": "Skafferi", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "pantry", "name": "Skafferi", "items": [
+          {"id": "doughnut", "name": "munk", "amount": "", "ticked": false},
+          {"id": "mint", "name": "mynta", "amount": "", "ticked": false},
+          {"id": "musli", "name": "müsli", "amount": "", "ticked": false},
+          {"id": "rhubarb", "name": "rabarber", "amount": "", "ticked": false},
+          {"id": "turnip", "name": "rova", "amount": "", "ticked": false},
+          {"id": "radish", "name": "rädisa", "amount": "", "ticked": false},
+          {"id": "shrimp", "name": "räka", "amount": "", "ticked": false},
+          {"id": "fish", "name": "ræstur fisk", "amount": "", "ticked": false},
+          {"id": "roast", "name": "rôti", "amount": "", "ticked": false},
+          {"id": "wine", "name": "rött vin", "amount": "", "ticked": false},
+          {"id": "crumb", "name": "smula", "amount": "", "ticked": false},
+          {"id": "butter", "name": "smör", "amount": "", "ticked": false},
+          {"id": "sandwich", "name": "smørrebröd", "amount": "", "ticked": false},
+          {"id": "eel", "name": "a\u030al", "amount": "", "ticked": false}
+        ]}
+      ],
+      "off": []
+    }
+  },
+  {
+    "name": "Finnish names: ü comes with y, and ô and š with o and s",
+    "data": "fi-marks",
+    "list": {"v": 3, "recipes": [{"slug": "kaappi", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "kaappi", "title": "Kaappi", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "pantry", "name": "Kuivatuotteet", "items": [
+          {"id": "egg", "name": "muna", "amount": "", "ticked": false},
+          {"id": "muesli", "name": "mysli", "amount": "", "ticked": false},
+          {"id": "musli", "name": "müsli", "amount": "", "ticked": false},
+          {"id": "rosemary", "name": "rosmariini", "amount": "", "ticked": false},
+          {"id": "roast", "name": "rôti", "amount": "", "ticked": false},
+          {"id": "groats", "name": "rouhe", "amount": "", "ticked": false},
+          {"id": "salad", "name": "salaatti", "amount": "", "ticked": false},
+          {"id": "shallot", "name": "šalottisipuli", "amount": "", "ticked": false},
+          {"id": "onion", "name": "sipuli", "amount": "", "ticked": false}
+        ]}
+      ],
+      "off": []
+    }
+  },
+  {
+    "name": "Russian names: a digit comes first and a Latin name last, and a name of two words after its first word alone, whatever their ids",
+    "data": "ru-latin",
+    "list": {"v": 3, "recipes": [{"slug": "polka", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": null},
+    "gives": {
+      "recipes": [{"slug": "polka", "title": "Полка", "servings": 2}],
+      "store": null,
+      "walk": [],
+      "sections": [
+        {"id": "dairy", "name": "Молочные продукты и яйца", "items": [
+          {"id": "egg", "name": "яйца", "amount": "", "ticked": false}
+        ]},
+        {"id": "pantry", "name": "Бакалея", "items": [
+          {"id": "grains", "name": "7 злаков", "amount": "", "ticked": false},
+          {"id": "raisins", "name": "изюм", "amount": "", "ticked": false},
+          {"id": "bez-kostochek", "name": "изюм без косточек", "amount": "", "ticked": false},
+          {"id": "toffee", "name": "ирис", "amount": "", "ticked": false},
+          {"id": "apple", "name": "яблоко", "amount": "", "ticked": false},
+          {"id": "tabasco", "name": "tabasco", "amount": "", "ticked": false},
+          {"id": "worcester", "name": "worcester", "amount": "", "ticked": false}
+        ]}
+      ],
+      "off": []
+    }
   }
 ]

@@ -291,5 +291,12 @@
     "do": [["drop", "soup"]],
     "gives": {"v": 3, "recipes": [], "added": [], "removed": [], "ticked": [], "store": "big-market"},
     "empty": true
+  },
+  {
+    "name": "a change leaves a list that can be stored: a store in any other form than an id's is dropped by it",
+    "list": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": [], "store": "Corner Shop"},
+    "do": [["tick", "onion", true]],
+    "gives": {"v": 3, "recipes": [{"slug": "soup", "servings": 2}], "added": [], "removed": [], "ticked": ["onion"], "store": null},
+    "empty": false
   }
 ]

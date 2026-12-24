@@ -39,6 +39,7 @@ import io.github.vronnblom.recipes.FoodTable
 import io.github.vronnblom.recipes.Per100
 import io.github.vronnblom.recipes.Row as FigureRow
 import io.github.vronnblom.recipes.Shown
+import io.github.vronnblom.recipes.rules.capital
 import kotlinx.coroutines.launch
 
 // The ingredients' figures: what 100 g of each ingredient of the catalogue holds, how a recipe's
@@ -86,7 +87,7 @@ fun FiguresScreen(shown: Shown, open: (String) -> Unit) {
                 FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                     shown.foods.forEachIndexed { index, food ->
                         Text(
-                            headed(food.name, shown.language),
+                            capital(food.name, shown.language),
                             color = colours.accent,
                             fontSize = 15.sp,
                             lineHeight = 22.sp,
@@ -156,7 +157,7 @@ private fun Entry(shown: Shown, food: Food) {
         Modifier.fillMaxWidth().clip(shape).background(colours.surface).border(1.dp, colours.line, shape)
             .padding(horizontal = 18.dp, vertical = 16.dp).testTag(FOOD_TAG + food.id),
     ) {
-        Text(headed(food.name, shown.language), style = Heading3.copy(fontSize = 19.sp, lineHeight = 25.sp), modifier = Modifier.padding(bottom = 4.dp).semantics { heading() })
+        Text(capital(food.name, shown.language), style = Heading3.copy(fontSize = 19.sp, lineHeight = 25.sp), modifier = Modifier.padding(bottom = 4.dp).semantics { heading() })
         val figures = food.figures
         if (figures == null) {
             Text(shown.text("nutrition_none"), color = colours.muted, style = Small, modifier = Modifier.padding(top = 6.dp))

@@ -330,3 +330,57 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
   - **For WS 12:** say what the application does today in one place, and link to it from the other five.
   - **A full Gradle build takes about a minute and a half on a session's machine** once the libraries are fetched, and the first one about four minutes.
 - **Follow-ups:** none opened. Backlog item 025 gained what the new pictures show.
+
+## WS 8: The shopping list's rules in Kotlin (2026-12-24)
+
+- **PR:** [#48](https://github.com/vronnblom/recipes/pull/48)
+- **Landed:**
+  - **The list exists in Kotlin, with no screen.** `rules` gained eight files and 1022 lines: `ShoppingList.kt` with the changes, `DataFile.kt`, which reads the data file, `AddedUp.kt` with `addUp()` and `tidy()`, `Names.kt` with the order of names, `Stored.kt`, `Link.kt`, `AsText.kt` and `StoreDay.kt`. Each rule has the name it has in the site's script.
+  - **The Kotlin tests read every table.** `NOT_YET` in `tests/test_tables.py` is empty. `rules` has 277 tests, where it had 23: a case with a name is one test.
+  - **232 of 255 tests failed before the rules were written,** on stubs: every new one. The other 23 are the tests of WS 4 and WS 7.
+  - **The order of names is written out,** in `Names.kt`: three levels, as a browser compares two names, with the letters of the site languages. A JVM's own `Collator` passes over a space, which the table's "corn flour" before "cornflakes" refuses, and ADR 0021 keeps Android's out of `rules`.
+  - **The order agreed with Node on 160,000 pairs of made-up names,** 40,000 in each site language, of the letters it has. A second run with letters it does not have shows which those are: ð, þ, đ, ł and ı, Greek, the Cyrillic letters that Russian lacks, and ½. A browser has each near its own, and the Kotlin after everything. The script that made the pairs is not committed.
+  - **A store's day is written out too,** in `StoreDay.kt`: a line for each site language, with the months of `tests/store-dates.json`. A language with no line gets the day as the data has it.
+  - **The comparison is `OwnRecipesTest`.** It runs `node tests/js/own-recipes.js _app`, which makes 40 lists from each language's packed data and gives the site's answers, and holds the Kotlin to all 160: what `addUp()` gives, the list tidied, the list as text and the link. It passed on its first run.
+  - **`tests/js/own-recipes.test.js` holds the lists in the four checks,** on a data file of the tables: every recipe alone at four servings, and all together with each store and with none.
+  - **The application's workflow sets Node 22 up,** as the site's checks do, and a test in `tests/test_android.py` holds the two versions together.
+  - **`tests/test_android.py` has a class `Rules`:** `LIST_VERSION` and the versions that are read against `VERSION` and `READ` of the site's script, and a day in `StoreDay.kt` for each language of `site.toml`. A raise on the site alone fails there, on a machine with no SDK.
+  - **The screens ask the rules for a name's capital.** `headed()` in `RecipeScreen.kt` is gone. The 14 pictures are the same, pixel for pixel.
+  - **Faults were planted in the new Kotlin,** 178 of them, one at a time, in a copy of the project. The first round let 12 through. For nine, a table gained a case or a name, with what the site's script gives. One was a line that changed nothing, a `+` read as a space, and the line is gone. Two change nothing that is seen: text that is null or empty both read as no list, and a `$` after a pattern that is matched whole. The second round planted 177: a test fails on 175, and the two that are left are those two.
+  - **The comparison alone caught one fault** of the second round: two names of which one starts with the other compared as equal, and their ids happened to put them in the right order in the table. The ids of the Russian case changed, and the table holds it now.
+  - **The tables gained cases,** each with what the site's script gives: seven data files with a case of `list-added-up.json` each, eight stored texts and one written list, sixteen rows of links, one change, and sixteen days.
+  - **The version is 0.3.0, with code 3,** and its section of the CHANGELOG has two entries.
+  - **The workflow passed on its first run,** for the three commits that the pull request was opened with: the first job in 5 min 9 s, of which Gradle took 4 min 57 s, with the comparison on GitHub's machine and its Node 22. The emulator's job passed in 3 min 2 s.
+  - **The docs:** the application's page, with a new section on the comparison; the shopping list's page; the contract page, which says that the rules' tests hold the adding-up of AD-17; the build script's page, the recipe format, the guide to setting up the build, the guide to making a release, the releases' page, troubleshooting with two new entries, architecture.md, the glossary, `SECURITY.md`, DOD-1 with the PR template and the `check` skill, the rule for `android/`, backlog item 025, the CHANGELOG, and `AGENTS.md`: the Checks, the Map and five rows. It is 112 lines long.
+  - **The docs reviewer read the change** once the pull request was open. It found no contradiction, and thirteen smaller things, which a fourth commit answers. Six places named what must pass the application's check and left out the shopping list's script, which the comparison runs. The page and the guide did not name Node among what a machine needs. `AGENTS.md` named a function that the Kotlin does not have. The section of 0.3.0 leaned on 0.2.0, which no reader has.
+  - **The checks:** the docs check, the recipe check, 268 tests and 289 Node tests pass, and `./gradlew build` in the session, with 368 Kotlin tests.
+- **Deviations:**
+  - **WS 7 was merged as #47 before this session,** and this entry's commit sets its row to Done.
+  - **No release exists,** of 0.1.0 or of 0.2.0, and the release workflow has not run: GitHub lists no release, no tag and no run of it. The notes of WS 6 and WS 7 asked. The workflow releases the newest version alone, so 0.1.0 can get none any more, and the CHANGELOG's section of 0.1.0 now says that no release was made of it. 0.2.0 gets one only if the owner starts the workflow before #48 is merged.
+  - **0.3.0 changes nothing that a reader sees.** The plan's amendment has each workstage end with the raise, and the workflow refuses a commit with an entry under Unreleased. The section says by itself what the application does, because it may be the text of the first release.
+  - **The comparison was written after the adding-up,** and not before it, as the plan has it. The planted faults stand in: 49 of the 177 fail it.
+  - **The tables' cases were added after the Kotlin,** and not first. Each is a case of a rule that the site's script had, with the script's own answer, and the script is unchanged. They are in the first commit.
+  - **The plan gives this workstage `android/`, `tests/` and the workflow.** It also changed two screens by a line each, for `capital()`, which the notes of WS 7 asked for.
+  - **`rules` packs `kotlinx-serialization-json` now.** It read the tables with it in its tests alone. The stored list and the data file are JSON, and the application packs the library already.
+  - **`Data.kt` still does not read `list` or `list_address`.** The comparison reads the packed `list` through `dataFile()` of the rules. The screen of WS 9 reads it the same way.
+  - **One Node test changed.** A written list read back as the list that was written. It now reads back as what was stored, so that a table can hold a store in no form of an id's, which is stored as none.
+  - **A language that is no site language gets a day as the data has it,** where the site's script asks the browser, which knows more languages. The application is only asked for a site language.
+  - **The rules' tests need Node and `_app/` now,** for the comparison. They still need no SDK. The guide and the application's page say so.
+  - **A test of a table's case is named in ASCII.** The session's machine has no UTF-8 locale, and Gradle could not write the report of a test named after a case with å in it: the task failed with every case passed. Telling Gradle's JVM to name files in UTF-8 was tried first, and then Gradle could not read its own files back.
+  - **No ADR.** Writing the order and the day out is how ADR 0021's rule is kept, that the Kotlin of a rule touches nothing of Android and a test runs it with no phone.
+  - **`last_reviewed` did not move** on the pages that gained a sentence.
+- **Notes for the next workstage:**
+  - **End with the raise to 0.4.0,** and write the CHANGELOG entries straight into that section.
+  - **Ask the owner whether a release was made.** A version that was passed over says so in its section of the CHANGELOG, as 0.1.0 does. Write each new section so that it can be the text of the first release.
+  - **Set `LC_ALL=C.UTF-8` in the shell that runs Gradle,** or name a new test of a table's cases by `cases()` in `Tables.kt`.
+  - **The first Gradle build of a session took 4 min 50 s,** the rules' tests take about ten seconds, and a full build a minute and a half after.
+  - **Read `list` in `Data.kt` by `dataFile()` of the rules,** and `list_address` as a text. A link is `list_address`, `#` and `toFragment()`.
+  - **A screen keeps a `ShoppingList` and stores `stringify()` of it.** Tidy it by `tidy()` before each time it is drawn, as the site's page does: `remove()` relies on it.
+  - **`fromFragment()` takes a fragment, with or without its `#`.** A link that is shared or pasted is a whole address: take what follows the first `#`. A text with no `#` in it holds no list.
+  - **`linkAnswer()` needs the data file,** and gives `Answer.EMPTY`, `TAKE` or `ASK`. `Linked.Refused` has `Refusal.VERSION` or `FORMAT`, for the site texts of the two notices.
+  - **`dateText()` fills `{date}` of `list_store_checked`.**
+  - **`addUp()` gives `walk`, `sections` and `off`.** Draw the walk before the store sections, and count both, as the shopping list's pitfalls say.
+  - **For WS 10, the widget's items are `walk` and then each of `sections`, without the ticked ones,** which is what `asText()` writes.
+  - **A new rule of the list is a table's case first,** then the script, then the Kotlin. A fault that only the comparison catches needs a case in a table too.
+  - **Plant faults with a script,** as this session did: a list of a file, the text and its replacement, each run with `./gradlew :rules:test --offline -q` in a copy. 177 faults took six minutes.
+- **Follow-ups:** none opened.

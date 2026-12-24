@@ -245,8 +245,8 @@ cases(stored.written, ["list", "stored"], "tests/list-stored.json, written", (ro
   const text = list.stringify(whole(row.list, "list"));
   assert.deepEqual(JSON.parse(text), row.stored);
   assert.equal(row.stored.v, list.VERSION);
-  // What is written reads back as the same list.
-  assert.deepEqual(list.parse(text), row.list);
+  // What is written reads back as the list that was stored: the same list, but for a store in no form of an id's.
+  assert.deepEqual(list.parse(text), whole(row.stored, "stored"));
 });
 
 cases(stored.read, ["text", "gives"], "tests/list-stored.json, read", (row) => {

@@ -12,6 +12,15 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
+A pre-release of the Android application: it lists the recipes, finds one by a search and by tag, shows it with its estimate and scales it, and shows the ingredients' figures. The shopping list's rules are in it, and no screen shows a list yet. It has no widget and no timer yet.
+
+### Added
+
+- The application holds the shopping list's rules: how a list is added up and follows a chosen store, how it is kept, put in a link and written as text. They are the site's, held to it by the same tables of cases ([application](docs/components/application.md#the-rules-in-kotlin), [ADR 0021](docs/adr/0021-a-native-android-application-packs-the-recipes-and.md)).
+- A test adds up the repository's own recipes with the site's script and with the application's rules, and fails when the two give different lists ([comparison](docs/components/application.md#the-comparison-on-the-repositorys-own-recipes)).
+
 ## [0.2.0] - 2026-12-24
 
 A pre-release of the Android application: it gains the search, the estimate and the ingredients' figures. It has no shopping list, no widget and no timer yet.
@@ -24,7 +33,7 @@ A pre-release of the Android application: it gains the search, the estimate and 
 
 ## [0.1.0] - 2026-12-24
 
-The first release of the Android application, and a pre-release: the application lists the recipes, shows one and scales it, and has no search, no estimate, no shopping list, no widget and no timer yet. This section also holds everything the site gained before it.
+The first version of the Android application. No release was made of it. The application lists the recipes, shows one and scales it, and has no search, no estimate, no shopping list, no widget and no timer yet. This section also holds everything the site gained before it.
 
 ### Added
 
