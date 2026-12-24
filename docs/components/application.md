@@ -166,7 +166,7 @@ Every version is pinned exactly, and a raise is a pull request (ADR 0021).
 
 | Setting | Where | Meaning |
 |---|---|---|
-| The versions of the plugins and the libraries | `android/gradle/libs.versions.toml` | The Android Gradle plugin, Kotlin, the libraries that the application packs, and what the tests use. No build file writes a version of its own. |
+| The versions of the plugins and the libraries | `android/gradle/libs.versions.toml` | The Android Gradle plugin, Kotlin, the libraries that the application packs, and what the tests use. No build file writes the version of a plugin or a library. |
 | Gradle's version, with its checksum | `android/gradle/wrapper/gradle-wrapper.properties` | The Gradle that `./gradlew` fetches |
 | `compileSdk`, `targetSdk` | `android/app/build.gradle.kts` | The Android that the application is built against: the platform `37.1`, which the Compose libraries ask for, and Android 17 |
 | `org.gradle.jvmargs` | `android/gradle.properties` | The memory of the JVM that runs the build: 2 GiB. Gradle's own 512 MiB does not put the application together. |

@@ -403,8 +403,9 @@ fi = "Takaisin"
 en = "Back"
 ru = "Назад"
 
-# The link under the index, and the heading of the screen it opens: the
-# libraries that the application packs, with their licences.
+# The link under the index, and the heading of the screen it opens: what
+# the application packs of others' work. That is the food tables of the
+# ingredients' figures, and the libraries with their licences.
 [app_licences]
 sv = "Licenser"
 fi = "Lisenssit"

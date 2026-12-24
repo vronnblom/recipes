@@ -65,6 +65,9 @@ What each release changed.
 """
 
 
+UNRELEASED_ENTRY = "### Added\n\n- Something that no release has yet ([guide](docs/guides/use-the-site.md)).\n\n"
+
+
 def workflow(name: str) -> str:
     return (WORKFLOWS / name).read_text(encoding="utf-8")
 
@@ -224,7 +227,7 @@ class Workflow(unittest.TestCase):
         self.assertNotIn("github.token", step)
 
     def test_a_file_signed_with_another_key_is_not_released(self) -> None:
-        # D-16: a release installs over the last one, which Android allows only when both are signed with one key.
+        # ADR 0022: a release installs over the last one, which Android allows only when both are signed with one key.
         sign = self.jobs["sign"]
         script = next(step for step in steps(sign) if "secrets." in step)
         self.assertIn("Signer #1 certificate SHA-256 digest: ", script)
@@ -357,7 +360,7 @@ class Planted(unittest.TestCase):
         self.assertIn("versionCode is 2, and the CHANGELOG has 3 versions", found[1])
 
     def test_a_code_that_is_not_the_number_of_versions_is_refused(self) -> None:
-        # The code is what Android compares: a release installs over an older one only when its code is higher.
+        # The code is what Android compares: a phone refuses a release whose code is below the installed one's.
         for written in ("1", "3"):
             self.tree.write(release_check.BUILD, BUILD_FILE.replace("versionCode = 2", f"versionCode = {written}"))
             self.one(f"versionCode is {written}, and the CHANGELOG has 2 versions")
@@ -461,7 +464,10 @@ class Planted(unittest.TestCase):
             status = release_check.main(["--root", str(self.tree.root), *arguments])
         return status, out.getvalue(), err.getvalue()
 
-    def answers(self, conclusion: str = "success", tags: str = "refs/tags/v0.1.0\n") -> tuple:
+    def answers(self, conclusion: str = "success", tags: str = "refs/tags/v0.1.0\n", waiting: bool = False) -> tuple:
+        # A commit that is released has nothing under Unreleased: the version's section holds all of it.
+        if not waiting and UNRELEASED_ENTRY in self.tree.read(release_check.CHANGELOG):
+            self.tree.replace(release_check.CHANGELOG, UNRELEASED_ENTRY, "")
         runs = [{"path": path, "head_sha": COMMIT, "event": "push", "head_branch": "main", "status": "completed", "conclusion": conclusion,
                  "run_number": 1, "run_attempt": 1} for path in release_check.CHECKS]
         self.tree.write("answers/runs.json", json.dumps({"total_count": len(runs), "workflow_runs": runs}))
@@ -477,6 +483,18 @@ class Planted(unittest.TestCase):
         self.tree.write(release_check.BUILD, BUILD_FILE.replace("0.2.0", "1.0.0"))
         self.tree.replace(release_check.CHANGELOG, "[0.2.0]", "[1.0.0]")
         self.assertEqual(self.run_script()[1], "version=1.0.0\ncode=2\nprerelease=false\n")
+
+    def test_a_commit_with_an_entry_that_no_version_holds_is_not_released(self) -> None:
+        # ADR 0022: a release says what changed. An entry under Unreleased is a change that the notes would leave out.
+        self.assertIn(UNRELEASED_ENTRY, CHANGELOG)
+        self.assertEqual(self.run_script()[0], 0)
+        status, out, err = self.run_script(*self.answers(waiting=True))
+        self.assertEqual((status, out), (1, ""))
+        self.assertIn("[Unreleased] has an entry", err)
+        self.assertEqual(len(err.strip().splitlines()), 1)
+        # A heading with nothing under it holds no change.
+        self.tree.replace(release_check.CHANGELOG, UNRELEASED_ENTRY, "### Added\n\n")
+        self.assertEqual(self.run_script(*self.answers(waiting=True))[0], 0)
 
     def test_the_script_refuses_and_writes_nothing_for_the_workflow_to_read(self) -> None:
         notes = self.tree.path("answers/notes.md")

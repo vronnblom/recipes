@@ -24,15 +24,15 @@ the release v<version>, with recipes-<version>.apk
 **The version.** `versionCode` and `versionName` in `android/app/build.gradle.kts` are the version of a release. A pull request raises both, and moves the entries under Unreleased in the [CHANGELOG](../../CHANGELOG.md) to a section for the version, in one change:
 
 - `versionName` is three numbers, such as `0.2.0`. It is the newest version of the CHANGELOG.
-- `versionCode` is the number of versions that the CHANGELOG has, so it rises by one with each. Android compares the codes: a phone takes a release over an older one only when its code is higher.
+- `versionCode` is the number of versions that the CHANGELOG has, so it rises by one with each. Android compares the codes: a phone refuses a release whose code is below the installed one's.
 - A version below `1.0.0` is published as a pre-release, which GitHub marks as one.
 
 `tools/release_check.py` holds the three, and a test runs it on every pull request.
 
-**The job `build`** holds no secret and may write nothing. Before it builds, it asks the script whether the commit may be released:
+**The job `build`** holds no secret and may write nothing. Its first step refuses a run that was started from another branch than `main`. Before it builds, it asks the script whether the commit may be released:
 
-1. The run was started from `main`.
-2. The checks passed on the commit: the workflows `docs` and `android` each ran for the push of that commit to `main`, and the last run of each succeeded. The job asks GitHub for the commit's runs.
+1. The checks passed on the commit: the workflows `docs` and `android` each ran for the push of that commit to `main`, and the last run of each succeeded. The job asks GitHub for the commit's runs.
+2. Nothing stands under Unreleased in the CHANGELOG. An entry there is a change that the release's notes would leave out.
 3. The version and the CHANGELOG agree, as above.
 4. The version has no tag yet, and is above every version that has one.
 
@@ -45,7 +45,7 @@ Then it writes the [application's data](../reference/application-data.md), build
 3. It reads the certificate from the signed file, and refuses a file that is signed with another key than the environment's `SIGNING_CERTIFICATE` names. A phone would not take such a file as an update.
 4. It makes the release `v<version>` at the commit, with the notes and the file `recipes-<version>.apk`.
 
-**A release's file is not shrunk.** It packs the libraries whole, and is about 26 MB. Shrinking would rewrite the code after every test on a JVM has run, so that only the one test on the emulator and a phone would see what a reader gets.
+**A release's file is not shrunk.** It packs the libraries whole, and is about 26 MB. Shrinking would rewrite the code after every test has run, on a JVM and on the emulator, which gets a build that is no release. Only a phone would see what a reader gets.
 
 ## Settings
 
@@ -73,8 +73,9 @@ With no argument it holds the version to the CHANGELOG, and prints the version, 
 
 | Argument | Meaning |
 |---|---|
-| `--commit SHA --runs FILE` | The commit, and GitHub's list of its workflow runs as JSON. The script fails unless each workflow of `CHECKS` passed for a push of the commit to `main`. |
+| `--commit SHA --runs FILE` | The commit, and GitHub's list of its workflow runs as JSON. The script fails unless each workflow of `CHECKS` passed for a push of the commit to `main`, and when an entry stands under Unreleased. |
 | `--tags FILE` | The repository's tags, one `refs/tags/…` to a line. The script fails when the version has a tag, or is below one that has. |
+| `--root FOLDER` | Another repository than the script's own. The tests give it a folder that they wrote. |
 | `--notes FILE --repository ADDRESS` | Writes the version's section of the CHANGELOG to the file. A link into the repository becomes a link to the file as the release's tag has it, under the address. |
 
 It prints a line for each thing that is wrong, and ends with 1. On GitHub's machine each line stands at the top of the run's page. It asks no host for anything: the workflow asks GitHub, and hands it the answers.
@@ -93,6 +94,8 @@ It prints a line for each thing that is wrong, and ends with 1. On GitHub's mach
 
 - **No session can run the workflow, and no test can.** `tests/test_release.py` reads its file. What a step's script does can be tried on a machine with the Android SDK: copy the script out of the file, give it the settings that GitHub would, and sign with a key made for the trial outside the repository. Never commit such a key, and delete it after.
 - **A step in the job `sign` that builds, installs or downloads something runs beside the key.** The test fails on a checkout, on Gradle, and on any action but the one that fetches the unsigned file.
+- **The workflow can't tell a secret of the environment from one of the repository.** GitHub gives a job that names an environment both. A key that was saved as a secret of the repository signs a release as well, and is also given to every other workflow. No test sees GitHub's settings: the [guide](../guides/make-a-release.md#4-make-the-environment-on-github) has the owner look.
+- **A release can be downloaded only while the repository is public** (ADR 0022). The workflow still makes one in a private repository, and no reader can get it.
 - **The environment is named in one job of one workflow.** Named in a workflow that a pull request starts, it would let a change in a pull request read the key. The test reads every workflow.
 - **A secret reaches a step through the step's own setting,** never through a command's text. `apksigner` reads the password as `env:SIGNING_PASSWORD`, so it is on no command line.
 - **What the first job hands over is read, never run.** The version is used only when it is three numbers, and the kind of release only when it is `true` or `false`.

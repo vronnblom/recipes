@@ -9,7 +9,8 @@ workflow asks before it builds anything:
   version of the CHANGELOG, and its code is the number of versions that the
   CHANGELOG has, so that the code rises by one with each;
 - with --runs, the checks passed on the commit: each workflow in CHECKS ran
-  for a push of that commit to main, and its last run succeeded;
+  for a push of that commit to main, and its last run succeeded. And nothing
+  stands under Unreleased in the CHANGELOG, which the notes would leave out;
 - with --tags, the version has no release yet and is above every released one.
 
 When all hold it prints the version, its code and whether the release is a
@@ -170,6 +171,15 @@ def problems(root: Path = ROOT) -> list:
     return found
 
 
+def waiting(root: Path = ROOT) -> list:
+    """What a release of this commit would not say: an entry of the CHANGELOG that no version holds yet."""
+    found = sections((root / CHANGELOG).read_text(encoding="utf-8"))[0]
+    if found and found[0].name == UNRELEASED and re.search(r"(?m)^- \S", found[0].body):
+        return [f"{CHANGELOG}:{found[0].line}: [{UNRELEASED}] has an entry, so this commit changed more than its release would say: "
+                f"raise the version in a pull request, with every entry in the version's section"]
+    return []
+
+
 def notes(root: Path = ROOT, repository: str = "") -> str:
     """The newest version's section of the CHANGELOG, as the notes of its release.
 
@@ -239,6 +249,7 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError:
             answer = None
         found += checked(answer, args.commit)
+        found += waiting(root)
     if args.tags is not None and name is not None:
         found += released(Path(args.tags).read_text(encoding="utf-8"), name)
     if found:

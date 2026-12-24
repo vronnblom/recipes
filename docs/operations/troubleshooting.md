@@ -404,7 +404,16 @@ A release is made from a commit of `main` that the checks passed on: the workflo
 
 - **Has not finished:** the checks take a few minutes after a merge. Wait for both to show a green tick on the commit, and start the workflow again.
 - **Did not pass:** open the check on the commit. A check that failed for no fault of the commit can be run again on GitHub, and its last run counts. Any other failure is fixed in a pull request, and the release is made from the commit of that merge.
-- **Has not run:** the commit was never pushed to `main`, or the run was started from another branch. Run the workflow from `main`.
+- **Has not run:** GitHub has not started the check yet, seconds after the merge, or it never will: the commit's message asked GitHub to skip its workflows, or the workflow is turned off in the repository's settings. Wait a minute and start again. A check that never ran is run by the next merge, and the release is made from that commit.
+- **"GitHub's answer holds" some of the commit's runs, or no list:** GitHub answered with something else than the commit's runs. Start the workflow again.
+
+### The release workflow says that a release is made from main
+
+The run was started from another branch or from a tag. A release is built from `main` alone (ADR 0022). Start the workflow again, and choose `main` where GitHub asks which branch to run it from.
+
+### The release workflow says that Unreleased has an entry
+
+A pull request with a CHANGELOG entry was merged after the version was raised. Its change is in the commit, and the release's notes would not say it. Raise the version again, with every entry under Unreleased moved to the new version's section ([step 5](../guides/make-a-release.md#5-raise-the-version)). The version in between gets no release.
 
 ### The release workflow says that the version has a release already, or is below one
 
@@ -418,17 +427,21 @@ Each release has a version of its own, and a version only rises. Raise `versionC
 - **`versionCode` is not the number of versions:** the code rises by one with each version that the CHANGELOG gains.
 - **A heading is no version, or has no day:** a version's heading is written as `## [0.2.0] - 2026-12-27`.
 - **A version has no entry:** a release says what it changed. Move the entries under Unreleased to it.
+- **`versionCode` or `versionName` is written 0 or 2 times:** the script reads each from the one line `versionCode = 2` or `versionName = "0.2.0"` of `android/app/build.gradle.kts`.
+- **A version "stands under" another and is not below it:** the newest version is the first section under Unreleased, and the versions fall down the page.
+- **`[Unreleased]` is not the first section, stands twice or has a day:** it is the one heading `## [Unreleased]`, above every version.
 
 ### The release workflow says that the environment release has no SIGNING_KEYSTORE, SIGNING_PASSWORD or SIGNING_CERTIFICATE
 
-The job that signs got an empty value. The environment `release` does not exist yet, or lacks that secret or variable, or the value is a secret of the repository and not of the environment ([step 4](../guides/make-a-release.md#4-make-the-environment-on-github)). GitHub makes an empty environment by itself when a workflow names one that is not there. Nothing was signed, and nothing was published.
+The job that signs got an empty value. The environment `release` does not exist yet, or lacks that secret or variable ([step 4](../guides/make-a-release.md#4-make-the-environment-on-github)). GitHub makes an empty environment by itself when a workflow names one that is not there. Nothing was signed, and nothing was published.
 
 ### The release workflow says that the file could not be signed
 
 The key's file and its password do not go together, or the secret does not hold the file.
 
-- **"SIGNING_KEYSTORE is not a key file written as base64":** the secret holds something else than the text of [step 4](../guides/make-a-release.md#4-make-the-environment-on-github). Write the file as text again from your own copy, and save all of it as the secret.
+- **"SIGNING_KEYSTORE is not a key file written as base64":** the secret holds something else than the text of [step 4](../guides/make-a-release.md#4-make-the-environment-on-github), or part of it. Write the file as text again from your own copy, and save all of it as the secret.
 - **"keystore password was incorrect" in the step's log:** `SIGNING_PASSWORD` is not the file's password. A space or a line break after it is part of the secret. Save it again.
+- **Any other words in the step's log:** the secret may hold text that is no key file and still reads as base64. Save the file's text again.
 
 Never paste either into a session to have it looked at. Nothing was published.
 
@@ -437,8 +450,12 @@ Never paste either into a session to have it looked at. Nothing was published.
 The key in the secret is not the key whose fingerprint the environment's variable holds. A phone would refuse the file as an update, so it is not released. The message ends with the fingerprint of the key that signed.
 
 - **The secret was replaced with another key by mistake:** save the right key's file again, from your own copy. `keytool -list -v -keystore` on the copy prints its fingerprint ([step 3](../guides/make-a-release.md#3-read-the-keys-fingerprint)).
-- **The variable was mistyped:** it is the line after `SHA256:`, 64 letters and digits, with or without the colons.
+- **The variable was mistyped:** it is what follows `SHA256:` on its line, 64 letters and digits, with or without the colons.
 - **The key was replaced on purpose:** the variable is replaced with it, and the release's notes tell readers to install anew ([guide](../guides/make-a-release.md#when-the-key-is-lost-or-someone-else-may-know-it)).
+
+### The release workflow says that the job that builds gave no version, that the machine has no signing tool, or that the signed file names no certificate
+
+None of these is a fault of the key or of the commit. The workflow's own file is wrong, or GitHub's machine changed: it no longer has the Android SDK's build tools, or its signing tool words a certificate otherwise ([pitfalls](../components/releases.md#pitfalls)). Nothing was published. Have a session read the run and fix the workflow in a pull request.
 
 ### A phone does not install a release over the application
 

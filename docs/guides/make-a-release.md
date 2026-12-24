@@ -62,7 +62,7 @@ The key goes into the secrets of an environment that only `main` may use, and in
 5. **Add the environment secret `SIGNING_PASSWORD`.** Its value is the key's password, with no space or line break after it.
 6. **Add the environment variable `SIGNING_CERTIFICATE`.** Its value is the fingerprint of step 3, with or without its colons. It is a variable and not a secret, so that you can read it later and hold your own copy of the key to it.
 
-- **Both secrets are secrets of the environment, not of the repository.** A secret of the repository is given to every workflow, also to one that runs for a branch that is not `main`.
+- **Both secrets are secrets of the environment, not of the repository.** A secret of the repository is given to every workflow, also to one that runs for a branch that is not `main`. The release workflow can't tell the two apart, so look yourself: the repository's own secrets for Actions must hold no `SIGNING_KEYSTORE` and no `SIGNING_PASSWORD`.
 - **Delete `recipes-release.p12` from the folder you made it in** once your copy of step 2 is in its place and the secrets are saved.
 
 ## 5. Raise the version
@@ -70,7 +70,7 @@ The key goes into the secrets of an environment that only `main` may use, and in
 A release is made from a commit of `main` whose version has no release yet. Raising the version is a pull request, and a Claude Code session can write it: ask for the next release to be prepared. It changes two files:
 
 - **`android/app/build.gradle.kts`:** `versionCode` rises by one, and `versionName` becomes the new version, such as `0.2.0`.
-- **[CHANGELOG.md](../../CHANGELOG.md):** the entries under Unreleased move to a new section under it, headed by the version and the day, such as `## [0.2.0] - 2026-12-27`. That section is what the release's page will say.
+- **[CHANGELOG.md](../../CHANGELOG.md):** the entries under Unreleased move to a new section under it, headed by the version and the day of the pull request, such as `## [0.2.0] - 2026-12-27`. That section is what the release's page will say.
 
 While the application is unfinished, the middle number rises with each release and the first stays 0. GitHub marks a release of such a version as a pre-release.
 
@@ -82,15 +82,19 @@ python3 tools/release_check.py
 
 Merge the pull request, and wait until the checks have passed on the commit that `main` then has: both `docs` and `android` show a green tick on it.
 
+Make the release before the next pull request with a CHANGELOG entry is merged. The workflow refuses a commit with an entry under Unreleased, because the release would not say that change. After such a merge the version is raised again, and the version in between gets no release.
+
 ## 6. Start the workflow
 
 On GitHub, open the repository's Actions, choose the workflow `release`, and run it from `main`. It takes a few minutes.
 
-It refuses when the checks did not pass on the commit, when the version has a release already, and when the environment lacks the key. Each refusal says what is missing at the top of the run's page. [Troubleshooting](../operations/troubleshooting.md#releases) has each of them.
+It refuses when the checks did not pass on the commit, when an entry stands under Unreleased, when the version has a release already, and when the environment lacks the key. Each refusal says what is missing at the top of the run's page. [Troubleshooting](../operations/troubleshooting.md#releases) has each of them.
 
 ## 7. Look at the release
 
-The repository's Releases now has `v` and the version, with the file `recipes-<version>.apk` and the CHANGELOG's section as its text. While the version is below `1.0.0` it is marked as a pre-release.
+The repository's Releases now has a release named by the version, under the tag `v` and the version, with the file `recipes-<version>.apk` and the CHANGELOG's section as its text. While the version is below `1.0.0` it is marked as a pre-release.
+
+A reader can download the file only while the repository is public (ADR 0022).
 
 Install the file on a phone: download it there and open it. The phone asks once to let the browser install applications. It installs over the release before it, and the application opens as before.
 
@@ -116,4 +120,5 @@ A store that asks for its shelves to be taken away has them taken away ([ADR 002
 3. On the page of each older release on GitHub, delete the file `recipes-<version>.apk`, or delete the release.
 
 - **A phone that has an older release keeps the shelves** until its reader installs the new one. The application does not update itself. Tell the readers you know of.
+- **The builds that pull requests' checks keep hold the shelves of their day too.** GitHub deletes each after 14 days. Delete the artifacts `recipes-debug` of the last two weeks' runs yourself if that is too long.
 - **The repository's history keeps the shelves too,** as it keeps everything that was committed ([SECURITY.md](../../SECURITY.md)).

@@ -79,7 +79,7 @@ main ──► Pages workflow: build_site.py ──► _site/ ──► GitHub P
 
 A build that fails deploys nothing, and the published site stays as it was.
 
-The application's data takes another way, and never reaches GitHub Pages. The application's workflow writes it, and the application's build packs it:
+The application's data takes another way, and never reaches GitHub Pages. The application's workflow writes it, and the application's build packs it. The release workflow does the same for the file of a [release](components/releases.md#how-it-works), which is how the application reaches a phone:
 
 ```text
 a checkout ──► build_site.py --app ──► _site/, as above
@@ -123,7 +123,7 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 | `CONTRIBUTING.md` | Workflow, which page owns what, and the Definition of Done |
 | `LICENSE` | The licence: all rights reserved, whose the figures of the food tables are, whose the shelves of a store from its site are, and whose Gradle's wrapper is |
 | `README.md` | What the repository is, and where to start |
-| `SECURITY.md` | Reporting, and what must never be committed |
+| `SECURITY.md` | Reporting, what must never be committed, the signing key, and what the tools do |
 | `android/` | The Android application's Gradle project: its rules in Kotlin with their tests, the application's own part with its screens, their tests and their pictures, and Gradle's wrapper ([application](components/application.md)) |
 | `catalogue/` | The ingredient catalogue, the store sections, the units, the tags, the food tables and the stores ([recipe-format](reference/recipe-format.md#the-catalogue)) |
 | `docs/` | The documentation ([map](README.md)) |
