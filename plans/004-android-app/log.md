@@ -176,3 +176,60 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
   - **For WS 8, a table leaves `NOT_YET`** in the change that reads it, or `tests/test_tables.py` fails. The notes of WS 1 on the order of names and a store's day still stand: nothing here tried a `Collator`.
   - **The tools' tests take about two and a half minutes on a session's machine,** before this workstage too: 144 s for the 207 of the commit before. The docs checker's planted faults are 81 s of it.
 - **Follow-ups:** none opened.
+
+## WS 5: The first application: the index, a recipe and its servings (2026-12-24)
+
+- **PR:** [#45](https://github.com/vronnblom/recipes/pull/45)
+- **Landed:**
+  - **An application that installs.** It lists the recipes of the language, shows one as its page on the site reads, and scales its amounts to the servings a reader sets. A third screen names the libraries it packs, with their licence. It has no search, estimate, list, widget or timer.
+  - **`app` has nine Kotlin files.** `Data.kt` reads the application's data by the contract's types and refuses another version. `Chosen.kt` chooses the language as the site's start page does and keeps a reader's choice. `screens/` has the frame of every screen, the index, a recipe, the licences and the site's colours. `MainActivity.kt` is the one window.
+  - **The build packs three things:** the data from `_app/`, the application's name in each site language from `data.json`, and a list of the 101 libraries it packs. It stops with one sentence when `_app/` is not there.
+  - **The tests on a plain JVM are 52 in `app`,** beside the 22 of the rules: Robolectric gives them Android 17, and Compose's test library presses and reads a screen. They read the packed data as a tree and compare it with the screen: each of the 7 recipes in each of the 4 languages, line by line, and at three other servings each.
+  - **Nine pictures of the screens are committed,** 76 to 206 kB each: the index light and dark, `pannkakor` in each site language, the same at twice its servings on a dark phone, the choice of `focaccia`, and the licences.
+  - **The pictures are the same on GitHub's machine.** Its first run compared all nine and found no pixel that differs. So no rule for comparing them was needed.
+  - **`BuiltFileTest` reads both built files with the SDK's `aapt2`:** the identifier, the permissions against a written list, the backup for Android 10 and for Android 12, Android 10 as the oldest, the icon and the name in each site language. The release's file is `app-release-unsigned.apk`: nothing has signed it.
+  - **The icon** is a pot with its lid on and steam above it, in the site's paper on the site's accent: one drawing for every size, and for a phone that tints its icons. The owner saw it as a phone cuts it, round, rounded and square, and said yes in the session before it was committed.
+  - **ADR 0024 and ADR 0025,** both accepted by the owner in the session. AndroidX needs two libraries of other makers, one interface of Guava and JSpecify's four annotations, and adds one permission of the application's own to the built file. Each ADR keeps exactly what it names, and a test fails on any other.
+  - **Faults were planted in the Kotlin of `app`,** 48 of them, one at a time, with the pictures left out of the run. 47 failed a test. The other takes away a limit that the two buttons already keep: nothing a reader does reaches it.
+  - **`tests/test_android.py` gained eight tests** that need no SDK: the manifest, the version of the data in both places, the site texts that a screen names, the colours of `Theme.kt` and of the icon against `site/static/site.css`, the pictures' names, the licence's text, and what the workflow keeps.
+  - **The workflow's first job passed on its first run:** 3 min 9 s, of which Gradle took 2 min 59 s, with 111 tasks. GitHub's machine had the platform 37.1: its log shows none being installed. It keeps the build that is no release as the artifact `recipes-debug`, 11.8 MB as a zip, for 14 days.
+  - **The emulator serves.** A second job starts an emulator with Android 10 and runs one test on it: the installed application starts, reads its packed data and scales a recipe. It passed on its third run: the phone was up in 58 s, and the test took 2 min 10 s with its build.
+  - **The docs:** the application's page, with five new sections; the contract page; the build script's page for the three new site texts; the glossary; architecture.md; the guide to setting up the build; six entries in troubleshooting; `SECURITY.md`; the `LICENSE`; the README; the CHANGELOG; the rule for `android/`; DOD-1, the PR template and the `check` skill; and `AGENTS.md`: the Checks, two new rows and four rows that gain something. It is 109 lines long.
+  - **The docs reviewer read the first commit** and found fifteen things. Each held, and the second commit has the answers. ADR 0025 is one of them: the built file's permission had no decision.
+  - **The checks:** the docs check, the recipe check, 230 tests and 265 Node tests pass, and `./gradlew build` in the session and in the workflow.
+- **Deviations:**
+  - **Two decisions were made that the plan did not foresee,** ADR 0024 and ADR 0025. Both follow from Compose, which ADR 0021 chose: no application built with AndroidX is without either.
+  - **Not every test failed before its code.** The reader of the data, the choice of a language and the index were written with their tests. The recipe's and the licences' screens were stubs when the tests first ran: 17 of 43 failed. The planted faults show the rest.
+  - **Three site texts are the application's alone:** `app_back`, `app_licences` and `app_licences_text`, in `site/texts.toml` and `TEXT_KEYS`. The plan's files for this workstage name neither. The alternative was Android's own string resources, which follow the phone's language and not the one a reader chose. The site was built before and after: its 56 files are the same.
+  - **The screen of licences is this workstage's.** The plan proposes it and gives it to no workstage. The `LICENSE` is among this one's files, and this is the first build that packs another's work.
+  - **The platform is 37.1,** where WS 4 had 37.0: Compose 1.13.1 does not compile against less.
+  - **`android/gradle.properties` is new.** Gradle's own 512 MiB stopped the build with "the JVM garbage collector is thrashing" once the Android libraries joined it.
+  - **`kotlinx-serialization-json` is packed now,** as WS 4's notes foresaw: `Data.kt` reads the data with it, as a tree, with no plugin.
+  - **The Compose libraries are pinned one by one,** and not by Google's list of them, which a library would then take its version from. They are the versions of the list of 2026-12: 1.13.1, with Material 3 1.5.0 and `activity-compose` 1.13.1.
+  - **Roborazzi is 1.82.0, and 1.83.0 is the newest.** Maven Central had it on the day, and Google's copy of Maven Central, which a session builds from, did not.
+  - **Robolectric fetches nothing by itself.** Its Android is a pinned library that Gradle fetches, 249 MB, and the tests are told where it is. The plan had a session point the test library at Google's copy.
+  - **The pictures show recipes that the test names,** and the index's shows three of the seven. A picture of the whole index would change with every new recipe, and fail the pull request of a session that has no SDK.
+  - **A corrected recipe can still fail the application's workflow,** when it is one of the four that the pictures show. Backlog item 025 has it.
+  - **No picture shows the list of languages.** It is a window of its own, and the picture of it came out with the button half pressed. `LanguageTest` chooses each language through it.
+  - **The tests draw the screens without the ripple of a pressed button.** Android draws it with a sparkle that is never the same twice: one picture differed by 3462 to 4403 pixels from run to run.
+  - **The glossary's rows for the estimate and the shopping list are as they were.** The plan has this workstage widen them, and the application has neither yet. The rows for the application, the index and a site text changed.
+  - **The backup is closed in three ways,** where the plan names one setting: `allowBackup` and `fullBackupContent` for Android 10 and 11, and rules for Android 12 on that keep everything out of the backup and let a move from phone to phone take all.
+  - **A build that is no release says so in its name:** ` (debug)` after the site's title.
+  - **The release's code is not shrunk.** The unsigned release is 25.9 MB and the debug build 34.0 MB, nearly all of it the libraries' code. The four languages' data is under half a megabyte.
+  - **The contract page is still a Draft.** It says which rules the application's tests hold now: AD-5, AD-9, AD-11, AD-12, AD-14 and the refusal of another version.
+  - **The emulator's job failed twice before it passed.** The first run waited for an emulator that never started, until the session stopped it after 14 minutes. The second run showed why: the SDK's tool had made the phone in another folder than the emulator reads. Both are told one folder now, and the wait is bounded.
+  - **A session ran three builds at once and ran out of memory.** The planted faults were tried in three copies of the project, and the machine killed one run and later the session's worker. They finished one at a time.
+- **Notes for the next workstage:**
+  - **Write the data before Gradle, every time:** `python3 tools/build_site.py --app`, then `./gradlew build` in `android/`. Gradle packs what is in `_app/` and does not write it. Install `platforms/android-37.1`.
+  - **Run one build at a time.** A build with its tests takes about 2 GiB for Gradle and as much for the tests. `./gradlew :app:testDebugUnitTest --tests '*RecipeTest'` runs one class, in under a minute.
+  - **A screen test reads the data by `tree("<language>.json")`,** and draws the application by `show()`, both in `Support.kt`. `made()` gives a case that the recipes lack. Compare where two parts are by `positionInRoot`.
+  - **For WS 6, the release's file is `android/app/build/outputs/apk/release/app-release-unsigned.apk`.** `versionCode` is 1 and `versionName` is `0`. `tests/test_android.py` fails when the application's workflow keeps a file of a release, or names a keystore or signing.
+  - **For WS 6, whether the release's code is shrunk is open.** It would make the file a tenth of its size. It also rewrites the code after every test of the JVM has run, and only the emulator's test and a phone see the result.
+  - **For WS 6 and WS 7, the first pre-release packs the ingredients' figures, and no screen shows their food tables' credits before WS 7.** The credits are in the packed data beside the figures. Do WS 7 first, or name the food tables on the screen of licences.
+  - **For WS 7, `Shown` in `Data.kt` reads what a screen shows today.** The search, the estimate and `nutrition` are read there when their screens come. The index is a list that draws only what is in view: its search box and the link to the ingredients' figures are items of it.
+  - **For WS 8, `capital()` belongs in `rules`,** with its table. `headed()` in `RecipeScreen.kt` is the same two lines until then, and the application's page says so.
+  - **For WS 9, the reader's choices are in the file `reader`** of the application's own, by `KeptOnPhone`. The servings of a recipe's screen are kept with the screen, and a picked recipe is to open at the list's.
+  - **For WS 11, the timers' permissions join `allowed` in `BuiltFileTest`,** which ADR 0021 names. `Data.kt` passes over a step's `times` today.
+  - **The emulator's job takes about three and a half minutes,** beside the first job's. It runs `OnAPhoneTest` alone. A later workstage may give it what only an Android that runs can show.
+  - **No test decodes a photo as the application does.** No recipe has one, and the tests give the screens a picture of their own.
+- **Follow-ups:** backlog item 025, on a corrected recipe that fails the application's workflow.

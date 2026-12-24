@@ -44,3 +44,19 @@ gradle/wrapper/gradle-wrapper.jar. It is the work of Gradle's authors,
 under the Apache License, Version 2.0,
 https://www.apache.org/licenses/LICENSE-2.0. The scripts carry the
 licence's notice, and the other file holds its text.
+
+The Android application that is built from android/ packs libraries that
+are not the copyright holder's either, and the first paragraph does not
+cover them. Each is the work of its own authors, under the Apache License,
+Version 2.0:
+
+- AndroidX, with Jetpack Compose. The Android Open Source Project.
+- Kotlin's standard library, kotlinx.coroutines, kotlinx.serialization and
+  JetBrains's annotations. JetBrains s.r.o. and contributors.
+- ListenableFuture, one interface of Guava. The Guava Authors.
+- JSpecify's annotations. The JSpecify Authors.
+
+The application names each packed library and its version on its own
+screen of licences, with the licence's text. That text is
+android/app/src/main/assets/licences/apache-2.0.txt, which is the Apache
+Software Foundation's and not the copyright holder's.

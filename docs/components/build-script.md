@@ -195,6 +195,8 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `list_link_unreadable` | A shared link that can't be read |
 | `list_link_empty` | A shared link that names no recipe the site has |
 | `list_load_failed` | The data file could not be fetched |
+| `app_back` | In the [application](application.md#the-screens) alone, as each `app_…` text: what a screen reader calls the arrow that leads back from a screen. No page of the site shows one, and the build fills none into a page. |
+| `app_licences`, `app_licences_text` | The link under the application's index and the heading of the screen it opens, and the sentence above the libraries that the application packs |
 | `search_label` | The label above the search box on an index, which is also what a screen reader calls the box |
 | `search_tags` | What a screen reader calls the buttons that filter by tag |
 | `search_shown` | The label before the number of recipes that a search shows. The number follows the label, as in a recipe's facts. |

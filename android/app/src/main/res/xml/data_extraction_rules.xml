@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  From Android 12 on: what of a reader's own leaves the phone (ADR 0021).
+  Nothing goes to the backup in a Google account, which is another host. A reader who moves the
+  phone's contents straight to a new phone takes everything along: no rule under device-transfer
+  leaves anything out.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+        <exclude domain="device_root" />
+        <exclude domain="device_file" />
+        <exclude domain="device_database" />
+        <exclude domain="device_sharedpref" />
+    </cloud-backup>
+</data-extraction-rules>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What stands behind the icon's shapes: the site's accent, the green of its buttons. -->
+<resources>
+    <color name="icon_background">#2C6A4C</color>
+</resources>

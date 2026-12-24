@@ -395,6 +395,28 @@ fi = "Ostoslistaa ei voitu ladata. Tarkista yhteys ja lataa sivu uudelleen."
 en = "The shopping list could not be loaded. Check the connection and reload the page."
 ru = "Не удалось загрузить список покупок. Проверьте подключение и обновите страницу."
 
+# The texts of the Android application alone. No page of the site shows one.
+# What a screen reader calls the arrow that leads back from a screen.
+[app_back]
+sv = "Tillbaka"
+fi = "Takaisin"
+en = "Back"
+ru = "Назад"
+
+# The link under the index, and the heading of the screen it opens: the
+# libraries that the application packs, with their licences.
+[app_licences]
+sv = "Licenser"
+fi = "Lisenssit"
+en = "Licences"
+ru = "Лицензии"
+
+[app_licences_text]
+sv = "Appen innehåller de här biblioteken. Vart och ett är ett verk av den upphovsman som står ovanför det, under den licens som står där. Licensens text är på engelska."
+fi = "Sovellus sisältää nämä kirjastot. Kukin niistä on yläpuolellaan mainitun tekijän työtä, ja sitä koskee siinä mainittu lisenssi. Lisenssin teksti on englanniksi."
+en = "The application packs these libraries. Each is the work of the maker named above it, under the licence named there. The licence's text is in English."
+ru = "Приложение включает эти библиотеки. Каждая из них — работа автора, указанного над ней, и распространяется по указанной там лицензии. Текст лицензии приведён на английском языке."
+
 # The search on an index. The one text is the label above the box, which is
 # also what a screen reader calls the box.
 [search_label]

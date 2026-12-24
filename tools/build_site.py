@@ -109,6 +109,8 @@ TEXT_KEYS: dict[str, tuple[str, ...]] = {
     "list_clear": (), "list_clear_confirm": (),
     "list_link_found": (), "list_link_use": (), "list_link_keep": (), "list_link_unreadable": (), "list_link_empty": (),
     "list_load_failed": (),
+    # The texts of the application alone, which no page of the site shows (ADR 0021).
+    "app_back": (), "app_licences": (), "app_licences_text": (),
     "search_label": (), "search_tags": (), "search_shown": (), "search_reset": (), "search_none": (),
     "nutrition_title": (), "nutrition_intro": (),
     "nutrition_how": (), "nutrition_how_sum": (), "nutrition_how_left_out": (), "nutrition_how_estimate": (),

@@ -344,7 +344,7 @@ Gradle does not know where the Android SDK is. Set `ANDROID_HOME` to its folder,
 
 ### Gradle says that licences have not been accepted
 
-The build needs a package of the SDK that the machine lacks, and may not fetch it. The message names each package, such as `platforms;android-37.0`. Install them with Google's tool ([step 3](../guides/set-up-the-android-build.md#3-install-the-platform-and-the-build-tools)). It happens after a raise of the Android Gradle plugin, which decides the packages.
+The build needs a package of the SDK that the machine lacks, and may not fetch it. The message names each package, such as `platforms;android-37.1`. Install them with Google's tool ([step 3](../guides/set-up-the-android-build.md#3-install-the-platform-and-the-build-tools)). It happens after a raise of the Android Gradle plugin, which decides the build tools, or of `compileSdk`, which is the platform.
 
 ### Gradle could not find a file, or could not get it
 
@@ -353,6 +353,34 @@ Read the address in the message.
 - **`repo.maven.apache.org`:** Maven Central refused the machine. Use Google's copy, in the machine's own settings ([step 6](../guides/set-up-the-android-build.md#6-when-maven-central-answers-too-many-requests)).
 - **`dl.google.com`, with "403" or "Forbidden":** a session's environment does not allow the host. The owner allows it in the environment's settings.
 - **A library of Google's that is looked for on Maven Central alone:** its group is not among those that `android/settings.gradle.kts` sends to Google's host. Add it there, in both lists ([pitfalls](../components/application.md#pitfalls)).
+
+### Gradle says that the application's data is not built
+
+The application's build packs what `tools/build_site.py` wrote into `_app/`, and the folder is not there. Run `python3 tools/build_site.py --app` in the repository's root, then Gradle again ([step 5](../guides/set-up-the-android-build.md#5-build-and-test)).
+
+### A test of the screens fails after a change that the screens should show
+
+Gradle packs the data that is in `_app/`, and does not write it. After a change to a recipe, a site text or the build script, run `python3 tools/build_site.py --app` again. The tests then read the new data.
+
+### A test fails because a screen no longer looks like its picture
+
+`PicturesTest` names the picture, and `android/app/build/outputs/roborazzi/` holds the old one, the new one and their difference. In the workflow they are the artifact `pictures-that-differ`.
+
+- **You changed the screen, a site text, a tag's name or a recipe that the pictures show:** take the pictures anew, look at each, and commit them ([the pictures of the screens](../components/application.md#the-pictures-of-the-screens)).
+- **You changed none of them:** the screen changed by accident. Read the difference before you take a picture anew.
+- **The pull request touches nothing of `android/`,** such as a corrected recipe: the application's workflow still fails, because the application packs that recipe. A session takes the pictures anew after it has [set the build up](../guides/set-up-the-android-build.md).
+
+### Gradle says that a library needs a newer compileSdk
+
+A raise of a Compose library asks for a newer Android platform than `compileSdk` in `android/app/build.gradle.kts` names. The message names the platform. Raise `compileSdk` to it, install that platform ([step 3](../guides/set-up-the-android-build.md#3-install-the-platform-and-the-build-tools)), and change the guide's command and the [application](../components/application.md#settings)'s Settings with it.
+
+### `LicencesTest` fails on a packed library
+
+The build packs a library whose maker no decision names. A raise of a library brought it, or a new library did. The application packs libraries of Google's AndroidX and of Kotlin's makers, and the two of [ADR 0024](../adr/0024-the-application-also-packs-the-two-small-libraries.md). Do not add its group to `makerOf` to pass the test: packing a library of anyone else is a decision, and needs an ADR first ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)).
+
+### `BuiltFileTest` fails on a permission
+
+The built file asks for a permission that its written list lacks. A library added it to the manifest, or a change to the manifest did. The application asks for no permission but what ADR 0021 names for the timers and the one of [ADR 0025](../adr/0025-the-built-file-keeps-the-permission-that-androidx.md), and never for the network. Find the library in `android/app/build/outputs/logs/manifest-merger-release-report.txt`, and do not add the permission to the list without the decision.
 
 ### A Kotlin test fails on a key or a value of a row, and not on what the rule gives
 

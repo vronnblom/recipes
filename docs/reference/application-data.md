@@ -2,9 +2,9 @@
 
 **Status: Draft.**
 
-The application's data: what the [build script](../components/build-script.md#the-applications-data) writes for the Android application to pack, from the same recipe files as the site ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). The application reads everything it shows from here, and the build script and its tests rely on this page. This page describes version `1` of the form. It is a Draft while nothing reads the data: the [application](../components/application.md) has no screen yet.
+The application's data: what the [build script](../components/build-script.md#the-applications-data) writes for the Android application to pack, from the same recipe files as the site ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). The application reads everything it shows from here, and the build script and its tests rely on this page. This page describes version `1` of the form. It is a Draft while the [application](../components/application.md) reads only part of the data: its screens show the recipes, and not yet the search, the estimate, the ingredients' figures or the shopping list.
 
-The build's tests hold each rule below, and name it by its id. A sentence that starts with "The application MUST" binds the application. No test holds those yet.
+The build's tests hold each rule below, and name it by its id. A sentence that starts with "The application MUST" binds the application. The [application's own tests](../components/application.md#the-tests-of-the-screens) hold those of AD-5, AD-9, AD-11, AD-12 and AD-14, which its screens show, and the refusal of another version. No test holds the others yet.
 
 ## Terms
 
@@ -57,6 +57,8 @@ _app/
 - **AD-7.** `texts` MUST hold every [site text](../components/build-script.md#the-sites-own-texts) in the language, under the text's key, but for these:
   - **The texts that the build writes where they are shown.** `language_name` and `decimal_mark` have keys of their own. `servings_notice`, and the four texts of a source, `source_own`, `source_person`, `source_person_unnamed` and `source_book`, are filled in for each recipe. `nutrition_source`, `nutrition_weight_…` and `nutrition_from_…` are filled in for each ingredient. `figure_…` and `unit_…` stand beside each figure. `estimate_notice`, `estimate_not_counted`, `estimate_do_without`, `estimate_no_advice` and `estimate_how` stand in each estimate, and nowhere else (AD-15).
   - **The texts of a page in a browser,** which the application has no place for: `skip_to_content`, `not_found`, `not_kept`, `list_unavailable` and `list_load_failed`.
+
+  The texts that only the application shows are among the site texts, under keys that start with `app_`, and so among `texts`.
 
   `list_store_checked` MUST keep its `{date}`: the application writes the day there, as `tests/store-dates.json` has it. No other text of the data MUST hold a placeholder.
 - **AD-8.** `tags` MUST list each tag that at least one recipe carries, with its `id` and its `name`, in the order of `catalogue/tags.toml`. These are the tags that a reader filters the recipes by ([search](../components/search.md#what-a-search-finds)).
@@ -152,7 +154,7 @@ _app/
 
 ## Versioning
 
-`version` in `data.json` is the version of everything in the folder. The application packs the data when it is built, so one commit writes the data and reads it, and a phone never meets a version that its application does not read. The version is there so that the application's build fails when the build script and the code that reads the data were not changed together. The application's build MUST refuse data of another version than the one its code reads.
+`version` in `data.json` is the version of everything in the folder. The application packs the data when it is built, so one commit writes the data and reads it, and a phone never meets a version that its application does not read. The version is there so that the application's build fails when the build script and the code that reads the data were not changed together. The application's build MUST refuse data of another version than the one its code reads. The code that reads the data names its version, and shows nothing from data of another. A test of the application's build reads the packed data with that code, so the build fails. `tests/test_android.py` holds the two versions to each other on a machine that does not build the application.
 
 - **A breaking change** raises `version` by one, and changes the build script, this page and the application in the same pull request:
   - removing or renaming a key, or moving a file;

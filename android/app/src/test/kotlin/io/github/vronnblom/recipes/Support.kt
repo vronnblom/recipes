@@ -1,0 +1,175 @@
+package io.github.vronnblom.recipes
+
+import android.app.Application
+import android.content.ComponentName
+import androidx.activity.ComponentActivity
+import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.test.core.app.ApplicationProvider
+import io.github.vronnblom.recipes.screens.App
+import io.github.vronnblom.recipes.screens.CARD_TAG
+import io.github.vronnblom.recipes.screens.INDEX_TAG
+import io.github.vronnblom.recipes.screens.Photos
+import java.io.FileNotFoundException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.rules.ExternalResource
+import org.robolectric.Shadows.shadowOf
+
+// What the tests of the screens share. They run on a plain JVM, with Robolectric for Android,
+// and read the application's data as the build packed it: the repository's own recipes.
+// A test reads the data by itself, as a tree, and never through the code it tests.
+
+/** The screen that the tests draw on: a phone held upright, in the first site language's light colours. */
+const val PHONE = "w412dp-h915dp-xhdpi"
+
+private val application: Application get() = ApplicationProvider.getApplicationContext()
+
+/** A file that the build packed among the application's own, as bytes. */
+fun packedFile(path: String): ByteArray = application.assets.open(path).use { it.readBytes() }
+
+/** A file of the packed data as a tree: `data.json`, or a language's file. */
+fun tree(name: String): JsonObject = Json.parseToJsonElement(packedFile("$PACKED_DATA/$name").toString(Charsets.UTF_8)).jsonObject
+
+/** The site languages, by code, in the site's order. */
+fun languages(): List<String> = tree("data.json").list("languages").map { it.jsonObject.text("code") }
+
+fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.also { check(it.isString) { "$key is no text" } }.content
+
+fun JsonObject.textOrNull(key: String): String? = get(key)?.jsonPrimitive?.content
+
+fun JsonObject.list(key: String): JsonArray = getValue(key).jsonArray
+
+fun JsonObject.objects(key: String): List<JsonObject> = list(key).map { it.jsonObject }
+
+fun JsonObject.texts(key: String): List<String> = list(key).map { it.jsonPrimitive.content }
+
+fun JsonObject.has(mark: String): Boolean = get(mark)?.jsonPrimitive?.content == "true"
+
+/** A site text of a language's file. */
+fun JsonObject.siteText(key: String): String = getValue("texts").jsonObject.text(key)
+
+/** The recipes of a language's file. */
+fun JsonObject.recipes(): List<JsonObject> = objects("recipes")
+
+/** The lines of a recipe, in the order of the page. */
+fun JsonObject.lines(): List<JsonObject> = objects("ingredients").flatMap { part -> part.objects("groups").flatMap { it.objects("lines") } }
+
+/** The packed data, as the application reads it. */
+fun packedLibrary(): Library = Library { path -> application.assets.open("$PACKED_DATA/$path") }
+
+/** A folder of data that a test put together, each file under its path. */
+class Made(private val files: Map<String, ByteArray>) : Folder {
+    override fun open(path: String) = files[path]?.inputStream() ?: throw FileNotFoundException(path)
+}
+
+/**
+ * The packed data with one language's recipes changed: for a case that the repository's own
+ * recipes may not have, such as a photo. The form stays the contract's, because all else is the build's.
+ */
+fun made(language: String, files: Map<String, ByteArray> = emptyMap(), change: (List<JsonObject>) -> List<JsonObject>): Made {
+    val file = tree("$language.json")
+    val changed = JsonObject(file + ("recipes" to JsonArray(change(file.recipes()))))
+    return Made(
+        mapOf(
+            "data.json" to packedFile("$PACKED_DATA/data.json"),
+            "$language.json" to changed.toString().toByteArray(Charsets.UTF_8),
+        ) + files,
+    )
+}
+
+/** A recipe with some of its keys replaced. */
+fun JsonObject.with(vararg keys: Pair<String, JsonElement>): JsonObject = JsonObject(this + keys)
+
+fun json(text: String): JsonElement = Json.parseToJsonElement(text)
+
+fun jsonText(text: String): JsonElement = JsonPrimitive(text)
+
+/** What a reader chose, kept for as long as a test runs. */
+class Memory(override var language: String? = null) : Kept
+
+/**
+ * Lets a test draw a screen in a plain window. A phone starts only a window that the
+ * application's manifest names, and the manifest names the application's own alone. Naming the
+ * plain one there would pack it into the application, so Robolectric is told of it here.
+ */
+class PlainWindow : ExternalResource() {
+    override fun before() {
+        shadowOf(application.packageManager).addActivityIfNotPresent(ComponentName(application.packageName, ComponentActivity::class.java.name))
+    }
+}
+
+/** What a test's screen was asked to open in the phone's browser. */
+class Opened : (String) -> Unit {
+    val addresses = mutableListOf<String>()
+
+    override fun invoke(address: String) {
+        addresses += address
+    }
+}
+
+/** Draws the whole application, with the packed data unless the test made its own. */
+fun ComposeContentTestRule.show(
+    library: Library = packedLibrary(),
+    kept: Kept = Memory(),
+    phone: List<String> = listOf("en"),
+    photos: Photos = { _, _ -> null },
+    open: (String) -> Unit = {},
+) {
+    val packed = packedFile(PACKED_LIBRARIES).toString(Charsets.UTF_8)
+    val licence = packedFile(PACKED_LICENCE).toString(Charsets.UTF_8)
+    // A pressed button ripples for a moment, and Android draws the ripple with a sparkle that is
+    // never the same twice. No test is about it, and a picture must come out the same each time.
+    setContent { CompositionLocalProvider(LocalRippleConfiguration provides null) { App(library, kept, phone, photos, packed, licence, open) } }
+}
+
+/** Chooses a language as a reader does: by the language switcher in the bar. `now` is the language shown. */
+fun ComposeContentTestRule.choose(language: String, now: String) {
+    val names = tree("data.json").objects("languages").associate { it.text("code") to it.text("name") }
+    onNode(hasContentDescription("${tree("$now.json").siteText("language_switcher")}: ${names.getValue(now)}")).performClick()
+    onNode(hasText(names.getValue(language)) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)).performClick()
+    waitForIdle()
+}
+
+/** The card of a recipe on the index, by the recipe's title. */
+fun card(title: String): SemanticsMatcher = hasTestTag(CARD_TAG) and hasText(title)
+
+/** Opens a recipe from the index, as a reader does. */
+fun ComposeContentTestRule.openRecipe(title: String) {
+    onNodeWithTag(INDEX_TAG).performScrollToNode(card(title))
+    onNode(card(title)).performClick()
+    waitForIdle()
+}
+
+/** Goes back to the index by the arrow in the bar. */
+fun ComposeContentTestRule.back(language: String) {
+    onNode(hasContentDescription(tree("$language.json").siteText("app_back"))).performClick()
+    waitForIdle()
+}
+
+/** The texts that a reader, or a screen reader, gets from one part of a screen, in order. */
+fun SemanticsNode.words(): List<String> = config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
+
+/** A catalogue name at the head of a line, as the site's stylesheet writes it. */
+fun headed(name: String): String = name.replaceFirstChar { it.uppercase() }
+
+/** A picture that a test made, of any colour. */
+fun picture(): ImageBitmap = ImageBitmap(30, 20)

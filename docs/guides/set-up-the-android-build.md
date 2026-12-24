@@ -1,4 +1,4 @@
-<!-- last_reviewed: 2026-12-23; review_every: 180 -->
+<!-- last_reviewed: 2026-12-24; review_every: 180 -->
 # Set up the Android build
 
 Get a machine to where `./gradlew build` works in `android/`: a Claude Code session's machine, or your own with Linux. The site needs none of this. Its build and the four checks run with Python and Node alone ([AGENTS.md](../../AGENTS.md#checks)). The [application](../components/application.md)'s page says what the build then does.
@@ -40,13 +40,13 @@ mv ~/android-sdk/cmdline-tools/cmdline-tools ~/android-sdk/cmdline-tools/latest
 ## 3. Install the platform and the build tools
 
 ```bash
-~/android-sdk/cmdline-tools/latest/bin/android --no-metrics --sdk="$HOME/android-sdk" sdk install platforms/android-37.0 build-tools/36.0.0
+~/android-sdk/cmdline-tools/latest/bin/android --no-metrics --sdk="$HOME/android-sdk" sdk install platforms/android-37.1 build-tools/36.0.0
 ```
 
 - **Always give `--no-metrics`.** Without it the tool reports the commands it is given to Google. It says so itself the first time it runs.
 - **The tool accepts the licence of Google's SDK for you.** It asks nothing, and writes `licenses/android-sdk-license` into the SDK's folder. The terms are at `https://developer.android.com/studio/terms`.
 - **The first run fetches the tool's newer self,** and writes its settings into `~/.android/`.
-- **The two packages are the ones that the pinned Android Gradle plugin asks for.** After a raise of the plugin they may be others. A build that lacks one names it, as `platforms;android-37.0`: write a `/` for the `;`.
+- **The two packages are the ones that the build asks for.** The build tools are the pinned Android Gradle plugin's, and the platform is `compileSdk` of `android/app/build.gradle.kts`, which the Compose libraries decide. After a raise of either they may be others. A build that lacks one names it, as `platforms;android-37.1`: write a `/` for the `;`.
 
 ## 4. Tell Gradle where the SDK is
 
@@ -58,7 +58,13 @@ A shell that is opened later needs it again. `android/local.properties` with a l
 
 ## 5. Build and test
 
-Run this in `android/`:
+The application's build packs the [application's data](../reference/application-data.md), and stops when it is not there. Write it first, in the repository's root, and again after each change to a recipe, a site text or the build script:
+
+```bash
+python3 tools/build_site.py --app
+```
+
+Then run this in `android/`:
 
 ```bash
 ./gradlew build
@@ -92,6 +98,8 @@ beforeSettings {
 ```
 
 Run the build again with `--refresh-dependencies`, so that Gradle forgets what it could not find.
+
+The copy is a day or so behind Maven Central. A version that Maven Central got today may not be there yet.
 
 Never commit this setting, and never write the copy's address into `android/`. The repository names Maven Central itself, which is what CI and everyone else's machine use.
 
