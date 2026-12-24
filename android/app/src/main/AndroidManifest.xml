@@ -1,10 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The application asks for no permission, so Android refuses it every connection.
-  What a reader keeps in it stays out of Android's backup to a Google account, which
-  would send it to another host (ADR 0021).
+  The application never asks for the permission to use the network, so Android refuses it
+  every connection. What a reader keeps in it stays out of Android's backup to a Google
+  account, which would send it to another host (ADR 0021).
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      What the timers need, and nothing else (ADR 0021): to show a notification, which a timer
+      rings by, and to ring at the right minute. Android 13 and later ask the reader for the
+      first. The second has two names: Android 12 knows it by the first, which its owner may take
+      away in the phone's settings, and Android 13 and later by the second, which an application
+      that is a timer has without being asked. Android 10 and 11 know neither, and need none.
+    -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 
     <!--
       allowBackup and fullBackupContent keep everything out of the backup on Android 10 and 11,
@@ -63,6 +76,16 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/list_widget" />
         </receiver>
+
+        <!--
+          The timers' receiver (ADR 0021). The phone's alarm comes to it at the minute a timer
+          ends, and so does the button of a timer's notification. Both are the application's own
+          messages, which name it: it names no action that anyone else could send, and no other
+          application may send to it.
+        -->
+        <receiver
+            android:name=".TimerBell"
+            android:exported="false" />
     </application>
 
 </manifest>

@@ -6,8 +6,8 @@ import org.gradle.api.artifacts.result.ResolvedComponentResult
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
-// The application's own part: its screens and its widget, and what is to be its timers. It packs
-// the rules, the application's data and the libraries of its screens and its widget (ADR 0021).
+// The application's own part: its screens, its widget and its timers. It packs the rules, the
+// application's data and the libraries of its screens and its widget (ADR 0021).
 // docs/components/application.md says what each task below is for.
 plugins {
     alias(libs.plugins.android.application)

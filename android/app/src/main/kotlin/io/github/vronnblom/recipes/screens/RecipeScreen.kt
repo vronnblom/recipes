@@ -56,13 +56,15 @@ import io.github.vronnblom.recipes.Part
 import io.github.vronnblom.recipes.Recipe
 import io.github.vronnblom.recipes.Shown
 import io.github.vronnblom.recipes.rules.MAX_SERVINGS
+import io.github.vronnblom.recipes.rules.Timers
 import io.github.vronnblom.recipes.rules.capital
 import io.github.vronnblom.recipes.rules.isScaled
 import io.github.vronnblom.recipes.rules.scaled
 
 // A recipe, as its page on the site reads: its facts, the button that picks it for the shopping
 // list, its ingredients in their groups, its steps, its notes, its photos, its estimate and its
-// source. The servings scale the amounts and the whole recipe's figures, by the rules that the
+// source. A step has what the site's page lacks: a button for each of its times, which starts a
+// timer (Timers.kt, ADR 0021). The servings scale the amounts and the whole recipe's figures, by the rules that the
 // site's script has too (rules/Scaled.kt), and nothing else on the screen. For a picked recipe
 // they are the list's servings, and the buttons beside them change the list.
 
@@ -80,6 +82,10 @@ const val NOTICE_TAG = "servings-notice"
  * @param onDrop takes the recipe off the shopping list
  * @param onTag leads to the index narrowed by a tag of the recipe
  * @param onFigures leads to the ingredients' figures, from the notice of the estimate
+ * @param timers the reader's timers, of which a step shows its own
+ * @param now gives what the clock says, for what is left of a timer
+ * @param onStart starts a timer for a time of a step: the step and the time, each counted from 0, and the time's minutes
+ * @param onStop stops a timer, by its id
  */
 @Composable
 fun RecipeScreen(
@@ -92,6 +98,10 @@ fun RecipeScreen(
     onDrop: () -> Unit,
     onTag: (String) -> Unit,
     onFigures: () -> Unit,
+    timers: Timers = Timers(),
+    now: () -> Long = { 0 },
+    onStart: (step: Int, time: Int, minutes: Int) -> Unit = { _, _, _ -> },
+    onStop: (Int) -> Unit = {},
 ) {
     val colours = LocalColours.current
     // Kept while the recipe is open, and over a turn of the phone. Opening the recipe again starts from its own servings,
@@ -131,7 +141,14 @@ fun RecipeScreen(
             Notice(recipe.servingsNotice)
         }
         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            recipe.steps.forEachIndexed { index, step -> Step(index + 1, step) }
+            recipe.steps.forEachIndexed { index, step ->
+                Column {
+                    Step(index + 1, step.text)
+                    // The times are the recipe file's, and the servings change none (AD-13). They stand
+                    // under the step and are no part of it: a screen reader reads the step as its words.
+                    StepTimers(shown, recipe, index, step, timers, now, onStart, onStop)
+                }
+            }
         }
 
         if (recipe.notes.isNotEmpty()) {

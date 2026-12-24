@@ -1,15 +1,19 @@
 package io.github.vronnblom.recipes
 
+import android.Manifest
+import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
@@ -29,13 +33,20 @@ const val PACKED_LICENCE = "licences/apache-2.0.txt"
 /**
  * The one window of the application. It gives the screens the packed data and what they need of
  * the phone: its languages, its browser, what the reader copied, a text that another
- * application shared through Android's share menu, and a press on the heading of the widget.
+ * application shared through Android's share menu, a press on the heading of the widget, its
+ * clock, and whether it lets the application show the notification that a timer rings by.
  */
 class MainActivity : ComponentActivity() {
-    // How many times the screens are to read the kept list anew: each time the window comes to the
-    // front, and each time the widget or another window of the application changes the list. A
-    // text that is shared opens a window of its own, and a phone can show the widget beside this one.
+    // How many times the screens are to read the kept list and the kept timers anew: each time the
+    // window comes to the front, and each time the widget, a timer's notification or another
+    // window of the application changes either. A text that is shared opens a window of its own,
+    // and a phone can show the widget and its notifications beside this one.
     private var visits by mutableIntStateOf(0)
+
+    // The phone's question whether the application may show notifications, which Android 13 and
+    // later ask. The answer needs no hearing here: the window comes back to the front once the
+    // reader has given it, and looks then, as it does after a visit to the phone's settings.
+    private val asking = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     // How many times the widget's heading asked this window for the shopping list while it was open.
     private var asked by mutableIntStateOf(0)
@@ -44,6 +55,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // A phone that restarts forgets its alarms, and the application asks for no permission to be
+        // started with it (ADR 0021). The kept timers are set again here, and one that ended
+        // meanwhile rings now. So does one that the reader has just let the phone show.
+        TimerBell.sync(this)
         visits++
     }
 
@@ -91,6 +106,9 @@ class MainActivity : ComponentActivity() {
                 visits = visits,
                 atList = intent?.action == ACTION_LIST,
                 asked = asked,
+                clock = { phoneClock() },
+                canRing = ::canRing,
+                askToRing = ::askToRing,
             )
         }
     }
@@ -104,6 +122,20 @@ class MainActivity : ComponentActivity() {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(address)))
         } catch (missing: ActivityNotFoundException) {
             // A phone with no browser has nothing to open the address with. The source's name still shows.
+        }
+    }
+
+    /**
+     * Whether the phone shows the application's notifications. A timer rings by one, so without
+     * it none rings. It is the reader's to say: on Android 13 and later by the phone's question,
+     * and on every Android in the phone's settings.
+     */
+    private fun canRing(): Boolean = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+
+    /** Asks the reader, where a phone asks. An earlier Android shows notifications until its owner turns them off. */
+    private fun askToRing() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            asking.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 

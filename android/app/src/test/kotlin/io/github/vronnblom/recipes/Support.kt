@@ -130,8 +130,8 @@ fun json(text: String): JsonElement = Json.parseToJsonElement(text)
 
 fun jsonText(text: String): JsonElement = JsonPrimitive(text)
 
-/** What a reader chose and their shopping list as it is stored, kept for as long as a test runs. */
-class Memory(override var language: String? = null, override var list: String? = null) : Kept
+/** What a reader chose, their shopping list as it is stored and their timers as they are kept, for as long as a test runs. */
+class Memory(override var language: String? = null, override var list: String? = null, override var timers: String? = null) : Kept
 
 /**
  * Lets a test draw a screen in a plain window. A phone starts only a window that the
@@ -165,12 +165,15 @@ fun ComposeContentTestRule.show(
     copied: () -> String? = { null },
     copy: (String) -> Boolean = { true },
     visits: () -> Int = { 0 },
+    clock: () -> Long = { 0 },
+    canRing: () -> Boolean = { true },
+    askToRing: () -> Unit = {},
 ) {
     val packed = packedFile(PACKED_LIBRARIES).toString(Charsets.UTF_8)
     val licence = packedFile(PACKED_LICENCE).toString(Charsets.UTF_8)
     // A pressed button ripples for a moment, and Android draws the ripple with a sparkle that is
     // never the same twice. No test is about it, and a picture must come out the same each time.
-    val content = @Composable { CompositionLocalProvider(LocalRippleConfiguration provides null) { App(library, kept, phone, photos, packed, licence, open, shared, copied, copy, visits()) } }
+    val content = @Composable { CompositionLocalProvider(LocalRippleConfiguration provides null) { App(library, kept, phone, photos, packed, licence, open, shared, copied, copy, visits(), clock = clock, canRing = canRing, askToRing = askToRing) } }
     // With `restoring`, a test can have Android throw the window away and make it anew, as it does when a phone is turned.
     if (restoring == null) setContent(content) else restoring.setContent(content)
 }

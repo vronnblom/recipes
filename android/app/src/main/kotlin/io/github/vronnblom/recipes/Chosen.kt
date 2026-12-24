@@ -2,9 +2,10 @@ package io.github.vronnblom.recipes
 
 import android.content.Context
 import android.content.SharedPreferences
+import io.github.vronnblom.recipes.rules.parseTimers
 
-// Which language a reader gets, and where their choice and their shopping list are kept. The
-// site's start page chooses a language the same way, in site/static/language.js.
+// Which language a reader gets, and where their choice, their shopping list and their timers are
+// kept. The site's start page chooses a language the same way, in site/static/language.js.
 
 /**
  * The language to show: the one the reader chose, else the first of the phone's languages that
@@ -33,14 +34,22 @@ interface Kept {
      * null while none is kept. The rules write and read the text: stringify() and parse().
      */
     var list: String?
+
+    /**
+     * The reader's timers as text, as the rules write them, or null while none is kept:
+     * stringifyTimers() and parseTimers().
+     */
+    var timers: String?
 }
 
 /**
  * The reader's choices in the application's own files on the phone. They stay out of Android's
  * backup to a Google account, by the manifest (ADR 0021).
  *
- * The window and the widget each read and write the file by one of these. Whoever writes the
- * list or the language has the widget drawn anew: a home screen shows what it was last handed.
+ * The window, the widget and the timers' receiver each read and write the file by one of these.
+ * Whoever writes the list or the language has the widget drawn anew: a home screen shows what it
+ * was last handed. Whoever writes the timers or the language has the phone's alarms and
+ * notifications set to the kept timers: the phone rings by what it was last told.
  */
 class KeptOnPhone(context: Context) : Kept {
     private val phone = context.applicationContext
@@ -48,6 +57,9 @@ class KeptOnPhone(context: Context) : Kept {
 
     // The list as this reader of the file last read or wrote it, to tell another's change from its own.
     private var known: String? = null
+
+    // The same for the timers.
+    private var knownTimers: String? = null
 
     // Android holds a listener only as long as something else does.
     private var listener: SharedPreferences.OnSharedPreferenceChangeListener? = null
@@ -57,6 +69,8 @@ class KeptOnPhone(context: Context) : Kept {
         set(value) {
             file.edit().putString(LANGUAGE, value).apply()
             ListWidget.refresh(phone)
+            // A timer's notification is in the application's language.
+            TimerBell.sync(phone)
         }
 
     // Written at once, and to the phone's storage a moment later. Another window of the
@@ -69,15 +83,26 @@ class KeptOnPhone(context: Context) : Kept {
             ListWidget.refresh(phone)
         }
 
+    // A timer that is stopped is taken off the phone by its id, so the timers before the change go with it.
+    override var timers: String?
+        get() = file.getString(TIMERS, null).also { knownTimers = it }
+        set(value) {
+            val before = parseTimers(file.getString(TIMERS, null))
+            knownTimers = value
+            file.edit().putString(TIMERS, value).apply()
+            TimerBell.sync(phone, before)
+        }
+
     /**
-     * Calls [changed] when the kept list is no longer the one that this reader of the file knows:
-     * the widget ticked an item, or another window of the application changed the list. A window
-     * that is in front then reads the list anew, and never writes its old one over the new.
+     * Calls [changed] when the kept list or the kept timers are no longer what this reader of the
+     * file knows: the widget ticked an item, a timer was stopped from its notification, or
+     * another window of the application changed either. A window that is in front then reads
+     * both anew, and never writes its old ones over the new.
      */
     fun watch(changed: () -> Unit) {
         unwatch()
         listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == LIST && file.getString(LIST, null) != known) {
+            if (key == LIST && file.getString(LIST, null) != known || key == TIMERS && file.getString(TIMERS, null) != knownTimers) {
                 changed()
             }
         }.also(file::registerOnSharedPreferenceChangeListener)
@@ -91,11 +116,12 @@ class KeptOnPhone(context: Context) : Kept {
     private companion object {
         const val LANGUAGE = "language"
         const val LIST = "list"
+        const val TIMERS = "timers"
     }
 }
 
-// The packed data is read once for the window and the widget: a language's file is read whole,
-// and the two show the same language. It is read again for another application of a test.
+// The packed data is read once for the window, the widget and the timers' receiver: a language's
+// file is read whole, and the three show the same language. It is read again for another application of a test.
 private var read: Pair<Context, Library>? = null
 
 /** The application's data, as the build packed it among the application's own files. */
@@ -103,4 +129,15 @@ fun packedData(context: Context): Library {
     val phone = context.applicationContext
     read?.takeIf { it.first === phone }?.let { return it.second }
     return Library { path -> phone.assets.open("$PACKED_DATA/$path") }.also { read = phone to it }
+}
+
+/**
+ * What the application shows in its language on this phone: the reader's choice, else the phone's
+ * languages decide. The widget and a timer's notification are drawn with no window open, and are in
+ * the language that the window would have.
+ */
+internal fun shownOn(phone: Context, kept: Kept): Shown {
+    val library = packedData(phone)
+    val locales = phone.resources.configuration.locales
+    return library.shown(chosen(kept.language, List(locales.size()) { locales[it].toLanguageTag() }, library.languages.map { it.code }))
 }

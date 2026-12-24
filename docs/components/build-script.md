@@ -205,7 +205,7 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `app_timer_start` | The button under a step that starts one of the application's [timers](application.md#the-timers). The time, as the build writes one, stands where `{time}` is. |
 | `app_timer_left` | What is left of a running timer, on its step and among the timers above the screens. A clock that counts down stands where `{left}` is. |
 | `app_timer_stop` | The button that stops a timer: on its step, among the timers and in its notification |
-| `app_timer_step`, `app_timer_up` | Which time a timer is for, under its recipe's title, among the timers and in its notification: while it runs, and once its time is up. The step's number stands where `{step}` is, and the time where `{time}` is. |
+| `app_timer_step`, `app_timer_up` | Which time a timer is for, under its recipe's title, among the timers and in its notification: while it runs, and once its time is up, when its step says so too. The step's number stands where `{step}` is, and the time where `{time}` is. |
 | `app_timers`, `app_timers_ring` | The heading of the timers above the screens, and the names that the phone's settings give the two kinds of notification: of a timer that runs, and of one that rings |
 | `app_timer_silent` | What the timers say while the phone lets the application show no notification: a timer rings by one |
 | `search_label` | The label above the search box on an index, which is also what a screen reader calls the box |

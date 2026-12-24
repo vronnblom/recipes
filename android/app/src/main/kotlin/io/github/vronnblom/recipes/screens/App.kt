@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
@@ -29,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
@@ -61,21 +63,28 @@ import io.github.vronnblom.recipes.rules.Answer
 import io.github.vronnblom.recipes.rules.Linked
 import io.github.vronnblom.recipes.rules.Search
 import io.github.vronnblom.recipes.rules.ShoppingList
+import io.github.vronnblom.recipes.rules.Timers
 import io.github.vronnblom.recipes.rules.drop
 import io.github.vronnblom.recipes.rules.linkAnswer
 import io.github.vronnblom.recipes.rules.linkIn
 import io.github.vronnblom.recipes.rules.parse
+import io.github.vronnblom.recipes.rules.parseTimers
 import io.github.vronnblom.recipes.rules.pick
 import io.github.vronnblom.recipes.rules.same
 import io.github.vronnblom.recipes.rules.servingsOf
+import io.github.vronnblom.recipes.rules.startTimer
+import io.github.vronnblom.recipes.rules.stopTimer
 import io.github.vronnblom.recipes.rules.stringify
+import io.github.vronnblom.recipes.rules.stringifyTimers
 import io.github.vronnblom.recipes.rules.tagsOnly
 import io.github.vronnblom.recipes.rules.tidy
+import kotlinx.coroutines.delay
 
 // The whole application: which screens are open, in which language, what the reader searches
-// the index for, and their shopping list. Everything it shows comes from the packed data, and
-// what it is given here is all it knows of the phone. What a list is, and what a link does to
-// one, are the rules' (rules/ShoppingList.kt, rules/Link.kt): nothing here decides either.
+// the index for, their shopping list and their timers. Everything it shows comes from the packed
+// data, and what it is given here is all it knows of the phone. What a list is, what a link does
+// to one, and when a timer is up are the rules' (rules/ShoppingList.kt, rules/Link.kt,
+// rules/Timers.kt): nothing here decides any of them.
 
 /** Loads a recipe's photo by the recipe's slug and the photo's file name, or gives null for a file that is no picture. */
 typealias Photos = suspend (slug: String, name: String) -> ImageBitmap?
@@ -103,6 +112,10 @@ private const val RECIPE = "recipe:"
  * @param atList whether the window was started for the shopping list, by the heading of the widget
  * @param asked how many times the widget's heading asked for the shopping list while the window was
  * open. The list is shown for each.
+ * @param clock the phone's clock, in milliseconds. A timer ends by it (rules/Timers.kt).
+ * @param canRing whether the phone lets the application show a notification. A timer rings by one.
+ * @param askToRing asks the reader to let it, where a phone asks. The window comes back to the
+ * front with the answer, which [visits] counts.
  */
 @Composable
 fun App(
@@ -119,6 +132,9 @@ fun App(
     visits: Int = 0,
     atList: Boolean = false,
     asked: Int = 0,
+    clock: () -> Long = System::currentTimeMillis,
+    canRing: () -> Boolean = { true },
+    askToRing: () -> Unit = {},
 ) {
     // A choice is kept on the phone. Until a reader makes one, the phone's languages decide,
     // each time anew: a reader who changes the phone's language gets the application in it.
@@ -143,6 +159,36 @@ fun App(
     val change = { next: ShoppingList ->
         kept.list = stringify(next)
         list = next
+    }
+
+    // The reader's timers (ADR 0021). They are kept on the phone, and whoever keeps them there sets
+    // the phone's alarms by them (TimerBell.kt): a timer rings with the application closed.
+    var timers by remember(visits) { mutableStateOf(parseTimers(kept.timers)) }
+    val keep = { next: Timers ->
+        kept.timers = stringifyTimers(next)
+        timers = next
+    }
+    // What the clock says, for what is left of each timer. It is read each second while a timer
+    // is kept, and not at all otherwise. The screens are handed a way to ask for it, so that a new
+    // second draws the parts that show a clock anew, and nothing else.
+    var now by remember { mutableLongStateOf(clock()) }
+    val asNow = { now }
+    val counting = timers.running.isNotEmpty()
+    LaunchedEffect(counting, visits) {
+        while (counting) {
+            now = clock()
+            delay(1000)
+        }
+    }
+    // Without a notification no timer rings, and the reader is told so above the timers. It is
+    // asked for when a timer is started, and looked at again when the window comes back.
+    val silent = remember(visits, counting) { counting && !canRing() }
+    val startTimerAt = { slug: String, step: Int, time: Int, minutes: Int ->
+        now = clock()
+        keep(startTimer(timers, slug, step, time, minutes, now))
+        if (!canRing()) {
+            askToRing()
+        }
     }
 
     // The screens that are open, the one in view last. The arrow and the phone's Back close it.
@@ -225,7 +271,10 @@ fun App(
 
     RecipesTheme {
         val back = if (open.size > 1) close else null
-        Screen(shown, library.languages, choose, back, picked = list.recipes.size, onList = { show(LIST) }) {
+        val timersBar = @Composable {
+            TimersBar(shown, timers, asNow, silent, onRecipe = { show(RECIPE + it) }, onStop = { keep(stopTimer(timers, it)) })
+        }
+        Screen(shown, library.languages, choose, back, picked = list.recipes.size, onList = { show(LIST) }, timers = timersBar) {
             holder.SaveableStateProvider(screen) {
                 when {
                     recipe != null -> RecipeScreen(
@@ -240,6 +289,10 @@ fun App(
                             fromTop++
                         },
                         onFigures = { open = open + FIGURES },
+                        timers = timers,
+                        now = asNow,
+                        onStart = { step, time, minutes -> startTimerAt(recipe.slug, step, time, minutes) },
+                        onStop = { keep(stopTimer(timers, it)) },
                     )
                     screen == FIGURES -> FiguresScreen(shown, browse)
                     screen == LIST -> {
@@ -300,7 +353,8 @@ private val ListSaver = Saver<ShoppingList?, String>(save = { it?.let(::stringif
 
 /**
  * A screen under the bar that every screen has: the way back, the site's title, the way to the
- * shopping list with the number of picked recipes, and the choice of a language.
+ * shopping list with the number of picked recipes, and the choice of a language. The reader's
+ * timers stand between the bar and the screen, on every screen, while there is one.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -311,6 +365,7 @@ private fun Screen(
     back: (() -> Unit)?,
     picked: Int,
     onList: () -> Unit,
+    timers: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
     val colours = LocalColours.current
@@ -340,7 +395,10 @@ private fun Screen(
     ) { inner ->
         // The keyboard of the search covers the foot of the window. The screen ends above it, so
         // that a reader can scroll to every card while they type.
-        Box(Modifier.padding(inner).consumeWindowInsets(inner).imePadding()) { content() }
+        Column(Modifier.padding(inner).consumeWindowInsets(inner).imePadding()) {
+            timers()
+            Box(Modifier.weight(1f)) { content() }
+        }
     }
 }
 

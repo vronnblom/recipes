@@ -13,6 +13,10 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.vronnblom.recipes.rules.parse
+import io.github.vronnblom.recipes.rules.Timer
+import io.github.vronnblom.recipes.rules.Timers
+import io.github.vronnblom.recipes.rules.stringifyTimers
+import io.github.vronnblom.recipes.screens.TIMER_TAG
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -35,7 +39,9 @@ import io.github.vronnblom.recipes.screens.INDEX_TAG
 import io.github.vronnblom.recipes.screens.ONE_OF_TAG
 import io.github.vronnblom.recipes.screens.SEARCH_TAG
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import org.junit.Rule
 import org.junit.Test
@@ -349,5 +355,38 @@ class PicturesTest {
     fun `the widget with no recipe picked`() {
         widget("sv", stored())
         take("widget-empty-sv")
+    }
+
+    // A moment of the test's own, at which every picture of a timer is taken.
+    private val noon = 1_798_113_600_000L
+
+    /** The first time of a named recipe that is of so many minutes, as a timer that ends in so many seconds, or ended so many ago. */
+    private fun timer(id: Int, slug: String, minutes: Int, ends: Long): Timer {
+        val steps = tree("en.json").recipes().first { it.text("slug") == slug }.objects("steps")
+        val step = steps.indexOfFirst { step -> step.objects("times").any { it.getValue("minutes").jsonPrimitive.content.toInt() == minutes } }
+        assertTrue(step >= 0, "$slug has no step of $minutes minutes any more")
+        return Timer(id, slug, step, 0, minutes, noon + ends * 1000)
+    }
+
+    /** A recipe with timers that are kept, scrolled to the step of one of them. */
+    private fun timers(language: String, timers: List<Timer>, canRing: Boolean = true) {
+        screen.show(phone = listOf(language), kept = Memory(timers = stringifyTimers(Timers(timers, next = timers.size + 1))), clock = { noon }, canRing = { canRing })
+        screen.openRecipe(title(language, whole))
+        val own = timers.first { it.slug == whole }
+        screen.onNodeWithTag(TIMER_TAG + "${own.step}.${own.time}").performScrollTo()
+    }
+
+    @Test
+    @Config(qualifiers = TALL)
+    fun `two timers, one of which is up, above a recipe with its own on its step`() {
+        timers("en", listOf(timer(1, choice, 25, ends = -40), timer(2, whole, 30, ends = 754)))
+        take("timers-en")
+    }
+
+    @Test
+    @Config(qualifiers = TALL_DARK)
+    fun `a timer on a phone that shows no notification, in Russian on a dark phone`() {
+        timers("ru", listOf(timer(1, whole, 30, ends = 1800)), canRing = false)
+        take("timers-silent-ru-dark")
     }
 }
