@@ -466,6 +466,70 @@ fi = "Ei enää ostettavaa."
 en = "Nothing left to buy."
 ru = "Покупать больше нечего."
 
+# The application's timers (ADR 0021). A step of a recipe has a button for
+# each time that its recipe file states (RF-39). {time} is the time as the
+# build writes one, such as "30 min".
+[app_timer_start]
+sv = "Timer: {time}"
+fi = "Ajastin: {time}"
+en = "Timer: {time}"
+ru = "Таймер: {time}"
+
+# What is left of a running timer. {left} is a clock that counts down, such
+# as "9:05".
+[app_timer_left]
+sv = "{left} kvar"
+fi = "{left} jäljellä"
+en = "{left} left"
+ru = "Осталось {left}"
+
+# The button that stops a timer, while it runs and while it rings, on a
+# step, in the list of timers and in the timer's notification.
+[app_timer_stop]
+sv = "Stoppa"
+fi = "Pysäytä"
+en = "Stop"
+ru = "Остановить"
+
+# Which time a timer is for, under the recipe's title: in the list of timers
+# and in the notification of a running timer. {step} is the step's number.
+[app_timer_step]
+sv = "Steg {step}, {time}"
+fi = "Vaihe {step}, {time}"
+en = "Step {step}, {time}"
+ru = "Шаг {step}, {time}"
+
+# The same for a timer whose time is up: on its step, in the list of timers
+# and in the notification that rings.
+[app_timer_up]
+sv = "Tiden är ute: steg {step}, {time}"
+fi = "Aika on kulunut: vaihe {step}, {time}"
+en = "Time's up: step {step}, {time}"
+ru = "Время вышло: шаг {step}, {time}"
+
+# The heading of the list of timers, which is also the name that the phone's
+# settings give the notifications of running timers.
+[app_timers]
+sv = "Timrar"
+fi = "Ajastimet"
+en = "Timers"
+ru = "Таймеры"
+
+# The name that the phone's settings give the notifications that ring.
+[app_timers_ring]
+sv = "Timrar som ringer"
+fi = "Soivat ajastimet"
+en = "Timers that ring"
+ru = "Звонящие таймеры"
+
+# A timer rings by a notification. This stands above the timers while the
+# phone lets the application show none.
+[app_timer_silent]
+sv = "Telefonen låter inte appen visa aviseringar, så en timer kan inte ringa. Den räknar ner här medan appen är öppen. Tillåt aviseringar för appen i telefonens inställningar för att höra den ringa."
+fi = "Puhelin ei anna sovelluksen näyttää ilmoituksia, joten ajastin ei voi soida. Se laskee aikaa tässä, kun sovellus on auki. Salli sovelluksen ilmoitukset puhelimen asetuksista, niin kuulet ajastimen soivan."
+en = "The phone does not let this application show notifications, so a timer can't ring. It counts down here while the application is open. To hear it ring, allow notifications for this application in the phone's settings."
+ru = "Телефон не разрешает приложению показывать уведомления, поэтому таймер не может зазвонить. Он отсчитывает время здесь, пока приложение открыто. Чтобы услышать звонок, разрешите приложению уведомления в настройках телефона."
+
 # The search on an index. The one text is the label above the box, which is
 # also what a screen reader calls the box.
 [search_label]
