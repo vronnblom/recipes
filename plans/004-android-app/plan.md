@@ -177,8 +177,8 @@ From WS 5 on, each workstage's pull request builds a file that is no release. Th
 | 8 | The shopping list's rules in Kotlin | Done | [#48](https://github.com/vronnblom/recipes/pull/48) |
 | 9 | The shopping list's screen, and its link | Done | [#49](https://github.com/vronnblom/recipes/pull/49) |
 | 10 | The widget | Done | [#50](https://github.com/vronnblom/recipes/pull/50) |
-| 11 | The timers | In review | [#51](https://github.com/vronnblom/recipes/pull/51) |
-| 12 | The guides, the trial on a phone, and the first full release | Not started | — |
+| 11 | The timers | Done | [#51](https://github.com/vronnblom/recipes/pull/51) |
+| 12 | The guides, the trial on a phone, and the first full release | In review | [#52](https://github.com/vronnblom/recipes/pull/52) |
 
 ### WS 1: Tables of cases for the rules that will exist twice
 
@@ -387,3 +387,4 @@ From WS 5 on, each workstage's pull request builds a file that is no release. Th
 Changes to the plan after it was approved, dated, each with its reason.
 
 - **2026-12-24, from WS 6: each later workstage raises the application's version in its own pull request.** WS 6 has the owner start the release workflow again "after the next merge", and WS 9 has the owner install "the next pre-release", and neither says where the new version comes from. The workflow that WS 6 built refuses a version that has a release already. A version rises in a pull request, with its section of the CHANGELOG, because ADR 0022 has each release say what it changed and names the CHANGELOG as the home of that. So WS 7 to WS 12 each end with that raise, and the owner can make a pre-release after any of their merges. WS 12 raises it to `1.0.0`, the first version that is no pre-release.
+- **2026-12-24, from WS 12: the trial on the owner's phone follows the merge of WS 12, and the task review records it.** The plan has the log of WS 12 record the trial of D-2: from a release, on a phone that has never had the application, by the guide alone. No release existed when WS 12 began, and no build had been on a phone. The release that the trial needs is `1.0.0`, which is made from `main` once WS 12 is merged, and the guide is on `main` only then. The owner chose on 2026-12-24 to merge first, make the release and try it by the guide. So the task review asks the owner for the phone's Android, the release, and each step of D-2 with a connection and in flight mode, and records them in `review.md`, with what only a phone shows of D-3, D-10, D-12 and D-13. D-16's second release that installs over the first and keeps the list is the release after `1.0.0`. A small fault that the trial finds is fixed in `1.0.1`, and any other becomes a backlog item.
