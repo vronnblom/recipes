@@ -420,9 +420,26 @@ class TimerBellTest {
         assertEquals(emptyList(), parseTimers(mine.timers).running)
         bells.timers = stringifyTimers(stopTimer(parseTimers(one), 1))
         assertEquals(1, told)
-        mine.unwatch()
+        // What it knows is what it last read, and no longer what it once wrote: the timers that it
+        // wrote first, written by another after it read later ones, are a change.
         bells.timers = one
-        assertEquals(1, told)
+        assertEquals(2, told)
+        mine.unwatch()
+        bells.timers = null
+        assertEquals(2, told)
+    }
+
+    @Test
+    fun `an application that never had a timer tells the phone of no kind of notification`() {
+        // The phone's settings list a kind from the moment it is made. Until a reader starts a timer there is none to list.
+        TimerBell.sync(phone)
+        KeptOnPhone(phone).language = "fi"
+        keep(Timers())
+        assertNull(notes.getNotificationChannel(RUNNING_TIMERS))
+        assertNull(notes.getNotificationChannel(RINGING_TIMERS))
+        assertEquals(emptyList(), notes.notificationChannels)
+        start(first)
+        assertEquals(setOf(RUNNING_TIMERS, RINGING_TIMERS), notes.notificationChannels.map { it.id }.toSet())
     }
 }
 
