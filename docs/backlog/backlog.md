@@ -28,3 +28,4 @@ Every item in [items/](README.md) has one row, in number order. The title and st
 | 022 | [Scale a figure of the whole recipe as the build adds it up](items/022-scale-a-figure-of-the-whole-recipe-as.md) | Open |
 | 023 | [Weigh the six measures that the estimates still lack](items/023-weigh-the-six-measures-that-the-estimates-still.md) | Open |
 | 024 | [Move a task to In review when its last workstage merges](items/024-move-a-task-to-in-review-when-its.md) | Open |
+| 025 | [Keep a corrected recipe from failing the application's workflow](items/025-keep-a-corrected-recipe-from-failing-the-application.md) | Open |
