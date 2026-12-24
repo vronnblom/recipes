@@ -438,10 +438,15 @@ main {
   color: var(--muted);
 }
 
-/* Under the recipes: the link to the page of the ingredients' figures. */
+/* Under the recipes: the link to the page of the ingredients' figures, and
+   under it the link to where the Android application is. */
 .more {
   margin: 2.5rem 0 0;
   font-size: 0.9375rem;
+}
+
+.more + .more {
+  margin-top: 0.5rem;
 }
 
 /* A recipe */

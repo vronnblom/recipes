@@ -94,6 +94,7 @@ def figure_text(name: str) -> str:
 # The site's own texts, each with the placeholders it must hold.
 TEXT_KEYS: dict[str, tuple[str, ...]] = {
     "language_name": (), "site_title": (), "language_switcher": (), "skip_to_content": (), "no_recipes": (),
+    "application_link": (),
     "not_found": (), "not_kept": (),
     "servings": (), "servings_notice": ("servings",), "active_time": (), "total_time": (), "hours_short": (), "minutes_short": (), "decimal_mark": (),
     "ingredients": (), "optional": (), "one_of": (), "method": (), "notes": (),
@@ -154,8 +155,9 @@ APP_WRITTEN = (
     *(key for key in TEXT_KEYS if key.startswith(("figure_", "unit_"))),
 )
 # The site texts of a page in a browser, which the application has no place for: the link that
-# jumps over a page's header, the two pages of no language, and a list with no script or no data file.
-SITE_ONLY = ("skip_to_content", "not_found", "not_kept", "list_unavailable", "list_load_failed")
+# jumps over a page's header, the two pages of no language, a list with no script or no data file,
+# and the link to where the application is, which a reader of the application has no use for.
+SITE_ONLY = ("skip_to_content", "not_found", "not_kept", "list_unavailable", "list_load_failed", "application_link")
 # The <link>s that name a page of the site by its full address. They load nothing.
 NAMES_A_PAGE = ("canonical", "alternate")
 DECIMAL_MARKS = (",", ".")
@@ -665,9 +667,12 @@ class Site:
         recipes = (render('<ul class="cards">\n$cards\n</ul>', cards=join(cards)) if cards
                    else render('<p class="empty">$text</p>', text=self.text("no_recipes", language)))
         title = self.text("site_title", language)
+        # Where the Android application is (ADR 0022): another host, which the link leads to and nothing is loaded from.
+        application = render('<p class="more"><a class="application-link" href="$href" rel="noopener noreferrer">$text</a></p>',
+                             href=self.c.application, text=self.text("application_link", language)) if self.c.application else ""
         content = self.template("index", site_title=title, recipes=recipes, search=self.search(language) if cards else "",
                                 nutrition=link(f"{language}/{NUTRITION_PAGE}", language),
-                                nutrition_title=self.text("nutrition_title", language))
+                                nutrition_title=self.text("nutrition_title", language), application=application)
         # A reader whose language the site lacks is sent on by the start page.
         meta = self.named("", language, "") + self.shared("website", language, f"{language}/", title)
         return self.page(language, language, "", title, None, content, meta, ("search.js", "search-page.js") if cards else ())

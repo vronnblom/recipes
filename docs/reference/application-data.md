@@ -56,7 +56,7 @@ _app/
 - **AD-6.** A language's file MUST hold these eight keys, and every text in it MUST be in its language.
 - **AD-7.** `texts` MUST hold every [site text](../components/build-script.md#the-sites-own-texts) in the language, under the text's key, but for these:
   - **The texts that the build writes where they are shown.** `language_name` and `decimal_mark` have keys of their own. `servings_notice`, and the four texts of a source, `source_own`, `source_person`, `source_person_unnamed` and `source_book`, are filled in for each recipe. `nutrition_source`, `nutrition_weight_…` and `nutrition_from_…` are filled in for each ingredient. `figure_…` and `unit_…` stand beside each figure. `estimate_notice`, `estimate_not_counted`, `estimate_do_without`, `estimate_no_advice` and `estimate_how` stand in each estimate, and nowhere else (AD-15).
-  - **The texts of a page in a browser,** which the application has no place for: `skip_to_content`, `not_found`, `not_kept`, `list_unavailable` and `list_load_failed`.
+  - **The texts of a page in a browser,** which the application has no place for: `skip_to_content`, `not_found`, `not_kept`, `list_unavailable`, `list_load_failed` and `application_link`, the site's link to where the application is.
 
   The texts that only the application shows are among the site texts, under keys that start with `app_`, and so among `texts`.
 
