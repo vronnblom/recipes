@@ -18,6 +18,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -26,12 +27,14 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.vronnblom.recipes.screens.App
 import io.github.vronnblom.recipes.screens.CARD_TAG
 import io.github.vronnblom.recipes.screens.INDEX_TAG
+import io.github.vronnblom.recipes.rules.LIST_VERSION
 import io.github.vronnblom.recipes.screens.Photos
 import java.io.File
 import java.io.FileNotFoundException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
@@ -127,8 +130,8 @@ fun json(text: String): JsonElement = Json.parseToJsonElement(text)
 
 fun jsonText(text: String): JsonElement = JsonPrimitive(text)
 
-/** What a reader chose, kept for as long as a test runs. */
-class Memory(override var language: String? = null) : Kept
+/** What a reader chose and their shopping list as it is stored, kept for as long as a test runs. */
+class Memory(override var language: String? = null, override var list: String? = null) : Kept
 
 /**
  * Lets a test draw a screen in a plain window. A phone starts only a window that the
@@ -158,12 +161,16 @@ fun ComposeContentTestRule.show(
     photos: Photos = { _, _ -> null },
     open: (String) -> Unit = {},
     restoring: StateRestorationTester? = null,
+    shared: String? = null,
+    copied: () -> String? = { null },
+    copy: (String) -> Boolean = { true },
+    visits: () -> Int = { 0 },
 ) {
     val packed = packedFile(PACKED_LIBRARIES).toString(Charsets.UTF_8)
     val licence = packedFile(PACKED_LICENCE).toString(Charsets.UTF_8)
     // A pressed button ripples for a moment, and Android draws the ripple with a sparkle that is
     // never the same twice. No test is about it, and a picture must come out the same each time.
-    val content = @Composable { CompositionLocalProvider(LocalRippleConfiguration provides null) { App(library, kept, phone, photos, packed, licence, open) } }
+    val content = @Composable { CompositionLocalProvider(LocalRippleConfiguration provides null) { App(library, kept, phone, photos, packed, licence, open, shared, copied, copy, visits()) } }
     // With `restoring`, a test can have Android throw the window away and make it anew, as it does when a phone is turned.
     if (restoring == null) setContent(content) else restoring.setContent(content)
 }
@@ -222,3 +229,56 @@ fun SemanticsNode.colour(): Color {
 
 /** A window as tall as a whole short recipe, or a whole small index, so that a test reads all of it at once. */
 const val TALL = "w412dp-h1700dp-xhdpi"
+
+// The shopping list. A list of a table of cases is written as the stored list holds it, so a test
+// keeps one as it stands in the table, and reads what the application kept in the same form.
+
+/** A part of a screen whose tag starts so: the tag of a picked recipe, an item or a button ends in a slug or an id. */
+fun tagged(start: String): SemanticsMatcher = SemanticsMatcher("has a tag that starts with $start") { it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(start) == true }
+
+/** What follows the start of a part's tag: a slug or an id. */
+fun SemanticsNode.named(start: String): String = config[SemanticsProperties.TestTag].removePrefix(start)
+
+/** Opens the shopping list by the bar, as a reader does. */
+fun ComposeTestRule.openList(language: String) {
+    onNode(hasContentDescription(tree("$language.json").siteText("list_title"))).performClick()
+    waitForIdle()
+}
+
+/** A stored list, as the tables of cases write one. */
+fun stored(recipes: List<Pair<String, Int>> = emptyList(), added: List<String> = emptyList(), removed: List<String> = emptyList(), ticked: List<String> = emptyList(), store: String? = null): String =
+    JsonObject(
+        mapOf(
+            "v" to JsonPrimitive(LIST_VERSION),
+            "recipes" to JsonArray(recipes.map { (slug, servings) -> JsonObject(mapOf("slug" to JsonPrimitive(slug), "servings" to JsonPrimitive(servings))) }),
+            "added" to JsonArray(added.map(::JsonPrimitive)),
+            "removed" to JsonArray(removed.map(::JsonPrimitive)),
+            "ticked" to JsonArray(ticked.map(::JsonPrimitive)),
+            "store" to (store?.let(::JsonPrimitive) ?: JsonNull),
+        ),
+    ).toString()
+
+/** The fragment of a link that carries a stored list, as the site's page writes it. The test writes it by itself. */
+fun fragment(stored: JsonObject): String {
+    val parts = mutableListOf("list=${stored.getValue("v")}")
+    stored.objects("recipes").takeIf { it.isNotEmpty() }?.let { recipes -> parts += "r=" + recipes.joinToString(",") { "${it.text("slug")}.${it.getValue("servings")}" } }
+    (stored.getValue("store") as? JsonPrimitive)?.takeIf { it.isString }?.let { parts += "w=${it.content}" }
+    for ((key, name) in listOf("a" to "added", "x" to "removed", "t" to "ticked")) {
+        stored.texts(name).takeIf { it.isNotEmpty() }?.let { parts += "$key=" + it.sorted().joinToString(",") }
+    }
+    return parts.joinToString("&")
+}
+
+private val dataFiles: JsonObject by lazy { table("list-data.json").jsonObject }
+
+private fun laidOver(base: JsonElement, but: JsonElement): JsonElement =
+    if (base !is JsonObject || but !is JsonObject) but else JsonObject(base + but.mapValues { (key, value) -> base[key]?.let { laidOver(it, value) } ?: value })
+
+/** A data file of tests/list-data.json, which a list adds up from. One with "like" is the file of that name with the changes of "but". */
+fun listData(name: String): JsonObject {
+    val file = dataFiles.getValue(name).jsonObject
+    return if ("like" in file) laidOver(listData(file.text("like")), file.getValue("but")).jsonObject else file
+}
+
+/** The packed data of a data file's language, with that data file as what its shopping list adds up from. */
+fun withList(file: JsonObject): Library = Library(changed(file.text("language")) { it.with("list" to file) })

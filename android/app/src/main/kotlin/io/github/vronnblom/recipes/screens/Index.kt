@@ -56,13 +56,15 @@ import androidx.compose.ui.unit.sp
 import io.github.vronnblom.recipes.Recipe
 import io.github.vronnblom.recipes.Shown
 import io.github.vronnblom.recipes.rules.Search
+import io.github.vronnblom.recipes.rules.ShoppingList
 import io.github.vronnblom.recipes.rules.active
 import io.github.vronnblom.recipes.rules.entry
 import io.github.vronnblom.recipes.rules.matches
+import io.github.vronnblom.recipes.rules.servingsOf
 import io.github.vronnblom.recipes.rules.toggle
 
 // The index: every recipe of the language, in the order of the site's index, under the search
-// that narrows it. Which recipes a search shows is the rule of rules/Search.kt, which the site's
+// that narrows it. A card has the button that picks its recipe for the shopping list. Which recipes a search shows is the rule of rules/Search.kt, which the site's
 // script has too (ADR 0012). What a reader types is compared with the packed recipes, and is
 // written to no file and sent nowhere.
 
@@ -80,6 +82,8 @@ private val CardShape = RoundedCornerShape(12.dp)
 /**
  * @param search what the reader searches for. It is kept above this screen, so that the index is
  * as they left it when they come back from a recipe.
+ * @param list the reader's shopping list: a card's button says whether its recipe is picked
+ * @param onPick picks a recipe for its own servings, or takes a picked one off the list
  */
 @Composable
 fun IndexScreen(
@@ -87,6 +91,8 @@ fun IndexScreen(
     photos: Photos,
     state: LazyListState,
     search: Search,
+    list: ShoppingList,
+    onPick: (Recipe) -> Unit,
     onSearch: (Search) -> Unit,
     onRecipe: (String) -> Unit,
     onFigures: () -> Unit,
@@ -112,7 +118,9 @@ fun IndexScreen(
         }
         // Under the search, its last line is most of the space above the first card. A slug never has a colon, so no recipe's key is the search's.
         itemsIndexed(found, key = { _, recipe -> "recipe:${recipe.slug}" }) { place, recipe ->
-            Box(Modifier.padding(top = if (place == 0) 8.dp else 20.dp)) { Card(shown, recipe, photos, onClick = { onRecipe(recipe.slug) }) }
+            Box(Modifier.padding(top = if (place == 0) 8.dp else 20.dp)) {
+                Card(shown, recipe, photos, picked = servingsOf(list, recipe.slug) != null, onPick = { onPick(recipe) }, onClick = { onRecipe(recipe.slug) })
+            }
         }
         item {
             Column(Modifier.padding(top = 20.dp)) {
@@ -129,7 +137,8 @@ private fun Link(text: String, onClick: () -> Unit) {
     Text(text, color = LocalColours.current.accent, style = Small, modifier = Modifier.clickable(role = Role.Button, onClick = onClick).padding(vertical = 10.dp))
 }
 
-private val Pill = RoundedCornerShape(50)
+/** The shape of a button and of a tag, as the site rounds both. */
+internal val Pill = RoundedCornerShape(50)
 
 /**
  * The search: a box under its label, a button for each tag that a recipe carries (AD-8), and,
@@ -214,9 +223,12 @@ private fun SearchBox(shown: Shown, search: Search, count: Int, onSearch: (Searc
     }
 }
 
-/** A recipe on the index: its main photo, its title, its description, its total time and its tags. All of it opens the recipe. */
+/**
+ * A recipe on the index: its main photo, its title, its description, its total time and its tags.
+ * All of it opens the recipe, but for the button that picks the recipe for the shopping list.
+ */
 @Composable
-private fun Card(shown: Shown, recipe: Recipe, photos: Photos, onClick: () -> Unit) {
+private fun Card(shown: Shown, recipe: Recipe, photos: Photos, picked: Boolean, onPick: () -> Unit, onClick: () -> Unit) {
     val colours = LocalColours.current
     Surface(
         color = colours.surface,
@@ -235,6 +247,7 @@ private fun Card(shown: Shown, recipe: Recipe, photos: Photos, onClick: () -> Un
                 recipe.description?.let { Text(it, color = colours.muted, fontSize = 15.sp, lineHeight = 22.sp) }
                 recipe.totalTime?.let { Text(it, fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold) }
                 Tags(shown, recipe)
+                PickButton(shown, recipe.slug, picked, Modifier.padding(top = 4.dp), onPick)
             }
         }
     }

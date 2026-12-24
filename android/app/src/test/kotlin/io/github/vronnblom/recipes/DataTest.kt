@@ -159,6 +159,41 @@ class DataTest {
     }
 
     @Test
+    fun `what the shopping list adds up from is there in every language, with the address of the list's page`() {
+        // AD-17: the site's data file whole, as `list`, and the page that a link of the list leads to.
+        val library = packedLibrary()
+        val address = tree("data.json").text("address")
+        for (language in languages()) {
+            val file = tree("$language.json")
+            val written = file.getValue("list").jsonObject
+            val read = library.shown(language).list
+            assertEquals(language, read.language, language)
+            assertEquals(written.text("decimal_mark"), read.decimalMark, language)
+            assertEquals(written.objects("sections").map { it.text("id") to it.text("name") }, read.sections.map { it.id to it.name }, language)
+            assertEquals(written.getValue("units").jsonObject.keys, read.units.keys, language)
+            assertEquals(written.getValue("ingredients").jsonObject.mapValues { it.value.jsonObject.text("name") }, read.ingredients.mapValues { it.value.name }, language)
+            // Every recipe of the language is one that a list can hold, with every line of it.
+            val recipes = written.getValue("recipes").jsonObject
+            assertEquals(file.recipes().map { it.text("slug") }.toSet(), read.recipes.keys, language)
+            assertEquals(recipes.mapValues { it.value.jsonObject.objects("ingredients").map { line -> line.text("id") to line.has("off") } }, read.recipes.mapValues { it.value.lines.map { line -> line.id to line.off } }, language)
+            assertEquals(written.objects("stores").map { Triple(it.text("id"), it.text("name"), it.texts("walk")) }, read.stores.map { Triple(it.id, it.name, it.walk) }, language)
+            assertEquals(file.text("list_address"), library.shown(language).listAddress, language)
+            assertEquals("$address$language/shopping-list.html", library.shown(language).listAddress, language)
+        }
+    }
+
+    @Test
+    fun `a list's data of another form than the build writes is refused, and the file is named`() {
+        val language = languages().first()
+        val none = Library(changed(language) { JsonObject(it - "list") })
+        assertContains(assertFailsWith<DataError> { none.shown(language) }.message.orEmpty(), "$language.json has no list")
+        val odd = Library(changed(language) { it.with("list" to JsonObject(it.getValue("list").jsonObject - "units")) })
+        assertContains(assertFailsWith<DataError> { odd.shown(language) }.message.orEmpty(), "list of $language.json")
+        val nowhere = Library(changed(language) { JsonObject(it - "list_address") })
+        assertContains(assertFailsWith<DataError> { nowhere.shown(language) }.message.orEmpty(), "list_address")
+    }
+
+    @Test
     fun `an estimate with no notice is refused`() {
         // ADR 0023: a recipe's figures never stand without the notice. Figures that came without one are shown nowhere.
         val language = languages().first()

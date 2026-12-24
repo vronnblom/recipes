@@ -1,5 +1,7 @@
 package io.github.vronnblom.recipes
 
+import io.github.vronnblom.recipes.rules.DataFile
+import io.github.vronnblom.recipes.rules.dataFile
 import java.io.InputStream
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -9,8 +11,9 @@ import kotlinx.serialization.json.JsonPrimitive
 
 // The application's data, as the build script writes it and the application's build packs it
 // (ADR 0021). docs/reference/application-data.md is the contract: the rules it names as AD-n.
-// What is read here is what a screen shows today: the shopping list's part and a step's times are
-// not read yet. A screen that needs another key reads it here.
+// What is read here is what a screen shows today: a step's times are not read yet. A screen that
+// needs another key reads it here. What the shopping list adds up from is read by the rules, which
+// add it up (rules/DataFile.kt).
 
 /** The version of the data's form that this code reads. Data of another version is refused. */
 const val DATA_VERSION = 1
@@ -31,6 +34,10 @@ data class Shown(
     val tables: List<FoodTable>,
     /** Every ingredient of the catalogue with its figures, in the order of the names in the language (AD-16). */
     val foods: List<Food>,
+    /** What the shopping list adds up from: the site's data file, whole (AD-17). */
+    val list: DataFile,
+    /** The address of the shopping list's page in this language on the published site. A list's link is this, a # and the list (AD-17). */
+    val listAddress: String,
 ) {
     /** A site text, by its key. A key that the data lacks is a fault of the build, and is named. */
     fun text(key: String): String = texts[key] ?: throw DataError("$language.json has no text $key")
@@ -170,6 +177,15 @@ class Library(private val folder: Folder) {
                 FoodTable(it.text("id"), it.text("name"), it.text("address"), it.text("credit"), it.text("edition"), it.text("licence"), it.text("licence_address"))
             },
             foods = nutrition.objects("ingredients").map(::food),
+            list = file.objectOf("list").let { list ->
+                try {
+                    dataFile(list.keys)
+                } catch (wrong: IllegalArgumentException) {
+                    // The rules name what has not the form the build writes. The file is named here.
+                    throw DataError("${list.where}: ${wrong.message}")
+                }
+            },
+            listAddress = file.text("list_address"),
         ).also { last = it }
     }
 
@@ -269,7 +285,8 @@ class Library(private val folder: Folder) {
  * refused and named: read more kindly, a text would show as "null" on a phone that no test saw.
  */
 private class Read(val where: String, element: JsonElement?) {
-    private val keys: JsonObject = element as? JsonObject ?: throw DataError("$where is no object")
+    /** The object as it was read: for a part that the rules read by themselves. */
+    val keys: JsonObject = element as? JsonObject ?: throw DataError("$where is no object")
 
     private fun primitive(key: String): JsonPrimitive? = when (val value = keys[key]) {
         null -> null

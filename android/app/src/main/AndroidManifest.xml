@@ -21,13 +21,23 @@
         android:label="@string/app_name"
         android:theme="@style/Theme.Recipes">
 
-        <!-- The one window. It is the only thing that another application may start: the phone's list of applications does. -->
+        <!--
+          The one window. It is the only thing that another application may start: the phone's
+          list of applications does, and Android's share menu, which hands it a text. The window
+          reads that text for a link that carries a shopping list, and takes no address: a link
+          that is tapped in a message opens in the browser (ADR 0021).
+        -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
     </application>
