@@ -457,6 +457,15 @@ fi = "Peruuta"
 en = "Cancel"
 ru = "Отмена"
 
+# The application's widget on a phone's home screen (ADR 0021). It shows
+# what is still to buy, and says this when recipes are picked and no item
+# is left: each is ticked off, removed, or left off the list.
+[app_widget_done]
+sv = "Inget kvar att köpa."
+fi = "Ei enää ostettavaa."
+en = "Nothing left to buy."
+ru = "Покупать больше нечего."
+
 # The search on an index. The one text is the label above the box, which is
 # also what a screen reader calls the box.
 [search_label]
