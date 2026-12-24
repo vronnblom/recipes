@@ -3,13 +3,13 @@
 
 Get the Android [application](../components/application.md) onto a phone, and later a newer [release](../components/releases.md) of it. This guide is for a reader with an Android phone. The application comes as a file from this repository's releases on GitHub, and from nowhere else: it is in no collection of applications ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)). You need no account. [Use the application](use-the-application.md) says what to do once it is installed.
 
-No Claude Code session could try these steps on a phone. Each maker's phone words its questions in its own way, so the steps say what the phone asks, and not its exact words.
+No Claude Code session can try these steps on a phone. Each maker's phone words its questions in its own way, so the steps say what the phone asks, and not its exact words.
 
 ## 1. Check the phone
 
 The application runs on Android 10 and later. The phone's settings name its Android where they describe the phone.
 
-The file is about 26 MB. Download it over any connection: it is the last connection that the application needs.
+The file is about 26 MB ([releases](../components/releases.md#how-it-works)). Download it over any connection: it is the last connection that the application needs.
 
 ## 2. Find the newest release
 
@@ -21,7 +21,7 @@ The page shows the newest release: its version, what it changed, and under **Ass
 
 Under **Assets**, tap `recipes-<version>.apk`, such as `recipes-1.0.0.apk`. The two files named Source code are the repository, and install nothing.
 
-The browser may warn that a file of this kind can harm the phone. It says so of every application that comes from outside a store. Keep the file.
+The browser may warn that a file of this kind can harm the phone. It says so of every application that comes from no collection of applications. Keep the file.
 
 ## 4. Open the file, and let the phone install it
 

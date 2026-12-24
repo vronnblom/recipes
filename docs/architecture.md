@@ -79,13 +79,15 @@ main ──► Pages workflow: build_site.py ──► _site/ ──► GitHub P
 
 A build that fails deploys nothing, and the published site stays as it was.
 
-The application's data takes another way, and never reaches GitHub Pages. The application's workflow writes it, and the application's build packs it. The release workflow does the same for the file of a [release](components/releases.md#how-it-works), which is how the application reaches a phone. A reader finds the newest release by the link under the recipes of each index, whose address is `application` in `site.toml` (RF-40), and installs its file by the [guide](guides/install-the-application.md):
+The application's data takes another way, and never reaches GitHub Pages. The application's workflow writes it, and the application's build packs it. The release workflow does the same for the file of a [release](components/releases.md#how-it-works), which is how the application reaches a phone:
 
 ```text
 a checkout ──► build_site.py --app ──► _site/, as above
                     │
                     └────────────────► _app/ ──► the Android application's build, which packs it
 ```
+
+A reader finds the newest release by the link under the recipes of each index, whose address is `application` in `site.toml` (RF-40), and installs its file by the [guide](guides/install-the-application.md).
 
 A reader's shopping list never reaches the repository or any server:
 
@@ -132,7 +134,7 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 | `plans/` | Plans, logs and reviews of planned tasks ([plans/README.md](../plans/README.md)) |
 | `recipes/` | One folder per recipe: its recipe file and its photos ([recipe-format](reference/recipe-format.md#the-recipe-file)) |
 | `site/` | What the build script makes pages from, beside the recipes: the site's own texts, the page templates with the service worker's, and the static files, among them the shopping list's and the search's scripts ([build-script](components/build-script.md#files)) |
-| `site.toml` | The site settings: the site languages, the site's address and the photo limit |
+| `site.toml` | The site settings: the site languages, the site's address, the address where the application is, and the photo limit |
 | `tests/` | Tests of the tools, the hooks and the files of the application's build, in `tests/js/` the Node tests of the shopping list's and the search's scripts with the site's side of the application's [comparison](components/application.md#the-comparison-on-the-repositorys-own-recipes), and the [tables of cases](components/shopping-list.md#the-tables-of-cases) that those tests and the application's read |
 | `tools/` | The docs checker, its settings, the scaffolder, the recipe checker, the build script and the release check |
 

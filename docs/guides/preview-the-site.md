@@ -141,7 +141,7 @@ Check the print stylesheet when you change the stylesheet or a recipe's template
 
 No test can tell how the page of the [ingredients' figures](../components/nutrients.md) looks, so check it by hand when you change `site/templates/nutrition.html`, `site/templates/food.html`, a site text it shows or the stylesheet.
 
-1. Open an index and choose the link under the recipes. The page opens in the same language, and the language switcher stays on it.
+1. Open an index and choose the first link under the recipes. The page opens in the same language, and the language switcher stays on it.
 2. Choose a name in the list of ingredients. The page jumps to that ingredient's entry, which has a border in the accent colour.
 3. Read an entry against `catalogue/ingredients.toml`: the energy on one line in both units, the figures in the order of a food label, the food and its food table, and the weights.
 4. Choose the food table's name in an entry. The page jumps to that food table's credit, which leads to the food table and to its licence.
@@ -166,3 +166,12 @@ No test can tell how the [estimate](../components/nutrients.md#the-estimate-on-a
 10. Make the window wider than 480 pixels. The table has three columns again, and is no wider than its box in any site language.
 11. Open the print preview. The estimate and its notice are left out, and the recipe has as many sheets as it had.
 12. Switch scripts off and reload. The figures and the notice are there all the same, for the recipe's own servings.
+
+## 10. Check the link to the application
+
+Each index links to where the Android application is, under its recipes, where the settings have `application` ([recipe format](../reference/recipe-format.md#settings)). No test can tell how it looks, so check it by hand when you change `site/templates/index.html`, the site text `application_link` or the stylesheet.
+
+1. Open an index. Under the recipes stand two links: the one to the ingredients' figures, and under it the one to the application, in the page's language.
+2. Choose the second link. It leads to the newest release of the repository on GitHub, which shows "Not Found" until a release exists that is no pre-release.
+3. Make the window 320 pixels wide. The link is no wider than the window, in every site language.
+4. Open the print preview. Neither link is printed.

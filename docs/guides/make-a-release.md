@@ -74,7 +74,7 @@ A release is made from a commit of `main` whose version has no release yet. Rais
 
 A version has three numbers, and says by which of them it rises what a reader gets:
 
-- **The last number** rises for a release that corrects something, or brings new or corrected recipes: `1.0.0` becomes `1.0.1`.
+- **The last number** rises for a release that corrects something, or brings new or corrected recipes: `1.0.0` becomes `1.0.1`. A recipe gets no entry in the CHANGELOG when it is added, and a release must say what it changed. So a release that brings recipes has one entry that says so, and may name them.
 - **The middle number** rises when the application does something that it did not do before, and the last becomes 0: `1.1.0`.
 - **The first number** rises for a release that does not install over the one before it, because the [key was replaced](#when-the-key-is-lost-or-someone-else-may-know-it): `2.0.0`.
 
@@ -112,7 +112,7 @@ Install the file on a phone, as a reader does: [Install the application](install
 A key that is lost in both places ends the updates: no release can be installed over the application that is on a phone. A key that someone else may know must be replaced at once, because whoever holds it can sign a file that a phone takes as an update. Both end in a new key:
 
 1. Make a new key by steps 1 to 3, and replace the two secrets and the variable of step 4 with the new key's.
-2. Raise the version by step 5. Write at the top of the version's section of the CHANGELOG that this release does not install over the last one: a reader copies the link of their shopping list, uninstalls the application, and installs the new file.
+2. Raise the version by step 5. Write at the top of the version's section of the CHANGELOG that this release does not install over the last one, with a link to what a reader then does: [When a release does not install over the last one](install-the-application.md#when-a-release-does-not-install-over-the-last-one).
 3. Start the workflow.
 
 The application's identifier stays as it is.

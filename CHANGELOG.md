@@ -8,7 +8,7 @@ Rules (from [ADR 0002](docs/adr/0002-documentation-system.md)):
 - Move Unreleased into a dated version when you release. An Unreleased section that only grows is a design log, and design logs belong in `log.md` and the ADRs.
 - A version is a release of the Android application, and its section is the text of that release. A version that was passed over says at its top that no release was made of it. The application's version rises in the same pull request, and `tools/release_check.py` holds the two together ([Make a release](docs/guides/make-a-release.md#5-raise-the-version)).
 
-A recipe added to the collection gets no entry. The site's index is the list of the recipes.
+A recipe added to the collection gets no entry. The site's index is the list of the recipes. A release that brings new recipes to the application says so in one entry of its version.
 
 ## [Unreleased]
 

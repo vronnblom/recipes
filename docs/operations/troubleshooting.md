@@ -487,7 +487,7 @@ Each release has a version of its own, and a version only rises. Raise `versionC
 
 - **`versionName` is not the newest version of the CHANGELOG:** the version was raised without its section, or a section was written without the raise. Both change in one pull request.
 - **`versionCode` is not the number of versions:** the code rises by one with each version that the CHANGELOG gains.
-- **A heading is no version, or has no day:** a version's heading is written as `## [0.7.0] - 2026-12-27`.
+- **A heading is no version, or has no day:** a version's heading is written as `## [1.1.0] - 2027-01-10`.
 - **A version has no entry:** a release says what it changed. Move the entries under Unreleased to it.
 - **`versionCode` must be a whole number above zero, or `versionName` three numbers in quotes:** one of the two lines holds something else.
 - **`versionCode` or `versionName` is written 0 or 2 times:** the script reads each from the one line `versionCode = 7` or `versionName = "1.0.0"` of `android/app/build.gradle.kts`.
@@ -530,7 +530,7 @@ Android installs a file over an application only when both are signed with one k
 
 ## Installing the application
 
-For a reader who installs the Android application by the [guide](../guides/install-the-application.md). No session could try an install on a phone: these are the causes that Android's own rules give.
+For a reader who installs the Android application by the [guide](../guides/install-the-application.md). No session can try an install on a phone: these are the causes that Android's own rules give.
 
 ### The address of the newest release shows "Not Found"
 
@@ -556,7 +556,7 @@ The phone seldom says why. The causes, most likely first:
 
 ### The phone warns of the file, or asks to scan it
 
-A browser warns of every file of this kind, and Play Protect may ask to scan an application that comes from outside a store. Neither says anything of this application in particular. The scan is the phone's own, and sends details of the file to Google ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)).
+A browser warns of every file of this kind, and Play Protect may ask to scan an application that comes from no collection of applications. Neither says anything of this application in particular. The scan is the phone's own, and sends details of the file to Google ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)).
 
 ### A recipe that is on the site is not in the application
 

@@ -23,7 +23,7 @@ the release v<version>, with recipes-<version>.apk
 
 **The version.** `versionCode` and `versionName` in `android/app/build.gradle.kts` are the version of a release. A pull request raises both, and moves the entries under Unreleased in the [CHANGELOG](../../CHANGELOG.md) to a section for the version, in one change:
 
-- `versionName` is three numbers, such as `1.1.0`. It is the newest version of the CHANGELOG.
+- `versionName` is three numbers, such as `1.1.0`. It is the newest version of the CHANGELOG. The [guide](../guides/make-a-release.md#5-raise-the-version) says which of the three rises.
 - `versionCode` is the number of versions that the CHANGELOG has, so it rises by one with each. Android compares the codes: a phone refuses a release whose code is below the installed one's.
 - A version below `1.0.0` is published as a pre-release, which GitHub marks as one. From `1.0.0` on the workflow publishes a release as the latest one, and the address of the newest release leads to it.
 
