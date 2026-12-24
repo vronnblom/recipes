@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-24; review_every: 180 -->
 # Application
 
-The Android [application](../glossary.md) and its build, in `android/`. It is written natively, in Kotlin, and packs the recipes when it is built ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). What exists is an application that installs: it lists the recipes, shows one in each site language and scales it to the servings a reader sets. It has no search, no estimate, no shopping list, no widget and no timer yet, and no release. The application must never ask for the permission to use the network, never hold a rule in a screen, and never work out a sum of energy or nutrients ([ADR 0023](../adr/0023-the-estimate-counts-what-every-cook-needs-on.md)).
+The Android [application](../glossary.md) and its build, in `android/`. It is written natively, in Kotlin, and packs the recipes when it is built ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). What exists is an application that installs: it lists the recipes, shows one in each site language and scales it to the servings a reader sets. It has no search, no estimate, no shopping list, no widget and no timer yet. A reader gets it as a file from a [release](releases.md) of this repository ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)). The application must never ask for the permission to use the network, never hold a rule in a screen, and never work out a sum of energy or nutrients ([ADR 0023](../adr/0023-the-estimate-counts-what-every-cook-needs-on.md)).
 
 ## How it works
 
@@ -44,14 +44,15 @@ the built file ──► data/ among its own files ──► Data.kt ──► t
 |---|---|---|
 | The index | `Index.kt` | Every recipe of the language, in the order of the site's index (AD-9): its main photo, its title, its description, its total time and its tags. Under them, the link to the licences. |
 | A recipe | `RecipeScreen.kt` | What the recipe's page on the site shows, but for the estimate and the button that picks it: the facts with the servings, the ingredients in their groups and choices (AD-11, AD-12), the steps, the notes, the photos and the source (AD-14) |
-| The licences | `Licences.kt` | Every library that the application packs, under its maker and its licence, and the licence's text ([ADR 0024](../adr/0024-the-application-also-packs-the-two-small-libraries.md)) |
+| The licences | `Licences.kt` | What the application packs of others' work. First the food tables that the ingredients' figures come from, each with its credit, its edition and its licence ([ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md), AD-16). Then every library, under its maker and its licence, and the licence's text ([ADR 0024](../adr/0024-the-application-also-packs-the-two-small-libraries.md)). |
 
 - **The language** is the first of the phone's languages that is a site language, else the first site language, as the site's start page chooses. `chosen()` in `Chosen.kt` decides it. A reader may choose another by the language switcher. Only that is a choice, and it is kept on the phone.
 - **Every text is the data's.** A screen asks for a site text by its key, and `tests/test_android.py` fails on a key that the data does not hold. The texts of the application alone are the site texts `app_…` ([build script](build-script.md#the-sites-own-texts)).
 - **The servings** open at the recipe's own each time a recipe is opened, and go from 1 to `MAX_SERVINGS`. At the recipe's own servings a line shows the build's `amount`. At others it shows `scaled()` of the rules, with the same unit. While they differ, the notice above the steps says that the steps and the notes are not changed (AD-9).
 - **A catalogue name gets a capital at the head of a line,** as the site's stylesheet gives it.
 - **The colours and the fonts are the site's,** for a light and a dark phone: `screens/Theme.kt` holds the colours of `site/static/site.css` by their names there, and `tests/test_android.py` holds the two to each other. The application follows the phone's setting.
-- **A link opens in the phone's browser.** The application hands the address over, and loads nothing from it (ADR 0021).
+- **A link opens in the phone's browser.** The application hands the address over, and loads nothing from it (ADR 0021). A recipe's source, a food table's name and a food table's licence are links.
+- **The food tables are named although no screen shows a figure yet.** The application packs the ingredients' figures from its first release, and a licence that asks to be named asks it of whoever passes the figures on. A collection with no figure has no food table, and the screen of licences then starts with the libraries.
 - **A photo is read off the main thread,** from the packed data. A card of the index keeps the photo's place meanwhile.
 
 ## What a phone lets it do
@@ -95,7 +96,7 @@ Build both parts and run every test, from `android/`:
 ./gradlew build
 ```
 
-It leaves two built files: `app/build/outputs/apk/debug/app-debug.apk`, which installs on a phone, and the release's file, which nothing has signed and no phone takes.
+It leaves two built files: `app/build/outputs/apk/debug/app-debug.apk`, which installs on a phone, and the release's file, `app/build/outputs/apk/release/app-release-unsigned.apk`, which nothing has signed and no phone takes. The [release workflow](releases.md) builds such a file and signs it. No build on a session's machine or in this workflow is ever signed with the release's key.
 
 Run the tests of the rules alone:
 
@@ -122,11 +123,11 @@ They are in `android/app/src/test/`, and run on a plain JVM with `./gradlew :app
 
 | Test | What it holds |
 |---|---|
-| `DataTest` | The reader of the data: every recipe in every language as the data has it, a key of another type refused, and data of another version refused |
+| `DataTest` | The reader of the data: every recipe and every food table in every language as the data has it, a key of another type refused, and data of another version refused |
 | `ChosenTest`, `LanguageTest` | Which language a reader gets, and that a choice is kept |
 | `IndexTest` | Every recipe of the repository on the index, in each language, in the data's order |
 | `RecipeTest` | Every recipe in each language as the data has it, line by line, and the servings: they change every amount and no step |
-| `LicencesTest` | What the build packs: each library is of a maker that a decision names (ADR 0021, ADR 0024), and the screen names each |
+| `LicencesTest` | What the build packs: each library is of a maker that a decision names (ADR 0021, ADR 0024), and the screen names each. The screen names each food table of the data in each language, above the libraries, and opens its two addresses in the phone's browser. |
 | `BuiltFileTest` | Both built files, read with the SDK's `aapt2`: the identifier, the permissions, the backup, Android 10, the icon and the name in each site language. The release's file is read before anything signs it. |
 | `MainActivityTest` | The application as a phone starts it: its own window, in the phone's language |
 | `PicturesTest` | The pictures of the screens |
@@ -138,7 +139,7 @@ They are in `android/app/src/test/`, and run on a plain JVM with `./gradlew :app
 
 ## The pictures of the screens
 
-`android/app/src/test/pictures/` holds a picture of each screen, as `PicturesTest` drew it: the index on a light and on a dark phone, a recipe in each site language, a recipe at twice its servings on a dark phone, a recipe with a choice, and the licences. They are committed, so a pull request that changes a screen shows the old picture beside the new.
+`android/app/src/test/pictures/` holds a picture of each screen, as `PicturesTest` drew it: the index on a light and on a dark phone, a recipe in each site language, a recipe at twice its servings on a dark phone, a recipe with a choice, and the licences with the food tables. They are committed, so a pull request that changes a screen shows the old picture beside the new.
 
 `./gradlew build` fails when a screen no longer looks like its picture, and leaves both with their difference in `app/build/outputs/roborazzi/`. Take the pictures anew, and look at each before you commit it:
 
@@ -157,7 +158,7 @@ No session can run the application. The owner looks at a change on a phone, with
 2. Open the file on the phone. The phone asks once to let the browser, or the file manager, install applications.
 3. An earlier build of a pull request must be uninstalled first. Each is signed with a key that its machine made and threw away, and Android installs a file over an application only when both have one key.
 
-It installs as another application than a released one, with ` (debug)` after its name.
+It installs as another application than a released one, with ` (debug)` after its name. The released one comes from a release's page, and installs over the release before it ([Make a release](../guides/make-a-release.md#7-look-at-the-release)).
 
 ## Settings
 
@@ -165,10 +166,11 @@ Every version is pinned exactly, and a raise is a pull request (ADR 0021).
 
 | Setting | Where | Meaning |
 |---|---|---|
-| The versions of the plugins and the libraries | `android/gradle/libs.versions.toml` | The Android Gradle plugin, Kotlin, the libraries that the application packs, and what the tests use. No build file writes a version of its own. |
+| The versions of the plugins and the libraries | `android/gradle/libs.versions.toml` | The Android Gradle plugin, Kotlin, the libraries that the application packs, and what the tests use. No build file writes the version of a plugin or a library. |
 | Gradle's version, with its checksum | `android/gradle/wrapper/gradle-wrapper.properties` | The Gradle that `./gradlew` fetches |
 | `compileSdk`, `targetSdk` | `android/app/build.gradle.kts` | The Android that the application is built against: the platform `37.1`, which the Compose libraries ask for, and Android 17 |
 | `org.gradle.jvmargs` | `android/gradle.properties` | The memory of the JVM that runs the build: 2 GiB. Gradle's own 512 MiB does not put the application together. |
+| `versionCode`, `versionName` | `android/app/build.gradle.kts` | The version of a release. A pull request raises both with the version's section of the CHANGELOG ([releases](releases.md#how-it-works)). A build that is no release has them too. |
 | `DATA_VERSION` | `Data.kt` in `android/app/` | The version of the application's data that the code reads. It is `APP_VERSION` of `tools/build_site.py`, which `tests/test_android.py` holds. |
 | `recipes.pictures` | A property of Gradle, given as `-Precipes.pictures=record` | Takes the pictures of the screens anew. Without it they are compared. |
 | `robolectric-android` | `android/gradle/libs.versions.toml` | The Android that the tests of the screens run on, by Robolectric's name for its file. A raise of Robolectric may want another. |
@@ -191,7 +193,7 @@ Every version is pinned exactly, and a raise is a pull request (ADR 0021).
 | `android/gradle.properties` | The memory of the build's JVM |
 | `android/app/build.gradle.kts` | The application's identifier, the Android it is built for, and the tasks that pack the data, write the name and list the packed libraries |
 | `android/app/src/main/AndroidManifest.xml` | The manifest: no permission, nothing in Android's backup, and the one window |
-| `android/app/src/main/kotlin/…/Data.kt` | The reader of the application's data: `Library`, and what a screen shows as `Shown` |
+| `android/app/src/main/kotlin/…/Data.kt` | The reader of the application's data: `Library`, and what a screen shows as `Shown`, with the food tables |
 | `android/app/src/main/kotlin/…/Chosen.kt` | The choice of a language, and where it is kept |
 | `android/app/src/main/kotlin/…/Licences.kt` | `makerOf()`: whose work a packed library is |
 | `android/app/src/main/kotlin/…/MainActivity.kt` | The one window, which gives the screens the packed data and what they need of the phone |
@@ -200,7 +202,7 @@ Every version is pinned exactly, and a raise is a pull request (ADR 0021).
 | `android/app/src/main/res/` | The icon, the window's colour before the first screen is drawn, and the rules for Android's backup |
 | `android/app/src/test/` | The tests of the screens, and `pictures/` |
 | `android/app/src/androidTest/` | `OnAPhoneTest`, which the workflow runs on an emulator |
-| `.github/workflows/android.yml` | The application's workflow |
+| `.github/workflows/android.yml` | The application's workflow. The release workflow is another file, on the [releases](releases.md#files) page. |
 | `tests/test_android.py` | What a machine without the SDK can hold: the pinned versions, the repositories, the wrapper, the rules without Android, the manifest, the version of the data, the site texts and the colours of the screens, the pictures' names, and the workflows |
 | `tests/test_tables.py` | The test that both implementations read every table |
 
@@ -223,7 +225,7 @@ Gradle writes `android/.gradle/`, `android/.kotlin/` and a `build/` folder in ea
 - **A new recipe must not fail the application's workflow.** A test that names a recipe, or counts them, fails the pull request of the next recipe, whose session has no SDK. The tests read whatever the data holds, and the pictures name their recipes.
 - **A pressed button ripples, and no two ripples are alike.** The tests draw the screens without the ripple, or a picture taken after a press differs each time.
 - **A part that is scrolled out of view has no bounds.** A test that compares where two parts are reads `positionInRoot`, not `boundsInRoot`.
-- **The built file is far larger than what it packs of the repository.** The libraries are packed whole: nothing shrinks the code yet. The four languages' data is under half a megabyte of it.
+- **The built file is far larger than what it packs of the repository.** The libraries are packed whole, in a release too: nothing shrinks the code ([releases](releases.md#how-it-works)). The four languages' data is under half a megabyte of it.
 - **A release names its files anew.** `res/xml/data_extraction_rules.xml` is `res/4j.xml` or the like in the release's file. `BuiltFileTest` asks the file where a resource is.
 - **`rules` has no `capital()` yet.** The shopping list's rule for a name at the head of a line comes with the list's rules. A recipe's screen has its own two lines for it until then.
 - **A photo is decoded whole.** A photo may be 400 kB (RF-16), and no recipe has one today. A collection with many photos may need them read smaller for the index.

@@ -14,9 +14,10 @@ The facts are on the [application](../../docs/components/application.md)'s page,
 - **A screen shows what the application's data holds,** by `Data.kt`, and every text is a site text. A test reads the data by itself and compares it with the screen.
 - **No test names a recipe or counts them,** but `PicturesTest`. A new recipe must not fail the application's workflow.
 - **A changed screen changes its picture.** Take the pictures anew with `-Precipes.pictures=record`, look at each, and say in the pull request what the owner looks at on a phone.
-- **Every version is pinned in `gradle/libs.versions.toml`,** and Gradle's own in the wrapper's settings. No build file writes one, and a raise is a pull request.
+- **Every version of a library or a plugin is pinned in `gradle/libs.versions.toml`,** and Gradle's own in the wrapper's settings. No build file writes one, and a raise is a pull request.
 - **The application asks for no permission** but what ADR 0021 names for the timers. Never the network. `BuiltFileTest` reads the built file's, which has the one that AndroidX adds ([ADR 0025](../../docs/adr/0025-the-built-file-keeps-the-permission-that-androidx.md)).
 - **It packs libraries of Google's AndroidX and of Kotlin's makers,** and the two of [ADR 0024](../../docs/adr/0024-the-application-also-packs-the-two-small-libraries.md). `LicencesTest` fails on any other.
 - **It works out no sum of energy or nutrients.** It reads the build's ([ADR 0023](../../docs/adr/0023-the-estimate-counts-what-every-cook-needs-on.md)).
 - **A machine's own settings are never committed:** `local.properties`, and Gradle's pointer to a copy of Maven Central.
-- **No session makes a release** or is given the signing key ([ADR 0022](../../docs/adr/0022-releases-of-this-repository-carry-the-application-signed.md)).
+- **A release's version rises in a pull request,** with its section of the CHANGELOG ([releases](../../docs/components/releases.md)). A session may write that pull request.
+- **No session makes a release,** starts the release workflow or is given the signing key ([ADR 0022](../../docs/adr/0022-releases-of-this-repository-carry-the-application-signed.md)).

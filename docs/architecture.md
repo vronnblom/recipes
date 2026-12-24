@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-23; review_every: 180 -->
 # Architecture
 
-How the parts of the repository fit together. The parts are the documentation system with its checks, the recipes with theirs, the `add-recipe` skill that writes a recipe, the build script that turns the recipes into the published site with the estimate of what a serving and the whole recipe hold and the page of the ingredients' figures, and what runs in a reader's browser: the shopping list, the search and the service worker. The build script also writes the data of the Android application. That application has a build of its own in `android/`, with its first rules and its first screens. [Not built yet](#not-built-yet) lists what is decided and has no code.
+How the parts of the repository fit together. The parts are the documentation system with its checks, the recipes with theirs, the `add-recipe` skill that writes a recipe, the build script that turns the recipes into the published site with the estimate of what a serving and the whole recipe hold and the page of the ingredients' figures, and what runs in a reader's browser: the shopping list, the search and the service worker. The build script also writes the data of the Android application. That application has a build of its own in `android/`, with its first rules and its first screens, and is released by a workflow that the owner starts. [Not built yet](#not-built-yet) lists what is decided and has no code.
 
 ## Components
 
@@ -25,6 +25,7 @@ How the parts of the repository fit together. The parts are the documentation sy
 | Claude Code tooling | Runs the checkers at the right moments and guards against risky commands. | [.claude/README.md](../.claude/README.md) |
 | CI | Runs the same checks on every push and pull request. | [.github/workflows/docs.yml](../.github/workflows/docs.yml) |
 | The application's workflow | Writes the application's data, then builds and tests `android/` with Gradle, on every pull request and every push to `main`. It keeps the build that is no release, for the owner's phone, and runs the application once on an emulator. The site's checks and the Pages workflow never wait for it. | [application](components/application.md#build-and-test-it) |
+| The release workflow | Makes a release of the application when the owner starts it by hand, from `main`: one job asks whether the commit may be released and builds the file with no secret, and a second signs it and attaches it to a release ([ADR 0022](adr/0022-releases-of-this-repository-carry-the-application-signed.md)). | [releases](components/releases.md) |
 
 The tools in `tools/`:
 
@@ -32,6 +33,7 @@ The tools in `tools/`:
 - `tools/scaffold.py` creates ADRs, backlog items and planned tasks.
 - `tools/recipe_check.py` checks the site settings, the catalogue and the recipe files.
 - `tools/build_site.py` builds the site into `_site/`. It reads the recipes through the recipe checker, and its own texts and templates from `site/`. With `--app` it also writes the application's data into `_app/`.
+- `tools/release_check.py` says whether a commit can be released: its version is the CHANGELOG's newest, the checks passed on it, and the version has no release yet. The release workflow runs it before it builds.
 
 The shopping list and the search are not tools: their scripts are in `site/static/`, and the build copies them into the site. The service worker is a template in `site/templates/`, which the build fills with the lists of the site's files. The application is built by Gradle, in `android/`, with what Gradle downloads. No tool here runs Gradle, and no hook does.
 
@@ -77,7 +79,7 @@ main ──► Pages workflow: build_site.py ──► _site/ ──► GitHub P
 
 A build that fails deploys nothing, and the published site stays as it was.
 
-The application's data takes another way, and never reaches GitHub Pages. The application's workflow writes it, and the application's build packs it:
+The application's data takes another way, and never reaches GitHub Pages. The application's workflow writes it, and the application's build packs it. The release workflow does the same for the file of a [release](components/releases.md#how-it-works), which is how the application reaches a phone:
 
 ```text
 a checkout ──► build_site.py --app ──► _site/, as above
@@ -113,7 +115,7 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 | `.claude/` | Claude Code hooks, rules, skills and agents, among them the `add-recipe` skill ([.claude/README.md](../.claude/README.md)) |
 | `.editorconfig` | Editor settings: UTF-8, LF, final newline |
 | `.gitattributes` | LF line endings for every text file but Gradle's script for Windows, and the files that are no text |
-| `.github/` | The CI workflow, the Pages workflow, the application's workflow, the PR template and the issue templates |
+| `.github/` | The CI workflow, the Pages workflow, the application's workflow, the release workflow, the PR template and the issue templates |
 | `.gitignore` | Build output, such as `_site/`, `_app/` and what Gradle writes in `android/`, and local files. Committed docs never link into ignored paths. |
 | `AGENTS.md` | Rules and pointers for every coding agent |
 | `CHANGELOG.md` | What each release changed, for its users |
@@ -121,7 +123,7 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 | `CONTRIBUTING.md` | Workflow, which page owns what, and the Definition of Done |
 | `LICENSE` | The licence: all rights reserved, whose the figures of the food tables are, whose the shelves of a store from its site are, and whose Gradle's wrapper is |
 | `README.md` | What the repository is, and where to start |
-| `SECURITY.md` | Reporting, and what must never be committed |
+| `SECURITY.md` | Reporting, what must never be committed, the signing key, and what the tools do |
 | `android/` | The Android application's Gradle project: its rules in Kotlin with their tests, the application's own part with its screens, their tests and their pictures, and Gradle's wrapper ([application](components/application.md)) |
 | `catalogue/` | The ingredient catalogue, the store sections, the units, the tags, the food tables and the stores ([recipe-format](reference/recipe-format.md#the-catalogue)) |
 | `docs/` | The documentation ([map](README.md)) |
@@ -130,12 +132,12 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 | `site/` | What the build script makes pages from, beside the recipes: the site's own texts, the page templates with the service worker's, and the static files, among them the shopping list's and the search's scripts ([build-script](components/build-script.md#files)) |
 | `site.toml` | The site settings: the site languages, the site's address and the photo limit |
 | `tests/` | Tests of the tools, the hooks and the files of the application's build, in `tests/js/` the Node tests of the shopping list's and the search's scripts, and the [tables of cases](components/shopping-list.md#the-tables-of-cases) that those tests and the application's read |
-| `tools/` | The docs checker, its settings, the scaffolder, the recipe checker and the build script |
+| `tools/` | The docs checker, its settings, the scaffolder, the recipe checker, the build script and the release check |
 
 ## Not built yet
 
 Each part gets its row under Components when it exists.
 
-- The Android application's search, its estimate, its shopping list, its widget and its timers, most of its rules, and its releases. It is written natively, packs the recipes when it is built and asks no host for anything ([ADR 0021](adr/0021-a-native-android-application-packs-the-recipes-and.md)). Its first screens and its first rules are in `android/` ([application](components/application.md)), and read part of [its data](reference/application-data.md). A release of this repository will carry the application, signed with a key that is kept as a secret ([ADR 0022](adr/0022-releases-of-this-repository-carry-the-application-signed.md)). [status.md](roadmap/status.md) says how far it is.
+- The Android application's search, its estimate, its shopping list, its widget and its timers, and most of its rules. It is written natively, packs the recipes when it is built and asks no host for anything ([ADR 0021](adr/0021-a-native-android-application-packs-the-recipes-and.md)). Its first screens and its first rules are in `android/` ([application](components/application.md)), and read part of [its data](reference/application-data.md). A [release](components/releases.md) of this repository carries it, signed with a key that is kept as a secret ([ADR 0022](adr/0022-releases-of-this-repository-carry-the-application-signed.md)). The guide to installing it and the site's link to where it is are not written. [status.md](roadmap/status.md) says how far it is.
 - A generator for indexes. The ADR and backlog indexes are written by hand, through `scaffold.py`, and the checker holds them to the files.
 - A check that a page's words match the code. That stays with review.

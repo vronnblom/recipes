@@ -171,8 +171,8 @@ From WS 5 on, each workstage's pull request builds a file that is no release. Th
 | 2 | A step's times in the recipe format | Done | [#42](https://github.com/vronnblom/recipes/pull/42) |
 | 3 | The application's data | Done | [#43](https://github.com/vronnblom/recipes/pull/43) |
 | 4 | The Android project, its workflow, and the small rules in Kotlin | Done | [#44](https://github.com/vronnblom/recipes/pull/44) |
-| 5 | The first application: the index, a recipe and its servings | In review | [#45](https://github.com/vronnblom/recipes/pull/45) |
-| 6 | Releases and the signing key | Not started | — |
+| 5 | The first application: the index, a recipe and its servings | Done | [#45](https://github.com/vronnblom/recipes/pull/45) |
+| 6 | Releases and the signing key | In review | [#46](https://github.com/vronnblom/recipes/pull/46) |
 | 7 | The search, the tags, the estimate and the ingredients' figures | Not started | — |
 | 8 | The shopping list's rules in Kotlin | Not started | — |
 | 9 | The shopping list's screen, and its link | Not started | — |
@@ -384,4 +384,6 @@ From WS 5 on, each workstage's pull request builds a file that is no release. Th
 
 ## Amendments
 
-Changes to the plan after it was approved, dated, each with its reason. None yet.
+Changes to the plan after it was approved, dated, each with its reason.
+
+- **2026-12-24, from WS 6: each later workstage raises the application's version in its own pull request.** WS 6 has the owner start the release workflow again "after the next merge", and WS 9 has the owner install "the next pre-release", and neither says where the new version comes from. The workflow that WS 6 built refuses a version that has a release already. A version rises in a pull request, with its section of the CHANGELOG, because ADR 0022 has each release say what it changed and names the CHANGELOG as the home of that. So WS 7 to WS 12 each end with that raise, and the owner can make a pre-release after any of their merges. WS 12 raises it to `1.0.0`, the first version that is no pre-release.

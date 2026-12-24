@@ -4,7 +4,7 @@
 
 The application's data: what the [build script](../components/build-script.md#the-applications-data) writes for the Android application to pack, from the same recipe files as the site ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). The application reads everything it shows from here, and the build script and its tests rely on this page. This page describes version `1` of the form. It is a Draft while the [application](../components/application.md) reads only part of the data: its screens show the recipes, and not yet the search, the estimate, the ingredients' figures or the shopping list.
 
-The build's tests hold each rule below, and name it by its id. A sentence that starts with "The application MUST" binds the application. The [application's own tests](../components/application.md#the-tests-of-the-screens) hold those of AD-5, AD-9, AD-11, AD-12 and AD-14, which its screens show, and the refusal of another version. No test holds the others yet.
+The build's tests hold each rule below, and name it by its id. A sentence that starts with "The application MUST" binds the application. The [application's own tests](../components/application.md#the-tests-of-the-screens) hold those of AD-5, AD-9, AD-11, AD-12 and AD-14, which its screens show, the food tables of AD-16, and the refusal of another version. No test holds the others yet.
 
 ## Terms
 
@@ -138,7 +138,7 @@ _app/
   - `ingredients` MUST list every ingredient of the catalogue, in the order of their names in the language. An ingredient has its `id`, its `name`, and `weights`: a list of what a decilitre and a piece of it weigh, in that order, each with the words before it as `label`, the weight written as `amount`, its `unit`, and where it came from as `origin` (RF-32, RF-33).
   - An ingredient that has figures MUST also have `figures` and `source`, and any other ingredient MUST have neither. `figures` has `label` and `others`, with rows as in an estimate (AD-15). A number of such a row has `per_100g`, the figure for 100 g, written, and its `unit`. `source` has `text`, which names the food table and the food's id there, and `table`, the food table's `id`.
 
-  The application MUST NOT show a figure on a screen from which the credit of its food table is more than one step away ([ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md)). It MUST open a food table's `address` and `licence_address` in the phone's browser, and MUST load nothing from either.
+  The application MUST NOT show a figure on a screen from which the credit of its food table is more than one step away ([ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md)). It MUST open a food table's `address` and `licence_address` in the phone's browser, and MUST load nothing from either. The application packs the figures whether or not a screen shows one, so it MUST name every food table of `tables` on its screen of licences, with its `credit`, its `edition` and its `licence`.
 
 ## The shopping list
 

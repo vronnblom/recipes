@@ -88,7 +88,7 @@ fun App(
                 androidx.compose.runtime.key(recipe.slug) { RecipeScreen(shown, recipe, photos, open) }
             }
             screen == LICENCES -> Screen(shown, library.languages, choose, back = { screen = INDEX }) {
-                LicencesScreen(shown, packed, licence)
+                LicencesScreen(shown, packed, licence, open)
             }
             else -> Screen(shown, library.languages, choose, back = null) {
                 IndexScreen(shown, photos, index, onRecipe = { screen = RECIPE + it }, onLicences = { screen = LICENCES })

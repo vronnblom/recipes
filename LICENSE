@@ -33,7 +33,11 @@ paragraph does not cover them. They are as the store's own site shows them
 to every visitor, and they stay the store's. No licence was granted for
 them: the site's terms were read on the day the entry names, and the
 copyright holder found nothing in them against copying the shelves. They
-are taken away if the store asks.
+are taken away if the store asks: from the repository's files, from the
+website, and from the next release of the Android application, which packs
+them. The files of the older releases are then deleted. A copy of the
+application that is already on a phone keeps them until a newer release is
+installed there.
 
 - Prisma Sello. Its shelves are as shown on
   https://www.s-kaupat.fi/myymala/prisma-sello/512413972
@@ -55,6 +59,9 @@ Version 2.0:
   JetBrains's annotations. JetBrains s.r.o. and contributors.
 - ListenableFuture, one interface of Guava. The Guava Authors.
 - JSpecify's annotations. The JSpecify Authors.
+
+The application also packs the figures of energy and nutrients named
+above, and names their food tables on its screen of licences.
 
 The application names each packed library and its version on its own
 screen of licences, with the licence's text. That text is
