@@ -458,9 +458,9 @@ Each release has a version of its own, and a version only rises. Raise `versionC
 
 - **`versionName` is not the newest version of the CHANGELOG:** the version was raised without its section, or a section was written without the raise. Both change in one pull request.
 - **`versionCode` is not the number of versions:** the code rises by one with each version that the CHANGELOG gains.
-- **A heading is no version, or has no day:** a version's heading is written as `## [0.4.0] - 2026-12-27`.
+- **A heading is no version, or has no day:** a version's heading is written as `## [0.5.0] - 2026-12-27`.
 - **A version has no entry:** a release says what it changed. Move the entries under Unreleased to it.
-- **`versionCode` or `versionName` is written 0 or 2 times:** the script reads each from the one line `versionCode = 3` or `versionName = "0.3.0"` of `android/app/build.gradle.kts`.
+- **`versionCode` or `versionName` is written 0 or 2 times:** the script reads each from the one line `versionCode = 4` or `versionName = "0.4.0"` of `android/app/build.gradle.kts`.
 - **A version "stands under" another and is not below it:** the newest version is the first section under Unreleased, and the versions fall down the page.
 - **`[Unreleased]` is not the first section, stands twice or has a day:** it is the one heading `## [Unreleased]`, above every version.
 
