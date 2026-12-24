@@ -174,7 +174,7 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `source_person` | The source of a recipe a person gave you. The build puts the name where `{name}` stands, and stops on an entry without it. |
 | `source_person_unnamed` | The same, when the recipe names no one |
 | `source_book` | The source of a recipe from a book, with `{title}` and `{author}` in the same way |
-| `list_title` | The link to the shopping list in the header, and the heading and the tab of the list's page |
+| `list_title` | The link to the shopping list in the header, and the heading and the tab of the list's page. The application's build also writes it as the name and the first heading of the [widget](application.md#the-widget). |
 | `list_add`, `list_drop` | The button that picks a recipe, and what it reads once the recipe is picked |
 | `list_fewer`, `list_more` | What a screen reader calls the two buttons beside the servings |
 | `list_unavailable` | The list's page until its script takes over: without scripts or storage there is no list |
@@ -201,6 +201,7 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `app_list_no_link` | What the application says when what was copied, or shared with it, holds no list |
 | `app_list_link_empty` | What the application says of a link that names no recipe it has, where the site says `list_link_empty`: a recipe of the link may be newer than the application |
 | `app_cancel` | The button that answers no when the application asks before it empties the list |
+| `app_widget_done` | What the application's [widget](application.md#the-widget) says in the place of its list when recipes are picked and nothing is left to buy |
 | `search_label` | The label above the search box on an index, which is also what a screen reader calls the box |
 | `search_tags` | What a screen reader calls the buttons that filter by tag |
 | `search_shown` | The label before the number of recipes that a search shows. The number follows the label, as in a recipe's facts. |

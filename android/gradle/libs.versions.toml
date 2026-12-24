@@ -9,6 +9,7 @@ kotlinx-serialization = "1.13.0"
 activity = "1.13.1"
 compose = "1.13.1"
 compose-material3 = "1.5.0"
+core-remoteviews = "1.1.0"
 junit = "4.13.2"
 robolectric = "4.18.1"
 # The Android that Robolectric runs the tests of the screens on: Android 17, which is what the
@@ -25,6 +26,9 @@ activity-compose = { module = "androidx.activity:activity-compose", version.ref 
 compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }
 compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "compose-material3" }
 compose-ui = { module = "androidx.compose.ui:ui", version.ref = "compose" }
+# The widget's list of items. On Android 12L and later the list goes to the home screen with the
+# widget, and on Android 10, 11 and 12 this library's own service hands it over.
+core-remoteviews = { module = "androidx.core:core-remoteviews", version.ref = "core-remoteviews" }
 # The application reads its data with it, and the rules read the stored list and the data file that a
 # list adds up from. The tests of the rules read the tables of cases with it too.
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }

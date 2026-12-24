@@ -12,6 +12,14 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-24
+
+A pre-release of the Android application: it lists the recipes, finds one by a search and by tag, shows it with its estimate and scales it, shows the ingredients' figures, has the shopping list, and puts what is still to buy on the phone's home screen, as a widget. It has no timer yet.
+
+### Added
+
+- The application has a widget for the phone's home screen: what is still to buy of the shopping list, in the list's order, with each shelf of a chosen store. Tap an item to tick it off, and the title to open the list ([guide](docs/guides/use-the-application.md#5-put-the-list-on-the-home-screen), [ADR 0021](docs/adr/0021-a-native-android-application-packs-the-recipes-and.md)).
+
 ## [0.4.0] - 2026-12-24
 
 A pre-release of the Android application: it lists the recipes, finds one by a search and by tag, shows it with its estimate and scales it, shows the ingredients' figures, and has the shopping list. It has no widget and no timer yet.
@@ -23,7 +31,7 @@ A pre-release of the Android application: it lists the recipes, finds one by a s
 
 ## [0.3.0] - 2026-12-24
 
-A pre-release of the Android application: it lists the recipes, finds one by a search and by tag, shows it with its estimate and scales it, and shows the ingredients' figures. The shopping list's rules are in it, and no screen shows a list yet. It has no widget and no timer yet.
+A version of the Android application of which no release was made: it lists the recipes, finds one by a search and by tag, shows it with its estimate and scales it, and shows the ingredients' figures. The shopping list's rules are in it, and no screen shows a list yet. It has no widget and no timer yet.
 
 ### Added
 

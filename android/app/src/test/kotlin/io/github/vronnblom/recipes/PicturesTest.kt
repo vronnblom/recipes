@@ -1,6 +1,18 @@
 package io.github.vronnblom.recipes
 
+import android.appwidget.AppWidgetHostView
+import android.widget.ListView
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import io.github.vronnblom.recipes.rules.parse
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -38,8 +50,8 @@ import org.robolectric.annotation.GraphicsMode
  * that changes a screen changes its picture, and GitHub shows the two side by side.
  *
  * The pictures show recipes and ingredients that are named here, so a new recipe changes none of
- * them. The pictures of the shopping list show the data files of the tables of cases, which no
- * recipe or store of the repository changes. A change to one of those, to a site text or to a food table changes some: take them anew with
+ * them. The pictures of the shopping list and of the widget show the data files of the tables of
+ * cases, which no recipe or store of the repository changes. A change to one of those, to a site text or to a food table changes some: take them anew with
  * `./gradlew :app:testDebugUnitTest -Precipes.pictures=record`, and look at each.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -291,5 +303,51 @@ class PicturesTest {
         screen.onNode(hasText(file.siteText("list_copy_link")) and hasClickAction()).performScrollTo().performClick()
         screen.onNode(hasText(file.siteText("app_list_read")) and hasClickAction()).performScrollTo()
         take("list-copy-en")
+    }
+
+    /**
+     * The widget of a data file of the tables of cases, drawn as a home screen draws it: inside
+     * the part of Android's own that holds a widget, three cells wide and four tall, on a
+     * wallpaper of one colour.
+     */
+    private fun widget(data: String, stored: String) {
+        val file = listData(data)
+        val shown = withList(file).shown(file.text("language"))
+        screen.setContent {
+            Box(Modifier.background(if (isSystemInDarkTheme()) Color(0xFF20262B) else Color(0xFF8A99A6)).padding(24.dp)) {
+                AndroidView(
+                    modifier = Modifier.size(width = 300.dp, height = 400.dp),
+                    factory = { context ->
+                        AppWidgetHostView(context).also { host ->
+                            host.addView(widgetViews(context, 1, shown, parse(stored)).apply(context, host))
+                            // A list that scrolls shows its bar for a moment after it is drawn, and then fades it.
+                            // A picture must come out the same each time.
+                            host.findViewById<ListView>(R.id.widget_items).isVerticalScrollBarEnabled = false
+                        }
+                    },
+                )
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun `the widget with a store's shelves`() {
+        widget("stocked", stored(recipes = listOf("pancakes" to 4, "soup" to 2), ticked = listOf("onion"), store = "big-market"))
+        take("widget-store-en")
+    }
+
+    @Test
+    @Config(qualifiers = DARK_PHONE)
+    fun `the widget by store section, in Russian on a dark phone`() {
+        widget("ru", stored(recipes = listOf("uzhin" to 2, "desert" to 4), ticked = listOf("yogurt")))
+        take("widget-ru-dark")
+    }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun `the widget with no recipe picked`() {
+        widget("sv", stored())
+        take("widget-empty-sv")
     }
 }

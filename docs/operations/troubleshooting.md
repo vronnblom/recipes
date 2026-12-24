@@ -281,6 +281,10 @@ The application looked for a link whose address ends with `#list=…`, and the t
 
 Every recipe of the link is one that the application lacks: the site gained it after the application was built, or it was taken off the site. A link from a list with no recipe says the same. The list you already had is untouched. Install the newest release, or pick the recipes in the application.
 
+### The widget shows the list as it was, or lacks an item
+
+The Android application has the widget drawn anew each time the list or the language changes, and the phone's home screen draws what it was last handed. A home screen that has not drawn it yet shows the list of a moment ago. Tap the widget's title: the list in the application is always the one that is kept. A tap on an item that the list no longer has ticks nothing, and has the widget drawn anew. So does a restart of the phone. An item that you ticked off is on the list's screen and not on the widget, which shows what is still to buy ([Use the application](../guides/use-the-application.md#5-put-the-list-on-the-home-screen)).
+
 ### The page says the shopping list could not be loaded
 
 The list's page fetches its data file each time it opens. Without a connection the browser answers from the copy of the site it keeps, and this browser has none in this language yet ([Use the site](../guides/use-the-site.md#5-cook-without-a-connection)). Your list is still in the browser. Reload the page when the connection is back.
@@ -394,6 +398,10 @@ Gradle packs the data that is in `_app/`, and does not write it. After a change 
 
 A raise of a Compose library asks for a newer Android platform than `compileSdk` in `android/app/build.gradle.kts` names. The message names the platform. Raise `compileSdk` to it, install that platform ([step 3](../guides/set-up-the-android-build.md#3-install-the-platform-and-the-build-tools)), and change the guide's command and the [application](../components/application.md#settings)'s Settings with it.
 
+### A test of the widget reads no line, or a press on a line does nothing
+
+The widget's list is drawn only inside Android's own part for a widget, an `AppWidgetHostView`, and comes out empty anywhere else, with no error. A line has no listener of its own: the list is told which line was pressed. Draw the widget and press a line as `ListWidgetTest.kt` does, by `press()` ([application](../components/application.md#pitfalls)).
+
 ### `LicencesTest` fails on a packed library
 
 The build packs a library whose maker no decision names. A raise of a library brought it, or a new library did. The application packs libraries of Google's AndroidX and of Kotlin's makers, and the two of [ADR 0024](../adr/0024-the-application-also-packs-the-two-small-libraries.md). Do not add its group to `makerOf` to pass the test: packing a library of anyone else is a decision, and needs an ADR first ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)).
@@ -458,9 +466,9 @@ Each release has a version of its own, and a version only rises. Raise `versionC
 
 - **`versionName` is not the newest version of the CHANGELOG:** the version was raised without its section, or a section was written without the raise. Both change in one pull request.
 - **`versionCode` is not the number of versions:** the code rises by one with each version that the CHANGELOG gains.
-- **A heading is no version, or has no day:** a version's heading is written as `## [0.5.0] - 2026-12-27`.
+- **A heading is no version, or has no day:** a version's heading is written as `## [0.6.0] - 2026-12-27`.
 - **A version has no entry:** a release says what it changed. Move the entries under Unreleased to it.
-- **`versionCode` or `versionName` is written 0 or 2 times:** the script reads each from the one line `versionCode = 4` or `versionName = "0.4.0"` of `android/app/build.gradle.kts`.
+- **`versionCode` or `versionName` is written 0 or 2 times:** the script reads each from the one line `versionCode = 5` or `versionName = "0.5.0"` of `android/app/build.gradle.kts`.
 - **A version "stands under" another and is not below it:** the newest version is the first section under Unreleased, and the versions fall down the page.
 - **`[Unreleased]` is not the first section, stands twice or has a day:** it is the one heading `## [Unreleased]`, above every version.
 

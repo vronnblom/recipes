@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-24; review_every: 180 -->
 # Application
 
-The Android [application](../glossary.md) and its build, in `android/`. It is written natively, in Kotlin, and packs the recipes when it is built ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). What exists is an application that installs: it lists the recipes, finds one by a search and by tag, shows it in each site language with its estimate, scales it to the servings a reader sets, and shows the ingredients' figures. It has the shopping list: a reader picks recipes, shops by the list, and moves a list to and from a browser by its link. It has no widget and no timer yet. A reader gets it as a file from a [release](releases.md) of this repository ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)). The application must never ask for the permission to use the network, never hold a rule in a screen, and never work out a sum of energy or nutrients ([ADR 0023](../adr/0023-the-estimate-counts-what-every-cook-needs-on.md)).
+The Android [application](../glossary.md) and its build, in `android/`. It is written natively, in Kotlin, and packs the recipes when it is built ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). What exists is an application that installs: it lists the recipes, finds one by a search and by tag, shows it in each site language with its estimate, scales it to the servings a reader sets, and shows the ingredients' figures. It has the shopping list: a reader picks recipes, shops by the list, and moves a list to and from a browser by its link. Its widget shows what is still to buy on the phone's home screen, and ticks an item off there. It has no timer yet. A reader gets it as a file from a [release](releases.md) of this repository ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)). The application must never ask for the permission to use the network, never hold a rule in a screen, and never work out a sum of energy or nutrients ([ADR 0023](../adr/0023-the-estimate-counts-what-every-cook-needs-on.md)).
 
 ## How it works
 
@@ -10,7 +10,7 @@ The Android [application](../glossary.md) and its build, in `android/`. It is wr
 | Part | What it holds | Tested by |
 |---|---|---|
 | `rules` | The rules that follow from what a reader does. It is plain Kotlin, with nothing of Android in it. | Tests on a plain JVM, which read the site's [tables of cases](shopping-list.md#the-tables-of-cases), and one that [compares](#the-comparison-on-the-repositorys-own-recipes) the Kotlin with the site's script on the repository's own recipes |
-| `app` | The application itself: its screens, the reader of the [application's data](../reference/application-data.md), its manifest and its icon, and what is to be its widget and its timers. It reads the rules. | Tests on a plain JVM, with Robolectric for Android, pictures of the screens, and two tests on an emulator |
+| `app` | The application itself: its screens, the reader of the [application's data](../reference/application-data.md), its manifest and its icon, its widget, and what is to be its timers. It reads the rules. | Tests on a plain JVM, with Robolectric for Android, pictures of the screens and of the widget, and three tests on an emulator |
 
 A rule that the application has is written twice: in a script of the site, and in `rules`. The site is the first of the two. Both are held to the same cases:
 
@@ -32,7 +32,7 @@ _app/  data.json, <language>.json, photos/
         │  ./gradlew build       the tasks pack…Data, write…Name and list…Packed
         ▼
 the built file ──► data/ among its own files ──► Data.kt ──► the screens
-               ──► its name under the icon, in each site language
+               ──► its name under the icon, and the widget's name, in each site language
                ──► licences/packed.txt: every library it packs
 ```
 
@@ -108,8 +108,35 @@ A list moves to the application by its link, in two ways (ADR 0021):
 - **A notice that asks nothing is gone when the screen is closed.** The question of a link waits for its answer, also over a turn of the phone: the link's list is saved with the window, as a stored list.
 - **A shared text is read once.** A turn of the phone hands the same text to the window again, and a saved mark says that it was read.
 - **A link may name a recipe that the application lacks,** because the site gained it after the application was built. Such a recipe is dropped when the list is tidied, as a recipe that the site no longer has is. A link with no other recipe holds no list. So the notice of the application says that the recipes may be newer than the application, where the site's says that they may be gone.
-- **A text that is shared opens a window of its own,** above the application that shared it, as Android does for a share. The application may then have two windows. Each reads the kept list anew when it comes back to the front: `MainActivity` counts its `onResume`, and `App` reads the list again for each. Without that, the window that was left behind would write its old list over the one that the link gave.
+- **A text that is shared opens a window of its own,** above the application that shared it, as Android does for a share. The application may then have two windows. Each reads the kept list anew when it comes back to the front: `MainActivity` counts its `onResume`, and `App` reads the list again for each. Without that, the window that was left behind would write its old list over the one that the link gave. A window is also told when another one, or [the widget](#the-widget), changes the list while it is open.
 - **A link that is tapped in a message opens in the browser** (ADR 0021). The window takes a text, and no address.
+
+## The widget
+
+The widget puts the shopping list on a phone's home screen (ADR 0021): what is still to buy, in the list's order, and a press on an item ticks it off. It shows no figure of energy or of a nutrient (ADR 0023). `ListWidget.kt` hands the home screen what to draw, and holds no rule: `toBuy()` of the [rules](#the-rules-in-kotlin) says what is still to buy.
+
+```text
+KeptOnPhone writes a list or a language ─────────────┐
+the phone: the widget is placed, the phone started,  ├─► ListWidget.refresh() ─► widgetViews() ─► the home screen draws it
+  the application was updated, a new language ───────┘            ▲                  tidy(), addUp(), toBuy()
+                                                                  │
+a press on an item ────► the phone ─► ListWidget ─► tick() ─► the file reader, key list
+a press on the heading ► the phone ─► MainActivity, with ACTION_LIST ─► App shows the list's screen
+```
+
+- **A home screen draws the widget, and the application need not be running while it is shown.** The application hands the phone a description of the widget, and the home screen draws that until it is handed another. So whoever changes what the widget shows has it drawn anew: `KeptOnPhone` does, for every list and every language that it writes. The phone asks for the widget when it is placed, when the phone has started and when the application was updated. Nothing wakes the widget by the clock.
+- **It shows the kept list as the list's screen does,** tidied by `tidy()`, and writes nothing of that back. A recipe that the data lacks is not shown, and stays in the kept list until the list's screen is opened.
+- **Its lines are `toBuy()` of the list added up.** With a store chosen, the store's name stands over the items of its walk, each with its shelf in a box. Then each store section's name stands over its items. A ticked item is on no line, a heading with nothing left under it is left out, and what is left off the list is on no line ([ADR 0016](../adr/0016-the-shopping-list-leaves-off-what-a-cook.md)). A name gets its capital by `capital()`. A screen reader says the site text `list_shelf` before a shelf.
+- **With no line it says why,** by a site text: `list_empty` while no recipe is picked, and `app_widget_done` while recipes are picked and nothing is left to buy.
+- **A press on an item ticks it, and changes nothing else of the kept list.** The press comes back to `ListWidget` as a message of the application's own, which names the receiver and carries the item's id. Only the id of an item that is still to buy is ticked: a home screen may hand over a press on a line that the list no longer has. Such a press draws the widget anew. The ticked item leaves the widget, and the list's screen shows it ticked. Nothing on the widget takes a tick away: the list's screen does.
+- **A press on the heading opens the list's screen,** and so does a press on the sentence that stands in the list's place. `MainActivity` gets the action `ACTION_LIST`: a window that is started for it opens at the list, and a window that is open already shows the list: over the screens it has, or, where the list is open under another screen, with the screens above it closed. The phone starts no second window. The message carries nothing of the list.
+- **A window that is open shows the widget's tick at once.** A phone can show the home screen beside the application. `KeptOnPhone.watch()` tells a window when the kept list is no longer the one that the window last read or wrote, and `App` then reads it anew, as it does when the window comes to the front. Without that the window would write its old list over the widget's tick.
+- **The widget is in the application's language:** the reader's choice, else the phone's, by `chosen()`. The phone tells the receiver when it has a new language.
+- **Its name is the shopping list's title,** where a phone lists its widgets, in the phone's language. The build writes it from the site text `list_title` of each language's file, as it writes the application's name. The widget's own heading is the same text until the application has drawn the widget the first time.
+- **Its colours are the site's,** for a light and a dark phone. A home screen draws the widget from the application's files, and never from `Theme.kt`: the colours are in `res/values/widget.xml` and `res/values-night/widget.xml`, with the paper behind it in `themes.xml` of the same folders, and `tests/test_android.py` holds them to `site/static/site.css`.
+- **It is three cells wide and three tall at first,** and a reader may make it any size from two cells by two. Its list scrolls.
+- **The lines reach the home screen by AndroidX's library `core-remoteviews`,** in one of two ways. On Android 12L and later they go to the home screen with the widget. On Android 10, 11 and 12 the library keeps them in a file of the application's own, `androidx.core.widget.prefs.RemoteViewsCompat`, and its service hands them to the home screen when it asks. That file holds the lines as they are handed over: the headings, the chosen store's name among them, and each item with its name, its amount, its shelf and its id. It is no part of Android's backup, as nothing of the application's is.
+- **The widget is not written with Glance,** AndroidX's library for widgets that are written as the screens are. Glance packs WorkManager, which asks for four permissions that ADR 0021 does not name, the state of the network among them.
 
 ## What a phone lets it do
 
@@ -118,8 +145,9 @@ The manifest decides it, and a test reads it from the built file:
 - **It asks for no permission.** The built file has one all the same, which AndroidX adds to every application under the application's own identifier: `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It lets the application alone send to its own receivers, and reaches nothing outside ([ADR 0025](../adr/0025-the-built-file-keeps-the-permission-that-androidx.md)). `BuiltFileTest` holds the written list, which has that one and never the network (ADR 0021).
 - **Nothing a reader keeps goes into Android's backup.** `allowBackup` and `fullBackupContent` say so for Android 10 and 11. From Android 12 on, `res/xml/data_extraction_rules.xml` leaves everything out of the backup, and lets a direct move from phone to phone take everything.
 - **Other applications start the one window, and nothing else of the application's own.** The phone's list of applications starts it, and Android's share menu, which hands it a text. The window reads that text for a [link that carries a shopping list](#the-shopping-lists-screen), and for nothing else. It takes no address: a link that is tapped in a message opens in the browser.
+- **The widget's receiver is closed to other applications.** The phone itself asks `ListWidget` to draw [the widget](#the-widget) and tells it of a new language, and a press on the widget is the application's own message, which names the receiver. The service of the widget's library asks whoever calls it for a permission that only the phone itself holds.
 - **It reads what the reader copied only when they press the button that says so,** and writes there only what they copy on the list's screen. Neither needs a permission.
-- **Its name under the icon is the site's title** in the phone's language, and the first site language's on a phone in no site language. The build writes it from `data.json`. A build that is no release has ` (debug)` after it, and `.debug` after its identifier, so that it stands beside a released application on a phone ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)).
+- **Its name under the icon is the site's title** in the phone's language, and the first site language's on a phone in no site language. The build writes it from `data.json`, and the widget's name beside it. A build that is no release has ` (debug)` after it, and `.debug` after its identifier, so that it stands beside a released application on a phone ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)).
 - **Its icon** is a pot with its lid on and steam above it, in the site's paper on the site's accent. It is one drawing, `res/drawable/ic_launcher_foreground.xml`, which a phone draws at any size and tints where it tints its icons.
 
 ## The rules in Kotlin
@@ -139,11 +167,12 @@ The manifest decides it, and a test reads it from the built file:
 | `toFragment()`, `fromFragment()`, `same()` and `linkAnswer()` in `Link.kt` | The same in `shopping-list.js` ([the link](shopping-list.md#the-link)) | `tests/list-links.json`, `tests/list-link-answers.json` |
 | `linkIn()` in `Link.kt` | None. A browser parts an address from what stands around it, and hands the script the fragment alone. The application gets a text, from the share menu or from what was copied. | None: `LinkInTextTest` has its cases. What a fragment holds is `fromFragment()`'s, which the tables hold. |
 | `capital()` and `asText()` in `AsText.kt` | The same in `shopping-list.js` ([the list as text](shopping-list.md#the-list-as-text)) | `tests/list-as-text.json` |
+| `toBuy()` in `AsText.kt` | The part of `asText()` in `shopping-list.js` that says what is still to buy, and under which heading. The site's script has it inside `asText()`. The application gives it a name, because [the widget](#the-widget) shows the same. | `tests/list-as-text.json`, by `asText()`, which writes what `toBuy()` gives. `ToBuyTest` also holds it to each case of `tests/list-added-up.json`. |
 | `dateText()` in `StoreDay.kt` | `dateText()` in `shopping-list.js`, which asks the browser to write the day ([the store on the list's page](shopping-list.md#the-store-on-the-lists-page)) | `tests/store-dates.json` |
 
 - **The search's choice in an address is not written again.** Only a page in a browser has an address. `tagsOnly()` is written again: the site asks it for the address of another language, and the application for what another language keeps.
 - **`entry()` takes a recipe's `search` and `tags` as lists,** as the [application's data](../reference/application-data.md#a-recipe) holds them (AD-10).
-- **A screen calls a rule and holds none.** The index asks `entry()`, `matches()`, `active()`, `toggle()` and `servingsOf()`, a recipe's screen `isScaled()`, `scaled()`, `scaledFigure()` and `capital()`, and the screen of the ingredients' figures `capital()`. `App.kt` asks `tagsOnly()`, and for the list `parse()`, `stringify()`, `pick()`, `drop()`, `servingsOf()`, `tidy()`, `same()`, `linkIn()` and `linkAnswer()`. The list's screen asks `addUp()`, `pick()`, `drop()`, `tick()`, `remove()`, `putOn()`, `chooseStore()`, `toFragment()`, `asText()`, `dateText()` and `capital()`.
+- **A screen calls a rule and holds none.** The index asks `entry()`, `matches()`, `active()`, `toggle()` and `servingsOf()`, a recipe's screen `isScaled()`, `scaled()`, `scaledFigure()` and `capital()`, and the screen of the ingredients' figures `capital()`. `App.kt` asks `tagsOnly()`, and for the list `parse()`, `stringify()`, `pick()`, `drop()`, `servingsOf()`, `tidy()`, `same()`, `linkIn()` and `linkAnswer()`. The list's screen asks `addUp()`, `pick()`, `drop()`, `tick()`, `remove()`, `putOn()`, `chooseStore()`, `toFragment()`, `asText()`, `dateText()` and `capital()`. The widget asks `parse()`, `tidy()`, `addUp()`, `toBuy()`, `isEmpty()`, `capital()`, `tick()` and `stringify()`.
 - **A Kotlin test reads a table by `table("<name>.json")`,** with the name written out. `tests/test_tables.py` finds what the Kotlin tests read by that call. The tests of the screens read a table the same way, to hold a screen to it.
 - **A row holds the keys its test reads, and no other,** as for the Node tests. A value is read with the type the table writes it with.
 
@@ -206,7 +235,7 @@ The workflow `.github/workflows/android.yml` runs on every pull request and on e
 3. It runs `./gradlew build`: both parts are built, every test on a JVM runs, the comparison among them, and Android's lint reads `app`.
 4. It keeps the build that is no release as the artifact `recipes-debug`, for 14 days, and the pictures that differ when a test of them failed.
 
-Its second job, `emulator`, starts an emulator with Android 10 and runs `OnAPhoneTest` on it. One test starts the installed application, reads its packed data and scales a recipe. The other finds a recipe by its title, typed in capitals and without the marks of its letters, in a language that has such a title.
+Its second job, `emulator`, starts an emulator with Android 10 and runs the tests of `android/app/src/androidTest/` on it. One test of `OnAPhoneTest` starts the installed application, reads its packed data and scales a recipe. The other finds a recipe by its title, typed in capitals and without the marks of its letters, in a language that has such a title. `WidgetOnAPhoneTest` is a home screen of its own: it places [the widget](#the-widget), reads its lines and presses one. On Android 10 the lines come through the service of the widget's library, and the press comes back through the phone itself, which no test on a JVM shows.
 
 The site never waits for it. The site's checks and the Pages workflow name nothing of the application, which `tests/test_android.py` holds.
 
@@ -227,20 +256,24 @@ They are in `android/app/src/test/`, and run on a plain JVM with `./gradlew :app
 | `ListTest` | The shopping list as a reader uses it: the buttons that pick a recipe and the bar's count, the servings of a picked recipe, a tick, the cross, the button under the list, the choice of a store, emptying the list, copying, a link that is read from what was copied or shared with each of its answers, a turn of the phone while a link waits, and the list read anew when the window comes back |
 | `ListKeptTest` | The list as the phone keeps it: written and read back it is the same list, in the form of the site's stored list, and the application that is opened again shows what the one before it kept |
 | `LicencesTest` | What the build packs: each library is of a maker that a decision names (ADR 0021, ADR 0024), and the screen names each. The screen names each food table of the data in each language, above the libraries, and opens its two addresses in the phone's browser. |
-| `BuiltFileTest` | Both built files, read with the SDK's `aapt2`: the identifier, the permissions, the backup, Android 10, the icon, the name in each site language, and that the window takes a shared text and no address. The release's file is read before anything signs it. |
+| `WidgetTablesTest`, in `ListWidgetTest.kt` | What the widget is given, held to the tables of the rules: each case of `tests/list-added-up.json` drawn as a home screen draws it, line by line and in order, with its heading, what it says with no line, and what a screen reader says of a shelf |
+| `ListWidgetTest` | The widget on a home screen, with the repository's own recipes: it shows the kept list, a press on an item ticks it and changes nothing else, a press that comes late ticks nothing, the heading's message, the language, and that a reader of the kept list is told of another's change |
+| `WidgetAndWindowTest`, in `ListWidgetTest.kt` | The widget and the window together: a tick, a picked and a dropped recipe on a screen reach the widget, a tick on the widget shows on a screen that is in front, and the heading opens a window at the list or shows the list in the open one |
+| `BuiltFileTest` | Both built files, read with the SDK's `aapt2`: the identifier, the permissions, the backup, Android 10, the icon, the name in each site language, that the window takes a shared text and no address, and the widget: its receiver closed, its sizes, and its name in each site language. The release's file is read before anything signs it. |
 | `MainActivityTest` | The application as a phone starts it: its own window, in the phone's language |
 | `OnThePhoneTest`, in `MainActivityTest.kt` | What the window does with the phone for the list: a text from the share menu is read and nothing else is, the list is copied to the phone and a copied link is read from it, and a window that comes back to the front shows the list that another window kept |
-| `PicturesTest` | The pictures of the screens |
+| `PicturesTest` | The pictures of the screens and of the widget |
 
 - **A test reads the data by itself,** as a tree, and compares it with what the screen says. It never reads the data through the code it tests.
 - **A test of the list's screen draws a data file of the tables,** with a list of the tables as the kept one, and compares the screen with what the table names. So no recipe or store of the repository decides what it sees. A test may ask a rule that its own table holds what an input is, such as `tidy()` of a kept list, and never what the screen is to show.
 - **The tests read the repository's own recipes,** as the build packed them. A new recipe is tested with no change to a test. A case that the recipes may not have, such as a photo, is a recipe that the test makes from the packed data.
 - **A screen is found by what a reader gets:** its texts, and what a screen reader calls a button. A few parts have a tag for the tests, such as `LINE_TAG` on an ingredient line.
+- **A test of the widget draws it as a home screen does,** from what `widgetViews()` hands over, inside the part of Android's own that holds a widget, and reads the texts that show on each line. Robolectric stands in for the home screen where a test needs the receiver: it asks `ListWidget` for the widget, and delivers a press to it.
 - **Robolectric fetches nothing by itself.** Gradle fetches the Android that the tests run on, as one pinned file, and the tests are told where it is.
 
 ## The pictures of the screens
 
-`android/app/src/test/pictures/` holds a picture of each screen, as `PicturesTest` drew it: the index on a light and on a dark phone, and narrowed by a search and a tag; a recipe with its estimate in each site language, and at twice its servings on a dark phone; a recipe with a choice; an estimate with its vitamins and minerals open, on a light and on a dark phone; the ingredients' figures and one entry of them; the licences with the food tables; and the shopping list with no recipe, by store section, by a store's shelves, with a link that waits for its answer on a dark phone, with the question before it is emptied, and with a copy that the phone did not take. They are committed, so a pull request that changes a screen shows the old picture beside the new.
+`android/app/src/test/pictures/` holds a picture of each screen, as `PicturesTest` drew it: the index on a light and on a dark phone, and narrowed by a search and a tag; a recipe with its estimate in each site language, and at twice its servings on a dark phone; a recipe with a choice; an estimate with its vitamins and minerals open, on a light and on a dark phone; the ingredients' figures and one entry of them; the licences with the food tables; the shopping list with no recipe, by store section, by a store's shelves, with a link that waits for its answer on a dark phone, with the question before it is emptied, and with a copy that the phone did not take; and the widget with a store's shelves, by store section in Russian on a dark phone, and with no recipe picked. They are committed, so a pull request that changes a screen shows the old picture beside the new.
 
 `./gradlew build` fails when a screen no longer looks like its picture, and leaves both with their difference in `app/build/outputs/roborazzi/`. Take the pictures anew, and look at each before you commit it:
 
@@ -248,9 +281,10 @@ They are in `android/app/src/test/`, and run on a plain JVM with `./gradlew :app
 ./gradlew :app:testDebugUnitTest -Precipes.pictures=record
 ```
 
-- **The pictures of the shopping list show data files of the [tables of cases](shopping-list.md#the-tables-of-cases),** which no recipe, ingredient or store of the repository changes. A site text changes them.
+- **The pictures of the shopping list and of the widget show data files of the [tables of cases](shopping-list.md#the-tables-of-cases),** which no recipe, ingredient or store of the repository changes. A site text changes them.
 - **The pictures show recipes and ingredients that `PicturesTest` names,** with the tags that those recipes carry. So a new recipe changes none, and neither does a new ingredient or a new tag. A change to one of those recipes changes some. So does a change to the figures or a weight of one of their ingredients, which their estimates count, and to a site text, a tag's name or a food table.
 - **A picture shows a screen, not a phone.** It has no status bar, and the fonts are Robolectric's own. What only a phone shows is looked at on a phone.
+- **A picture of the widget shows it on a wallpaper of one colour,** three cells wide and four tall. A home screen has its own wallpaper, and may cut the widget's corners rounder or less round.
 
 ## Try a change on a phone
 
@@ -283,6 +317,7 @@ Every version is pinned exactly, and a raise is a pull request (ADR 0021).
 | The Node of the comparison | `.github/workflows/android.yml` | `22`, as the site's checks have it. `tests/test_android.py` holds the two together. |
 | `recipes.tables` | `android/rules/build.gradle.kts`, `android/app/build.gradle.kts` | Where the Kotlin tests find the tables of cases: `tests/` of the repository |
 | `recipes.data`, `recipes.repository` | `android/rules/build.gradle.kts` | Where the comparison finds the application's data, `_app/`, and the repository, whose script it runs |
+| The widget's sizes | `android/app/src/main/res/xml/list_widget.xml` | Three cells by three at first, which is 180 dp by 180 dp on Android 10 and 11, and down to two by two, 110 dp. `updatePeriodMillis` is `0`: nothing wakes the widget by the clock. `BuiltFileTest` holds each. |
 | `LIST_VERSION` | `ShoppingList.kt` in `android/rules/` | The version of the stored list and of the link. It is `VERSION` of `site/static/shopping-list.js`, which `tests/test_android.py` holds. |
 
 ## Files
@@ -297,19 +332,20 @@ Every version is pinned exactly, and a raise is a pull request (ADR 0021).
 | `android/rules/src/test/` | Their tests, with `Tables.kt`, which reads a table of cases, `Lists.kt`, which reads a data file and a list of the shopping list's tables, and `OwnRecipesTest.kt`, the comparison |
 | `tests/js/own-recipes.js` | The site's side of the comparison: the lists it adds up, and what the site's script gives for each. `tests/js/own-recipes.test.js` holds the lists. |
 | `android/gradle.properties` | The memory of the build's JVM |
-| `android/app/build.gradle.kts` | The application's identifier, the Android it is built for, and the tasks that pack the data, write the name and list the packed libraries |
-| `android/app/src/main/AndroidManifest.xml` | The manifest: no permission, nothing in Android's backup, and the one window, which the phone starts and the share menu hands a text |
+| `android/app/build.gradle.kts` | The application's identifier, the Android it is built for, and the tasks that pack the data, write the application's and the widget's name and list the packed libraries |
+| `android/app/src/main/AndroidManifest.xml` | The manifest: no permission, nothing in Android's backup, the one window, which the phone starts and the share menu hands a text, and the widget's receiver, which is closed to other applications |
 | `android/app/src/main/kotlin/…/Data.kt` | The reader of the application's data: `Library`, and what a screen shows as `Shown`, with each recipe's `Estimate`, the ingredients' figures, the food tables, and what the shopping list adds up from with the address of the list's page |
-| `android/app/src/main/kotlin/…/Chosen.kt` | The choice of a language, and where it and the shopping list are kept: `KeptOnPhone` |
+| `android/app/src/main/kotlin/…/Chosen.kt` | The choice of a language, and where it and the shopping list are kept: `KeptOnPhone`, which has the widget drawn anew for what it writes, and tells a window of another's change. `packedData()` reads the packed data once for the window and the widget. |
+| `android/app/src/main/kotlin/…/ListWidget.kt` | [The widget](#the-widget): its receiver, what a home screen draws it from, and the two messages of a press |
 | `android/app/src/main/kotlin/…/Licences.kt` | `makerOf()`: whose work a packed library is |
-| `android/app/src/main/kotlin/…/MainActivity.kt` | The one window, which gives the screens the packed data and what they need of the phone: its languages, its browser, a text from the share menu, and what the reader copied |
+| `android/app/src/main/kotlin/…/MainActivity.kt` | The one window, which gives the screens the packed data and what they need of the phone: its languages, its browser, a text from the share menu, what the reader copied, and a press on the widget's heading |
 | `android/app/src/main/kotlin/…/screens/` | The screens, `App.kt`, which holds the screens that are open, the search, the reader's shopping list and what a link did, and `Theme.kt` with the site's colours |
 | `android/app/src/main/assets/licences/apache-2.0.txt` | The text of the licence of what is packed, which the screen of licences shows |
-| `android/app/src/main/res/` | The icon, the window's colour before the first screen is drawn, and the rules for Android's backup |
+| `android/app/src/main/res/` | The icon, the window's colour before the first screen is drawn, the rules for Android's backup, and the widget: its three layouts, its shapes, its colours and its sizes |
 | `android/app/src/test/` | The tests of the screens, and `pictures/` |
-| `android/app/src/androidTest/` | `OnAPhoneTest`, which the workflow runs on an emulator |
+| `android/app/src/androidTest/` | `OnAPhoneTest` and `WidgetOnAPhoneTest`, which the workflow runs on an emulator |
 | `.github/workflows/android.yml` | The application's workflow. The release workflow is another file, on the [releases](releases.md#files) page. |
-| `tests/test_android.py` | What a machine without the SDK can hold: the pinned versions, the repositories, the wrapper, the rules without Android, the version of the stored list, a store's day in each site language, the manifest, the version of the data, the site texts and the colours of the screens, the pictures' names, and the workflows |
+| `tests/test_android.py` | What a machine without the SDK can hold: the pinned versions, the repositories, the wrapper, the rules without Android, the version of the stored list, a store's day in each site language, the manifest, the version of the data, the site texts and the colours of the screens and of the widget, the pictures' names, and the workflows |
 | `tests/test_tables.py` | The test that both implementations read every table |
 
 Gradle writes `android/.gradle/`, `android/.kotlin/` and a `build/` folder in each part. Git ignores them, and `android/local.properties` too.
@@ -349,6 +385,14 @@ Gradle writes `android/.gradle/`, `android/.kotlin/` and a `build/` folder in ea
 - **A screen names a site text by its key, written out:** `shown.text("list_add")`. `tests/test_android.py` reads the keys from the code by that form, and a key that is put together is one it can't hold to the data.
 - **A row of buttons that wraps is not asked for its height before it is laid out.** A part that is as tall as its box asks the box's content for a height first, and a row that wraps answers with the height of one row: the second row is then not drawn, and a press on it lands on the first. `NoticeBox` draws its edge behind its content for that reason.
 - **The bar's basket is no `IconButton`,** which cuts what it holds to a circle: the number of picked recipes stands on the basket's corner.
-- **A change to the list is written before the screen is drawn again,** in `change()` of `App.kt`. A window that is left behind while another changes the list reads the list anew when it comes back, by `visits`. A new place that keeps something of the list in the window must do the same.
+- **A change to the list is written before the screen is drawn again,** in `change()` of `App.kt`. A window that is left behind while another changes the list reads the list anew when it comes back, by `visits`, and so does a window that `KeptOnPhone.watch()` tells of a change. A new place that keeps something of the list in the window must do the same.
+- **Whatever writes the kept list or the language goes through `KeptOnPhone`.** It has the widget drawn anew. A new place that writes the file `reader` in another way leaves the widget showing the old list until the next change.
+- **A layout of the widget holds only the kinds of part that a home screen draws:** `LinearLayout`, `FrameLayout`, `TextView`, `ImageView`, `ListView` and a few more. A plain `View` is none of them, and a home screen then shows that the widget can't be loaded. The line under the widget's heading is a `FrameLayout` for that reason. No test on a JVM refuses such a layout.
+- **A list of the widget is drawn only inside Android's own part for a widget.** Handed to any other part, the widget comes out with no line and no error. The tests draw it inside an `AppWidgetHostView`, and tell Robolectric's home screen to draw each update from nothing: it would otherwise apply an update to a widget that stands in no such part.
+- **A line of the widget is pressed through its list.** The line has no listener of its own: the list is told which of its lines was pressed, and sends the line's message. A test calls `press()` of `ListWidgetTest.kt`, and never `performClick()` on a line.
+- **Robolectric delivers a press as it is made.** A test that reads what a press sends has ticked the item too.
+- **An item with no amount has a name alone, as a heading has.** A test tells the two apart by `isItem()`, and never by how many texts a line shows.
+- **The widget's lines go to the phone in one message,** which Android keeps under about a megabyte. A line is under a kilobyte, so a list of every recipe of today is far below it. A collection that grows a hundredfold may need the lines handed over a few at a time.
+- **The two ways that the widget's lines reach a home screen are the library's,** and which one a phone takes is decided by its Android. The tests on a JVM run on the newest Android, and `WidgetOnAPhoneTest` on Android 10. A raise of `core-remoteviews` may move the line between the two.
 - **A new place that a store's shelves come from needs its sentence on the list's screen,** as on the [site's page](shopping-list.md#pitfalls). `tests/test_android.py` fails until `ListScreen.kt` names the site text `list_store_from_…` of each value that the recipe check has.
 - **A photo is decoded whole.** A photo may be 400 kB (RF-16), and no recipe has one today. A collection with many photos may need them read smaller for the index.

@@ -438,3 +438,62 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
   - **Plant faults with a script,** in a copy, with a time limit for each run: a fault that takes a site text's key away hangs the tests. 76 faults took an hour with nine test classes.
   - **For WS 12:** the guide `use-the-application.md` has no step on installing, and names the widget and the timers nowhere.
 - **Follow-ups:** none opened.
+
+## WS 10: The widget (2026-12-24)
+
+- **PR:** [#50](https://github.com/vronnblom/recipes/pull/50)
+- **Landed:**
+  - **The application has the widget.** It shows the shopping list's title and, under it, what is still to buy: with a store chosen, the store's name over its walk, each item with its shelf in a box, then each store section over its items. With no line it says that no recipe is picked, or that nothing is left to buy.
+  - **`toBuy()` in `AsText.kt` of the rules says what is still to buy.** It is the part of `asText()` that the site's script has inside it, with a name of its own: `asText()` writes what it gives, and the widget draws the same. `rules` has 355 tests, where it had 285: `ToBuyTest` holds it to each of the 66 cases of `tests/list-added-up.json`, and `ToBuyHeldTest` holds that the table has each kind of list.
+  - **`ListWidget.kt` hands a home screen what to draw,** and holds no rule. A press on an item comes back to its receiver as a message that names the receiver and carries the item's id. Only the id of an item that is still to buy is ticked, and the tick changes nothing else of the kept list.
+  - **The heading opens the list's screen.** `MainActivity` gets the action `ACTION_LIST`, at its start or in `onNewIntent`, and `App` opens at the list or shows it. The phone starts no second window.
+  - **`KeptOnPhone` has the widget drawn anew** for every list and language that it writes, and `watch()` tells a window of another's change. A window that is in front shows the widget's tick at once. The phone asks for the widget when it is placed, started and updated, and tells the receiver of a new language.
+  - **The widget is built with AndroidX's `core-remoteviews` 1.1.0,** the newest on Google's host on the day. On Android 12L and later the lines go to the home screen with the widget. On Android 10, 11 and 12 the library keeps them in a file of the application's own, and its service hands them over.
+  - **No new permission, and nothing new that another application may start.** The receiver is closed, and the library's service asks for a permission that only the phone holds. `BuiltFileTest` and `tests/test_android.py` hold both.
+  - **The build writes the widget's name,** the site text `list_title` of each language, beside the application's. It is also the widget's heading until the application has drawn the widget the first time.
+  - **One new site text, `app_widget_done`,** of the application alone. The site was built before and after: its 56 files are the same.
+  - **The tests of `app` are 155,** where they were 131: `WidgetTablesTest` with 2, `ListWidgetTest` with 12, `WidgetAndWindowTest` with 6, one more in `BuiltFileTest` and three more pictures. `WidgetTablesTest` draws each of the 66 cases of `tests/list-added-up.json` as a home screen draws it, and reads it line by line.
+  - **14 of the first 16 tests of the widget failed before it was written,** on a stub that drew the bare layout, and 66 of the 70 tests of `toBuy()` on a stub that gave nothing. The other six ask for what is not there.
+  - **Faults were planted in the new code,** 65 of them, one at a time, in a copy of the project: 33 in `ListWidget.kt`, 15 in what keeps the list, the window and the frame, 6 in `toBuy()`, and 11 in the manifest, the layouts, the colours and the build. A test failed on 63. One was a window that knew the list it once wrote and not the one it last read. The other opened a second list over the list. Two tests were made to say more, and a second run caught both.
+  - **The pictures are 23,** where they were 20: the widget with a store's shelves, by store section in Russian on a dark phone, and with no recipe picked. The 20 of the screens are the same, pixel for pixel.
+  - **`WidgetOnAPhoneTest` is new, for the workflow's emulator.** It is a home screen of its own: it places the widget, reads its lines and presses one. On Android 10 the lines come through the library's service, which no test on a JVM shows.
+  - **The version is 0.5.0, with code 5,** and its section of the CHANGELOG has one entry.
+  - **The docs:** the application's page, with a new section on the widget; the guide to using the application, with a new step; the build script's page, the glossary with `widget`, architecture.md, troubleshooting with two new entries, the releases' page and the guide to making a release, two indexes, the README, `SECURITY.md`, the CHANGELOG, the rule for `android/`, and `AGENTS.md`: one new row and one that gained two files. It is 114 lines long.
+  - **The docs reviewer read the change** before it was committed. It found 13 things, two of them wrong: `SECURITY.md` said that the home screen gets less of the list than it does, and the workflow's comment counted two tests on the emulator. Twelve are answered in the first commits. The thirteenth is the CHANGELOG's word for 0.4.0, below.
+  - **The checks:** the docs check, the recipe check, 268 tests and 289 Node tests pass, and `./gradlew build` in the session, with 510 Kotlin tests.
+  - **The workflow passed on its first run,** for the three commits that the pull request was opened with, and again for this entry's: the first job in 4 min 40 s, with all 23 pictures the same on GitHub's machine as on the session's. The emulator's job passed in 4 min 3 s, with `WidgetOnAPhoneTest` among what it runs: on Android 10 the widget's lines came through the library's service, and the press came back through the phone. The job's log names no test and counts none. It says that the task that runs every test on the phone passed.
+- **Deviations:**
+  - **WS 9 was merged as #49 before this session,** and this entry's commit sets its row to Done.
+  - **No release exists,** of any version: GitHub lists no release and no tag. The notes of WS 6 to WS 9 asked. 0.3.0 can get none any more, and its section of the CHANGELOG says so now. 0.4.0 gets one only if the owner starts the workflow before #50 is merged, and its section still calls it a pre-release.
+  - **The question of a field to paste a link into is still open** (ADR 0021). The notes of WS 9 asked for it. The pull request asks the owner again, and nothing here changes the list's screen.
+  - **The widget is not written with Glance,** AndroidX's library for a widget that is written as the screens are. Glance 1.2.0 needs WorkManager, whose manifest asks for four permissions: to keep the phone awake, to read the state of the network, to start with the phone and to run in the foreground. ADR 0021 names none of them. The widget is three layouts and what `ListWidget.kt` fills into them.
+  - **No ADR.** The widget is as ADR 0021 has it, the library is AndroidX's, and leaving Glance out is how ADR 0021's rule on permissions is kept.
+  - **A rule gained a name, and no table.** `toBuy()` was the inside of `asText()`, which `tests/list-as-text.json` and the comparison still hold. The site's script is unchanged, so the site has no function of that name.
+  - **The widget ticks, and never takes a tick back.** ADR 0021 has an item leave the widget when it is ticked. The list's screen takes a tick back.
+  - **The widget shows the list tidied, and writes only the tick.** The notes of WS 9 said to tidy before `addUp()`. The tidying of the kept list stays the list's screen's, as WS 9 left it.
+  - **A press on an item that the list no longer has draws the widget anew.** The plan does not speak of a press that comes late.
+  - **The heading shows the list in the window that is open,** and starts a window only when there is none. The plan says that the heading opens the list. A second window over the first would write its list over the first one's.
+  - **The receiver is also told of a new language of the phone.** Without that, a widget of a reader who chose no language would stay in the old one until the list changes.
+  - **`KeptOnPhone` tells the widget, and the screens do not.** Whatever writes the list or the language through it has the widget drawn anew, a second window and a shared link too.
+  - **The packed data is read once for the window and the widget,** by `packedData()`. A change of the list would otherwise read a language's file anew for the widget.
+  - **The plan gives this workstage `android/`.** It also changed `site/texts.toml` and `TEXT_KEYS` for the one text, `tests/test_android.py` for the manifest, the texts and the colours, and a comment of the application's workflow.
+  - **`supportsRtl` is written out as false,** which is what Android assumes without it. Lint asked, because the widget's layouts name a start and an end.
+  - **The tests draw the widget inside Android's own part for one.** Android hands a list to no other part, with no error. Robolectric's home screen applies an update to a widget that stands in no such part, so the tests tell it to draw each update from nothing.
+  - **A line is pressed through its list in a test,** and never by itself: the line has no listener of its own.
+  - **The pictures of the widget hide the bar of its list,** which shows for a moment after a list is drawn. They show the widget three cells wide and four tall, on a wallpaper of one colour.
+  - **Android's sources were installed on the session's machine,** `sources/android-37.1`, to read why the widget's list came out empty. The guide to setting up the build does not name them.
+  - **Not every test came before its code.** The tests of the built file, the five that the look at possible faults asked for and the emulator's test were written after theirs. The planted faults show the first two.
+  - **`last_reviewed` did not move** on the pages that gained a sentence, as in the workstages before.
+- **Notes for the next workstage:**
+  - **End with the raise to 0.6.0,** and write the CHANGELOG entries straight into that section.
+  - **Ask the owner whether a release was made,** and whether a field to paste into is wanted. A version that was passed over says so in its section of the CHANGELOG: 0.4.0 does not yet.
+  - **Ask the owner what the widget looked like on the phone.** The pull request lists eleven things to look at. What only a phone shows of it: the list of widgets, the corners, a press, the title's way to the list, and a restart.
+  - **For WS 11, a timer's notification and its receiver are new things in the manifest.** `tests/test_android.py` holds the manifest's parts by name and by what is open, and `BuiltFileTest` the built file's: both name the window and `ListWidget` today.
+  - **For WS 11, a message that a press sends is made as `tickOfALine()` makes one:** it names the receiver, and says whether it may be added to, on Android 12 and later.
+  - **For WS 11, `Data.kt` still passes over a step's `times`.**
+  - **A new place that writes the kept list goes through `KeptOnPhone`,** or the widget shows the old list.
+  - **Read Android's own code when a test of the widget says nothing.** `~/android-sdk/cmdline-tools/latest/bin/android --no-metrics --sdk="$HOME/android-sdk" sdk install sources/android-37.1` fetches it, 51 MB. `RemoteViews.java` says what a home screen does with each part.
+  - **Plant faults with the script's three kinds of run:** the tests of the screens and the widget for Kotlin of `app`, `:rules:test` for a rule, and `tests/test_android.py` with `BuiltFileTest` for the manifest, a layout and the build. 65 faults took 45 minutes.
+  - **The first Gradle build of the session took 5 min 41 s,** a full build a minute and a half after, and the tests of the widget alone 30 s.
+  - **For WS 12:** the guide `use-the-application.md` has the widget now, and still no step on installing and no timers.
+- **Follow-ups:** none opened.

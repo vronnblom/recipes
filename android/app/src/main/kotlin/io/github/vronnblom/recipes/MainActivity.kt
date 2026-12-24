@@ -28,24 +28,44 @@ const val PACKED_LICENCE = "licences/apache-2.0.txt"
 
 /**
  * The one window of the application. It gives the screens the packed data and what they need of
- * the phone: its languages, its browser, what the reader copied, and a text that another
- * application shared through Android's share menu.
+ * the phone: its languages, its browser, what the reader copied, a text that another
+ * application shared through Android's share menu, and a press on the heading of the widget.
  */
 class MainActivity : ComponentActivity() {
-    // How many times the window has come to the front. The screens read the kept list anew each
-    // time: a text that is shared opens a window of its own, which may have changed the list.
+    // How many times the screens are to read the kept list anew: each time the window comes to the
+    // front, and each time the widget or another window of the application changes the list. A
+    // text that is shared opens a window of its own, and a phone can show the widget beside this one.
     private var visits by mutableIntStateOf(0)
+
+    // How many times the widget's heading asked this window for the shopping list while it was open.
+    private var asked by mutableIntStateOf(0)
+
+    private lateinit var kept: KeptOnPhone
 
     override fun onResume() {
         super.onResume()
         visits++
     }
 
+    // The phone hands a press on the widget's heading to the window that is open, and starts no second one.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == ACTION_LIST) {
+            asked++
+        }
+    }
+
+    override fun onDestroy() {
+        kept.unwatch()
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val library = Library { path -> assets.open("$PACKED_DATA/$path") }
-        val kept = KeptOnPhone(this)
+        val library = packedData(this)
+        kept = KeptOnPhone(this)
+        kept.watch { visits++ }
         val packed = assets.open(PACKED_LIBRARIES).use { it.readBytes().toString(Charsets.UTF_8) }
         val licence = assets.open(PACKED_LICENCE).use { it.readBytes().toString(Charsets.UTF_8) }
         // A text from the share menu. The screens read it for a link that carries a shopping list,
@@ -69,6 +89,8 @@ class MainActivity : ComponentActivity() {
                 copied = ::copied,
                 copy = ::copy,
                 visits = visits,
+                atList = intent?.action == ACTION_LIST,
+                asked = asked,
             )
         }
     }

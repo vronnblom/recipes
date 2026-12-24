@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-24; review_every: 180 -->
 # Use the application
 
-Read the recipes on an Android phone, pick the ones you want to cook, shop by one list for them, and move that list to and from a browser. This guide is for a reader who has the Android [application](../components/application.md) on a phone. It comes as a file from a [release](../components/releases.md) of this repository. You need no connection and no account: everything is on the phone from the install, and the application sends nothing anywhere.
+Read the recipes on an Android phone, pick the ones you want to cook, shop by one list for them, keep that list on the home screen, and move it to and from a browser. This guide is for a reader who has the Android [application](../components/application.md) on a phone. It comes as a file from a [release](../components/releases.md) of this repository. You need no connection and no account: everything is on the phone from the install, and the application sends nothing anywhere.
 
 ## 1. Choose your language
 
@@ -54,7 +54,22 @@ What happens then is what happens on the site:
 
 The application has the recipes that the site had when the application was built. A link from the site can name a newer recipe. The application leaves that recipe out of the list, and has it after you install a newer release.
 
-## 5. Start again
+## 5. Put the list on the home screen
+
+The application has a widget: the shopping list on the phone's home screen, to read and to tick off without opening the application.
+
+1. Press and hold an empty place on the home screen, and choose the phone's list of widgets. Each maker's phone words this in its own way.
+2. Find the application there. Its widget has the name of the shopping list. Drag it to a place on the home screen.
+3. Press and hold the widget to move it, or to change its size.
+
+The widget shows what is still to buy, in the order of the list. With a store chosen, the items of its shelves come first, each with its shelf. Scroll the widget when the list is longer than it.
+
+- **Tap an item** to tick it off. It leaves the widget, and the list in the application shows it ticked. To take a tick back, open the list and tap the item there.
+- **Tap the widget's title** to open the list in the application.
+
+The widget follows every change that you make in the application: the recipes you pick, their servings, the store, what you tick off, add and remove, and the language. It shows nothing of what is left off the list.
+
+## 6. Start again
 
 **Clear the list** removes every recipe, after asking once. The store you chose stays chosen.
 

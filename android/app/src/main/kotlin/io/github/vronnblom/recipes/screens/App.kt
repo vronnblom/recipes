@@ -98,8 +98,11 @@ private const val RECIPE = "recipe:"
  * menu gave it. It is read once for a link that carries a shopping list.
  * @param copied what the reader last copied on the phone, as text, or null
  * @param copy copies a text for the reader to paste elsewhere, and says whether the phone took it
- * @param visits how many times the window has come to the front. The kept list is read anew each
- * time: another window of the application may have changed it meanwhile.
+ * @param visits how many times the kept list is to be read anew: the window came to the front, or
+ * the widget or another window of the application changed the list meanwhile.
+ * @param atList whether the window was started for the shopping list, by the heading of the widget
+ * @param asked how many times the widget's heading asked for the shopping list while the window was
+ * open. The list is shown for each.
  */
 @Composable
 fun App(
@@ -114,6 +117,8 @@ fun App(
     copied: () -> String? = { null },
     copy: (String) -> Boolean = { false },
     visits: Int = 0,
+    atList: Boolean = false,
+    asked: Int = 0,
 ) {
     // A choice is kept on the phone. Until a reader makes one, the phone's languages decide,
     // each time anew: a reader who changes the phone's language gets the application in it.
@@ -141,8 +146,9 @@ fun App(
     }
 
     // The screens that are open, the one in view last. The arrow and the phone's Back close it.
-    // A text that was shared with the application is an errand to the shopping list.
-    var open by rememberSaveable(stateSaver = ScreensSaver) { mutableStateOf(if (shared == null) listOf(INDEX) else listOf(INDEX, LIST)) }
+    // A text that was shared with the application is an errand to the shopping list, and so is a
+    // press on the heading of the widget.
+    var open by rememberSaveable(stateSaver = ScreensSaver) { mutableStateOf(if (shared == null && !atList) listOf(INDEX) else listOf(INDEX, LIST)) }
     val screen = open.last()
     // What a screen holds is kept while it is open under another: a recipe's servings, while a reader
     // looks at the ingredients' figures. Closing a screen forgets it, so a recipe opens at its own servings each time,
@@ -182,6 +188,13 @@ fun App(
                     LinkNotice.FOUND
                 }
             }
+        }
+    }
+    // The widget's heading asks an open window for the list. A window that Android makes anew, as
+    // for a turn of the phone, counts from nothing again, and its screens are as they were.
+    LaunchedEffect(asked) {
+        if (asked > 0) {
+            show(LIST)
         }
     }
     // The shared text is read once: a turn of the phone hands the same text over again.

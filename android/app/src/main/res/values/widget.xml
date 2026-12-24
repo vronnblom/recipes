@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The widget's colours: the site's own, by the names they have in site/static/site.css. A home
+  screen draws the widget from these files, and never from screens/Theme.kt, which holds the same
+  colours for the screens. `paper` is in themes.xml.
+-->
+<resources>
+    <color name="widget_ink">#26221C</color>
+    <color name="widget_muted">#6B6457</color>
+    <color name="widget_line">#E4DDD0</color>
+
+    <!-- How round the widget's corners are on Android 10 and 11. Later Androids say it themselves. -->
+    <dimen name="widget_radius">16dp</dimen>
+</resources>
