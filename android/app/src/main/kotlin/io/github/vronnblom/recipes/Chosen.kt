@@ -2,8 +2,8 @@ package io.github.vronnblom.recipes
 
 import android.content.Context
 
-// Which language a reader gets, and where their choice is kept. The site's start page chooses
-// the same way, in site/static/language.js.
+// Which language a reader gets, and where their choice and their shopping list are kept. The
+// site's start page chooses a language the same way, in site/static/language.js.
 
 /**
  * The language to show: the one the reader chose, else the first of the phone's languages that
@@ -26,6 +26,12 @@ fun chosen(kept: String?, phone: List<String>, site: List<String>): String {
 interface Kept {
     /** The language the reader chose, or null while they have chosen none. */
     var language: String?
+
+    /**
+     * The reader's shopping list as text, in the form of the site's stored list (ADR 0021), or
+     * null while none is kept. The rules write and read the text: stringify() and parse().
+     */
+    var list: String?
 }
 
 /**
@@ -39,7 +45,14 @@ class KeptOnPhone(context: Context) : Kept {
         get() = file.getString(LANGUAGE, null)
         set(value) = file.edit().putString(LANGUAGE, value).apply()
 
+    // Written at once, and to the phone's storage a moment later. Another window of the
+    // application reads the same file, and gets what was written.
+    override var list: String?
+        get() = file.getString(LIST, null)
+        set(value) = file.edit().putString(LIST, value).apply()
+
     private companion object {
         const val LANGUAGE = "language"
+        const val LIST = "list"
     }
 }

@@ -137,4 +137,24 @@ class BuiltFileTest {
             }
         }
     }
+
+    @Test
+    fun `the window takes a text that is shared with it, and no address`() {
+        // ADR 0021: a link reaches the application through Android's share menu, as a text. A link that is
+        // tapped in a message opens in the browser: the window names no address that it opens.
+        for (kind in listOf("release", "debug")) {
+            val manifest = manifest(kind)
+            // The actions of AndroidX's own receiver are not the window's: only the phone's shell may send them.
+            val actions = elements(kind, "action").map { it.all("""android:name\([^)]*\)="([^"]*)"""").first() }.filterNot { it.startsWith("androidx.profileinstaller.action.") }
+            assertEquals(listOf("android.intent.action.MAIN", "android.intent.action.SEND"), actions, kind)
+            assertEquals(listOf("android.intent.category.LAUNCHER", "android.intent.category.DEFAULT"), elements(kind, "category").map { it.all("""android:name\([^)]*\)="([^"]*)"""").first() }, kind)
+            val data = elements(kind, "data")
+            assertEquals(1, data.size, kind)
+            assertEquals(listOf("text/plain"), data.single().all("""android:mimeType\([^)]*\)="([^"]*)""""), kind)
+            for (part in listOf("scheme", "host", "path", "pathPrefix", "pathPattern", "port")) {
+                assertFalse("android:$part(" in manifest, "$kind: $part")
+            }
+            assertFalse("android.intent.action.VIEW" in manifest, kind)
+        }
+    }
 }

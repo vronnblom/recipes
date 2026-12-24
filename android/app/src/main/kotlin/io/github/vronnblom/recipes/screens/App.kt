@@ -1,11 +1,17 @@
 package io.github.vronnblom.recipes.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -17,15 +23,20 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
@@ -33,27 +44,47 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.vronnblom.recipes.Kept
 import io.github.vronnblom.recipes.Language
 import io.github.vronnblom.recipes.Library
 import io.github.vronnblom.recipes.Shown
 import io.github.vronnblom.recipes.chosen
+import io.github.vronnblom.recipes.rules.Answer
+import io.github.vronnblom.recipes.rules.Linked
 import io.github.vronnblom.recipes.rules.Search
+import io.github.vronnblom.recipes.rules.ShoppingList
+import io.github.vronnblom.recipes.rules.drop
+import io.github.vronnblom.recipes.rules.linkAnswer
+import io.github.vronnblom.recipes.rules.linkIn
+import io.github.vronnblom.recipes.rules.parse
+import io.github.vronnblom.recipes.rules.pick
+import io.github.vronnblom.recipes.rules.same
+import io.github.vronnblom.recipes.rules.servingsOf
+import io.github.vronnblom.recipes.rules.stringify
 import io.github.vronnblom.recipes.rules.tagsOnly
+import io.github.vronnblom.recipes.rules.tidy
 
-// The whole application: which screens are open, in which language, and what the reader searches
-// the index for. Everything it shows comes from the packed data, and what it is given here is
-// all it knows of the phone.
+// The whole application: which screens are open, in which language, what the reader searches
+// the index for, and their shopping list. Everything it shows comes from the packed data, and
+// what it is given here is all it knows of the phone. What a list is, and what a link does to
+// one, are the rules' (rules/ShoppingList.kt, rules/Link.kt): nothing here decides either.
 
 /** Loads a recipe's photo by the recipe's slug and the photo's file name, or gives null for a file that is no picture. */
 typealias Photos = suspend (slug: String, name: String) -> ImageBitmap?
 
+/** What a test finds the number of picked recipes by, beside the bar's way to the shopping list. */
+const val LIST_COUNT_TAG = "list-count"
+
 private const val INDEX = "index"
+private const val LIST = "list"
 private const val LICENCES = "licences"
 private const val FIGURES = "figures"
 private const val RECIPE = "recipe:"
@@ -63,6 +94,12 @@ private const val RECIPE = "recipe:"
  * @param packed the libraries that the application packs, a line for each as `group:name:version`
  * @param licence the text of the licence they are under
  * @param browse opens an address in the phone's browser. The application loads nothing from it.
+ * @param shared the text that another application shared with this one, or null: Android's share
+ * menu gave it. It is read once for a link that carries a shopping list.
+ * @param copied what the reader last copied on the phone, as text, or null
+ * @param copy copies a text for the reader to paste elsewhere, and says whether the phone took it
+ * @param visits how many times the window has come to the front. The kept list is read anew each
+ * time: another window of the application may have changed it meanwhile.
  */
 @Composable
 fun App(
@@ -73,6 +110,10 @@ fun App(
     packed: String,
     licence: String,
     browse: (String) -> Unit,
+    shared: String? = null,
+    copied: () -> String? = { null },
+    copy: (String) -> Boolean = { false },
+    visits: Int = 0,
 ) {
     // A choice is kept on the phone. Until a reader makes one, the phone's languages decide,
     // each time anew: a reader who changes the phone's language gets the application in it.
@@ -91,16 +132,77 @@ fun App(
         choice = code
     }
 
+    // The reader's shopping list (ADR 0021). It is kept on the phone as the site's stored list is
+    // kept in a browser, and every change is written there at once.
+    var list by remember(visits) { mutableStateOf(parse(kept.list)) }
+    val change = { next: ShoppingList ->
+        kept.list = stringify(next)
+        list = next
+    }
+
     // The screens that are open, the one in view last. The arrow and the phone's Back close it.
-    var open by rememberSaveable(stateSaver = ScreensSaver) { mutableStateOf(listOf(INDEX)) }
+    // A text that was shared with the application is an errand to the shopping list.
+    var open by rememberSaveable(stateSaver = ScreensSaver) { mutableStateOf(if (shared == null) listOf(INDEX) else listOf(INDEX, LIST)) }
     val screen = open.last()
     // What a screen holds is kept while it is open under another: a recipe's servings, while a reader
-    // looks at the ingredients' figures. Closing a screen forgets it, so a recipe opens at its own servings each time.
+    // looks at the ingredients' figures. Closing a screen forgets it, so a recipe opens at its own servings each time,
+    // or at the list's while it is picked.
     val holder = rememberSaveableStateHolder()
+    // Shows a screen: a new one over the others, or the one that is already open under them, with
+    // those above it closed. So no screen is open twice, and each has one place to keep what it holds.
+    val show = { name: String ->
+        val at = open.indexOf(name)
+        if (at == -1) {
+            open = open + name
+        } else {
+            open.drop(at + 1).forEach(holder::removeState)
+            open = open.take(at + 1)
+        }
+    }
+
+    // What a link did (ADR 0021): the notice that says so, and the link's list while the reader
+    // chooses between it and their own. Both last over a turn of the phone, as the open screens do.
+    var notice by rememberSaveable { mutableStateOf<LinkNotice?>(null) }
+    var linked by rememberSaveable(stateSaver = ListSaver) { mutableStateOf<ShoppingList?>(null) }
+    // A text is read for a link as the site's page reads its address. A link that is read while
+    // another is undecided takes its place. It is read on the list's screen, where the answer shows.
+    val read = { text: String? ->
+        linked = null
+        notice = when (val found = text?.let(::linkIn)) {
+            null -> LinkNotice.NONE
+            is Linked.Refused -> LinkNotice.UNREADABLE
+            is Linked.Read -> when (linkAnswer(shown.list, list, found.list)) {
+                Answer.EMPTY -> LinkNotice.EMPTY
+                Answer.TAKE -> {
+                    change(found.list)
+                    null
+                }
+                Answer.ASK -> {
+                    linked = found.list
+                    LinkNotice.FOUND
+                }
+            }
+        }
+    }
+    // The shared text is read once: a turn of the phone hands the same text over again.
+    var answered by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (shared != null && !answered) {
+            answered = true
+            read(shared)
+        }
+    }
     val close = {
         holder.removeState(screen)
+        // A notice that asks nothing is read by then. The question of a link waits for its answer.
+        if (screen == LIST && notice != LinkNotice.FOUND) {
+            notice = null
+        }
         open = open.dropLast(1).ifEmpty { listOf(INDEX) }
     }
+    // Picks a recipe for the servings it is given, or sets the servings of a picked one.
+    val pickRecipe = { slug: String, servings: Int -> change(pick(list, slug, servings)) }
+    val dropRecipe = { slug: String -> change(drop(list, slug)) }
     // The index stays where a reader left it while they read a recipe. Another language has another
     // order, and a tag of a recipe leads to the top of the index narrowed by it.
     var fromTop by rememberSaveable { mutableIntStateOf(0) }
@@ -110,11 +212,14 @@ fun App(
 
     RecipesTheme {
         val back = if (open.size > 1) close else null
-        Screen(shown, library.languages, choose, back) {
+        Screen(shown, library.languages, choose, back, picked = list.recipes.size, onList = { show(LIST) }) {
             holder.SaveableStateProvider(screen) {
                 when {
                     recipe != null -> RecipeScreen(
                         shown, recipe, photos, browse,
+                        picked = servingsOf(list, recipe.slug),
+                        onPick = { servings -> pickRecipe(recipe.slug, servings) },
+                        onDrop = { dropRecipe(recipe.slug) },
                         onTag = { tag ->
                             open.forEach(holder::removeState)
                             open = listOf(INDEX)
@@ -124,9 +229,43 @@ fun App(
                         onFigures = { open = open + FIGURES },
                     )
                     screen == FIGURES -> FiguresScreen(shown, browse)
+                    screen == LIST -> {
+                        // What the list no longer holds goes first, as on the site's page: a recipe
+                        // or a store that the data lacks, and a mark for an ingredient that no picked
+                        // recipe uses. The cross beside an item relies on it (rules/AddedUp.kt).
+                        val tidied = remember(list, shown) { tidy(list, shown.list) }
+                        SideEffect {
+                            if (!same(tidied, list)) {
+                                change(tidied)
+                            }
+                        }
+                        ListScreen(
+                            shown, tidied, notice,
+                            onChange = change,
+                            onRecipe = { show(RECIPE + it) },
+                            onBrowse = {
+                                open.forEach(holder::removeState)
+                                notice = null
+                                open = listOf(INDEX)
+                            },
+                            onUse = {
+                                linked?.let(change)
+                                linked = null
+                                notice = null
+                            },
+                            onKeep = {
+                                linked = null
+                                notice = null
+                            },
+                            onRead = { read(copied()) },
+                            copy = copy,
+                            browse = browse,
+                        )
+                    }
                     screen == LICENCES -> LicencesScreen(shown, packed, licence, browse)
                     else -> IndexScreen(
-                        shown, photos, index, search,
+                        shown, photos, index, search, list,
+                        onPick = { picked -> if (servingsOf(list, picked.slug) == null) pickRecipe(picked.slug, picked.servings) else dropRecipe(picked.slug) },
                         onSearch = { search = it },
                         onRecipe = { open = open + (RECIPE + it) },
                         onFigures = { open = open + FIGURES },
@@ -143,7 +282,13 @@ private val SearchSaver = listSaver<Search, String>(save = { listOf(it.query) + 
 
 private val ScreensSaver = listSaver<List<String>, String>(save = { it.toList() }, restore = { it })
 
-/** A screen under the bar that every screen has: the way back, the site's title and the choice of a language. */
+// A list as the rules store one, and an empty text for none: a link's list has only what a stored list holds.
+private val ListSaver = Saver<ShoppingList?, String>(save = { it?.let(::stringify).orEmpty() }, restore = { it.ifEmpty { null }?.let(::parse) })
+
+/**
+ * A screen under the bar that every screen has: the way back, the site's title, the way to the
+ * shopping list with the number of picked recipes, and the choice of a language.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Screen(
@@ -151,6 +296,8 @@ private fun Screen(
     languages: List<Language>,
     choose: (String) -> Unit,
     back: (() -> Unit)?,
+    picked: Int,
+    onList: () -> Unit,
     content: @Composable () -> Unit,
 ) {
     val colours = LocalColours.current
@@ -164,12 +311,16 @@ private fun Screen(
                         IconButton(onClick = back) { Icon(BackArrow, contentDescription = shown.text("app_back")) }
                     }
                 },
-                actions = { LanguageMenu(shown, languages, choose) },
+                actions = {
+                    ListButton(shown, picked, onList)
+                    LanguageMenu(shown, languages, choose)
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = colours.paper,
                     scrolledContainerColor = colours.paper,
                     titleContentColor = colours.ink,
                     navigationIconContentColor = colours.ink,
+                    actionIconContentColor = colours.ink,
                 ),
             )
         },
@@ -177,6 +328,33 @@ private fun Screen(
         // The keyboard of the search covers the foot of the window. The screen ends above it, so
         // that a reader can scroll to every card while they type.
         Box(Modifier.padding(inner).consumeWindowInsets(inner).imePadding()) { content() }
+    }
+}
+
+/**
+ * The way to the shopping list, as the link in the header of the site's pages: a basket, and the
+ * number of recipes picked while there is one.
+ */
+@Composable
+private fun ListButton(shown: Shown, picked: Int, onClick: () -> Unit) {
+    val colours = LocalColours.current
+    // No IconButton: it cuts what it holds to a circle, and the number stands on the basket's corner.
+    Box(
+        Modifier.size(48.dp)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = ripple(bounded = false, radius = 20.dp), role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = shown.text("list_title") },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Basket, contentDescription = null, tint = colours.ink)
+        if (picked > 0) {
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 2.dp).defaultMinSize(minWidth = 18.dp).height(18.dp)
+                    .background(colours.accent, Pill).padding(horizontal = 5.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("$picked", color = colours.accentInk, fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag(LIST_COUNT_TAG))
+            }
+        }
     }
 }
 
@@ -220,5 +398,28 @@ private val BackArrow: ImageVector = ImageVector.Builder(
         moveTo(11f, 6f)
         lineTo(5f, 12f)
         lineTo(11f, 18f)
+    }
+}.build()
+
+// A basket, drawn here for the same reason.
+private val Basket: ImageVector = ImageVector.Builder(
+    name = "basket", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f,
+).apply {
+    path(
+        stroke = SolidColor(androidx.compose.ui.graphics.Color.Black),
+        strokeLineWidth = 2f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round,
+    ) {
+        // The rim, the body under it, and the handle over it.
+        moveTo(3f, 10f)
+        lineTo(21f, 10f)
+        moveTo(5f, 10f)
+        lineTo(6.5f, 20f)
+        lineTo(17.5f, 20f)
+        lineTo(19f, 10f)
+        moveTo(8f, 10f)
+        lineTo(12f, 4f)
+        lineTo(16f, 10f)
     }
 }.build()

@@ -17,7 +17,7 @@ import unittest
 
 from support import ROOT
 
-from tools import build_site
+from tools import build_site, recipe_check
 
 ANDROID = ROOT / "android"
 CATALOGUE = ANDROID / "gradle/libs.versions.toml"
@@ -142,10 +142,14 @@ class Parts(unittest.TestCase):
         manifest = (APP / "main/AndroidManifest.xml").read_text(encoding="utf-8")
         self.assertEqual(re.findall(r'android:exported="(\w+)"', manifest), ["true"])
         self.assertEqual(re.findall(r"<(activity|service|receiver|provider)\b", manifest), ["activity"])
-        # A link that is tapped in a message opens in the browser (ADR 0021): the window is started
-        # from the phone's list of applications, and takes no address.
-        self.assertEqual(re.findall(r'<action android:name="([^"]+)"', manifest), ["android.intent.action.MAIN"])
-        self.assertNotIn("<data", manifest)
+        # The window is started from the phone's list of applications, and by Android's share menu, which
+        # hands it a text: the application reads a list's link from it (ADR 0021).
+        self.assertEqual(re.findall(r'<action android:name="([^"]+)"', manifest),
+                         ["android.intent.action.MAIN", "android.intent.action.SEND"])
+        # A link that is tapped in a message opens in the browser (ADR 0021): the window takes a text, and
+        # no address of any scheme or host.
+        self.assertEqual(re.findall(r"<data\b([^>]*)/>", manifest), [' android:mimeType="text/plain" '])
+        self.assertNotRegex(manifest, r"android:(scheme|host|path\w*|port)=|action\.VIEW|BROWSABLE")
 
     def test_the_identifier_is_the_decided_one_and_a_build_that_is_no_release_has_another(self) -> None:
         # ADR 0021: the identifier never changes. ADR 0022: a build that is no release installs beside the
@@ -229,8 +233,18 @@ class Screens(unittest.TestCase):
                     "estimate_title", "estimate_per_serving", "estimate_whole_recipe", "estimate_more",
                     "nutrition_title", "nutrition_intro", "nutrition_how", "nutrition_how_sum", "nutrition_how_left_out",
                     "nutrition_how_estimate", "nutrition_sources", "nutrition_sources_text", "nutrition_edition",
-                    "nutrition_licence", "nutrition_per_100g", "nutrition_none"):
+                    "nutrition_licence", "nutrition_per_100g", "nutrition_none",
+                    # The shopping list (ADR 0008): the buttons that pick a recipe, the list's screen with a chosen
+                    # store (ADR 0020), what is left off (ADR 0016), and what a link did.
+                    "list_title", "list_add", "list_drop", "list_recipes", "list_empty", "list_browse", "list_to_buy",
+                    "list_remove", "list_store", "list_store_none", "list_store_checked", "list_store_rest", "list_shelf",
+                    "list_off", "list_off_hint", "list_put_on", "list_copy_link", "list_copy_text", "list_copied",
+                    "list_copy_manual", "list_clear", "list_clear_confirm", "list_link_found", "list_link_use",
+                    "list_link_keep", "list_link_unreadable"):
             self.assertIn(key, named)
+        # A sentence for each place that a store's shelves come from, as the list's page of the site has (RF-36).
+        for source in recipe_check.SHELVES_FROM:
+            self.assertIn(f"list_store_from_{source}", named)
         # A text of the application alone is one that a screen names, and that no page of the site shows.
         own = {key for key in build_site.TEXT_KEYS if key.startswith("app_")}
         self.assertTrue(own)

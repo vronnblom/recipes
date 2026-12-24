@@ -251,6 +251,8 @@ The list is kept in the browser's local storage, on that device ([shopping list]
 
 A preview on `localhost` and the published site keep separate lists.
 
+The Android application keeps a list of its own, on the phone. It is no list of a browser's, and uninstalling the application removes it. A link moves a list between the two: [Use the application](../guides/use-the-application.md#4-move-a-list-between-a-browser-and-the-application).
+
 ### The page says the list works only with scripts and storage
 
 The list is made in the browser, so it needs scripts. It is kept in the browser, so it needs storage for the site. A browser that blocks either shows this text, and no button that picks a recipe or changes its servings.
@@ -258,6 +260,8 @@ The list is made in the browser, so it needs scripts. It is kept in the browser,
 ### A link says its list can't be read
 
 The link was changed or cut short on the way, or it was made by a newer version of the site than the one your browser has. Ask for the link again, and reload the page first. The list you already had is untouched. [The link](../components/shopping-list.md#the-link) says what a link holds.
+
+The Android application says the same of a link that it can't read. There the link may also be made by a newer version of the site than the application knows: install the newest release. And a link that was shared inside a sentence may have taken the sentence's full stop with it: copy the link alone, and read it again.
 
 ### A link says it carries no shopping list
 
@@ -267,6 +271,16 @@ The link names no recipe that is on the site: every recipe on its list has been 
 
 The link was cut between two of its entries, or inside a name or a number, and what was left still read as a list. A link has no way to show that. Ask for the link again, and copy the whole of it.
 
+In the Android application a recipe is also missing when the site gained it after the application was built: the application packs its recipes, and drops one that it lacks. A newer release has it ([Use the application](../guides/use-the-application.md#4-move-a-list-between-a-browser-and-the-application)).
+
+### The application says that what I copied or shared holds no link to a shopping list
+
+The application looked for a link whose address ends with `#list=…`, and the text has none. Open the list's page in the browser, choose **Copy link** there, and read it again in the application. A link to the list's page alone, with nothing after `shopping-list.html`, carries no list.
+
+### The application says that a link carries no shopping list that it can show
+
+Every recipe of the link is one that the application lacks: the site gained it after the application was built, or it was taken off the site. A link from a list with no recipe says the same. The list you already had is untouched. Install the newest release, or pick the recipes in the application.
+
 ### The page says the shopping list could not be loaded
 
 The list's page fetches its data file each time it opens. Without a connection the browser answers from the copy of the site it keeps, and this browser has none in this language yet ([Use the site](../guides/use-the-site.md#5-cook-without-a-connection)). Your list is still in the browser. Reload the page when the connection is back.
@@ -274,6 +288,8 @@ The list's page fetches its data file each time it opens. Without a connection t
 ### The page says copying did not work
 
 The browser refused to copy. It does that on a page that is not served over https or from `localhost`, and when it is set to refuse. The text is in the box under the buttons: select it and copy it yourself.
+
+The Android application says the same when the phone does not take a copy, as a phone that is set to forbid copying does. The text is under the buttons there too: press it long to select it.
 
 ### An ingredient of a recipe is not on my list
 
@@ -358,6 +374,10 @@ Read the address in the message.
 
 The application's build packs what `tools/build_site.py` wrote into `_app/`, and the folder is not there. Run `python3 tools/build_site.py --app` in the repository's root, then Gradle again ([step 5](../guides/set-up-the-android-build.md#5-build-and-test)).
 
+### A test of the screens runs for minutes and says nothing
+
+A screen asks for a site text that the data in `_app/` does not hold, most often a text that was added since the data was written. The screen stops while it is drawn, and the test waits for it without end. Stop Gradle, run `python3 tools/build_site.py --app` in the repository's root, and run the tests again ([pitfalls](../components/application.md#pitfalls)).
+
 ### A test of the screens fails after a change that the screens should show
 
 Gradle packs the data that is in `_app/`, and does not write it. After a change to a recipe, a site text or the build script, run `python3 tools/build_site.py --app` again. The tests then read the new data.
@@ -438,9 +458,9 @@ Each release has a version of its own, and a version only rises. Raise `versionC
 
 - **`versionName` is not the newest version of the CHANGELOG:** the version was raised without its section, or a section was written without the raise. Both change in one pull request.
 - **`versionCode` is not the number of versions:** the code rises by one with each version that the CHANGELOG gains.
-- **A heading is no version, or has no day:** a version's heading is written as `## [0.4.0] - 2026-12-27`.
+- **A heading is no version, or has no day:** a version's heading is written as `## [0.5.0] - 2026-12-27`.
 - **A version has no entry:** a release says what it changed. Move the entries under Unreleased to it.
-- **`versionCode` or `versionName` is written 0 or 2 times:** the script reads each from the one line `versionCode = 3` or `versionName = "0.3.0"` of `android/app/build.gradle.kts`.
+- **`versionCode` or `versionName` is written 0 or 2 times:** the script reads each from the one line `versionCode = 4` or `versionName = "0.4.0"` of `android/app/build.gradle.kts`.
 - **A version "stands under" another and is not below it:** the newest version is the first section under Unreleased, and the versions fall down the page.
 - **`[Unreleased]` is not the first section, stands twice or has a day:** it is the one heading `## [Unreleased]`, above every version.
 

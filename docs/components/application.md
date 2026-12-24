@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-24; review_every: 180 -->
 # Application
 
-The Android [application](../glossary.md) and its build, in `android/`. It is written natively, in Kotlin, and packs the recipes when it is built ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). What exists is an application that installs: it lists the recipes, finds one by a search and by tag, shows it in each site language with its estimate, scales it to the servings a reader sets, and shows the ingredients' figures. It holds the shopping list's rules, and no screen shows a list yet. It has no widget and no timer yet. A reader gets it as a file from a [release](releases.md) of this repository ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)). The application must never ask for the permission to use the network, never hold a rule in a screen, and never work out a sum of energy or nutrients ([ADR 0023](../adr/0023-the-estimate-counts-what-every-cook-needs-on.md)).
+The Android [application](../glossary.md) and its build, in `android/`. It is written natively, in Kotlin, and packs the recipes when it is built ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). What exists is an application that installs: it lists the recipes, finds one by a search and by tag, shows it in each site language with its estimate, scales it to the servings a reader sets, and shows the ingredients' figures. It has the shopping list: a reader picks recipes, shops by the list, and moves a list to and from a browser by its link. It has no widget and no timer yet. A reader gets it as a file from a [release](releases.md) of this repository ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)). The application must never ask for the permission to use the network, never hold a rule in a screen, and never work out a sum of energy or nutrients ([ADR 0023](../adr/0023-the-estimate-counts-what-every-cook-needs-on.md)).
 
 ## How it works
 
@@ -38,18 +38,19 @@ the built file ──► data/ among its own files ──► Data.kt ──► t
 
 ## The screens
 
-`app` has one window, `MainActivity`, which draws one screen at a time under a bar. The bar has the site's title, the language switcher and, off the index, the arrow that leads back. The arrow and the phone's Back close the screen in view and show the one it was opened from: from the ingredients' figures a reader comes back to the recipe they left.
+`app` has one window, `MainActivity`, which draws one screen at a time under a bar. The bar has the site's title, a basket that leads to the shopping list, with the number of picked recipes on it while there is one, the language switcher and, off the index, the arrow that leads back. The arrow and the phone's Back close the screen in view and show the one it was opened from: from the ingredients' figures a reader comes back to the recipe they left.
 
 | Screen | In `screens/` | What it shows |
 |---|---|---|
-| The index | `Index.kt` | The search, and under it every recipe of the language that the search shows, in the order of the site's index (AD-9): its main photo, its title, its description, its total time and its tags. Under them, the links to the ingredients' figures and to the licences. |
-| A recipe | `RecipeScreen.kt`, `Estimate.kt` | What the recipe's page on the site shows, but for the button that picks it: the facts with the servings, the ingredients in their groups and choices (AD-11, AD-12), the steps, the notes, the photos, the estimate with its notice (AD-15) and the source (AD-14) |
+| The index | `Index.kt` | The search, and under it every recipe of the language that the search shows, in the order of the site's index (AD-9): its main photo, its title, its description, its total time, its tags and the button that picks it for the shopping list. Under them, the links to the ingredients' figures and to the licences. |
+| A recipe | `RecipeScreen.kt`, `Estimate.kt` | What the recipe's page on the site shows: the facts with the servings, the button that picks it for the shopping list, the ingredients in their groups and choices (AD-11, AD-12), the steps, the notes, the photos, the estimate with its notice (AD-15) and the source (AD-14) |
+| The shopping list | `ListScreen.kt` | What the list's page on the site shows ([shopping list](shopping-list.md)): the picked recipes with their servings, what is to buy, by the walk of a chosen store or by store section, what is left off the list, and the buttons that copy the list as a link and as text and that empty it. Under them, the button that reads a link from what the reader copied. [The shopping list's screen](#the-shopping-lists-screen) says how. |
 | The ingredients' figures | `IngredientFigures.kt` | What the site's page of the [ingredients' figures](nutrients.md) shows (AD-16): how a recipe's figures are estimated, the food tables with their credits, the names of the ingredients, each of which leads to its entry, and an entry for each ingredient with its figures for 100 g, their source and its weights |
 | The licences | `Licences.kt` | What the application packs of others' work. First the food tables that the ingredients' figures come from, as the screen of the figures names them ([ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md), AD-16). Then every library, under its maker and its licence, and the licence's text ([ADR 0024](../adr/0024-the-application-also-packs-the-two-small-libraries.md)). |
 
-- **The language** is the first of the phone's languages that is a site language, else the first site language, as the site's start page chooses. `chosen()` in `Chosen.kt` decides it. A reader may choose another by the language switcher. Only that is a choice, and it is kept on the phone.
+- **The language** is the first of the phone's languages that is a site language, else the first site language, as the site's start page chooses. `chosen()` in `Chosen.kt` decides it. A reader may choose another by the language switcher. That choice is kept on the phone.
 - **Every text is the data's.** A screen asks for a site text by its key, and `tests/test_android.py` fails on a key that the data does not hold. The texts of the application alone are the site texts `app_…` ([build script](build-script.md#the-sites-own-texts)).
-- **The servings** open at the recipe's own each time a recipe is opened, and go from 1 to `MAX_SERVINGS`. At the recipe's own servings a line shows the build's `amount`. At others it shows `scaled()` of the rules, with the same unit. While they differ, the notice above the steps says that the steps and the notes are not changed (AD-9).
+- **The servings** open at the recipe's own each time a recipe is opened, or at the list's for a picked recipe, and go from 1 to `MAX_SERVINGS`. At the recipe's own servings a line shows the build's `amount`. At others it shows `scaled()` of the rules, with the same unit. While they differ, the notice above the steps says that the steps and the notes are not changed (AD-9).
 - **A catalogue name gets a capital at the head of a line,** as the site's stylesheet gives it: on an ingredient line, and at the head of an ingredient's entry among the figures. A screen asks `capital()` of the rules for it.
 - **The search is the site's** ([what a search finds](search.md#what-a-search-finds)). The index has a box under its label, and a button for each tag that a recipe carries (AD-8). `matches()` of the rules decides which cards show, from each recipe's `search` and `tags` (AD-10). While the search narrows the index, a line says how many recipes are shown, beside the button that shows all again. A search that finds nothing says so. An index with no recipe has no search.
 - **A search lasts as long as the visit.** It is kept while a reader looks at a recipe, so the index is as they left it. It is written to no file of the application's: Android keeps it with the window, as it keeps where a screen is scrolled to, and forgets it when the application is closed. Nothing a reader types leaves the application ([ADR 0012](../adr/0012-the-search-runs-in-the-browser-and-sends.md)). Another language keeps the chosen tags and not the words, by `tagsOnly()` of the rules, as the site's language switcher does.
@@ -59,10 +60,56 @@ the built file ──► data/ among its own files ──► Data.kt ──► t
 - **The whole recipe's figures follow the servings.** At the recipe's own servings a number is the build's `recipe`. At others it is `scaledFigure()` of the rules, from the build's `figure`. The figures for one serving never change. The application adds nothing up (ADR 0023).
 - **No figure is marked.** Every number of the estimate and of an ingredient's entry is in the screen's ink, with its unit beside it, and none has a colour, a bar or a claim (ADR 0023). `FigureStyle` in `Estimate.kt` is how each is written.
 - **The colours and the fonts are the site's,** for a light and a dark phone: `screens/Theme.kt` holds the colours of `site/static/site.css` by their names there, and `tests/test_android.py` holds the two to each other. The application follows the phone's setting.
-- **A link opens in the phone's browser.** The application hands the address over, and loads nothing from it (ADR 0021). A recipe's source, a food table's name and a food table's licence are links.
+- **A link opens in the phone's browser.** The application hands the address over, and loads nothing from it (ADR 0021). A recipe's source, a food table's name, a food table's licence and the site of a store whose shelves come from it are links.
 - **The credit of a food table is never more than one step from a figure** (AD-16). The screen of the ingredients' figures names the food tables itself, above the entries. A recipe's estimate leads there by the last line of its notice.
 - **The screen of licences names the food tables too.** The application packs the ingredients' figures, and a licence that asks to be named asks it of whoever passes the figures on. `FoodTables` in `IngredientFigures.kt` draws them on both screens. A collection with no figure has no food table, and the screen of licences then starts with the libraries.
 - **A photo is read off the main thread,** from the packed data. A card of the index keeps the photo's place meanwhile.
+
+## The shopping list's screen
+
+The list is the site's ([ADR 0008](../adr/0008-the-shopping-list-lives-in-the-browser-with.md)): what it adds up to, what each press does to it, how it is kept, its link and its text are the [rules](#the-rules-in-kotlin), which the site's script has too. `ListScreen.kt` and `App.kt` ask the rules and draw what they give.
+
+```text
+a card of the index, a recipe ──► the button picks the recipe ──► App.kt: change() ──► the file reader, key list
+                                                                       ▲                    │
+the bar's basket ──► ListScreen.kt ──► tick, cross, add, servings, store, empty ────────────┤
+        ▲                 │                                                                 │
+        │                 └─ addUp() of the list, tidied, from the data's `list` ◄──────────┘
+        │
+a text from the share menu, or what the reader copied ──► linkIn() ──► linkAnswer() ──► taken, asked about, or a notice
+```
+
+- **The list is kept on the phone, in the form of the [site's stored list](shopping-list.md#the-stored-list)** (ADR 0021): `stringify()` of the rules writes it and `parse()` reads it. It is the key `list` of the file `reader`, beside the language, which `KeptOnPhone` in `Chosen.kt` reads and writes. Every change is written at once. The manifest keeps the file out of Android's backup.
+- **A list of an earlier version is read as a browser reads one,** by the same `parse()`. So a release that raises the version still finds the list that the release before it kept.
+- **A recipe is picked on a card of the index and on its own screen,** by a button that then takes it off the list. A card picks the recipe for its own servings, and a recipe's screen for the servings it shows. The servings of a picked recipe are the list's: its screen opens at them, and the buttons beside them change the list, on that screen and on the list's.
+- **The list is tidied when its screen is shown,** by `tidy()`, as the site's page does before it draws: a recipe or a store that the data lacks, and a mark for an ingredient that no picked recipe uses, leave the kept list. The cross beside an item [relies on it](shopping-list.md#pitfalls). The bar counts the picked recipes of the list as it is kept.
+- **The screen draws the walk before the store sections, and counts both,** as the [shopping list's pitfalls](shopping-list.md#pitfalls) say. The choice of a store stands above the items, where the data has a store, with the day its shelves were checked, by `dateText()`, where they come from and the words its terms ask for. A store's own site opens in the phone's browser when its address is a web address, and is no link otherwise.
+- **The shelves stand in one column,** as wide as the longest label of the walk. A screen reader says the site text `list_shelf` before a shelf.
+- **A name gets its capital by `capital()`,** as on a recipe's screen.
+- **A link that the application writes is a link to the published site** (ADR 0021): the `list_address` of the language, a `#` and `toFragment()` of the list (AD-17). It opens in any browser.
+- **Copying hands the text to the phone.** When the phone does not take it, the screen says so and shows the text to select and copy, as the site's page does.
+- **Emptying the list asks first,** in a window of the application's own, and keeps the store.
+
+A list moves to the application by its link, in two ways (ADR 0021):
+
+- **Through Android's share menu.** The manifest offers the window for a text that is shared, and `MainActivity` hands the text to `App`. The window then opens at the list's screen.
+- **By the button that reads what the reader copied.** A phone tells its owner that the application read it.
+
+`linkIn()` of the rules finds the link in the text: the first word with a `#` whose fragment holds a list. `linkAnswer()` then decides, as on the [site's page](shopping-list.md#the-link):
+
+| What the text holds | What the screen does |
+|---|---|
+| No link to a list | It says so, by the site text `app_list_no_link`. The reader's list stays. |
+| A list that can't be read: of a version that is not read, or cut short or changed | It says so, by `list_link_unreadable`. The reader's list stays. |
+| A list that names no recipe of the data | It says so, by `app_list_link_empty`. The reader's list stays. |
+| A list, and the reader has none, or the same one | The link's list is the reader's. Nothing is said. |
+| A list, and the reader has another | It asks, by `list_link_found`: the reader uses the list from the link, or keeps their own. |
+
+- **A notice that asks nothing is gone when the screen is closed.** The question of a link waits for its answer, also over a turn of the phone: the link's list is saved with the window, as a stored list.
+- **A shared text is read once.** A turn of the phone hands the same text to the window again, and a saved mark says that it was read.
+- **A link may name a recipe that the application lacks,** because the site gained it after the application was built. Such a recipe is dropped when the list is tidied, as a recipe that the site no longer has is. A link with no other recipe holds no list. So the notice of the application says that the recipes may be newer than the application, where the site's says that they may be gone.
+- **A text that is shared opens a window of its own,** above the application that shared it, as Android does for a share. The application may then have two windows. Each reads the kept list anew when it comes back to the front: `MainActivity` counts its `onResume`, and `App` reads the list again for each. Without that, the window that was left behind would write its old list over the one that the link gave.
+- **A link that is tapped in a message opens in the browser** (ADR 0021). The window takes a text, and no address.
 
 ## What a phone lets it do
 
@@ -70,7 +117,8 @@ The manifest decides it, and a test reads it from the built file:
 
 - **It asks for no permission.** The built file has one all the same, which AndroidX adds to every application under the application's own identifier: `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It lets the application alone send to its own receivers, and reaches nothing outside ([ADR 0025](../adr/0025-the-built-file-keeps-the-permission-that-androidx.md)). `BuiltFileTest` holds the written list, which has that one and never the network (ADR 0021).
 - **Nothing a reader keeps goes into Android's backup.** `allowBackup` and `fullBackupContent` say so for Android 10 and 11. From Android 12 on, `res/xml/data_extraction_rules.xml` leaves everything out of the backup, and lets a direct move from phone to phone take everything.
-- **Other applications start the one window, and nothing else of the application's own.** The window takes no address: a link that is tapped in a message opens in the browser.
+- **Other applications start the one window, and nothing else of the application's own.** The phone's list of applications starts it, and Android's share menu, which hands it a text. The window reads that text for a [link that carries a shopping list](#the-shopping-lists-screen), and for nothing else. It takes no address: a link that is tapped in a message opens in the browser.
+- **It reads what the reader copied only when they press the button that says so,** and writes there only what they copy on the list's screen. Neither needs a permission.
 - **Its name under the icon is the site's title** in the phone's language, and the first site language's on a phone in no site language. The build writes it from `data.json`. A build that is no release has ` (debug)` after it, and `.debug` after its identifier, so that it stands beside a released application on a phone ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)).
 - **Its icon** is a pot with its lid on and steam above it, in the site's paper on the site's accent. It is one drawing, `res/drawable/ic_launcher_foreground.xml`, which a phone draws at any size and tints where it tints its icons.
 
@@ -89,12 +137,13 @@ The manifest decides it, and a test reads it from the built file:
 | `nameOrder()` in `Names.kt` | The browser's own order of names in the page's language, which `addUp()` of `shopping-list.js` asks it for | `tests/list-added-up.json` |
 | `stringify()` and `parse()` in `Stored.kt` | The same in `shopping-list.js` ([the stored list](shopping-list.md#the-stored-list)) | `tests/list-stored.json` |
 | `toFragment()`, `fromFragment()`, `same()` and `linkAnswer()` in `Link.kt` | The same in `shopping-list.js` ([the link](shopping-list.md#the-link)) | `tests/list-links.json`, `tests/list-link-answers.json` |
+| `linkIn()` in `Link.kt` | None. A browser parts an address from what stands around it, and hands the script the fragment alone. The application gets a text, from the share menu or from what was copied. | None: `LinkInTextTest` has its cases. What a fragment holds is `fromFragment()`'s, which the tables hold. |
 | `capital()` and `asText()` in `AsText.kt` | The same in `shopping-list.js` ([the list as text](shopping-list.md#the-list-as-text)) | `tests/list-as-text.json` |
 | `dateText()` in `StoreDay.kt` | `dateText()` in `shopping-list.js`, which asks the browser to write the day ([the store on the list's page](shopping-list.md#the-store-on-the-lists-page)) | `tests/store-dates.json` |
 
 - **The search's choice in an address is not written again.** Only a page in a browser has an address. `tagsOnly()` is written again: the site asks it for the address of another language, and the application for what another language keeps.
 - **`entry()` takes a recipe's `search` and `tags` as lists,** as the [application's data](../reference/application-data.md#a-recipe) holds them (AD-10).
-- **A screen calls a rule and holds none.** The index asks `entry()`, `matches()`, `active()` and `toggle()`, `App.kt` asks `tagsOnly()`, a recipe's screen `isScaled()`, `scaled()`, `scaledFigure()` and `capital()`, and the screen of the ingredients' figures `capital()`. `capital()` is the one rule of the shopping list that a screen asks for yet.
+- **A screen calls a rule and holds none.** The index asks `entry()`, `matches()`, `active()`, `toggle()` and `servingsOf()`, a recipe's screen `isScaled()`, `scaled()`, `scaledFigure()` and `capital()`, and the screen of the ingredients' figures `capital()`. `App.kt` asks `tagsOnly()`, and for the list `parse()`, `stringify()`, `pick()`, `drop()`, `servingsOf()`, `tidy()`, `same()`, `linkIn()` and `linkAnswer()`. The list's screen asks `addUp()`, `pick()`, `drop()`, `tick()`, `remove()`, `putOn()`, `chooseStore()`, `toFragment()`, `asText()`, `dateText()` and `capital()`.
 - **A Kotlin test reads a table by `table("<name>.json")`,** with the name written out. `tests/test_tables.py` finds what the Kotlin tests read by that call. The tests of the screens read a table the same way, to hold a screen to it.
 - **A row holds the keys its test reads, and no other,** as for the Node tests. A value is read with the type the table writes it with.
 
@@ -102,7 +151,7 @@ What holds for the shopping list's rules:
 
 - **A list is a `ShoppingList`,** with the keys of [the stored list](shopping-list.md#the-stored-list) but for its version. `LIST_VERSION` is the version, which `stringify()` and `toFragment()` write. `tests/test_android.py` holds it to `VERSION` of the site's script, and the versions that are read to the script's `READ`, on a machine with no SDK.
 - **A change gives a new list,** and leaves the one it was given alone. A list that a change gives can be stored: its store is an id or none.
-- **`dataFile()` reads a data file from a tree of JSON:** the `list` of the application's data (AD-17). The comparison hands it that today, and no screen does yet. It refuses a file that has not the form the build writes. It reads as the site's script does where the script takes more than that form: a file with no `stores`, a shelf that is no text, and a line whose `off` is anything but `true`.
+- **`dataFile()` reads a data file from a tree of JSON:** the `list` of the application's data (AD-17). `Data.kt` hands it that, and so does the comparison. It refuses a file that has not the form the build writes. It reads as the site's script does where the script takes more than that form: a file with no `stores`, a shelf that is no text, and a line whose `off` is anything but `true`.
 - **`fromFragment()` gives `Linked.Read` with the list, `Linked.Refused` with a `Refusal`, or nothing** for a fragment that holds no list. `linkAnswer()` gives an `Answer`. The tables write a `Refusal` and an `Answer` in lower case.
 - **A link is read as a browser's `URLSearchParams` reads it,** which the site's script asks: an escape in a key or a value, an empty pair, a key with no `=`, and a `?` in front of the keys.
 - **`parse()` refuses text that is not JSON.** The library that reads JSON for it takes a bare word and a number with a zero in front for a value, and a browser takes neither. `parse()` looks at every value of what was read, and reads text with such a value as an empty list.
@@ -167,26 +216,31 @@ They are in `android/app/src/test/`, and run on a plain JVM with `./gradlew :app
 
 | Test | What it holds |
 |---|---|
-| `DataTest` | The reader of the data: every recipe with its estimate, every ingredient's figures and every food table in every language as the data has it, a key of another type refused, an estimate with no notice refused, and data of another version refused |
+| `DataTest` | The reader of the data: every recipe with its estimate, every ingredient's figures, every food table and what the shopping list adds up from in every language as the data has it, a key of another type refused, an estimate with no notice refused, a list's data of another form refused, and data of another version refused |
 | `ChosenTest`, `LanguageTest` | Which language a reader gets, and that a choice is kept |
 | `IndexTest` | Every recipe of the repository on the index, in each language, in the data's order |
 | `IndexSearchTest` | The search on the index: the cards of `tests/search.json` narrowed by each of its rows that an index has the buttons for, the line that counts, the button that shows all, what the box holds of what was typed, and what is kept of a search after a recipe, in another language and over a turn of the phone |
 | `RecipeTest` | Every recipe in each language as the data has it, line by line, and the servings: they change every amount and no step |
 | `EstimateTest` | A recipe's estimate in each language as the data has it: the figures never without every paragraph of the notice, a recipe with no estimate shows nothing of one, the whole recipe's figures at other servings, each row of `tests/figures.json` on the screen, and no figure in a colour of its own |
 | `IngredientFiguresTest` | The screen of the ingredients' figures in each language as the data has it: the food tables with their credits, each ingredient's entry, an ingredient with no figures, and the names that lead to the entries |
+| `ListTablesTest` | The list's screen, held to the tables of the rules: each case of `tests/list-added-up.json` as a reader sees it, part by part and in order; each case of `tests/list-link-answers.json` as a shared link, which is taken, asked about or holds no list; and each text of `tests/list-as-text.json` as the button copies it |
+| `ListTest` | The shopping list as a reader uses it: the buttons that pick a recipe and the bar's count, the servings of a picked recipe, a tick, the cross, the button under the list, the choice of a store, emptying the list, copying, a link that is read from what was copied or shared with each of its answers, a turn of the phone while a link waits, and the list read anew when the window comes back |
+| `ListKeptTest` | The list as the phone keeps it: written and read back it is the same list, in the form of the site's stored list, and the application that is opened again shows what the one before it kept |
 | `LicencesTest` | What the build packs: each library is of a maker that a decision names (ADR 0021, ADR 0024), and the screen names each. The screen names each food table of the data in each language, above the libraries, and opens its two addresses in the phone's browser. |
-| `BuiltFileTest` | Both built files, read with the SDK's `aapt2`: the identifier, the permissions, the backup, Android 10, the icon and the name in each site language. The release's file is read before anything signs it. |
+| `BuiltFileTest` | Both built files, read with the SDK's `aapt2`: the identifier, the permissions, the backup, Android 10, the icon, the name in each site language, and that the window takes a shared text and no address. The release's file is read before anything signs it. |
 | `MainActivityTest` | The application as a phone starts it: its own window, in the phone's language |
+| `OnThePhoneTest`, in `MainActivityTest.kt` | What the window does with the phone for the list: a text from the share menu is read and nothing else is, the list is copied to the phone and a copied link is read from it, and a window that comes back to the front shows the list that another window kept |
 | `PicturesTest` | The pictures of the screens |
 
 - **A test reads the data by itself,** as a tree, and compares it with what the screen says. It never reads the data through the code it tests.
+- **A test of the list's screen draws a data file of the tables,** with a list of the tables as the kept one, and compares the screen with what the table names. So no recipe or store of the repository decides what it sees. A test may ask a rule that its own table holds what an input is, such as `tidy()` of a kept list, and never what the screen is to show.
 - **The tests read the repository's own recipes,** as the build packed them. A new recipe is tested with no change to a test. A case that the recipes may not have, such as a photo, is a recipe that the test makes from the packed data.
 - **A screen is found by what a reader gets:** its texts, and what a screen reader calls a button. A few parts have a tag for the tests, such as `LINE_TAG` on an ingredient line.
 - **Robolectric fetches nothing by itself.** Gradle fetches the Android that the tests run on, as one pinned file, and the tests are told where it is.
 
 ## The pictures of the screens
 
-`android/app/src/test/pictures/` holds a picture of each screen, as `PicturesTest` drew it: the index on a light and on a dark phone, and narrowed by a search and a tag; a recipe with its estimate in each site language, and at twice its servings on a dark phone; a recipe with a choice; an estimate with its vitamins and minerals open, on a light and on a dark phone; the ingredients' figures and one entry of them; and the licences with the food tables. They are committed, so a pull request that changes a screen shows the old picture beside the new.
+`android/app/src/test/pictures/` holds a picture of each screen, as `PicturesTest` drew it: the index on a light and on a dark phone, and narrowed by a search and a tag; a recipe with its estimate in each site language, and at twice its servings on a dark phone; a recipe with a choice; an estimate with its vitamins and minerals open, on a light and on a dark phone; the ingredients' figures and one entry of them; the licences with the food tables; and the shopping list with no recipe, by store section, by a store's shelves, with a link that waits for its answer on a dark phone, with the question before it is emptied, and with a copy that the phone did not take. They are committed, so a pull request that changes a screen shows the old picture beside the new.
 
 `./gradlew build` fails when a screen no longer looks like its picture, and leaves both with their difference in `app/build/outputs/roborazzi/`. Take the pictures anew, and look at each before you commit it:
 
@@ -194,6 +248,7 @@ They are in `android/app/src/test/`, and run on a plain JVM with `./gradlew :app
 ./gradlew :app:testDebugUnitTest -Precipes.pictures=record
 ```
 
+- **The pictures of the shopping list show data files of the [tables of cases](shopping-list.md#the-tables-of-cases),** which no recipe, ingredient or store of the repository changes. A site text changes them.
 - **The pictures show recipes and ingredients that `PicturesTest` names,** with the tags that those recipes carry. So a new recipe changes none, and neither does a new ingredient or a new tag. A change to one of those recipes changes some. So does a change to the figures or a weight of one of their ingredients, which their estimates count, and to a site text, a tag's name or a food table.
 - **A picture shows a screen, not a phone.** It has no status bar, and the fonts are Robolectric's own. What only a phone shows is looked at on a phone.
 
@@ -243,12 +298,12 @@ Every version is pinned exactly, and a raise is a pull request (ADR 0021).
 | `tests/js/own-recipes.js` | The site's side of the comparison: the lists it adds up, and what the site's script gives for each. `tests/js/own-recipes.test.js` holds the lists. |
 | `android/gradle.properties` | The memory of the build's JVM |
 | `android/app/build.gradle.kts` | The application's identifier, the Android it is built for, and the tasks that pack the data, write the name and list the packed libraries |
-| `android/app/src/main/AndroidManifest.xml` | The manifest: no permission, nothing in Android's backup, and the one window |
-| `android/app/src/main/kotlin/…/Data.kt` | The reader of the application's data: `Library`, and what a screen shows as `Shown`, with each recipe's `Estimate`, the ingredients' figures and the food tables |
-| `android/app/src/main/kotlin/…/Chosen.kt` | The choice of a language, and where it is kept |
+| `android/app/src/main/AndroidManifest.xml` | The manifest: no permission, nothing in Android's backup, and the one window, which the phone starts and the share menu hands a text |
+| `android/app/src/main/kotlin/…/Data.kt` | The reader of the application's data: `Library`, and what a screen shows as `Shown`, with each recipe's `Estimate`, the ingredients' figures, the food tables, and what the shopping list adds up from with the address of the list's page |
+| `android/app/src/main/kotlin/…/Chosen.kt` | The choice of a language, and where it and the shopping list are kept: `KeptOnPhone` |
 | `android/app/src/main/kotlin/…/Licences.kt` | `makerOf()`: whose work a packed library is |
-| `android/app/src/main/kotlin/…/MainActivity.kt` | The one window, which gives the screens the packed data and what they need of the phone |
-| `android/app/src/main/kotlin/…/screens/` | The screens, `App.kt`, which holds the screens that are open and the search, and `Theme.kt` with the site's colours |
+| `android/app/src/main/kotlin/…/MainActivity.kt` | The one window, which gives the screens the packed data and what they need of the phone: its languages, its browser, a text from the share menu, and what the reader copied |
+| `android/app/src/main/kotlin/…/screens/` | The screens, `App.kt`, which holds the screens that are open, the search, the reader's shopping list and what a link did, and `Theme.kt` with the site's colours |
 | `android/app/src/main/assets/licences/apache-2.0.txt` | The text of the licence of what is packed, which the screen of licences shows |
 | `android/app/src/main/res/` | The icon, the window's colour before the first screen is drawn, and the rules for Android's backup |
 | `android/app/src/test/` | The tests of the screens, and `pictures/` |
@@ -289,5 +344,11 @@ Gradle writes `android/.gradle/`, `android/.kotlin/` and a `build/` folder in ea
 - **A test draws the application once.** Compose's test rule takes one `setContent`. A test that needs each language chooses it by the language switcher, and a test that needs data of its own makes one collection for every language it visits.
 - **A figure's colour is read from how its text was laid out.** `colour()` in the tests' `Support.kt` asks a text for the style it was drawn with. A figure that is given another colour than the screen's ink fails `EstimateTest` or `IngredientFiguresTest`. A background behind a figure is seen only in a picture.
 - **A row of `tests/search.json` with a tag that no card carries is not held to the screen.** An index has no button for such a tag. The rule's own test in `rules` holds those rows.
-- **A screen that is opened from another is kept in a `SaveableStateHolder`,** by `App.kt`. Closing a screen forgets what it held, so a recipe opens at its own servings each time. A new screen needs its name there, and a way back is then its own.
+- **A screen that is opened from another is kept in a `SaveableStateHolder`,** by `App.kt`. Closing a screen forgets what it held, so a recipe opens at its own servings each time, or at the list's while it is picked. A new screen needs its name there, and a way back is then its own.
+- **A test of a screen hangs when the data lacks a site text.** A screen that asks for a text that `_app/` does not hold stops while it is drawn, and Compose's test then waits for a screen that never comes to rest. After a new site text, write the data again before Gradle. A run that says nothing for minutes is this.
+- **A screen names a site text by its key, written out:** `shown.text("list_add")`. `tests/test_android.py` reads the keys from the code by that form, and a key that is put together is one it can't hold to the data.
+- **A row of buttons that wraps is not asked for its height before it is laid out.** A part that is as tall as its box asks the box's content for a height first, and a row that wraps answers with the height of one row: the second row is then not drawn, and a press on it lands on the first. `NoticeBox` draws its edge behind its content for that reason.
+- **The bar's basket is no `IconButton`,** which cuts what it holds to a circle: the number of picked recipes stands on the basket's corner.
+- **A change to the list is written before the screen is drawn again,** in `change()` of `App.kt`. A window that is left behind while another changes the list reads the list anew when it comes back, by `visits`. A new place that keeps something of the list in the window must do the same.
+- **A new place that a store's shelves come from needs its sentence on the list's screen,** as on the [site's page](shopping-list.md#pitfalls). `tests/test_android.py` fails until `ListScreen.kt` names the site text `list_store_from_…` of each value that the recipe check has.
 - **A photo is decoded whole.** A photo may be 400 kB (RF-16), and no recipe has one today. A collection with many photos may need them read smaller for the index.

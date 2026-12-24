@@ -1,0 +1,61 @@
+<!-- last_reviewed: 2026-12-24; review_every: 180 -->
+# Use the application
+
+Read the recipes on an Android phone, pick the ones you want to cook, shop by one list for them, and move that list to and from a browser. This guide is for a reader who has the Android [application](../components/application.md) on a phone. It comes as a file from a [release](../components/releases.md) of this repository. You need no connection and no account: everything is on the phone from the install, and the application sends nothing anywhere.
+
+## 1. Choose your language
+
+Open the application. It shows the recipes in the phone's language when the site has it, and in the first of the site's languages when it has not. Choose another language at the top right of any screen. The application remembers the choice.
+
+## 2. Find and read a recipe
+
+The first screen lists the recipes, under a search box and a button for each tag. They work as on the site: [Use the site](use-the-site.md#2-find-a-recipe).
+
+Tap a recipe to open it. The buttons **−** and **+** beside the servings change the amounts, and what the whole recipe holds of energy and nutrients, as on the site ([Use the site](use-the-site.md#6-cook-for-more-or-fewer)). The arrow at the top left, and the phone's Back, lead back.
+
+## 3. Pick the recipes and open the list
+
+Choose **Add to shopping list** on a recipe's card on the first screen, or on the recipe's own screen, under its servings. The recipe's own screen picks it for the servings it shows. A card picks it for the servings it is written for.
+
+The basket at the top of every screen shows how many recipes you have picked. Tap it to open the list. It has what the list's page on the site has, and works the same way:
+
+1. **Recipes:** what you picked, each with its servings and a button that removes it. Tap a recipe's name to open it.
+2. **To buy:** every ingredient, once, with the amounts added up. Tap a line to tick it off, and **×** to remove what you have at home.
+3. **Left off the list:** staples, what a recipe lets you leave out or choose between, and what you removed, each with a button that adds it.
+
+[Use the shopping list](use-the-shopping-list.md#4-add-what-you-lack-and-remove-what-you-have) says what each of them does, and how the list [follows a store's shelves](use-the-shopping-list.md#5-follow-a-stores-shelves) where the application has the shelves of your store.
+
+The list is kept on the phone. It is there when you close the application and open it again, in every language, and it is no part of what the phone backs up to a Google account. Uninstalling the application removes it.
+
+## 4. Move a list between a browser and the application
+
+The list in the application and a list on the site are two lists. A link carries a copy from one to the other. After a change, send the link again.
+
+**From the application to a browser:**
+
+1. Open the list in the application and choose **Copy link**.
+2. Paste the link into a message to someone, or into a browser's address bar. It leads to the list's page of the site, and carries the recipes, the servings, the store you chose and what is ticked off.
+
+**Copy as text** copies the list as plain text instead, without what is ticked off.
+
+**From a browser to the application,** in one of two ways:
+
+- **Copy and read.** On the list's page of the site, choose **Copy link**. Open the list in the application, and choose **Read a copied link** at its end. The phone may tell you that the application read what you copied.
+- **Share.** In a message, or in the browser, share the link, and choose the application among the phone's choices. It opens at the list.
+
+Tapping a link in a message opens it in the browser, not in the application.
+
+What happens then is what happens on the site:
+
+- **You have no list in the application, or the same one:** the link's list is yours.
+- **You have another list:** the application asks. **Use the list from the link** replaces your own list. **Keep my own list** leaves it as it is.
+- **The link names no recipe that the application has:** the application says so, and your list stays.
+- **The link can't be read:** it was cut short or changed on the way, or made by a newer version of the site. The application says so, and your list stays. Copy the link again, whole and with nothing after it.
+
+The application has the recipes that the site had when the application was built. A link from the site can name a newer recipe. The application leaves that recipe out of the list, and has it after you install a newer release.
+
+## 5. Start again
+
+**Clear the list** removes every recipe, after asking once. The store you chose stays chosen.
+
+When something goes wrong, see [troubleshooting](../operations/troubleshooting.md#shopping-list).

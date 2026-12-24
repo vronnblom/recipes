@@ -14,6 +14,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import io.github.vronnblom.recipes.screens.CLEAR_TAG
 import io.github.vronnblom.recipes.screens.FIGURES_TAG
 import io.github.vronnblom.recipes.screens.FILTER_TAG
 import io.github.vronnblom.recipes.screens.FOOD_TAG
@@ -22,6 +24,7 @@ import io.github.vronnblom.recipes.screens.ONE_OF_TAG
 import io.github.vronnblom.recipes.screens.SEARCH_TAG
 import kotlin.test.assertEquals
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.jsonObject
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,7 +38,8 @@ import org.robolectric.annotation.GraphicsMode
  * that changes a screen changes its picture, and GitHub shows the two side by side.
  *
  * The pictures show recipes and ingredients that are named here, so a new recipe changes none of
- * them. A change to one of those, to a site text or to a food table changes some: take them anew with
+ * them. The pictures of the shopping list show the data files of the tables of cases, which no
+ * recipe or store of the repository changes. A change to one of those, to a site text or to a food table changes some: take them anew with
  * `./gradlew :app:testDebugUnitTest -Precipes.pictures=record`, and look at each.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -66,14 +70,17 @@ class PicturesTest {
         const val TALL_DARK = "w412dp-h1700dp-night-xhdpi"
     }
 
+    /** A question stands in a window of its own, over the screen. The picture is then of both. */
+    private var withQuestion = false
+
     private fun take(name: String) {
         screen.waitForIdle()
-        screen.onRoot().captureRoboImage("src/test/pictures/$name.png")
+        if (withQuestion) captureScreenRoboImage("src/test/pictures/$name.png") else screen.onRoot().captureRoboImage("src/test/pictures/$name.png")
     }
 
     private fun title(language: String, slug: String): String = tree("$language.json").recipes().first { it.text("slug") == slug }.text("title")
 
-    private fun index(language: String) {
+    private fun index(language: String, kept: Kept = Memory()) {
         // The recipes that are named, and the tags that they carry: a new recipe changes no picture, with a new tag either.
         val library = Library(
             changed(language) { whole ->
@@ -83,7 +90,7 @@ class PicturesTest {
             },
         )
         assertEquals(onIndex.size, library.shown(language).recipes.size, "a recipe of the picture is gone")
-        screen.show(library = library, phone = listOf(language))
+        screen.show(library = library, kept = kept, phone = listOf(language))
     }
 
     @Test
@@ -95,8 +102,8 @@ class PicturesTest {
 
     @Test
     @Config(qualifiers = DARK_PHONE)
-    fun `the index on a dark phone`() {
-        index("ru")
+    fun `the index on a dark phone, with a picked recipe`() {
+        index("ru", Memory(list = stored(recipes = listOf(whole to 4))))
         take("index-ru-dark")
     }
 
@@ -220,5 +227,69 @@ class PicturesTest {
         figures("fi")
         screen.onNodeWithTag(FIGURES_TAG).performScrollToNode(hasTestTag(FOOD_TAG + "egg"))
         take("figures-entry-fi")
+    }
+
+    /** The shopping list of a data file of the tables of cases, in the data file's language. */
+    private fun list(data: String, stored: String, shared: String? = null) {
+        val file = listData(data)
+        screen.show(library = withList(file), kept = Memory(list = stored), phone = listOf(file.text("language")), shared = shared)
+        screen.waitForIdle()
+        if (shared == null) {
+            screen.openList(file.text("language"))
+        }
+    }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun `a shopping list with no recipe`() {
+        screen.show(phone = listOf("sv"))
+        screen.openList("sv")
+        take("list-empty-sv")
+    }
+
+    @Test
+    @Config(qualifiers = TALL)
+    fun `a shopping list by store section, with something ticked and something left off`() {
+        list("en-choices", stored(recipes = listOf("pancakes" to 4, "soup" to 2), added = listOf("salt"), removed = listOf("jam"), ticked = listOf("egg")))
+        take("list-en")
+    }
+
+    @Test
+    @Config(qualifiers = TALL)
+    fun `a shopping list that follows a store's shelves`() {
+        list("stocked", stored(recipes = listOf("pancakes" to 4, "soup" to 2), ticked = listOf("onion"), store = "big-market"))
+        take("list-store-en")
+    }
+
+    @Test
+    @Config(qualifiers = TALL_DARK)
+    fun `a link that carries another list, in Russian on a dark phone`() {
+        val theirs = json(stored(recipes = listOf("desert" to 6))).jsonObject
+        list("ru", stored(recipes = listOf("uzhin" to 2, "desert" to 4), ticked = listOf("yogurt"), store = "u-doma"), shared = "https://example.org/ru/shopping-list.html#" + fragment(theirs))
+        take("list-link-ru-dark")
+    }
+
+    private fun short(copy: (String) -> Boolean = { true }): kotlinx.serialization.json.JsonObject {
+        screen.show(library = withList(listData("en")), kept = Memory(list = stored(recipes = listOf("pancakes" to 4))), phone = listOf("en"), copy = copy)
+        screen.openList("en")
+        return tree("en.json")
+    }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun `the question before the list is emptied`() {
+        short()
+        screen.onNodeWithTag(CLEAR_TAG).performScrollTo().performClick()
+        withQuestion = true
+        take("list-clear-en")
+    }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun `a copy that the phone did not take`() {
+        val file = short(copy = { false })
+        screen.onNode(hasText(file.siteText("list_copy_link")) and hasClickAction()).performScrollTo().performClick()
+        screen.onNode(hasText(file.siteText("app_list_read")) and hasClickAction()).performScrollTo()
+        take("list-copy-en")
     }
 }

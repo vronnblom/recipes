@@ -174,8 +174,8 @@ From WS 5 on, each workstage's pull request builds a file that is no release. Th
 | 5 | The first application: the index, a recipe and its servings | Done | [#45](https://github.com/vronnblom/recipes/pull/45) |
 | 6 | Releases and the signing key | Done | [#46](https://github.com/vronnblom/recipes/pull/46) |
 | 7 | The search, the tags, the estimate and the ingredients' figures | Done | [#47](https://github.com/vronnblom/recipes/pull/47) |
-| 8 | The shopping list's rules in Kotlin | In review | [#48](https://github.com/vronnblom/recipes/pull/48) |
-| 9 | The shopping list's screen, and its link | Not started | — |
+| 8 | The shopping list's rules in Kotlin | Done | [#48](https://github.com/vronnblom/recipes/pull/48) |
+| 9 | The shopping list's screen, and its link | In review | [#49](https://github.com/vronnblom/recipes/pull/49) |
 | 10 | The widget | Not started | — |
 | 11 | The timers | Not started | — |
 | 12 | The guides, the trial on a phone, and the first full release | Not started | — |

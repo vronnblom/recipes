@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -33,6 +34,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -57,10 +60,11 @@ import io.github.vronnblom.recipes.rules.capital
 import io.github.vronnblom.recipes.rules.isScaled
 import io.github.vronnblom.recipes.rules.scaled
 
-// A recipe, as its page on the site reads: its facts, its ingredients in their groups, its steps,
-// its notes, its photos, its estimate and its source. The servings scale the amounts and the whole
-// recipe's figures, by the rules that the site's script has too (rules/Scaled.kt), and nothing
-// else on the screen.
+// A recipe, as its page on the site reads: its facts, the button that picks it for the shopping
+// list, its ingredients in their groups, its steps, its notes, its photos, its estimate and its
+// source. The servings scale the amounts and the whole recipe's figures, by the rules that the
+// site's script has too (rules/Scaled.kt), and nothing else on the screen. For a picked recipe
+// they are the list's servings, and the buttons beside them change the list.
 
 /** What a test finds the parts of the screen by. */
 const val LINE_TAG = "line"
@@ -71,21 +75,51 @@ const val SERVINGS_TAG = "servings"
 const val NOTICE_TAG = "servings-notice"
 
 /**
+ * @param picked the servings that the recipe is picked for on the shopping list, or null: it is not picked
+ * @param onPick picks the recipe for the servings it is given, or sets the servings of a picked one
+ * @param onDrop takes the recipe off the shopping list
  * @param onTag leads to the index narrowed by a tag of the recipe
  * @param onFigures leads to the ingredients' figures, from the notice of the estimate
  */
 @Composable
-fun RecipeScreen(shown: Shown, recipe: Recipe, photos: Photos, open: (String) -> Unit, onTag: (String) -> Unit, onFigures: () -> Unit) {
+fun RecipeScreen(
+    shown: Shown,
+    recipe: Recipe,
+    photos: Photos,
+    open: (String) -> Unit,
+    picked: Int?,
+    onPick: (Int) -> Unit,
+    onDrop: () -> Unit,
+    onTag: (String) -> Unit,
+    onFigures: () -> Unit,
+) {
     val colours = LocalColours.current
-    // Kept while the recipe is open, and over a turn of the phone. Opening the recipe again starts from its own servings.
-    var servings by rememberSaveable { mutableIntStateOf(recipe.servings) }
+    // Kept while the recipe is open, and over a turn of the phone. Opening the recipe again starts from its own servings,
+    // or from the list's while it is picked: the two always show the same, as on the site.
+    var shownFor by rememberSaveable { mutableIntStateOf(recipe.servings) }
+    val servings = picked ?: shownFor
+    val set = { wanted: Int ->
+        shownFor = wanted.coerceIn(1, MAX_SERVINGS)
+        if (picked != null) {
+            onPick(shownFor)
+        }
+    }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp)) {
         Text(recipe.title, style = Heading1, modifier = Modifier.semantics { heading() })
         recipe.description?.let { Text(it, color = colours.muted, fontSize = 19.sp, lineHeight = 29.sp, modifier = Modifier.padding(top = 8.dp)) }
         if (recipe.tags.isNotEmpty()) {
             Box(Modifier.padding(top = 14.dp)) { Tags(shown, recipe, onTag) }
         }
-        Facts(shown, recipe, servings) { servings = it.coerceIn(1, MAX_SERVINGS) }
+        Facts(shown, recipe, servings, set)
+        PickButton(shown, recipe.slug, picked != null, Modifier.padding(top = 18.dp)) {
+            if (picked == null) {
+                onPick(servings)
+            } else {
+                // The screen keeps the servings that it showed.
+                shownFor = picked
+                onDrop()
+            }
+        }
         recipe.photos.firstOrNull()?.let { name -> RecipePhoto(photos, recipe, name) }
 
         Heading(shown.text("ingredients"))
@@ -149,13 +183,14 @@ private fun Facts(shown: Shown, recipe: Recipe, servings: Int, set: (Int) -> Uni
     }
 }
 
+/** One of the two buttons beside the servings, on a recipe's screen and beside a picked recipe on the shopping list. */
 @Composable
-private fun StepButton(sign: String, label: String, enabled: Boolean, onClick: () -> Unit) {
+internal fun StepButton(sign: String, label: String, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colours = LocalColours.current
     OutlinedIconButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.size(40.dp).semantics { contentDescription = label },
+        modifier = modifier.size(40.dp).semantics { contentDescription = label },
         border = androidx.compose.foundation.BorderStroke(1.dp, colours.line),
     ) {
         // The sign is for the eye. A screen reader gets the button's name.
@@ -224,15 +259,28 @@ private fun IngredientLine(shown: Shown, recipe: Recipe, line: Line, servings: I
 
 @Composable
 private fun Notice(text: String) {
+    NoticeBox(Modifier.padding(bottom = 20.dp)) {
+        Text(text, fontSize = 15.sp, lineHeight = 23.sp, modifier = Modifier.testTag(NOTICE_TAG))
+    }
+}
+
+/**
+ * A notice, as the site's pages draw one: a box with the site's accent down its left edge. A
+ * screen reader says it when it appears. The edge is drawn behind what the box holds, and is no
+ * part of its own: a part that is as tall as the box asks what the box holds for its height
+ * before it is laid out, and a row of buttons that wraps answers with the height of one row.
+ */
+@Composable
+internal fun NoticeBox(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val colours = LocalColours.current
     val shape = RoundedCornerShape(8.dp)
-    Row(
-        Modifier.padding(bottom = 20.dp).fillMaxWidth().clip(shape).background(colours.surface).border(1.dp, colours.line, shape).height(IntrinsicSize.Min)
-            .semantics { liveRegion = LiveRegionMode.Polite },
-    ) {
-        Box(Modifier.width(4.dp).fillMaxHeight().background(colours.accent))
-        Text(text, fontSize = 15.sp, lineHeight = 23.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp).testTag(NOTICE_TAG))
-    }
+    Column(
+        modifier.fillMaxWidth().clip(shape).background(colours.surface).border(1.dp, colours.line, shape)
+            .drawBehind { drawRect(colours.accent, size = Size(4.dp.toPx(), size.height)) }
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .padding(start = 18.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
+        content = content,
+    )
 }
 
 @Composable

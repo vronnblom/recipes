@@ -13,7 +13,8 @@ The facts are on the [application](../../docs/components/application.md)'s page,
 - **A Kotlin test reads a table by `table("<name>.json")`,** with the name written out. A table of a rule that the site gains first is named in `NOT_YET` of `tests/test_tables.py` until its rule is written in Kotlin.
 - **The rules' tests need Node and `_app/`.** One of them adds up the repository's own recipes with the site's script and with the Kotlin, and compares the two.
 - **A rule asks neither the JVM nor Android what a language's order of names or its day is.** `Names.kt` and `StoreDay.kt` write both out, and a table holds each to what a browser gives.
-- **A screen shows what the application's data holds,** by `Data.kt`, and every text is a site text. A test reads the data by itself and compares it with the screen.
+- **A screen shows what the application's data holds,** by `Data.kt`, and every text is a site text, named by its key written out. A test reads the data by itself and compares it with the screen.
+- **Write the data again after a new site text,** before Gradle. A test of a screen that asks for a text that `_app/` lacks runs without end.
 - **No test names a recipe or counts them,** but `PicturesTest`. A new recipe must not fail the application's workflow, but where the comparison finds that the application would add it up in another way than the site.
 - **A changed screen changes its picture.** Take the pictures anew with `-Precipes.pictures=record`, look at each, and say in the pull request what the owner looks at on a phone.
 - **Every version of a library or a plugin is pinned in `gradle/libs.versions.toml`,** and Gradle's own in the wrapper's settings. No build file writes one, and a raise is a pull request.

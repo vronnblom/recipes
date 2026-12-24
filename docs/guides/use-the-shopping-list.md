@@ -67,6 +67,8 @@ The list is kept in your browser, on that device. It is still there when you clo
 
 Whoever opens the link gets a copy of the list in their own browser. The two lists do not stay in step: after a change, send the link again.
 
+The link also moves the list to the Android application, and a link that the application copies opens the list here: [Use the application](use-the-application.md#4-move-a-list-between-a-browser-and-the-application).
+
 When you open a link and already have a list of your own, the page asks which one you want. It also asks when the two differ only by the store. **Use the list from the link** replaces your own list. **Keep my own list** leaves it as it is.
 
 A link whose recipes are no longer on the site carries no list. The page says so, and your own list stays as it is.

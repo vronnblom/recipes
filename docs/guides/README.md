@@ -11,3 +11,4 @@ How-tos, each for one goal, in numbered steps. A guide links to the page that ow
 | [set-up-the-android-build.md](set-up-the-android-build.md) | Install the Android SDK on a session's machine or your own, and build and test `android/` |
 | [use-the-site.md](use-the-site.md) | Find a recipe, print it, read it without a connection, set its servings, see what a serving and the whole recipe hold and look up what an ingredient holds. For a reader of the site. |
 | [use-the-shopping-list.md](use-the-shopping-list.md) | Get one list for the recipes you pick, follow the shelves of your store, tick the list off and share it. For a reader of the site. |
+| [use-the-application.md](use-the-application.md) | Read the recipes on an Android phone, pick recipes and shop by the list there, and move a list between a browser and the application. For a reader who has the application. |

@@ -139,6 +139,22 @@ fun fromFragment(fragment: String): Linked? {
     )
 }
 
+// What parts two words of a text: white space as a browser has it. The characters are written
+// out, as in Search.kt: a JVM's own \s lacks the no-break spaces, and a phone's has more.
+private val BETWEEN_WORDS = Regex("[\\t\\n\\u000b\\f\\r \\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+")
+
+/**
+ * The list of a link in a text that a reader copied, or shared with the application: the first
+ * word of the text that is an address whose fragment holds a list, read by fromFragment(). A link
+ * comes with words around it when a message is shared whole. Returns null when no word holds a
+ * list: a text with no # in it holds none.
+ *
+ * The site has no such rule. A browser parts an address from what stands around it, and gives the
+ * site's script the fragment alone.
+ */
+fun linkIn(text: String): Linked? =
+    text.split(BETWEEN_WORDS).firstNotNullOfOrNull { word -> if ('#' in word) fromFragment(word.substringAfter('#')) else null }
+
 /** Whether two lists are the same list: their links are. So the order that items were ticked in tells no two apart, and a store does. */
 fun same(a: ShoppingList, b: ShoppingList): Boolean = toFragment(a) == toFragment(b)
 
