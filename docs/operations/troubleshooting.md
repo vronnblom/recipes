@@ -322,17 +322,17 @@ The Node tests read each [table of cases](../components/shopping-list.md#the-tab
 `tests/test_tables.py` found a JSON file in `tests/` that one of the two implementations does not read. A table that no test reads holds nothing.
 
 - **No Node test reads it:** no file matching `tests/js/*.test.js` has `require("../<name>.json")`. Read it in a Node test.
-- **No Kotlin test reads it:** no test in `android/rules/` or `android/app/` has `table("<name>.json")`, with the name written out. Read it in a Kotlin test of the rule, in `android/rules/`: a test of a screen alone does not count ([pitfalls](../components/application.md#pitfalls)). A table whose rule the [application](../components/application.md#the-rules-in-kotlin) does not have yet is named in `NOT_YET` in the test file instead.
+- **No Kotlin test reads it:** no test in `android/rules/` or `android/app/` has `table("<name>.json")`, with the name written out. Read it in a Kotlin test of the rule, in `android/rules/`: a test of a screen alone does not count ([pitfalls](../components/application.md#pitfalls)). A table of a rule that the site has gained and the [application](../components/application.md#the-rules-in-kotlin) does not have yet is named in `NOT_YET` in the test file instead.
 
 Name a new table on the [shopping list](../components/shopping-list.md#the-tables-of-cases)'s page or the [search](../components/search.md#the-table-of-cases)'s. A JSON file that is no table of cases belongs in another folder.
 
 ### The tests say that NOT_YET names a table
 
-`NOT_YET` in `tests/test_tables.py` lists the tables that the Kotlin tests do not read yet. It named a table that a Kotlin test reads, or one that is gone. Take the name out of the list.
+`NOT_YET` in `tests/test_tables.py` lists the tables that the Kotlin tests do not read yet, and is empty when the application has every rule. It named a table that a Kotlin test reads, or one that is gone. Take the name out of the list.
 
 ### A Node test fails on a store's day or on the order of names, and the script did not change
 
-`tests/store-dates.json` and the names in `tests/list-added-up.json` hold what Node writes for each site language, from the language rules that Node was built with. Another version of Node may write a month, or order two names, another way. Check which text a browser shows today. If the new text is the right one, change the table first, and then whatever else reads it ([pitfalls](../components/shopping-list.md#pitfalls)).
+`tests/store-dates.json` and the names in `tests/list-added-up.json` hold what Node writes for each site language, from the language rules that Node was built with. Another version of Node may write a month, or order two names, another way. Check which text a browser shows today. If the new text is the right one, change the table first, and then whatever else reads it ([pitfalls](../components/shopping-list.md#pitfalls)). The Kotlin tests then fail on the same rows: the application has the months in `StoreDay.kt` and the order in `Names.kt`, and both change with the table.
 
 ## The Android build
 
@@ -390,6 +390,19 @@ The Kotlin tests read a [table of cases](../components/shopping-list.md#the-tabl
 
 The two implementations differ, on a case that the table holds. The site is the first of the two (ADR 0021): where the table says what the site's script gives, the Kotlin is wrong. A new case that the script fails is a change to the rule, and changes both.
 
+### `OwnRecipesTest` fails
+
+It is the [comparison](../components/application.md#the-comparison-on-the-repositorys-own-recipes): the site's script and the Kotlin made two things of one list of the repository's own recipes. The message names the language and the list, and shows both answers.
+
+- **The message says that the application's data is not built, or that Node is not found:** the test needs both. Run `python3 tools/build_site.py --app` in the repository's root, and install Node 22 or later.
+- **Two names are in another order:** a name has a letter that `nameOrder()` in `Names.kt` does not have. The site's order is the right one. Add a case with such names to `tests/list-added-up.json`, with what the script gives, and then the letter to `Names.kt`.
+- **An amount differs:** the arithmetic of `addUp()` in `AddedUp.kt` is no longer the script's, or the script changed alone. Add the case to `tests/list-added-up.json` first.
+- **The pull request touches nothing of `android/`,** such as a new recipe: the failure is still true. The application would show that recipe's list in another way than the site does.
+
+### The rules' tests fail with "Malformed input or input contains unmappable characters"
+
+Gradle could not write the file of a test whose name has a letter outside ASCII, on a machine whose locale is not UTF-8. Every case may have passed. A test that is named after a case of a table gets its name from `cases()` in the tests' `Tables.kt`, which writes such a letter as its code. Use it for a new test of a table's cases, or set `LC_ALL=C.UTF-8` in the shell.
+
 ### The application's workflow fails on the wrapper's checksum
 
 `android/gradle/wrapper/gradle-wrapper.jar` is not the file that Gradle published for the version in `gradle-wrapper.properties`. After a raise of Gradle the wrapper task was run once only: run it again, so that the new Gradle writes its own file ([pitfalls](../components/application.md#pitfalls)). On any other pull request, do not merge it: the file is code that every build runs.
@@ -425,9 +438,9 @@ Each release has a version of its own, and a version only rises. Raise `versionC
 
 - **`versionName` is not the newest version of the CHANGELOG:** the version was raised without its section, or a section was written without the raise. Both change in one pull request.
 - **`versionCode` is not the number of versions:** the code rises by one with each version that the CHANGELOG gains.
-- **A heading is no version, or has no day:** a version's heading is written as `## [0.3.0] - 2026-12-27`.
+- **A heading is no version, or has no day:** a version's heading is written as `## [0.4.0] - 2026-12-27`.
 - **A version has no entry:** a release says what it changed. Move the entries under Unreleased to it.
-- **`versionCode` or `versionName` is written 0 or 2 times:** the script reads each from the one line `versionCode = 2` or `versionName = "0.2.0"` of `android/app/build.gradle.kts`.
+- **`versionCode` or `versionName` is written 0 or 2 times:** the script reads each from the one line `versionCode = 3` or `versionName = "0.3.0"` of `android/app/build.gradle.kts`.
 - **A version "stands under" another and is not below it:** the newest version is the first section under Unreleased, and the versions fall down the page.
 - **`[Unreleased]` is not the first section, stands twice or has a day:** it is the one heading `## [Unreleased]`, above every version.
 

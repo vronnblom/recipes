@@ -7,6 +7,7 @@ import kotlin.test.fail
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -44,6 +45,24 @@ fun rows(part: JsonElement?, keys: List<String>, where: String, or: List<String>
     }
 }
 
+/**
+ * One test for each case of a table, or of one part of it, for JUnit's Parameterized: a case's
+ * name says what it shows, and no two cases of a table have one name.
+ */
+fun cases(part: JsonElement?, keys: List<String>, where: String): List<Array<Any>> {
+    val found = rows(part, listOf("name") + keys, where)
+    val names = found.map { it.text("name") }
+    assertEquals(names.distinct(), names, "$where has two cases of one name")
+    return found.map { arrayOf(shown(it.text("name")), it) }
+}
+
+/**
+ * A case's name as a test is called by it. Gradle writes a file for each test, named after it, and
+ * a machine whose locale is not UTF-8 can't write a name with å or ё in it: the tests then fail
+ * with every case passed.
+ */
+private fun shown(name: String): String = name.map { if (it.code < 128) it.toString() else "\\u%04x".format(it.code) }.joinToString("")
+
 /** The parts of a table are the ones its test reads. */
 fun parts(table: JsonElement, names: List<String>, where: String): JsonObject {
     assertTrue(table is JsonObject, "$where is no object")
@@ -59,6 +78,9 @@ private fun JsonObject.primitive(key: String): JsonPrimitive =
 
 fun JsonObject.text(key: String): String =
     primitive(key).also { assertTrue(it.isString, "$key of $this is no text") }.content
+
+/** A text, or null where the table writes JSON's null. */
+fun JsonObject.textOrNothing(key: String): String? = if (get(key) is JsonNull) null else text(key)
 
 fun JsonObject.number(key: String): Double =
     primitive(key).also { assertTrue(!it.isString, "$key of $this is no number") }.content.toDouble()

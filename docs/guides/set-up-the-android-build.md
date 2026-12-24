@@ -13,7 +13,7 @@ java -version
 
 It downloads from three hosts: `dl.google.com` for the Android SDK and Google's libraries, `repo.maven.apache.org` for Maven Central, and `services.gradle.org` for Gradle itself, which sends the wrapper on to a release on `github.com`. A Claude Code session on the web reaches only the hosts that its environment allows, and `dl.google.com` is not among them at first. The session asks for it, and the owner allows it.
 
-The tests of the rules alone need no SDK: `./gradlew :rules:test` runs without steps 2 to 4. Gradle still fetches the Android Gradle plugin for it, from `dl.google.com`.
+The tests of the rules alone need no SDK: `./gradlew :rules:test` runs without steps 2 to 4. Gradle still fetches the Android Gradle plugin for it, from `dl.google.com`. They need Node 22 or later, and the application's data of step 5: one of them [compares](../components/application.md#the-comparison-on-the-repositorys-own-recipes) the Kotlin with the site's script, which Node runs.
 
 ## 2. Get Google's command-line tools
 

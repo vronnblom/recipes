@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-24; review_every: 180 -->
 # Application
 
-The Android [application](../glossary.md) and its build, in `android/`. It is written natively, in Kotlin, and packs the recipes when it is built ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). What exists is an application that installs: it lists the recipes, finds one by a search and by tag, shows it in each site language with its estimate, scales it to the servings a reader sets, and shows the ingredients' figures. It has no shopping list, no widget and no timer yet. A reader gets it as a file from a [release](releases.md) of this repository ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)). The application must never ask for the permission to use the network, never hold a rule in a screen, and never work out a sum of energy or nutrients ([ADR 0023](../adr/0023-the-estimate-counts-what-every-cook-needs-on.md)).
+The Android [application](../glossary.md) and its build, in `android/`. It is written natively, in Kotlin, and packs the recipes when it is built ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). What exists is an application that installs: it lists the recipes, finds one by a search and by tag, shows it in each site language with its estimate, scales it to the servings a reader sets, and shows the ingredients' figures. It holds the shopping list's rules, and no screen shows a list yet. It has no widget and no timer yet. A reader gets it as a file from a [release](releases.md) of this repository ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)). The application must never ask for the permission to use the network, never hold a rule in a screen, and never work out a sum of energy or nutrients ([ADR 0023](../adr/0023-the-estimate-counts-what-every-cook-needs-on.md)).
 
 ## How it works
 
@@ -9,7 +9,7 @@ The Android [application](../glossary.md) and its build, in `android/`. It is wr
 
 | Part | What it holds | Tested by |
 |---|---|---|
-| `rules` | The rules that follow from what a reader does. It is plain Kotlin, with nothing of Android in it. | Tests on a plain JVM, which read the site's [tables of cases](shopping-list.md#the-tables-of-cases) |
+| `rules` | The rules that follow from what a reader does. It is plain Kotlin, with nothing of Android in it. | Tests on a plain JVM, which read the site's [tables of cases](shopping-list.md#the-tables-of-cases), and one that [compares](#the-comparison-on-the-repositorys-own-recipes) the Kotlin with the site's script on the repository's own recipes |
 | `app` | The application itself: its screens, the reader of the [application's data](../reference/application-data.md), its manifest and its icon, and what is to be its widget and its timers. It reads the rules. | Tests on a plain JVM, with Robolectric for Android, pictures of the screens, and two tests on an emulator |
 
 A rule that the application has is written twice: in a script of the site, and in `rules`. The site is the first of the two. Both are held to the same cases:
@@ -20,7 +20,7 @@ tests/<table>.json ──► tests/js/*.test.js ─────────► s
         └────────────► android/rules/src/test/ ────► android/rules/src/main/   Gradle, in the application's workflow
 ```
 
-`tests/test_tables.py` fails when one side reads a table that the other does not. Its `NOT_YET` names the tables whose rules the application does not have yet.
+`tests/test_tables.py` fails when one side reads a table that the other does not. Its `NOT_YET` names the tables of a rule that the site has and the application is still to write again. It names none today: the application has every rule.
 
 Everything a screen shows comes from the application's data, which the application's build packs:
 
@@ -50,7 +50,7 @@ the built file ──► data/ among its own files ──► Data.kt ──► t
 - **The language** is the first of the phone's languages that is a site language, else the first site language, as the site's start page chooses. `chosen()` in `Chosen.kt` decides it. A reader may choose another by the language switcher. Only that is a choice, and it is kept on the phone.
 - **Every text is the data's.** A screen asks for a site text by its key, and `tests/test_android.py` fails on a key that the data does not hold. The texts of the application alone are the site texts `app_…` ([build script](build-script.md#the-sites-own-texts)).
 - **The servings** open at the recipe's own each time a recipe is opened, and go from 1 to `MAX_SERVINGS`. At the recipe's own servings a line shows the build's `amount`. At others it shows `scaled()` of the rules, with the same unit. While they differ, the notice above the steps says that the steps and the notes are not changed (AD-9).
-- **A catalogue name gets a capital at the head of a line,** as the site's stylesheet gives it: on an ingredient line, and at the head of an ingredient's entry among the figures.
+- **A catalogue name gets a capital at the head of a line,** as the site's stylesheet gives it: on an ingredient line, and at the head of an ingredient's entry among the figures. A screen asks `capital()` of the rules for it.
 - **The search is the site's** ([what a search finds](search.md#what-a-search-finds)). The index has a box under its label, and a button for each tag that a recipe carries (AD-8). `matches()` of the rules decides which cards show, from each recipe's `search` and `tags` (AD-10). While the search narrows the index, a line says how many recipes are shown, beside the button that shows all again. A search that finds nothing says so. An index with no recipe has no search.
 - **A search lasts as long as the visit.** It is kept while a reader looks at a recipe, so the index is as they left it. It is written to no file of the application's: Android keeps it with the window, as it keeps where a screen is scrolled to, and forgets it when the application is closed. Nothing a reader types leaves the application ([ADR 0012](../adr/0012-the-search-runs-in-the-browser-and-sends.md)). Another language keeps the chosen tags and not the words, by `tagsOnly()` of the rules, as the site's language switcher does.
 - **A tag on a recipe's screen leads to the index with that tag alone,** from its top, as a tag on a recipe's page does.
@@ -83,12 +83,46 @@ The manifest decides it, and a test reads it from the built file:
 | `isScaled()`, `scaled()` and `MAX_SERVINGS` in `Scaled.kt` | The same in `shopping-list.js` ([the servings](shopping-list.md#the-servings-on-a-recipe-page)) | `tests/scaled-amounts.json` |
 | `scaledFigure()` in `Scaled.kt` | `scaledFigure()` in `shopping-list.js` | `tests/scaled-figures.json` |
 | `fold()`, `words()`, `entry()`, `active()`, `matches()`, `toggle()` and `tagsOnly()` in `Search.kt` | The same in `search.js` ([what a search finds](search.md#what-a-search-finds)) | `tests/search.json` |
+| `ShoppingList`, `pick()`, `drop()`, `tick()`, `remove()`, `putOn()`, `chooseStore()`, `isEmpty()`, `servingsOf()` and `wholeServings()` in `ShoppingList.kt` | The same in `shopping-list.js`, where a new list is `empty()` | `tests/list-changes.json` |
+| `dataFile()` in `DataFile.kt` | No rule: it reads the [data file](build-script.md#the-data-file) that a list adds up from | `tests/list-data.json` |
+| `addUp()` and `tidy()` in `AddedUp.kt` | The same in `shopping-list.js` ([adding up](shopping-list.md#adding-up), [a chosen store](shopping-list.md#a-chosen-store)) | `tests/list-added-up.json`, `tests/list-tidied.json` |
+| `nameOrder()` in `Names.kt` | The browser's own order of names in the page's language, which `addUp()` of `shopping-list.js` asks it for | `tests/list-added-up.json` |
+| `stringify()` and `parse()` in `Stored.kt` | The same in `shopping-list.js` ([the stored list](shopping-list.md#the-stored-list)) | `tests/list-stored.json` |
+| `toFragment()`, `fromFragment()`, `same()` and `linkAnswer()` in `Link.kt` | The same in `shopping-list.js` ([the link](shopping-list.md#the-link)) | `tests/list-links.json`, `tests/list-link-answers.json` |
+| `capital()` and `asText()` in `AsText.kt` | The same in `shopping-list.js` ([the list as text](shopping-list.md#the-list-as-text)) | `tests/list-as-text.json` |
+| `dateText()` in `StoreDay.kt` | `dateText()` in `shopping-list.js`, which asks the browser to write the day ([the store on the list's page](shopping-list.md#the-store-on-the-lists-page)) | `tests/store-dates.json` |
 
 - **The search's choice in an address is not written again.** Only a page in a browser has an address. `tagsOnly()` is written again: the site asks it for the address of another language, and the application for what another language keeps.
 - **`entry()` takes a recipe's `search` and `tags` as lists,** as the [application's data](../reference/application-data.md#a-recipe) holds them (AD-10).
-- **A screen calls a rule and holds none.** The index asks `entry()`, `matches()`, `active()` and `toggle()`, `App.kt` asks `tagsOnly()`, and a recipe's screen `isScaled()`, `scaled()` and `scaledFigure()`.
+- **A screen calls a rule and holds none.** The index asks `entry()`, `matches()`, `active()` and `toggle()`, `App.kt` asks `tagsOnly()`, a recipe's screen `isScaled()`, `scaled()`, `scaledFigure()` and `capital()`, and the screen of the ingredients' figures `capital()`. No screen asks for a rule of the shopping list yet.
 - **A Kotlin test reads a table by `table("<name>.json")`,** with the name written out. `tests/test_tables.py` finds what the Kotlin tests read by that call. The tests of the screens read a table the same way, to hold a screen to it.
 - **A row holds the keys its test reads, and no other,** as for the Node tests. A value is read with the type the table writes it with.
+
+What holds for the shopping list's rules:
+
+- **A list is a `ShoppingList`,** with the keys of [the stored list](shopping-list.md#the-stored-list) but for its version. `LIST_VERSION` is the version, which `stringify()` and `toFragment()` write. `tests/test_android.py` holds it to `VERSION` of the site's script, and the versions that are read to the script's `READ`, on a machine with no SDK.
+- **A change gives a new list,** and leaves the one it was given alone. A list that a change gives can be stored: its store is an id or none.
+- **`dataFile()` reads the data file once,** from the `list` of the application's data (AD-17), as a tree of JSON. It refuses a file that has not the form the build writes. It reads as the site's script does where the script takes more than that form: a file with no `stores`, a shelf that is no text, and a line whose `off` is anything but `true`.
+- **`fromFragment()` gives `Linked.Read` with the list, `Linked.Refused` with a `Refusal`, or nothing** for a fragment that holds no list. `linkAnswer()` gives an `Answer`. The tables write a `Refusal` and an `Answer` in lower case.
+- **A link is read as a browser's `URLSearchParams` reads it,** which the site's script asks: an escape in a key or a value, an empty pair, a key with no `=`, and a `?` in front of the keys.
+- **`parse()` refuses text that is not JSON.** The library that reads JSON for it takes a bare word and a number with a zero in front for a value, and a browser takes neither. `parse()` looks at every value of what was read, and reads text with such a value as an empty list.
+- **The order of names is written out,** in `Names.kt`. The site's script asks the browser, which orders two names by Unicode's rules for the page's language. A JVM's own `Collator` has other rules: it passes over a space, and it has its own for w, ё and й. The tests run on a JVM and the application on a phone, so `nameOrder()` asks neither. It compares two names by their letters, then by the marks of the letters, then by their case, as a browser does.
+- **`nameOrder()` has the letters of the site languages:** a to z with any mark, å, ä and ö after z in Swedish and Finnish, the foreign letters that those two order as a variant of their own, æ, œ, ø and ß, the Russian letters with ё and й, the digits, and white space and punctuation in a browser's order. Latin comes before Cyrillic but in Russian.
+- **A store's day is written out too,** in `StoreDay.kt`: one line for each site language, with the months as a browser writes them. A phone writes a day by the rules of its own Android, and a JVM by others. A language with no line gets the day as the data has it, `2026-12-20`. `tests/test_android.py` fails on a site language with no line.
+
+## The comparison on the repository's own recipes
+
+One test adds up the repository's own recipes with the site's script and with the Kotlin, and compares what the two give (ADR 0021). The tables hold the cases that someone thought of. The comparison holds every ingredient, unit and store that the repository has, in each site language.
+
+```text
+_app/<language>.json ─► list ─┬─► node tests/js/own-recipes.js ─► site/static/shopping-list.js ─► the site's answers ─┐
+                              └─► dataFile() ─► addUp(), tidy(), asText(), toFragment() ──────────────────────────────┴─► OwnRecipesTest
+```
+
+- **The site's side makes the lists,** so both add up the same. `tests/js/own-recipes.js` picks each recipe alone, for its own servings, for one, for one more and for the most a reader can set. Then it picks every recipe together, for their own servings and for servings that differ from recipe to recipe: as it is, with every ingredient added, and with some removed, some ticked and some added. It does that with no store chosen and with each store. Today that is 40 lists in each language.
+- **`OwnRecipesTest` in `android/rules/` runs that script with Node,** on the application's data in `_app/`, and holds the Kotlin to each answer: all that `addUp()` gives, the list tidied, the list as text and the list's link. It fails when a recipe or a store of the data is in no list.
+- **It runs with the rules' other tests,** in `./gradlew :rules:test`, and so in the application's workflow, which has Node for it. The four checks do not run it. `tests/js/own-recipes.test.js` holds the lists that the script makes, on a data file of the tables, so that the four checks find a script that makes too few.
+- **A new recipe can fail it,** and then the failure is true: the application would show another list than the site. The likely cause is an ingredient's name with a letter that `nameOrder()` does not have. Write the letter into `Names.kt`, with a case in `tests/list-added-up.json` first.
 
 ## Build and test it
 
@@ -108,7 +142,7 @@ Build both parts and run every test, from `android/`:
 
 It leaves two built files: `app/build/outputs/apk/debug/app-debug.apk`, which installs on a phone, and the release's file, `app/build/outputs/apk/release/app-release-unsigned.apk`, which nothing has signed and no phone takes. The [release workflow](releases.md) builds such a file and signs it. No build on a session's machine or in this workflow is ever signed with the release's key.
 
-Run the tests of the rules alone:
+Run the tests of the rules alone. They need no SDK. They need Node and the application's data, for the [comparison](#the-comparison-on-the-repositorys-own-recipes):
 
 ```bash
 ./gradlew :rules:test
@@ -118,9 +152,9 @@ Always run the wrapper, `./gradlew`. It fetches the Gradle that is pinned, and a
 
 The workflow `.github/workflows/android.yml` runs on every pull request and on every push to `main`. Its first job:
 
-1. It holds `gradle-wrapper.jar` to the checksum that Gradle published for the pinned version.
+1. It sets up Java and Node, and holds `gradle-wrapper.jar` to the checksum that Gradle published for the pinned version.
 2. It writes the application's data with `python3 tools/build_site.py --app`, and throws the site of that run away.
-3. It runs `./gradlew build`: both parts are built, every test on a JVM runs, and Android's lint reads `app`.
+3. It runs `./gradlew build`: both parts are built, every test on a JVM runs, the comparison among them, and Android's lint reads `app`.
 4. It keeps the build that is no release as the artifact `recipes-debug`, for 14 days, and the pictures that differ when a test of them failed.
 
 Its second job, `emulator`, starts an emulator with Android 10 and runs `OnAPhoneTest` on it. One test starts the installed application, reads its packed data and scales a recipe. The other finds a recipe by its title, typed in capitals and without the marks of its letters, in a language that has such a title.
@@ -191,7 +225,10 @@ Every version is pinned exactly, and a raise is a pull request (ADR 0021).
 | `applicationId` | `android/app/build.gradle.kts` | `io.github.vronnblom.recipes`. It never changes (ADR 0021). A build that is no release has `.debug` after it, so that it installs beside a released application and never replaces one ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)). |
 | The repositories | `android/settings.gradle.kts` | Where Gradle may download from: Google's host, `dl.google.com`, for Google's own groups, and Maven Central for everything else. Gradle itself comes from `services.gradle.org`, which the wrapper's settings name. |
 | The Java that builds | `.github/workflows/android.yml` | `21`. Both parts are built for Java 17. |
+| The Node of the comparison | `.github/workflows/android.yml` | `22`, as the site's checks have it. `tests/test_android.py` holds the two together. |
 | `recipes.tables` | `android/rules/build.gradle.kts`, `android/app/build.gradle.kts` | Where the Kotlin tests find the tables of cases: `tests/` of the repository |
+| `recipes.data`, `recipes.repository` | `android/rules/build.gradle.kts` | Where the comparison finds the application's data, `_app/`, and the repository, whose script it runs |
+| `LIST_VERSION` | `ShoppingList.kt` in `android/rules/` | The version of the stored list and of the link. It is `VERSION` of `site/static/shopping-list.js`, which `tests/test_android.py` holds. |
 
 ## Files
 
@@ -202,7 +239,8 @@ Every version is pinned exactly, and a raise is a pull request (ADR 0021).
 | `android/gradle/libs.versions.toml` | The pinned versions |
 | `android/gradlew`, `android/gradlew.bat`, `android/gradle/wrapper/` | Gradle's wrapper: two scripts, its settings and `gradle-wrapper.jar`, a small file of Gradle's own that the scripts run |
 | `android/rules/src/main/` | The rules in Kotlin |
-| `android/rules/src/test/` | Their tests, with `Tables.kt`, which reads a table of cases |
+| `android/rules/src/test/` | Their tests, with `Tables.kt`, which reads a table of cases, `Lists.kt`, which reads a data file and a list of the shopping list's tables, and `OwnRecipesTest.kt`, the comparison |
+| `tests/js/own-recipes.js` | The site's side of the comparison: the lists it adds up, and what the site's script gives for each. `tests/js/own-recipes.test.js` holds the lists. |
 | `android/gradle.properties` | The memory of the build's JVM |
 | `android/app/build.gradle.kts` | The application's identifier, the Android it is built for, and the tasks that pack the data, write the name and list the packed libraries |
 | `android/app/src/main/AndroidManifest.xml` | The manifest: no permission, nothing in Android's backup, and the one window |
@@ -216,7 +254,7 @@ Every version is pinned exactly, and a raise is a pull request (ADR 0021).
 | `android/app/src/test/` | The tests of the screens, and `pictures/` |
 | `android/app/src/androidTest/` | `OnAPhoneTest`, which the workflow runs on an emulator |
 | `.github/workflows/android.yml` | The application's workflow. The release workflow is another file, on the [releases](releases.md#files) page. |
-| `tests/test_android.py` | What a machine without the SDK can hold: the pinned versions, the repositories, the wrapper, the rules without Android, the manifest, the version of the data, the site texts and the colours of the screens, the pictures' names, and the workflows |
+| `tests/test_android.py` | What a machine without the SDK can hold: the pinned versions, the repositories, the wrapper, the rules without Android, the version of the stored list, a store's day in each site language, the manifest, the version of the data, the site texts and the colours of the screens, the pictures' names, and the workflows |
 | `tests/test_tables.py` | The test that both implementations read every table |
 
 Gradle writes `android/.gradle/`, `android/.kotlin/` and a `build/` folder in each part. Git ignores them, and `android/local.properties` too.
@@ -224,8 +262,8 @@ Gradle writes `android/.gradle/`, `android/.kotlin/` and a `build/` folder in ea
 ## Pitfalls
 
 - **A rule changes in its table first,** then in the site's script and in Kotlin, in one pull request (ADR 0021). The Stop hook runs the Node tests and not Gradle: a change to a table that the Kotlin breaks on shows in the application's workflow, or when you run Gradle yourself.
-- **A table that only one side reads holds the other to nothing.** `tests/test_tables.py` fails on it. On the Kotlin side the reader must be a test of the rule itself, in `rules`: a test of a screen may read the table too, and alone it holds the rule to nothing. A table leaves `NOT_YET` in the change that writes its rule in Kotlin, and the test fails on a table that is still listed when a Kotlin test reads it.
-- **The tables are an input of the tests' task,** in both parts. Each build file names them. Without that, Gradle takes the tests for up to date when only a table changed, and runs none.
+- **A table that only one side reads holds the other to nothing.** `tests/test_tables.py` fails on it. On the Kotlin side the reader must be a test of the rule itself, in `rules`: a test of a screen may read the table too, and alone it holds the rule to nothing. A table of a rule that the site gains first is named in `NOT_YET` until the rule is written in Kotlin. It leaves the list in that change, and the test fails on a table that is still listed when a Kotlin test reads it.
+- **The tables are an input of the tests' task,** in both parts. Each build file names them. Without that, Gradle takes the tests for up to date when only a table changed, and runs none. The rules' build file names the application's data, the site's script and `tests/js/own-recipes.js` too, for the comparison.
 - **A number is rounded as the double it is.** `BigDecimal(value)` holds what the double holds. `BigDecimal.valueOf(value)` and a decimal type hold what its shortest form says, and write `1.5` where the site writes `1.4`. The arithmetic of `scaled()` is in doubles too, the product first. `tests/numbers.json`, `tests/figures.json` and the two `scaled-` tables each hold rows that the other ways get wrong.
 - **White space is the site's, not Kotlin's.** A browser parts the words of a search at a no-break space, and Kotlin's `\s` does not. `Search.kt` names the characters, and `tests/search.json` holds a search with them.
 - **The tests run on a JVM, not on a phone.** Lower case and the marks of a letter come from the JVM's own tables of Unicode there, and from Android's on a phone. The letters of the site languages are the same in both. `OnAPhoneTest` holds one search to Android's own tables, on the workflow's emulator, and no test of a session's machine can.
@@ -235,12 +273,18 @@ Gradle writes `android/.gradle/`, `android/.kotlin/` and a `build/` folder in ea
 - **A library that the application packs is a decision.** It packs only libraries of Google's AndroidX and of Kotlin's makers (ADR 0021), and the two of ADR 0024. What only a test or the build uses is not packed: `testImplementation` and a plugin.
 - **No session can run the application.** A session's machine has no emulator that stays up. What a screen does is shown by a test on a JVM, and what only a phone shows by the owner [on a phone](#try-a-change-on-a-phone).
 - **Gradle packs the data that is in `_app/`, and does not write it.** After a change to a recipe, a site text or the build script, run `python3 tools/build_site.py --app` again, or the tests read the old data. The workflow always writes it first.
-- **A new recipe must not fail the application's workflow.** A test that names a recipe, or counts them, fails the pull request of the next recipe, whose session has no SDK. The tests read whatever the data holds, and the pictures name their recipes.
+- **A new recipe must not fail the application's workflow.** A test that names a recipe, or counts them, fails the pull request of the next recipe, whose session has no SDK. The tests read whatever the data holds, and the pictures name their recipes. The [comparison](#the-comparison-on-the-repositorys-own-recipes) fails on a new recipe only when the application would add it up in another way than the site.
 - **A pressed button ripples, and no two ripples are alike.** The tests draw the screens without the ripple, or a picture taken after a press differs each time.
 - **A part that is scrolled out of view has no bounds.** A test that compares where two parts are reads `positionInRoot`, not `boundsInRoot`.
 - **The built file is far larger than what it packs of the repository.** The libraries are packed whole, in a release too: nothing shrinks the code ([releases](releases.md#how-it-works)). The four languages' data is under half a megabyte of it.
 - **A release names its files anew.** `res/xml/data_extraction_rules.xml` is `res/4j.xml` or the like in the release's file. `BuiltFileTest` asks the file where a resource is.
-- **`rules` has no `capital()` yet.** The shopping list's rule for a name at the head of a line comes with the list's rules. `headed()` in `RecipeScreen.kt` is the screens' own two lines for it until then.
+- **A name's capital is the rules' on a screen.** `capital()` writes the first letter by the language's own rules for a capital. The site's pages get theirs from the stylesheet, and the site's list as text from its own `capital()`. The tests of the screens write the capital by themselves, with `headed()` in their `Support.kt`.
+- **A name with a letter that `nameOrder()` does not have comes after every name it has,** by the letter's code. That is not where a browser has it: ð stands near d there, and a Greek letter between Latin and Cyrillic. The comparison fails when a recipe's ingredient has such a name. The cases of `tests/list-added-up.json` in each language show the letters that the order has.
+- **A new site language needs its day and may need its letters.** Its line in `StoreDay.kt` and its months in `tests/store-dates.json` come first. `Names.kt` needs the letters that the language orders in its own way, and the name of the language where its script comes before Latin.
+- **The sum of an amount is worked out in the site's order:** the quantity times the size of its unit, and that times the servings over the recipe's own. In another order the last digit differs, and a case of `tests/list-added-up.json` holds one that does.
+- **A digit is `[0-9]` in a rule, and never `\d`.** A phone's `\d` has the digits of every script, and a JVM's has these ten alone. A test on a JVM can't tell.
+- **A rule matches a whole text by `matchEntire()`.** Java's `$` also matches before a line feed at the end, where a browser's does not. `tests/list-links.json` holds a link that ends in one.
+- **A case's name is shown in ASCII.** Gradle writes a file for each test, named after it. A machine whose locale is not UTF-8 can't write a name with å or ё, and the tests then fail with every case passed. `cases()` in `Tables.kt` writes such a letter as its code.
 - **A turn of the phone is a test's `StateRestorationTester`.** Android throws the window away and makes it anew, and the frame reads the open screens and the search back by savers of its own in `App.kt`. `show(restoring = …)` in the tests' `Support.kt` draws the application so that a test can do the same. A saver that no test restores from is tried first on a reader's phone.
 - **A test draws the application once.** Compose's test rule takes one `setContent`. A test that needs each language chooses it by the language switcher, and a test that needs data of its own makes one collection for every language it visits.
 - **A figure's colour is read from how its text was laid out.** `colour()` in the tests' `Support.kt` asks a text for the style it was drawn with. A figure that is given another colour than the screen's ink fails `EstimateTest` or `IngredientFiguresTest`. A background behind a figure is seen only in a picture.
