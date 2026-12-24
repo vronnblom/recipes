@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -21,6 +22,7 @@ import io.github.vronnblom.recipes.screens.CARD_TAG
 import io.github.vronnblom.recipes.screens.FILTER_TAG
 import io.github.vronnblom.recipes.screens.INDEX_TAG
 import io.github.vronnblom.recipes.screens.SEARCH_TAG
+import io.github.vronnblom.recipes.screens.SERVINGS_TAG
 import io.github.vronnblom.recipes.screens.STATUS_TAG
 import java.text.Normalizer
 import kotlin.test.assertEquals
@@ -126,6 +128,8 @@ class IndexSearchTest {
                 tags.forEach(::press)
                 assertEquals(tags.toSet(), chosen().toSet(), where)
                 assertEquals(row.texts("shown").map(::title), shown(), where)
+                // The box holds what was typed, with its spaces: a reader types the space before the next word.
+                assertEquals(row.text("query"), screen.onNodeWithTag(SEARCH_TAG).fetchSemanticsNode().config[SemanticsProperties.EditableText].text, where)
                 held++
                 // The line under the tags says how many recipes are shown, while the search narrows the index at all.
                 val narrowed = tags.isNotEmpty() || row.text("query").any { !it.isWhitespace() && it != '\u00a0' && it != '\u202f' && it != '\u3000' }
@@ -261,6 +265,50 @@ class IndexSearchTest {
         screen.onNodeWithTag(FILTER_TAG + first).assertIsNotSelected()
         val carrying = file.recipes().count { second in it.texts("tags") }
         assertEquals(listOf(listOf("${file.siteText("search_shown")} $carrying")), screen.wordsOf(hasTestTag(STATUS_TAG)))
+    }
+
+    @Test
+    fun `a tag on a recipe far down a long index leads to the top of the index`() {
+        // Thirty recipes of the test's own, which all carry the tag: the narrowed index is as long as it was.
+        val tags = file.objects("tags").map { it.text("id") }.take(2)
+        assertEquals(2, tags.size)
+        val names = file.objects("tags").associate { it.text("id") to it.text("name") }
+        val base = file.recipes().first()
+        val library = Library(
+            made(language) {
+                List(30) { base.with("slug" to JsonPrimitive("made-$it"), "title" to JsonPrimitive("Made number $it"), "search" to json("""["Made number $it"]"""), "tags" to JsonArray(tags.map(::JsonPrimitive))) }
+            },
+        )
+        screen.show(library = library, phone = listOf(language))
+        screen.openRecipe("Made number 29")
+        screen.onNode(hasText(names.getValue(tags.last())) and hasClickAction()).performScrollTo().performClick()
+        screen.waitForIdle()
+        screen.onNodeWithTag(SEARCH_TAG).assertIsDisplayed()
+        screen.onNodeWithTag(FILTER_TAG + tags.last()).assertIsSelected()
+        screen.onNode(card("Made number 0")).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a turn of the phone keeps the search, the open recipe and its servings`() {
+        // Android throws the window away and makes it anew. What a reader had on the screen is then read back from what was saved.
+        val restoring = StateRestorationTester(screen)
+        val recipe = file.recipes().last()
+        val tag = recipe.texts("tags").first()
+        screen.show(phone = listOf(language), restoring = restoring)
+        type("  ")
+        press(tag)
+        screen.openRecipe(recipe.text("title"))
+        screen.onNode(hasContentDescription(file.siteText("list_more"))).performClick()
+        val servings = screen.onNodeWithTag(SERVINGS_TAG).fetchSemanticsNode().words().single()
+        restoring.emulateSavedInstanceStateRestore()
+        screen.waitForIdle()
+        assertEquals(servings, screen.onNodeWithTag(SERVINGS_TAG).fetchSemanticsNode().words().single())
+        screen.back(language)
+        screen.onNodeWithTag(FILTER_TAG + tag).assertIsSelected()
+        assertEquals("  ", screen.onNodeWithTag(SEARCH_TAG).fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
+        restoring.emulateSavedInstanceStateRestore()
+        screen.waitForIdle()
+        screen.onNodeWithTag(FILTER_TAG + tag).assertIsSelected()
     }
 
     @Test

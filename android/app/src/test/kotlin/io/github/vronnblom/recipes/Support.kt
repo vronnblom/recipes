@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.ComponentName
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -155,12 +157,15 @@ fun ComposeContentTestRule.show(
     phone: List<String> = listOf("en"),
     photos: Photos = { _, _ -> null },
     open: (String) -> Unit = {},
+    restoring: StateRestorationTester? = null,
 ) {
     val packed = packedFile(PACKED_LIBRARIES).toString(Charsets.UTF_8)
     val licence = packedFile(PACKED_LICENCE).toString(Charsets.UTF_8)
     // A pressed button ripples for a moment, and Android draws the ripple with a sparkle that is
     // never the same twice. No test is about it, and a picture must come out the same each time.
-    setContent { CompositionLocalProvider(LocalRippleConfiguration provides null) { App(library, kept, phone, photos, packed, licence, open) } }
+    val content = @Composable { CompositionLocalProvider(LocalRippleConfiguration provides null) { App(library, kept, phone, photos, packed, licence, open) } }
+    // With `restoring`, a test can have Android throw the window away and make it anew, as it does when a phone is turned.
+    if (restoring == null) setContent(content) else restoring.setContent(content)
 }
 
 /** Chooses a language as a reader does: by the language switcher in the bar. `now` is the language shown. */
