@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  What a phone knows of the widget before it is placed: its sizes, and what it looks like. It is
+  three cells wide and three tall at first, and a reader may make it any size from two by two.
+  Nothing wakes it by the clock: the application draws it anew when the list changes.
+  Android 10 and 11 know neither the size in cells nor the layout to show beforehand, and go by
+  the sizes in dp.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:initialLayout="@layout/widget"
+    android:minWidth="180dp"
+    android:minHeight="180dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:previewLayout="@layout/widget"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="3"
+    android:targetCellHeight="3"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    tools:targetApi="s" />

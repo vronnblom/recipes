@@ -6,8 +6,8 @@ import org.gradle.api.artifacts.result.ResolvedComponentResult
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
-// The application's own part: its screens, and what is to be its widget and its timers. It packs
-// the rules, the application's data and the libraries of its screens (ADR 0021).
+// The application's own part: its screens and its widget, and what is to be its timers. It packs
+// the rules, the application's data and the libraries of its screens and its widget (ADR 0021).
 // docs/components/application.md says what each task below is for.
 plugins {
     alias(libs.plugins.android.application)
@@ -75,6 +75,7 @@ dependencies {
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
     implementation(libs.compose.ui)
+    implementation(libs.core.remoteviews)
     // It reads the application's data, so it is packed. It is JetBrains's (ADR 0021).
     implementation(libs.kotlinx.serialization.json)
 
@@ -126,13 +127,20 @@ abstract class PackData : DefaultTask() {
 }
 
 /**
- * Writes the application's name under its icon: the site's title in each site language, as the
- * application's data has it (ADR 0021). A phone in no site language gets the first one's.
+ * Writes the two names that a phone shows of the application, each in every site language, as the
+ * application's data has them (ADR 0021): the application's name under its icon, which is the
+ * site's title, and the widget's name where a phone lists the widgets, which is the shopping
+ * list's title. A phone in no site language gets the first one's.
  */
 abstract class WriteName : DefaultTask() {
+    /** The folder of the application's data: data.json, and a file for each site language. */
+    @get:Internal
+    abstract val data: DirectoryProperty
+
     @get:InputFiles
-    @get:PathSensitive(PathSensitivity.NONE)
-    abstract val data: ConfigurableFileCollection
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    val files: FileTree
+        get() = data.asFileTree.matching { include("*.json") }
 
     /** What a build that is no release adds to its name, so that it is told from the released application. */
     @get:Input
@@ -146,7 +154,7 @@ abstract class WriteName : DefaultTask() {
 
     @TaskAction
     fun write() {
-        val file = data.singleFile
+        val file = data.get().file("data.json").asFile
         if (!file.isFile) {
             throw GradleException(missing.get())
         }
@@ -157,12 +165,19 @@ abstract class WriteName : DefaultTask() {
             val language = entry as Map<*, *>
             val code = language["code"] as String
             val name = (language["title"] as String) + suffix.get()
+            // The site text of the shopping list's title, which the widget's own heading shows too.
+            val texts = (JsonSlurper().parse(data.get().file("$code.json").asFile) as Map<*, *>)["texts"] as Map<*, *>
+            val widget = texts["list_title"] as String
             // Android names a language of three letters in another way than one of two.
             val named = if (code.length == 2) "values-$code" else "values-b+$code"
             for (values in if (index == 0) listOf("values", named) else listOf(named)) {
                 val strings = folder.resolve("$values/strings.xml")
                 strings.parentFile.mkdirs()
-                strings.writeText("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n    <string name=\"app_name\">${escaped(name)}</string>\n</resources>\n")
+                strings.writeText(
+                    "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n" +
+                        "    <string name=\"app_name\">${escaped(name)}</string>\n" +
+                        "    <string name=\"widget_name\">${escaped(widget)}</string>\n</resources>\n",
+                )
             }
         }
     }
@@ -215,7 +230,7 @@ androidComponents {
         }
         variant.sources.assets?.addGeneratedSourceDirectory(pack, PackData::assets)
         val name = tasks.register<WriteName>("write${named}Name") {
-            data.from(appData.resolve("data.json"))
+            data.set(appData)
             suffix.set(if (variant.buildType == "release") "" else " (${variant.buildType})")
             missing.set(noData)
         }

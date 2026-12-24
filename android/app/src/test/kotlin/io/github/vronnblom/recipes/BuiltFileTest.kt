@@ -146,7 +146,8 @@ class BuiltFileTest {
             val manifest = manifest(kind)
             // The actions of AndroidX's own receiver are not the window's: only the phone's shell may send them.
             val actions = elements(kind, "action").map { it.all("""android:name\([^)]*\)="([^"]*)"""").first() }.filterNot { it.startsWith("androidx.profileinstaller.action.") }
-            assertEquals(listOf("android.intent.action.MAIN", "android.intent.action.SEND"), actions, kind)
+            // The first two are the window's. The other two are the widget's receiver's, which the phone alone sends.
+            assertEquals(listOf("android.intent.action.MAIN", "android.intent.action.SEND", "android.appwidget.action.APPWIDGET_UPDATE", "android.intent.action.LOCALE_CHANGED"), actions, kind)
             assertEquals(listOf("android.intent.category.LAUNCHER", "android.intent.category.DEFAULT"), elements(kind, "category").map { it.all("""android:name\([^)]*\)="([^"]*)"""").first() }, kind)
             val data = elements(kind, "data")
             assertEquals(1, data.size, kind)
@@ -155,6 +156,53 @@ class BuiltFileTest {
                 assertFalse("android:$part(" in manifest, "$kind: $part")
             }
             assertFalse("android.intent.action.VIEW" in manifest, kind)
+        }
+    }
+
+    @Test
+    fun `the widget's receiver is closed to other applications, and tells the phone its name and its sizes`() {
+        // ADR 0021: the shopping list is a widget on the home screen. The phone itself asks the receiver to
+        // draw it, and a press on the widget comes back as the application's own message.
+        val languages = tree("data.json").objects("languages")
+        for (kind in listOf("release", "debug")) {
+            val receiver = elements(kind, "receiver").single { "$identifier.ListWidget\"" in it }
+            assertContains(receiver, Regex("""android:exported\([^)]*\)=false"""), kind)
+            assertFalse("android:permission(" in receiver, kind)
+            // The service that hands the widget's lines to a home screen of Android 10, 11 and 12 is the library's
+            // own. Only the phone itself may ask it: no application holds the permission it asks for.
+            val services = elements(kind, "service")
+            assertEquals(listOf("androidx.core.widget.RemoteViewsCompatService"), services.map { it.all("""android:name\([^)]*\)="([^"]*)"""").first() }, kind)
+            assertEquals(listOf("android.permission.BIND_REMOTEVIEWS"), services.single().all("""android:permission\([^)]*\)="([^"]*)""""), kind)
+            assertFalse("android:exported(" in services.single(), kind)
+
+            // What the phone knows of the widget before it is placed.
+            val provider = elements(kind, "meta-data").single { "\"android.appwidget.provider\"" in it }
+            assertContains(provider, "android:resource(", message = kind)
+            val widget = aapt2("dump", "xmltree", "--file", file(kind, "xml/list_widget"), built(kind).path)
+            fun setting(name: String): String = widget.all("""android:$name\([^)]*\)=(\S+)""").singleOrNull() ?: fail("$kind: the widget has no $name")
+            // Nothing wakes it by the clock: the application draws it anew when the list changes.
+            assertEquals("0", setting("updatePeriodMillis"), kind)
+            // It is placed on a home screen, and on no lock screen.
+            assertEquals("0x00000001", setting("widgetCategory"), kind)
+            // A reader may make it wider and taller, down to two cells by two.
+            assertEquals("0x00000003", setting("resizeMode"), kind)
+            assertEquals(listOf("3", "3"), listOf(setting("targetCellWidth"), setting("targetCellHeight")), kind)
+            assertEquals(listOf("180.000000dp", "180.000000dp"), listOf(setting("minWidth"), setting("minHeight")), kind)
+            assertEquals(listOf("110.000000dp", "110.000000dp"), listOf(setting("minResizeWidth"), setting("minResizeHeight")), kind)
+            // Before it is drawn the first time, and where the phone shows what it looks like, it is its own layout.
+            assertEquals(setting("initialLayout"), setting("previewLayout"), kind)
+
+            // Its name where a phone lists the widgets is the shopping list's title, in each site language,
+            // and the first site language's on a phone in no site language.
+            assertContains(receiver, "android:label(", message = kind)
+            val names = aapt2("dump", "resources", built(kind).path).substringAfter(" string/widget_name\n", "").substringBefore("resource ")
+            fun title(language: String) = tree("$language.json").siteText("list_title")
+            val first = languages.first().text("code")
+            assertEquals(
+                (listOf("" to title(first)) + languages.map { it.text("code") to title(it.text("code")) }).toSet(),
+                Regex("""\((\w*)\) "([^"]*)"""").findAll(names).map { it.groupValues[1] to it.groupValues[2] }.toSet(),
+                kind,
+            )
         }
     }
 }

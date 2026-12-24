@@ -140,12 +140,24 @@ class Parts(unittest.TestCase):
 
     def test_other_applications_start_the_one_window_and_nothing_else(self) -> None:
         manifest = (APP / "main/AndroidManifest.xml").read_text(encoding="utf-8")
-        self.assertEqual(re.findall(r'android:exported="(\w+)"', manifest), ["true"])
-        self.assertEqual(re.findall(r"<(activity|service|receiver|provider)\b", manifest), ["activity"])
+        manifest = re.sub(r"<!--.*?-->", "", manifest, flags=re.S)
+        # The window, and the widget's receiver, which is closed: the phone itself asks it to draw the
+        # widget, and a press on the widget comes back as the application's own message (ADR 0021).
+        parts = re.findall(r'<(activity|service|receiver|provider)\b[^>]*?android:name="([^"]+)"[^>]*?android:exported="(\w+)"', manifest, flags=re.S)
+        self.assertEqual(parts, [("activity", ".MainActivity", "true"), ("receiver", ".ListWidget", "false")])
+        self.assertEqual(len(re.findall(r"<(activity|service|receiver|provider)\b", manifest)), len(parts))
+        self.assertEqual(manifest.count("android:exported="), len(parts))
+        window, receiver = manifest.split("<receiver", 1)
         # The window is started from the phone's list of applications, and by Android's share menu, which
         # hands it a text: the application reads a list's link from it (ADR 0021).
-        self.assertEqual(re.findall(r'<action android:name="([^"]+)"', manifest),
+        self.assertEqual(re.findall(r'<action android:name="([^"]+)"', window),
                          ["android.intent.action.MAIN", "android.intent.action.SEND"])
+        # The phone asks the receiver for the widget, and tells it of a new language. Nothing else is named,
+        # and the receiver asks no sender for a permission: a closed receiver has none to ask.
+        self.assertEqual(re.findall(r'<action android:name="([^"]+)"', receiver),
+                         ["android.appwidget.action.APPWIDGET_UPDATE", "android.intent.action.LOCALE_CHANGED"])
+        self.assertIn('android:name="android.appwidget.provider"', receiver)
+        self.assertIn('android:resource="@xml/list_widget"', receiver)
         # A link that is tapped in a message opens in the browser (ADR 0021): the window takes a text, and
         # no address of any scheme or host.
         self.assertEqual(re.findall(r"<data\b([^>]*)/>", manifest), [' android:mimeType="text/plain" '])
@@ -242,6 +254,9 @@ class Screens(unittest.TestCase):
                     "list_copy_manual", "list_clear", "list_clear_confirm", "list_link_found", "list_link_use",
                     "list_link_keep", "list_link_unreadable"):
             self.assertIn(key, named)
+        # The widget (ADR 0021) says its heading, a shelf, and why it shows no item, in site texts too.
+        widget = set(re.findall(r'\bshown\.text\("(\w+)"\)', self.sources()["ListWidget.kt"]))
+        self.assertEqual(widget, {"list_title", "list_empty", "list_shelf", "app_widget_done"})
         # A sentence for each place that a store's shelves come from, as the list's page of the site has (RF-36).
         for source in recipe_check.SHELVES_FROM:
             self.assertIn(f"list_store_from_{source}", named)
@@ -274,6 +289,17 @@ class Screens(unittest.TestCase):
         self.assertEqual(colour("values/themes.xml", "paper"), light["paper"])
         self.assertEqual(colour("values-night/themes.xml", "paper"), dark["paper"])
         self.assertEqual(colour("values/icon.xml", "icon_background"), light["accent"])
+        # The widget, which a home screen draws from the application's files and never from Theme.kt.
+        for folder, colours in (("values", light), ("values-night", dark)):
+            for name in ("ink", "muted", "line"):
+                self.assertEqual(colour(f"{folder}/widget.xml", f"widget_{name}"), colours[name], f"{folder}: {name}")
+        used = set()
+        for path in sorted((APP / "main/res").rglob("widget*.xml")):
+            text = path.read_text(encoding="utf-8")
+            # No colour is written into a layout or a shape of the widget: each is one of the site's, by its name.
+            self.assertNotRegex(re.sub(r"<!--.*?-->", "", text, flags=re.S).replace('<color name="widget_', ""), r'"#[0-9A-Fa-f]{3,8}"', path.name)
+            used |= set(re.findall(r"@color/(\w+)", text))
+        self.assertEqual(used, {"paper", "widget_ink", "widget_muted", "widget_line"})
         drawn = set(re.findall(r'android:(?:fill|stroke)Color="(#[0-9A-Fa-f]{6})"', (APP / "main/res/drawable/ic_launcher_foreground.xml").read_text(encoding="utf-8")))
         self.assertEqual({value.lower() for value in drawn}, {light["paper"]})
 

@@ -187,14 +187,14 @@ fun ComposeContentTestRule.choose(language: String, now: String) {
 fun card(title: String): SemanticsMatcher = hasTestTag(CARD_TAG) and hasText(title)
 
 /** Opens a recipe from the index, as a reader does. */
-fun ComposeContentTestRule.openRecipe(title: String) {
+fun ComposeTestRule.openRecipe(title: String) {
     onNodeWithTag(INDEX_TAG).performScrollToNode(card(title))
     onNode(card(title)).performClick()
     waitForIdle()
 }
 
 /** Goes back one screen by the arrow in the bar. */
-fun ComposeContentTestRule.back(language: String) {
+fun ComposeTestRule.back(language: String) {
     onNode(hasContentDescription(tree("$language.json").siteText("app_back"))).performClick()
     waitForIdle()
 }

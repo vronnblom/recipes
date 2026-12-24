@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same for a phone that is set to dark. -->
+<resources>
+    <color name="widget_ink">#ECE7DD</color>
+    <color name="widget_muted">#A59D8E</color>
+    <color name="widget_line">#3A372F</color>
+</resources>

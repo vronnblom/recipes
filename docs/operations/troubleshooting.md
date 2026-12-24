@@ -281,6 +281,10 @@ The application looked for a link whose address ends with `#list=…`, and the t
 
 Every recipe of the link is one that the application lacks: the site gained it after the application was built, or it was taken off the site. A link from a list with no recipe says the same. The list you already had is untouched. Install the newest release, or pick the recipes in the application.
 
+### The widget shows the list as it was, or lacks an item
+
+The Android application has the widget drawn anew each time the list or the language changes, and the phone's home screen draws what it was last handed. A home screen that has not drawn it yet shows the list of a moment ago. Tap the widget's title: the list in the application is always the one that is kept. A tap on an item that the list no longer has ticks nothing, and has the widget drawn anew. So does a restart of the phone. An item that you ticked off is on the list's screen and not on the widget, which shows what is still to buy ([Use the application](../guides/use-the-application.md#5-put-the-list-on-the-home-screen)).
+
 ### The page says the shopping list could not be loaded
 
 The list's page fetches its data file each time it opens. Without a connection the browser answers from the copy of the site it keeps, and this browser has none in this language yet ([Use the site](../guides/use-the-site.md#5-cook-without-a-connection)). Your list is still in the browser. Reload the page when the connection is back.
@@ -393,6 +397,10 @@ Gradle packs the data that is in `_app/`, and does not write it. After a change 
 ### Gradle says that a library needs a newer compileSdk
 
 A raise of a Compose library asks for a newer Android platform than `compileSdk` in `android/app/build.gradle.kts` names. The message names the platform. Raise `compileSdk` to it, install that platform ([step 3](../guides/set-up-the-android-build.md#3-install-the-platform-and-the-build-tools)), and change the guide's command and the [application](../components/application.md#settings)'s Settings with it.
+
+### A test of the widget reads no line, or a press on a line does nothing
+
+The widget's list is drawn only inside Android's own part for a widget, an `AppWidgetHostView`, and comes out empty anywhere else, with no error. A line has no listener of its own: the list is told which line was pressed. Draw the widget and press a line as `ListWidgetTest.kt` does, by `press()` ([application](../components/application.md#pitfalls)).
 
 ### `LicencesTest` fails on a packed library
 
