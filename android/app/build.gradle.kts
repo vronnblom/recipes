@@ -30,8 +30,8 @@ android {
         targetSdk = 37
         // What a release is numbered by. A pull request raises both together with their section of
         // the CHANGELOG, and tools/release_check.py holds them to it (docs/components/releases.md).
-        versionCode = 5
-        versionName = "0.5.0"
+        versionCode = 6
+        versionName = "0.6.0"
         // What starts the tests that run on an emulator, in the application's workflow.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
