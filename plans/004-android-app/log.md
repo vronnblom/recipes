@@ -277,3 +277,56 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
   - **For WS 12:** the guide to installing, the site's link to the releases, `1.0.0`, and the line that a release is downloaded only while the repository is public. `make-a-release.md` has a short step on installing until then.
   - **The Python tests take about 100 s on a session's machine,** and a full Gradle build about four minutes from an empty folder, one minute after.
 - **Follow-ups:** backlog item 026, for a guard hook that refuses a command that makes a release.
+
+## WS 7: The search, the tags, the estimate and the ingredients' figures (2026-12-24)
+
+- **PR:** [#47](https://github.com/vronnblom/recipes/pull/47)
+- **Landed:**
+  - **The search on the index.** A box under its label, a button for each tag that a recipe carries, a line that counts the recipes shown and the button that shows all. `matches()`, `active()` and `toggle()` of the rules decide, from each recipe's `search` and `tags`. A search is kept while a recipe is open, and is written to no file.
+  - **The estimate on a recipe's screen.** `EstimateBox` in `Estimate.kt` draws the figures of a food label, the vitamins and the minerals, closed at first, and every paragraph of the notice. `Data.kt` reads them as one `Estimate`, and refuses an estimate with no notice. The whole recipe's figures follow the servings by `scaledFigure()`.
+  - **The screen of the ingredients' figures,** `IngredientFigures.kt`: how a recipe's figures are estimated, the food tables with their credits, the names of the ingredients, each of which leads to its entry, and the 49 entries. The link under the recipes and the last line of an estimate's notice lead there.
+  - **The frame keeps the screens that are open.** Back from the ingredients' figures shows the recipe that a reader left, at the servings they had set. Closing a screen forgets what it held.
+  - **The tests of `app` are 91,** where they were 56: `IndexSearchTest` with 10, `EstimateTest` with 8, `IngredientFiguresTest` with 8, four more in `DataTest` and five more pictures. `rules` has 23, with one more.
+  - **22 of 37 tests failed before the screens were written,** on a file that held the tests' names for the parts of a screen and nothing else: the three new classes and `DataTest`. The other 15 are the 13 of `DataTest`, whose reader was written first, and two that ask for what is not there.
+  - **A screen is held to the table of its rule.** `IndexSearchTest` makes an index of the six cards of `tests/search.json` and narrows it by each of the 48 rows that an index has the buttons for. `EstimateTest` shows each of the 35 rows of `tests/figures.json` on a recipe's screen.
+  - **No figure has a colour of its own.** A test reads the colour that each number was laid out in, in the estimate and in an ingredient's entry, on a light and on a dark phone.
+  - **Faults were planted in the new code,** 54 of them, one at a time, in a copy of the project, with the pictures left out of the run. 52 failed a test. Two did not: trimming what a reader types, and a tag's link that leaves the index where it was. Three tests were added, for those two and for a turn of the phone, and written after the code. A second round planted the two again and five more, in what the frame saves and in what another language keeps: a test failed on each of the seven.
+  - **The pictures are 14,** where they were 9. Seven changed: the index has the search, and a recipe's picture is 2300 dp tall and ends with its estimate. Five are new.
+  - **The workflow passed on its first run,** for the three commits that the pull request was opened with: the first job in 5 min 28 s, and all 14 pictures are the same on GitHub's machine as on the session's. The emulator's job passed in 3 min 3 s, with a second test: a title typed in capitals and without its marks finds its recipe, by Android's own tables of Unicode.
+  - **The version is 0.2.0, with code 2,** and its section of the CHANGELOG has three entries.
+  - **The docs:** the application's page; the contract page, which names the rules that the application's tests now hold; the nutrients', the search's and the build script's pages; the glossary, architecture.md, troubleshooting, the guide to making a release, the README, `SECURITY.md`, the `LICENSE`, the CHANGELOG, and two rows of `AGENTS.md`, which is 112 lines long.
+  - **The docs reviewer read the change** before it was committed, and found 21 things, four of them contradictions. All but one were answered before the first commit. Three changed code: the rule below, a test that a new recipe could fail, and the pictures of the index, which now name their tags.
+  - **The checks:** the docs check, the recipe check, 265 tests and 266 Node tests pass, and `./gradlew build` in the session and in the workflow, with 114 Kotlin tests.
+- **Deviations:**
+  - **Version 0.2.0 comes before any release of 0.1.0.** The owner had merged WS 6 minutes before this session, and no release exists. The plan's amendment has this workstage raise the version, and the workflow releases the newest version alone. So 0.1.0 gets a release only if the owner starts the workflow before #47 is merged. The pull request and the status say so. If 0.2.0 becomes the first release, the first sentence of the CHANGELOG's section of 0.1.0 is to be corrected.
+  - **The note of WS 6 asked how the first run of the release workflow went.** It has not run.
+  - **A rule gained a table's part,** though the plan gives this workstage `android/` alone. The first draft of the frame wrote what another language keeps of a search by itself. That is `tagsOnly()` of the site's script, and a screen holds no rule. `tests/search.json` has the part `tags_only` with four rows, the Node test reads it, and `Search.kt` has the function.
+  - **`tests/test_tables.py` lets a test of a screen read a table.** It asked that every reader is in `android/rules/`. It now asks that one of them is.
+  - **A tag on a recipe's screen leads to the index with that tag alone.** The plan names the tags on the index. The site's recipe page has the link.
+  - **The frame has a list of open screens,** where it had one name. The plan does not say where Back leads from the ingredients' figures.
+  - **A figure's name stands on a line of its own in the estimate,** with its two numbers under it, as the site lays the rows out in a window under 30rem. A name and two numbers do not fit on one line of a phone in every language.
+  - **The emulator's job has a second test,** which the plan does not ask for. Lower case and the marks of a letter come from Android's own tables on a phone, and only that job can show them.
+  - **The screen ends above the keyboard.** Nothing a session runs has a keyboard, so the line that does it is untried. The pull request has the owner look.
+  - **The tests draw the application once each.** Compose's test rule takes one `setContent`. A test of every language chooses each by the language switcher.
+  - **The pictures of the index name their tags too.** A recipe with a tag that no recipe carried would have changed three pictures, from a session with no SDK.
+  - **A corrected figure or weight can now fail the application's workflow,** when it is of an ingredient of `pannkakor` or `focaccia`, or of one of the three named ingredients. Backlog item 025 says so.
+  - **`last_reviewed` did not move** on the pages that gained a sentence. The application's page has today's date already.
+  - **One finding of the reviewer was left.** What the application does today is said in six places: the application's page, the glossary, the README, architecture.md twice and the contract page. This change missed one of them at first. WS 12 reads each against what was built.
+  - **AD-8 binds the build alone.** The application's tests hold its tag buttons to the data's tags all the same, and the contract page says that beside the rules.
+- **Notes for the next workstage:**
+  - **End with the raise to 0.3.0,** as the plan's amendment says, and write the CHANGELOG entries straight into that section.
+  - **Ask the owner whether a release was made, and how the workflow's first run went.** The notes of WS 6 on reading a run still stand.
+  - **A rule that a screen needs goes into `rules` with a table's part first.** The docs reviewer finds a line of a rule in a screen, and no test does.
+  - **A test of `app` reads a table by `table("<name>.json")`,** in `Support.kt`. `tests/test_tables.py` still fails on a table that no test in `android/rules/` reads.
+  - **`changed(language) { file -> … }` in `Support.kt` changes any key of a language's file,** and `made()` its recipes alone. A test that visits several languages makes one `Made` for all of them, as `every figure reads as the table of figures has it` does.
+  - **`show(restoring = …)` turns the phone.** A new saver in `App.kt` needs a test that restores from it.
+  - **Plant faults in a copy of `android/`, `tests/*.json` and `_app/`,** in the scratch folder, with `--offline`. The repository stays whole for the docs reviewer and for other builds. A fault takes about a minute with eight test classes, and more while another build runs.
+  - **For WS 8, `capital()` belongs in `rules`.** `headed()` in `RecipeScreen.kt` is the screens' own, and two screens use it now.
+  - **For WS 8, `Data.kt` does not read `list` or `list_address` yet.** The comparison with the site's script needs the packed `list` as it is.
+  - **For WS 9, a new screen is a name in `App.kt`,** beside `FIGURES` and `LICENCES`, opened by `open = open + NAME`. Back is then its own. The count of picked recipes belongs in the bar of `Screen`.
+  - **For WS 9, the screen already ends above the keyboard,** for the line that adds an item.
+  - **For WS 9, the index's cards are items of a list with the keys `recipe:<slug>`.** The button that picks a recipe goes into `Card`.
+  - **For WS 11, `Data.kt` still passes over a step's `times`.**
+  - **For WS 12:** say what the application does today in one place, and link to it from the other five.
+  - **A full Gradle build takes about a minute and a half on a session's machine** once the libraries are fetched, and the first one about four minutes.
+- **Follow-ups:** none opened. Backlog item 025 gained what the new pictures show.
