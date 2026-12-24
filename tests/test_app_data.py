@@ -301,9 +301,15 @@ class AppDataTest(unittest.TestCase):
                 self.assertNotIn(key, held_texts)
         for key in ("skip_to_content", "not_found", "not_kept", "list_unavailable", "list_load_failed"):
             self.assertIn(key, build_site.SITE_ONLY)
-        # A placeholder that the build fills is filled in the data: none but the day's is left.
+        # A placeholder that the build fills is filled in the data. What is left is the application's to fill:
+        # the day a store was checked, and what a timer is for and what is left of it (ADR 0021).
+        left = {"list_store_checked": {"date"}, "app_timer_start": {"time"}, "app_timer_left": {"left"},
+                "app_timer_step": {"step", "time"}, "app_timer_up": {"step", "time"}}
+        for language in LANGUAGES:
+            for key, text in site.data(language)["texts"].items():
+                self.assertEqual(set(re.findall(r"\{(\w+)\}", text)), left.get(key, set()), f"{language}: {key}")
         raw = (site.app / "en.json").read_text(encoding="utf-8")
-        self.assertEqual(set(re.findall(r"\{(\w+)\}", raw)), {"date"})
+        self.assertEqual(set(re.findall(r"\{(\w+)\}", raw)), {"date", "time", "left", "step"})
 
     def test_the_tags_are_those_a_recipe_carries(self):
         # AD-8: the buttons of the index's search, in the catalogue's order.

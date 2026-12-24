@@ -285,6 +285,23 @@ Every recipe of the link is one that the application lacks: the site gained it a
 
 The Android application has the widget drawn anew each time the list or the language changes, and the phone's home screen draws what it was last handed. A home screen that has not drawn it yet shows the list of a moment ago. Tap the widget's title: the list in the application is always the one that is kept. A tap on an item that the list no longer has ticks nothing, and has the widget drawn anew. So does a restart of the phone. An item that you ticked off is on the list's screen and not on the widget, which shows what is still to buy ([Use the application](../guides/use-the-application.md#5-put-the-list-on-the-home-screen)).
 
+### A timer of the application did not ring
+
+A timer rings by a notification, with the phone's alarm sound ([Use the application](../guides/use-the-application.md#6-let-a-steps-time-ring)). Look at these, in this order:
+
+- **The application says that no timer can ring.** The phone shows none of its notifications. Open the phone's settings, the applications, this application and its notifications, and allow them. The application looks again when you come back to it.
+- **The phone was restarted after the timer was started.** A phone forgets its alarms when it restarts, and the application asks for no permission to be started with it ([application](../components/application.md#the-timers)). Open the application: it sets the timers again, and one that ended meanwhile rings at once.
+- **The alarms' volume is at nothing,** the phone's alarm sound is set to none, or the phone lets nothing through, alarms included. A timer sounds as the phone's own alarm clock does. A phone that is set to silent still plays it, and one whose mode of not disturbing shuts alarms out does not.
+- **One of the two kinds of notification is turned off.** The phone's settings list them under this application's notifications, by the names of the timers and of the timers that ring. The second one is the sound.
+- **It rang some minutes late, on Android 12.** That Android lets its owner take the alarms at an exact minute away from an application, under the special access of alarms and reminders in the phone's settings. Give it back there.
+- **The phone's maker stops applications that are not open.** Some phones do, to save the battery, and no application can prevent it. Take the application off the phone's list of applications that it puts to sleep.
+
+A timer still counts down on the screen through all of these, while the application is open.
+
+### A timer is still in the list after it rang
+
+A timer whose time is up stays, and says that the time is up, until you tap **Stop**. Opening the phone's notifications ends the sound and not the timer.
+
 ### The page says the shopping list could not be loaded
 
 The list's page fetches its data file each time it opens. Without a connection the browser answers from the copy of the site it keeps, and this browser has none in this language yet ([Use the site](../guides/use-the-site.md#5-cook-without-a-connection)). Your list is still in the browser. Reload the page when the connection is back.
@@ -402,13 +419,17 @@ A raise of a Compose library asks for a newer Android platform than `compileSdk`
 
 The widget's list is drawn only inside Android's own part for a widget, an `AppWidgetHostView`, and comes out empty anywhere else, with no error. A line has no listener of its own: the list is told which line was pressed. Draw the widget and press a line as `ListWidgetTest.kt` does, by `press()` ([application](../components/application.md#pitfalls)).
 
+### A test of the timers sets no alarm clock's alarm, or its timer never ends
+
+Robolectric stands in for the phone. It lets no application ring at the exact minute until a test says so, and its clock is the test machine's, which no test can move. Use the rule `TestClock` of `TimerBellTest.kt`, and let time pass by `pass()` ([application](../components/application.md#the-tests-of-the-screens)).
+
 ### `LicencesTest` fails on a packed library
 
 The build packs a library whose maker no decision names. A raise of a library brought it, or a new library did. The application packs libraries of Google's AndroidX and of Kotlin's makers, and the two of [ADR 0024](../adr/0024-the-application-also-packs-the-two-small-libraries.md). Do not add its group to `makerOf` to pass the test: packing a library of anyone else is a decision, and needs an ADR first ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)).
 
 ### `BuiltFileTest` fails on a permission
 
-The built file asks for a permission that its written list lacks. A library added it to the manifest, or a change to the manifest did. The application asks for no permission but what ADR 0021 names for the timers and the one of [ADR 0025](../adr/0025-the-built-file-keeps-the-permission-that-androidx.md), and never for the network. Find the library in `android/app/build/outputs/logs/manifest-merger-release-report.txt`, and do not add the permission to the list without the decision.
+The built file asks for a permission that its written list lacks. A library added it to the manifest, or a change to the manifest did. The application asks for no permission but the three names of what ADR 0021 allows the timers, which the [application](../components/application.md#what-a-phone-lets-it-do)'s page lists, and the one of [ADR 0025](../adr/0025-the-built-file-keeps-the-permission-that-androidx.md), and never for the network. Find the library in `android/app/build/outputs/logs/manifest-merger-release-report.txt`, and do not add the permission to the list without the decision.
 
 ### A Kotlin test fails on a key or a value of a row, and not on what the rule gives
 
@@ -466,9 +487,9 @@ Each release has a version of its own, and a version only rises. Raise `versionC
 
 - **`versionName` is not the newest version of the CHANGELOG:** the version was raised without its section, or a section was written without the raise. Both change in one pull request.
 - **`versionCode` is not the number of versions:** the code rises by one with each version that the CHANGELOG gains.
-- **A heading is no version, or has no day:** a version's heading is written as `## [0.6.0] - 2026-12-27`.
+- **A heading is no version, or has no day:** a version's heading is written as `## [0.7.0] - 2026-12-27`.
 - **A version has no entry:** a release says what it changed. Move the entries under Unreleased to it.
-- **`versionCode` or `versionName` is written 0 or 2 times:** the script reads each from the one line `versionCode = 5` or `versionName = "0.5.0"` of `android/app/build.gradle.kts`.
+- **`versionCode` or `versionName` is written 0 or 2 times:** the script reads each from the one line `versionCode = 6` or `versionName = "0.6.0"` of `android/app/build.gradle.kts`.
 - **A version "stands under" another and is not below it:** the newest version is the first section under Unreleased, and the versions fall down the page.
 - **`[Unreleased]` is not the first section, stands twice or has a day:** it is the one heading `## [Unreleased]`, above every version.
 

@@ -78,7 +78,13 @@ class DataTest {
                 assertEquals(written.texts("tags"), read.tags, where)
                 assertEquals(written.texts("photos"), read.photos, where)
                 assertEquals(written.texts("search"), read.search, where)
-                assertEquals(written.objects("steps").map { it.text("text") }, read.steps, where)
+                assertEquals(written.objects("steps").map { it.text("text") }, read.steps.map { it.text }, where)
+                // A step's times, as the recipe file states them: the minutes, and how the build writes the time (AD-13).
+                assertEquals(
+                    written.objects("steps").map { step -> step.objects("times").map { it.getValue("minutes").jsonPrimitive.content.toInt() to it.text("text") } },
+                    read.steps.map { step -> step.times.map { it.minutes to it.text } },
+                    where,
+                )
                 assertEquals(written.texts("notes"), read.notes, where)
                 assertEquals(written.getValue("source").jsonObject.text("text"), read.source.text, where)
                 assertEquals(written.getValue("source").jsonObject.textOrNull("url"), read.source.url, where)
@@ -246,6 +252,12 @@ class DataTest {
         assertContains(refused { it.with("servings" to JsonPrimitive("4")) }, "servings")
         assertContains(refused { it.with("servings" to JsonPrimitive(2.5)) }, "servings")
         assertContains(refused { JsonObject(it - "steps") }, "steps")
+        // A step's times (AD-13): a step always has the list, and a time is its minutes, above zero, and its text.
+        assertContains(refused { it.with("steps" to json("""[{"text": "Wait."}]""")) }, "times")
+        assertContains(refused { it.with("steps" to json("""[{"text": "Wait.", "times": [{"minutes": "10", "text": "10 min"}]}]""")) }, "minutes")
+        assertContains(refused { it.with("steps" to json("""[{"text": "Wait.", "times": [{"minutes": 2.5, "text": "2.5 min"}]}]""")) }, "minutes")
+        assertContains(refused { it.with("steps" to json("""[{"text": "Wait.", "times": [{"minutes": 0, "text": "0 min"}]}]""")) }, "minutes")
+        assertContains(refused { it.with("steps" to json("""[{"text": "Wait.", "times": [{"minutes": 10}]}]""")) }, "text")
         assertContains(refused { JsonObject(it - "source") }, "source")
         assertContains(refused { it.with("notes" to json("[1]")) }, "notes")
         assertContains(refused { it.with("ingredients" to json("""[{"one_of": false, "groups": []}]""")) }, "one_of")

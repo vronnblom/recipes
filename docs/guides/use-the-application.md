@@ -1,7 +1,7 @@
 <!-- last_reviewed: 2026-12-24; review_every: 180 -->
 # Use the application
 
-Read the recipes on an Android phone, pick the ones you want to cook, shop by one list for them, keep that list on the home screen, and move it to and from a browser. This guide is for a reader who has the Android [application](../components/application.md) on a phone. It comes as a file from a [release](../components/releases.md) of this repository. You need no connection and no account: everything is on the phone from the install, and the application sends nothing anywhere.
+Read the recipes on an Android phone, pick the ones you want to cook, shop by one list for them, keep that list on the home screen, move it to and from a browser, and let the phone ring when a step's time is up. This guide is for a reader who has the Android [application](../components/application.md) on a phone. It comes as a file from a [release](../components/releases.md) of this repository. You need no connection and no account: everything is on the phone from the install, and the application sends nothing anywhere.
 
 ## 1. Choose your language
 
@@ -69,8 +69,22 @@ The widget shows what is still to buy, in the order of the list. With a store ch
 
 The widget follows every change that you make in the application: the recipes you pick, their servings, the store, what you tick off, add and remove, and the language. It shows nothing of what is left off the list.
 
-## 6. Start again
+## 6. Let a step's time ring
 
-**Clear the list** removes every recipe, after asking once. The store you chose stays chosen.
+A step that takes its time has a button under it for each time that it names, such as **Timer: 30 min**.
+
+1. Tap the button when the time starts. The first time, the phone may ask whether the application may show notifications. Answer yes: a timer rings by one.
+2. The step now shows what is left. So does a list of your timers at the top of every screen, each under its recipe's name, and so do the phone's notifications. Tap a timer in the list to open its recipe.
+3. Put the phone away, or open another application. When the time is up the phone rings with its alarm sound, also with its screen off and when it is set to silent.
+4. Tap **Stop**: on the notification, on the step or in the list of timers. Swiping the notification away stops the timer too. **Stop** also ends a timer that still runs.
+
+- **Start as many as you need,** from one recipe or from several. Each rings at its own minute.
+- **The time is the recipe's.** The servings do not change it, and a step that says 25 to 30 minutes rings after 25: that is when you look.
+- **The phone shows that an alarm is set,** as it does for its own clock, until the timer rings or is stopped.
+- **After a restart of the phone,** open the application once. It then sets your timers again, and one whose time ran out meanwhile rings at once.
+
+## 7. Start again
+
+**Clear the list** removes every recipe, after asking once. The store you chose stays chosen. A timer is stopped by its own button.
 
 When something goes wrong, see [troubleshooting](../operations/troubleshooting.md#shopping-list).

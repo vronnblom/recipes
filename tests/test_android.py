@@ -118,12 +118,23 @@ class Parts(unittest.TestCase):
         # The application's own part is where the screens are, and it reads the rules.
         self.assertIn('project(":rules")', (ANDROID / "app/build.gradle.kts").read_text(encoding="utf-8"))
 
-    def test_the_application_asks_for_no_permission(self) -> None:
+    def test_the_application_asks_for_what_the_timers_need_and_never_for_the_network(self) -> None:
         # ADR 0021: it asks no host for anything, and Android holds it to that while it has no permission to.
+        # It asks for what the timers need and for no other: to show a notification, and to ring at the right
+        # minute, which Android 12 knows by one name and Android 13 and later by another.
         # A test of the application reads the same from the built file, with what a library adds.
         manifests = sorted((ANDROID / "app/src").rglob("AndroidManifest.xml"))
         self.assertEqual([path.relative_to(ANDROID).as_posix() for path in manifests], ["app/src/main/AndroidManifest.xml"])
-        self.assertNotIn("uses-permission", manifests[0].read_text(encoding="utf-8"))
+        manifest = re.sub(r"<!--.*?-->", "", manifests[0].read_text(encoding="utf-8"), flags=re.S)
+        asked = re.findall(r"<uses-permission\b([^>]*)/>", manifest)
+        self.assertEqual(manifest.count("uses-permission"), len(asked))
+        self.assertEqual([re.findall(r'android:(\w+)="([^"]*)"', one) for one in asked], [
+            [("name", "android.permission.POST_NOTIFICATIONS")],
+            [("name", "android.permission.SCHEDULE_EXACT_ALARM"), ("maxSdkVersion", "32")],
+            [("name", "android.permission.USE_EXACT_ALARM")],
+        ])
+        self.assertNotIn("INTERNET", manifest)
+        self.assertNotIn("NETWORK", manifest)
 
     def test_nothing_a_reader_keeps_goes_into_androids_backup(self) -> None:
         # ADR 0021: the backup would send the reader's list to a Google account, which is another host.
@@ -141,13 +152,17 @@ class Parts(unittest.TestCase):
     def test_other_applications_start_the_one_window_and_nothing_else(self) -> None:
         manifest = (APP / "main/AndroidManifest.xml").read_text(encoding="utf-8")
         manifest = re.sub(r"<!--.*?-->", "", manifest, flags=re.S)
-        # The window, and the widget's receiver, which is closed: the phone itself asks it to draw the
-        # widget, and a press on the widget comes back as the application's own message (ADR 0021).
+        # The window, and the two receivers, which are closed. The phone itself asks the widget's to draw
+        # the widget, and a press on the widget comes back as the application's own message. The timers' gets
+        # the phone's alarm and the button of a timer's notification, which are the application's own too (ADR 0021).
         parts = re.findall(r'<(activity|service|receiver|provider)\b[^>]*?android:name="([^"]+)"[^>]*?android:exported="(\w+)"', manifest, flags=re.S)
-        self.assertEqual(parts, [("activity", ".MainActivity", "true"), ("receiver", ".ListWidget", "false")])
+        self.assertEqual(parts, [("activity", ".MainActivity", "true"), ("receiver", ".ListWidget", "false"), ("receiver", ".TimerBell", "false")])
         self.assertEqual(len(re.findall(r"<(activity|service|receiver|provider)\b", manifest)), len(parts))
         self.assertEqual(manifest.count("android:exported="), len(parts))
-        window, receiver = manifest.split("<receiver", 1)
+        window, receiver, bell = manifest.split("<receiver")
+        # The timers' receiver names no action: nobody but the application can send to it.
+        self.assertNotIn("<action", bell)
+        self.assertNotIn("intent-filter", bell)
         # The window is started from the phone's list of applications, and by Android's share menu, which
         # hands it a text: the application reads a list's link from it (ADR 0021).
         self.assertEqual(re.findall(r'<action android:name="([^"]+)"', window),
@@ -254,6 +269,13 @@ class Screens(unittest.TestCase):
                     "list_copy_manual", "list_clear", "list_clear_confirm", "list_link_found", "list_link_use",
                     "list_link_keep", "list_link_unreadable"):
             self.assertIn(key, named)
+        # The timers (ADR 0021): a step's button, what is left, the list of timers, and why none can ring.
+        for key in ("app_timer_start", "app_timer_left", "app_timer_stop", "app_timer_step", "app_timer_up", "app_timers",
+                    "app_timers_ring", "app_timer_silent"):
+            self.assertIn(key, named)
+        # A timer's notification is in site texts too: its recipe's title is the data's, and the rest is these.
+        bell = set(re.findall(r'\bshown\.text\("(\w+)"\)', self.sources()["TimerBell.kt"]))
+        self.assertEqual(bell, {"site_title", "app_timer_step", "app_timer_up", "app_timer_stop", "app_timers", "app_timers_ring"})
         # The widget (ADR 0021) says its heading, a shelf, and why it shows no item, in site texts too.
         widget = set(re.findall(r'\bshown\.text\("(\w+)"\)', self.sources()["ListWidget.kt"]))
         self.assertEqual(widget, {"list_title", "list_empty", "list_shelf", "app_widget_done"})

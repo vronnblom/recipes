@@ -79,13 +79,6 @@ class ListWidget : AppWidgetProvider() {
     }
 }
 
-/** What the application shows in its language on this phone: the reader's choice, else the phone's languages decide. */
-private fun shownOn(phone: Context, kept: Kept): Shown {
-    val library = packedData(phone)
-    val locales = phone.resources.configuration.locales
-    return library.shown(chosen(kept.language, List(locales.size()) { locales[it].toLanguageTag() }, library.languages.map { it.code }))
-}
-
 /**
  * A press on an item of the widget: the item is ticked in the kept list, and nothing else of the
  * list changes. The press carries an id, and only the id of an item that is still to buy is

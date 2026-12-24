@@ -113,6 +113,8 @@ TEXT_KEYS: dict[str, tuple[str, ...]] = {
     "app_back": (), "app_licences": (), "app_licences_text": (),
     "app_list_read_hint": (), "app_list_read": (), "app_list_no_link": (), "app_list_link_empty": (), "app_cancel": (),
     "app_widget_done": (),
+    "app_timer_start": ("time",), "app_timer_left": ("left",), "app_timer_stop": (), "app_timer_step": ("step", "time"),
+    "app_timer_up": ("step", "time"), "app_timers": (), "app_timers_ring": (), "app_timer_silent": (),
     "search_label": (), "search_tags": (), "search_shown": (), "search_reset": (), "search_none": (),
     "nutrition_title": (), "nutrition_intro": (),
     "nutrition_how": (), "nutrition_how_sum": (), "nutrition_how_left_out": (), "nutrition_how_estimate": (),

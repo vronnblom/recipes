@@ -11,9 +11,8 @@ import kotlinx.serialization.json.JsonPrimitive
 
 // The application's data, as the build script writes it and the application's build packs it
 // (ADR 0021). docs/reference/application-data.md is the contract: the rules it names as AD-n.
-// What is read here is what a screen shows today: a step's times are not read yet. A screen that
-// needs another key reads it here. What the shopping list adds up from is read by the rules, which
-// add it up (rules/DataFile.kt).
+// What is read here is what a screen shows today. A screen that needs another key reads it here.
+// What the shopping list adds up from is read by the rules, which add it up (rules/DataFile.kt).
 
 /** The version of the data's form that this code reads. Data of another version is refused. */
 const val DATA_VERSION = 1
@@ -59,7 +58,7 @@ data class Recipe(
     /** What a search finds the recipe by: its title, then each ingredient's name (AD-10). */
     val search: List<String>,
     val parts: List<Part>,
-    val steps: List<String>,
+    val steps: List<Step>,
     val notes: List<String>,
     val source: Source,
     /** Null for a recipe with no counted line: such a recipe shows no figure and no notice (AD-15). */
@@ -81,6 +80,15 @@ data class Line(
     val label: String?,
     val note: String?,
 )
+
+/** A step: its words, and the times that its recipe file states for it, which may be none (AD-13). */
+data class Step(val text: String, val times: List<StepTime>)
+
+/**
+ * A time of a step, which a reader starts a timer from: its minutes as the recipe file has them
+ * (RF-39), and the same as the build writes a time. The servings change neither.
+ */
+data class StepTime(val minutes: Int, val text: String)
 
 data class Source(val text: String, val url: String?)
 
@@ -214,12 +222,22 @@ class Library(private val folder: Folder) {
                 },
             )
         },
-        // A step's times are read by the timers, which are not written yet.
-        steps = read.objects("steps").map { it.text("text") },
+        steps = read.objects("steps").map { step ->
+            Step(text = step.text("text"), times = step.objects("times").map { time(it) })
+        },
         notes = read.textList("notes"),
         source = read.objectOf("source").let { Source(it.text("text"), it.textOrNull("url")) },
         estimate = read.objectOrNull("estimate")?.let(::estimate),
     )
+
+    private fun time(read: Read): StepTime {
+        val minutes = read.whole("minutes")
+        // A timer of no minutes would ring at once. The recipe check refuses such a time (RF-39).
+        if (minutes < 1) {
+            throw DataError("minutes of ${read.where} is not above zero")
+        }
+        return StepTime(minutes, read.text("text"))
+    }
 
     private fun estimate(read: Read): Estimate {
         val notice = read.textList("notice")

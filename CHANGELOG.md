@@ -12,6 +12,15 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-24
+
+A pre-release of the Android application: it lists the recipes, finds one by a search and by tag, shows it with its estimate and scales it, shows the ingredients' figures, has the shopping list, puts what is still to buy on the phone's home screen, as a widget, and rings a timer that is started from a recipe's step.
+
+### Added
+
+- A step of a recipe has a button for each time that it names. It starts a timer, which is named after its recipe and rings with the phone's alarm sound, also with the screen off and with another application open. Several run at once ([guide](docs/guides/use-the-application.md#6-let-a-steps-time-ring), [ADR 0021](docs/adr/0021-a-native-android-application-packs-the-recipes-and.md)).
+- The application now asks the phone for two things, which the timers need: to show notifications, and to ring at the exact minute. It still can't use the network. After a restart of the phone, the timers are set again when the application is opened ([SECURITY.md](SECURITY.md)).
+
 ## [0.5.0] - 2026-12-24
 
 A pre-release of the Android application: it lists the recipes, finds one by a search and by tag, shows it with its estimate and scales it, shows the ingredients' figures, has the shopping list, and puts what is still to buy on the phone's home screen, as a widget. It has no timer yet.
@@ -22,7 +31,7 @@ A pre-release of the Android application: it lists the recipes, finds one by a s
 
 ## [0.4.0] - 2026-12-24
 
-A pre-release of the Android application: it lists the recipes, finds one by a search and by tag, shows it with its estimate and scales it, shows the ingredients' figures, and has the shopping list. It has no widget and no timer yet.
+A version of the Android application of which no release was made: it lists the recipes, finds one by a search and by tag, shows it with its estimate and scales it, shows the ingredients' figures, and has the shopping list. It has no widget and no timer yet.
 
 ### Added
 

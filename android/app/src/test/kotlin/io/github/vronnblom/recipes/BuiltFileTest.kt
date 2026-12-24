@@ -18,12 +18,19 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class BuiltFileTest {
     /**
-     * Every permission that the built file may ask for. The network is not among them, so Android
-     * refuses the application every connection.
-     *
-     * The one that is here lets the application alone send to its own receivers. AndroidX adds it
-     * to every application, under the application's own identifier, and it reaches nothing
-     * outside (ADR 0025). Another permission is a decision before it is a line here.
+     * Every permission of Android's that the built file may ask for: what the timers need, and no
+     * other (ADR 0021). The first shows the notification that a timer rings by. The other two are
+     * one thing under two names, to ring at the right minute: Android 12 knows the one, which is
+     * asked of no later Android, and Android 13 and later know the other. The network is not among
+     * them, so Android refuses the application every connection.
+     */
+    private val timers = listOf("android.permission.POST_NOTIFICATIONS", "android.permission.SCHEDULE_EXACT_ALARM", "android.permission.USE_EXACT_ALARM")
+
+    /**
+     * The one permission of the application's own. It lets the application alone send to its own
+     * receivers. AndroidX adds it to every application, under the application's own identifier,
+     * and it reaches nothing outside (ADR 0025). Another permission is a decision before it is a
+     * line here.
      */
     private val allowed = listOf("DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
 
@@ -67,12 +74,38 @@ class BuiltFileTest {
     fun `the built file asks for no permission outside the written list, and never for the network`() {
         for ((kind, own) in listOf("release" to identifier, "debug" to "$identifier.debug")) {
             val asked = badging(kind).all("^uses-permission[^:]*: name='([^']*)'")
-            assertEquals(allowed.map { "$own.$it" }, asked, kind)
+            assertEquals(timers + allowed.map { "$own.$it" }, asked, kind)
             // The manifest itself says the same, in each of the ways it can ask.
-            val names = listOf("uses-permission", "uses-permission-sdk-23", "uses-permission-sdk-m").flatMap { elements(kind, it) }
-                .map { it.all("""android:name\([^)]*\)="([^"]*)"""").first() }
-            assertEquals(allowed.map { "$own.$it" }, names, kind)
+            val elements = listOf("uses-permission", "uses-permission-sdk-23", "uses-permission-sdk-m").flatMap { elements(kind, it) }
+            val names = elements.map { it.all("""android:name\([^)]*\)="([^"]*)"""").first() }
+            assertEquals(timers + allowed.map { "$own.$it" }, names, kind)
             assertFalse("INTERNET" in manifest(kind), kind)
+            // The older name of the two is asked of Android 12 alone: on a later Android the phone
+            // would ask the reader to allow it in its settings, and the newer name needs no asking.
+            assertEquals(
+                listOf("android.permission.SCHEDULE_EXACT_ALARM" to "32"),
+                elements.filter { "maxSdkVersion" in it }.map { it.all("""android:name\([^)]*\)="([^"]*)"""").first() to it.all("""android:maxSdkVersion\([^)]*\)=(\d+)""").first() },
+                kind,
+            )
+        }
+    }
+
+    @Test
+    fun `the timers' receiver is closed to other applications, and names no action that another could send`() {
+        // ADR 0021: a timer rings by the phone's alarm, and is stopped from its notification. Both come to
+        // the receiver as the application's own messages, by its name.
+        for (kind in listOf("release", "debug")) {
+            val receiver = elements(kind, "receiver").single { "$identifier.TimerBell\"" in it }
+            assertContains(receiver, Regex("""android:exported\([^)]*\)=false"""), kind)
+            assertFalse("android:permission(" in receiver, kind)
+            assertFalse("intent-filter" in receiver, kind)
+            assertFalse("action" in receiver.substringAfter("TimerBell"), kind)
+            // No service: nothing of the application's runs while a timer counts, and it asks for no
+            // permission to run in the foreground, to keep the phone awake or to start with the phone.
+            val asked = badging(kind)
+            for (never in listOf("FOREGROUND_SERVICE", "WAKE_LOCK", "RECEIVE_BOOT_COMPLETED", "USE_FULL_SCREEN_INTENT", "VIBRATE")) {
+                assertFalse(never in asked, "$kind: $never")
+            }
         }
     }
 

@@ -176,8 +176,8 @@ From WS 5 on, each workstage's pull request builds a file that is no release. Th
 | 7 | The search, the tags, the estimate and the ingredients' figures | Done | [#47](https://github.com/vronnblom/recipes/pull/47) |
 | 8 | The shopping list's rules in Kotlin | Done | [#48](https://github.com/vronnblom/recipes/pull/48) |
 | 9 | The shopping list's screen, and its link | Done | [#49](https://github.com/vronnblom/recipes/pull/49) |
-| 10 | The widget | In review | [#50](https://github.com/vronnblom/recipes/pull/50) |
-| 11 | The timers | Not started | — |
+| 10 | The widget | Done | [#50](https://github.com/vronnblom/recipes/pull/50) |
+| 11 | The timers | In review | [#51](https://github.com/vronnblom/recipes/pull/51) |
 | 12 | The guides, the trial on a phone, and the first full release | Not started | — |
 
 ### WS 1: Tables of cases for the rules that will exist twice
