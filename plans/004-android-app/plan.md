@@ -178,7 +178,7 @@ From WS 5 on, each workstage's pull request builds a file that is no release. Th
 | 9 | The shopping list's screen, and its link | Done | [#49](https://github.com/vronnblom/recipes/pull/49) |
 | 10 | The widget | Done | [#50](https://github.com/vronnblom/recipes/pull/50) |
 | 11 | The timers | Done | [#51](https://github.com/vronnblom/recipes/pull/51) |
-| 12 | The guides, the trial on a phone, and the first full release | In review | [#52](https://github.com/vronnblom/recipes/pull/52) |
+| 12 | The guides, the trial on a phone, and the first full release | Done | [#52](https://github.com/vronnblom/recipes/pull/52) |
 
 ### WS 1: Tables of cases for the rules that will exist twice
 

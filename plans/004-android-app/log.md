@@ -608,3 +608,28 @@ Append-only: add one entry per workstage at the end, and never edit an earlier o
   - **For the task review:** D-4's list of permissions is `timers` and `allowed` in `BuiltFileTest`, and what the application packs is `makerOf` with the `LICENSE`. D-15's "the site is as it was, but for its link" is the six files above. D-18 names the pages, and this entry says which were read against the code and how.
   - **Backlog item 024** is about a task's status after its last workstage merges: the status page says `In progress (WS 11/12)` until then.
 - **Follow-ups:** none opened.
+
+## After WS 12: the release workflow's first runs (2026-12-24)
+
+Not a workstage: what the first release needed after WS 12 was merged. It refers back to the entries of WS 6 and WS 12.
+
+- **PR:** [#53](https://github.com/vronnblom/recipes/pull/53)
+- **Landed:**
+  - **WS 12 was merged as #52,** and this entry's commit sets its row to Done and the task to In review.
+  - **The owner made the key and the environment, and started the release workflow twice,** on the commit of that merge. No release was made. The job `build` passed both times, on its first run ever: the checks' answer, the version, the tags, the application's data and Gradle.
+  - **The first run stopped on an empty `SIGNING_CERTIFICATE`.** The two secrets had arrived. The fingerprint was not among the environment's variables, and the message does not say that it is a variable. The owner added it. Troubleshooting says now which of the three is which.
+  - **The second run signed the file, and then stopped: "The signed file names no certificate".** The job read the line `Signer #1 certificate SHA-256 digest:`, as the signing tool of the build tools 36 words it. GitHub's machine has newer ones. The session installed the build tools 36.1.0, 37.0.0 and 38.0.0-rc2 into the scratch folder and signed the release's file with each: from 37.0.0 on the line starts with `V3.0 Signer:`, and 38.0.0-rc2 adds a range of Android versions.
+  - **The job now knows the line by its end,** takes the one certificate that the file names, and refuses a file that names none or two. A test runs the workflow's own reading on the words of the three versions, and failed on the old line.
+  - **The whole step was run on the session's machine,** copied out of the file, with each of 36.0.0, 37.0.0 and 38.0.0-rc2 and a key made for the trial, which was deleted after. It signs and passes, and still refuses another certificate, a missing variable and a wrong password.
+  - **The checks:** the docs check, the recipe check, 274 tests and 289 Node tests pass. Nothing of `android/` changed.
+- **Deviations:**
+  - **The owner asked the session to start the workflow, and the session did not.** ADR 0022 and `AGENTS.md` have no session start it. The session said whether `main` was ready, and the owner started it.
+  - **The owner changed the key's password before saving the secrets.** `keytool -storepasswd` does it, and the fingerprint stays. The session tried it on a key made for the trial, and deleted that key.
+  - **The session can read a run of the release workflow:** its list of runs, its jobs and a job's log, by `gh api`. The plan's notes said that a session can't read a workflow's run.
+  - **No entry in the CHANGELOG.** No reader notices the change, and an entry under Unreleased would stop the release of 1.0.0.
+  - **The step that makes the release has still not run on GitHub.**
+- **Notes for the next workstage:**
+  - **The next prompt is `/review-task 4`,** once #53 is merged, the release of 1.0.0 exists and the owner has tried it on a phone. Ask first.
+  - **If the workflow stops again,** read it: `gh api 'repos/vronnblom/recipes/actions/workflows/release.yml/runs?per_page=3'`, then the run's `jobs`, then a job's `logs`. The step `Attach it to a release` is the one that is untried.
+  - **To try the signing step with another version of the signing tool,** install that version of the build tools into the scratch folder with the SDK's tool and `--sdk=`, and give the step that folder as `ANDROID_HOME`.
+- **Follow-ups:** none opened.
