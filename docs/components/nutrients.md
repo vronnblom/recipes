@@ -82,7 +82,7 @@ The notice has up to four parts, in this order. The [build script](build-script.
 
 The link leads to the page of the ingredients' figures: to how the figures are worked out, and to the credits of the food tables.
 
-On the site, the estimate is on the recipe's own page only. The recipe data, the search, and the shopping list with its data file hold no figure of a recipe (ADR 0023). The [application's data](../reference/application-data.md#a-recipe) holds a recipe's estimate as one object with every paragraph of its notice (AD-15), and the ingredients' figures with the food tables' credits (AD-16). Both are written from what the pages are written from, and a figure stands nowhere else in it (AD-19). On paper a recipe is printed without its estimate: with it, a recipe that fits one sheet needs a second.
+On the site, the estimate is on the recipe's own page only. The recipe data, the search, and the shopping list with its data file hold no figure of a recipe (ADR 0023). The [application's data](../reference/application-data.md#a-recipe) holds a recipe's estimate as one object with every paragraph of its notice (AD-15), and the ingredients' figures with the food tables' credits (AD-16). Both are written from what the pages are written from, and a figure stands nowhere else in it (AD-19). The [application](application.md#the-screens) shows the estimate on a recipe's screen, drawn with its notice by one function, and the ingredients' figures on a screen of their own, which names the food tables. It shows a figure nowhere else, and works out no sum. On paper a recipe is printed without its estimate: with it, a recipe that fits one sheet needs a second.
 
 ### The whole recipe at other servings
 
@@ -146,7 +146,7 @@ Neither page has a setting of its own. What they show comes from these:
 | `site/templates/index.html` | The link to the page, under an index's recipes |
 | `site/texts.toml` | The words: `estimate_…` for a recipe page, `nutrition_…` for the page of the ingredients' figures, `figure_…` and `unit_…` for both, and `ingredients` for the heading above the entries |
 | `site/static/site.css` | How both look on a screen, how the estimate is laid out on a phone, how the page of the ingredients' figures looks on paper, and the rule that leaves the estimate off paper |
-| `tests/figures.json` | Figures and how a page writes them, for the tests of the build, of the script and of the application's rules |
+| `tests/figures.json` | Figures and how a page writes them, for the tests of the build, of the script, and of the application's rules and its recipe screen |
 | `tests/test_build_site.py` | The estimate of a small recipe, worked out by hand for one serving and for the whole recipe, with what it leaves out, its notice and what the script scales from. The page of the ingredients' figures with its entries, credits and links, and the cases of how a figure is written. |
 | `tests/test_app_data.py` | A recipe's estimate and the ingredients' figures in the application's data, held to the two pages of the same build (AD-15, AD-16, AD-19) |
 | `tests/js/shopping-list.test.js` | The same cases for the script's `figure()` |
@@ -154,7 +154,7 @@ Neither page has a setting of its own. What they show comes from these:
 
 ## Pitfalls
 
-- **The figures and the notice are one template.** `estimate.html` holds both, so a page can't get the one without the other. In the application's data they are one object for the same reason, and the notice's texts are not among its `texts`. A new place that shows a recipe's figures needs the notice too, and ADR 0023 keeps them out of the recipe data, the search and the shopping list.
+- **The figures and the notice are one template.** `estimate.html` holds both, so a page can't get the one without the other. In the application's data they are one object for the same reason, and the notice's texts are not among its `texts`. The application draws both with one function, `EstimateBox`. A new place that shows a recipe's figures needs the notice too, and ADR 0023 keeps them out of the recipe data, the search and the shopping list.
 - **A line that is left out must be named, or covered by a sentence.** `Site.sum` gives every line that is not counted either to `left_out`, which the notice names, or to `do_without`, which it has a sentence for. A new reason to leave a line out needs its words in the notice (ADR 0023).
 - **A line a cook may do without is not named.** The notice would otherwise put olive oil among what `focaccia` does not count, for its toppings, while the dough's olive oil is counted.
 - **An ingredient can be named though one of its lines is counted.** A recipe with salt by the teaspoon in one line, and salt to taste in another, names the salt.
@@ -171,7 +171,7 @@ Neither page has a setting of its own. What they show comes from these:
 - **The sum is not worked out in floats.** `1.2 × 10.3` is not 12.36 in a float, and a figure that ends on a tie could then round either way. `exact()` reads each number as it is written.
 - **A credit follows its figures.** ADR 0017 has the site name each food table it shows a figure of. `Site.tables` reads which food tables the catalogue's entries name, for `Site.credits` and for the application's data, so a new food table gets its credit with its first figure. `test_the_figures_page_credits_each_food_table_a_figure_comes_from` holds the credit to the figures, both ways.
 - **A new place that shows a figure needs the credits within reach.** A page that shows figures and does not lead to the credits breaks ADR 0017, and no test sees it.
-- **A file that packs the figures passes them on.** The [application](application.md#the-screens) packs every ingredient's figures, so its screen of licences names the food tables with their credits (AD-16), whether or not a screen shows a figure.
+- **A file that packs the figures passes them on.** The [application](application.md#the-screens) packs every ingredient's figures, so its screen of licences names the food tables with their credits (AD-16), as its screen of the ingredients' figures does.
 - **A link to a food table must stay an `<a>`.** A page loads nothing from another host ([ADR 0005](../adr/0005-publish-from-a-public-repository-to-a-public.md)). The build's link check refuses anything else that names one.
 - **A figure the format gains needs its words first.** `TEXT_KEYS` asks for a site text that names each figure in `FIGURES`, where the two energies share one, and for one for each unit. So the build stops on a figure with no name. A unit that is new also needs its line in `UNIT_TEXTS`. `test_every_figure_has_its_name_and_its_unit_among_the_site_texts` holds both, and holds `LABEL_FIGURES` to the format's order.
 - **"Of which" needs the line above it.** The texts `figure_saturated_fat` and `figure_sugars` name a part, and make sense only under fat and under carbohydrate. `PART_OF` says which is under which, and the same test holds each part below its whole.

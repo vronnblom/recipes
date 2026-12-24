@@ -207,7 +207,7 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `nutrition_how` | The heading above how the figures of a recipe are estimated |
 | `nutrition_how_sum`, `nutrition_how_left_out`, `nutrition_how_estimate` | The three paragraphs under it: how an amount becomes a weight and the weights a sum, what the sum leaves out, and that it is an estimate and not dietary advice (ADR 0023) |
 | `nutrition_sources`, `nutrition_sources_text` | The heading above the food tables, and the sentences that say the figures are the food tables' own, rounded and worked out ([ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md)) |
-| `nutrition_edition`, `nutrition_licence` | The labels before a food table's edition and its licence. The application's screen of licences shows these two and the two above it too. |
+| `nutrition_edition`, `nutrition_licence` | The labels before a food table's edition and its licence |
 | `nutrition_per_100g` | What stands above an ingredient's figures: that they are for 100 g |
 | `nutrition_none` | The entry of an ingredient that has no figures |
 | `nutrition_source` | Where an ingredient's figures come from. The build puts the food table's name where `{table}` stands and the food's id where `{id}` stands, and stops on an entry without either. |

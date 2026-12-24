@@ -322,7 +322,7 @@ The Node tests read each [table of cases](../components/shopping-list.md#the-tab
 `tests/test_tables.py` found a JSON file in `tests/` that one of the two implementations does not read. A table that no test reads holds nothing.
 
 - **No Node test reads it:** no file matching `tests/js/*.test.js` has `require("../<name>.json")`. Read it in a Node test.
-- **No Kotlin test reads it:** no test in `android/rules/` has `table("<name>.json")`, with the name written out. Read it in a Kotlin test. A table whose rule the [application](../components/application.md#the-rules-in-kotlin) does not have yet is named in `NOT_YET` in the test file instead.
+- **No Kotlin test reads it:** no test in `android/rules/` or `android/app/` has `table("<name>.json")`, with the name written out. Read it in a Kotlin test of the rule, in `android/rules/`: a test of a screen alone does not count ([pitfalls](../components/application.md#pitfalls)). A table whose rule the [application](../components/application.md#the-rules-in-kotlin) does not have yet is named in `NOT_YET` in the test file instead.
 
 Name a new table on the [shopping list](../components/shopping-list.md#the-tables-of-cases)'s page or the [search](../components/search.md#the-table-of-cases)'s. A JSON file that is no table of cases belongs in another folder.
 
@@ -366,7 +366,7 @@ Gradle packs the data that is in `_app/`, and does not write it. After a change 
 
 `PicturesTest` names the picture, and `android/app/build/outputs/roborazzi/` holds the old one, the new one and their difference. In the workflow they are the artifact `pictures-that-differ`.
 
-- **You changed the screen, a site text, a tag's name or a recipe that the pictures show:** take the pictures anew, look at each, and commit them ([the pictures of the screens](../components/application.md#the-pictures-of-the-screens)).
+- **You changed the screen, or something that the pictures show:** take the pictures anew, look at each, and commit them. [The pictures of the screens](../components/application.md#the-pictures-of-the-screens) lists what they show of the repository: the recipes that `PicturesTest` names, their ingredients' figures and weights, the site texts, the tags' names and the food tables.
 - **You changed none of them:** the screen changed by accident. Read the difference before you take a picture anew.
 - **The pull request touches nothing of `android/`,** such as a corrected recipe: the application's workflow still fails, because the application packs that recipe. A session takes the pictures anew after it has [set the build up](../guides/set-up-the-android-build.md).
 

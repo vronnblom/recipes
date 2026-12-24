@@ -2,9 +2,9 @@
 
 **Status: Draft.**
 
-The application's data: what the [build script](../components/build-script.md#the-applications-data) writes for the Android application to pack, from the same recipe files as the site ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). The application reads everything it shows from here, and the build script and its tests rely on this page. This page describes version `1` of the form. It is a Draft while the [application](../components/application.md) reads only part of the data: its screens show the recipes, and not yet the search, the estimate, the ingredients' figures or the shopping list.
+The application's data: what the [build script](../components/build-script.md#the-applications-data) writes for the Android application to pack, from the same recipe files as the site ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). The application reads everything it shows from here, and the build script and its tests rely on this page. This page describes version `1` of the form. It is a Draft while the [application](../components/application.md) reads only part of the data: its screens show the recipes with the search, the estimate and the ingredients' figures, and not yet the shopping list or a step's times.
 
-The build's tests hold each rule below, and name it by its id. A sentence that starts with "The application MUST" binds the application. The [application's own tests](../components/application.md#the-tests-of-the-screens) hold those of AD-5, AD-9, AD-11, AD-12 and AD-14, which its screens show, the food tables of AD-16, and the refusal of another version. No test holds the others yet.
+The build's tests hold each rule below, and name it by its id. A sentence that starts with "The application MUST" binds the application. The [application's own tests](../components/application.md#the-tests-of-the-screens) hold those of AD-5, AD-9 to AD-12 and AD-14 to AD-16, which its screens show, and the refusal of another version. They hold the index's tag buttons to the tags of AD-8 too. No test holds those of AD-13 and AD-17 yet: the application has neither a timer nor a shopping list.
 
 ## Terms
 

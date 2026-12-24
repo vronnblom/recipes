@@ -1,7 +1,5 @@
 package io.github.vronnblom.recipes.screens
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -12,14 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.vronnblom.recipes.FoodTable
 import io.github.vronnblom.recipes.Shown
 import io.github.vronnblom.recipes.makerOf
 import io.github.vronnblom.recipes.packed
@@ -31,9 +26,6 @@ import io.github.vronnblom.recipes.packed
 
 /** What a test finds the list by. */
 const val PACKED_TAG = "packed"
-
-/** What a test finds a food table by, with the table's id after it. */
-const val TABLE_TAG = "table:"
 
 /**
  * @param packed the build's list, a line for each library as `group:name:version`
@@ -52,12 +44,8 @@ fun LicencesScreen(shown: Shown, packed: String, licence: String, open: (String)
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
     ) {
         item { Text(shown.text("app_licences"), style = Heading1, modifier = Modifier.semantics { heading() }) }
-        // A collection with no figure has no food table, and then nothing stands here, as on the site.
-        if (shown.tables.isNotEmpty()) {
-            item { Text(shown.text("nutrition_sources"), style = Heading2, modifier = Modifier.padding(top = 20.dp).semantics { heading() }) }
-            item { Text(shown.text("nutrition_sources_text"), modifier = Modifier.padding(top = 8.dp)) }
-            items(shown.tables) { FoodTableLines(shown, it, open) }
-        }
+        // As the screen of the ingredients' figures names them.
+        item { FoodTables(shown, open, Modifier.padding(top = 20.dp)) }
         item { Text(shown.text("app_licences_text"), modifier = Modifier.padding(top = if (shown.tables.isEmpty()) 8.dp else 36.dp)) }
         for ((maker, libraries) in makers) {
             item {
@@ -71,28 +59,5 @@ fun LicencesScreen(shown: Shown, packed: String, licence: String, open: (String)
         }
         item { Text(makers.firstNotNullOfOrNull { it.first?.licence }.orEmpty(), style = Heading2, modifier = Modifier.padding(top = 36.dp).semantics { heading() }) }
         items(paragraphs) { Text(it, fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(top = 12.dp)) }
-    }
-}
-
-/** A food table as the site's page of the ingredients' figures names it: its name and its licence each lead to an address. */
-@Composable
-private fun FoodTableLines(shown: Shown, table: FoodTable, open: (String) -> Unit) {
-    val colours = LocalColours.current
-    Column(Modifier.padding(top = 16.dp).testTag(TABLE_TAG + table.id)) {
-        Text(
-            table.name,
-            color = colours.accent,
-            textDecoration = TextDecoration.Underline,
-            modifier = Modifier.clickable(role = Role.Button) { open(table.address) },
-        )
-        Text(table.credit, color = colours.muted, style = Small)
-        Text("${shown.text("nutrition_edition")}: ${table.edition}", color = colours.muted, style = Small)
-        Text(
-            "${shown.text("nutrition_licence")}: ${table.licence}",
-            color = colours.accent,
-            style = Small,
-            textDecoration = TextDecoration.Underline,
-            modifier = Modifier.clickable(role = Role.Button) { open(table.licenceAddress) },
-        )
     }
 }

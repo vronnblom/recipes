@@ -78,10 +78,12 @@ class Tables(unittest.TestCase):
         self.assertEqual(sorted(kotlin), sorted(set(tables(ROOT)) - set(NOT_YET)))
         for name in ("numbers.json", "figures.json", "scaled-amounts.json", "scaled-figures.json", "search.json"):
             self.assertIn(name, kotlin)
-        # The tests of the rules run on a plain JVM, so the part that reads the tables is the one without Android.
-        for readers in kotlin.values():
+        # A rule is in the part without Android, and its own tests hold it to its table on a plain JVM. A test
+        # of a screen may read the table too, to hold the screen to it: alone, it would hold the rule to nothing.
+        for name, readers in kotlin.items():
+            self.assertTrue(any(reader.startswith("android/rules/") for reader in readers), f"{name}: {readers}")
             for reader in readers:
-                self.assertTrue(reader.startswith("android/rules/"), reader)
+                self.assertTrue(reader.startswith(("android/rules/", "android/app/")), reader)
 
     def test_the_tables_are_the_ones_the_docs_name(self) -> None:
         # A new table is found by its name alone, so a page must say what it holds: the shopping list's page
