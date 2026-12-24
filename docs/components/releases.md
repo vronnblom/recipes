@@ -23,13 +23,15 @@ the release v<version>, with recipes-<version>.apk
 
 **The version.** `versionCode` and `versionName` in `android/app/build.gradle.kts` are the version of a release. A pull request raises both, and moves the entries under Unreleased in the [CHANGELOG](../../CHANGELOG.md) to a section for the version, in one change:
 
-- `versionName` is three numbers, such as `0.6.0`. It is the newest version of the CHANGELOG.
+- `versionName` is three numbers, such as `1.1.0`. It is the newest version of the CHANGELOG.
 - `versionCode` is the number of versions that the CHANGELOG has, so it rises by one with each. Android compares the codes: a phone refuses a release whose code is below the installed one's.
-- A version below `1.0.0` is published as a pre-release, which GitHub marks as one.
+- A version below `1.0.0` is published as a pre-release, which GitHub marks as one. From `1.0.0` on the workflow publishes a release as the latest one, and the address of the newest release leads to it.
 
 `tools/release_check.py` holds the three, and a test runs it on every pull request.
 
-**The job `build`** holds no secret and may write nothing. Its first step refuses a run that was started from another branch than `main`. Before it builds, it asks the script whether the commit may be released:
+**One release is made at a time.** A second start of the workflow waits for the first, and then finds its version released.
+
+**The job `build`** holds no secret and may write nothing. Its first step refuses a run that was started from another branch than `main`, and so does the first step of the job `sign`. Before it builds, it asks the script whether the commit may be released:
 
 1. The checks passed on the commit: the workflows `docs` and `android` each ran for the push of that commit to `main`, and the last run of each succeeded. The job asks GitHub for the commit's runs.
 2. Nothing stands under Unreleased in the CHANGELOG. An entry there is a change that the release's notes would leave out.
@@ -96,6 +98,9 @@ It prints a line for each thing that is wrong, and ends with 1. On GitHub's mach
 - **A step in the job `sign` that builds, installs or downloads something runs beside the key.** The test fails on a checkout, on Gradle, and on any action but the one that fetches the unsigned file.
 - **The workflow can't tell a secret of the environment from one of the repository.** GitHub gives a job that names an environment both. A key that was saved as a secret of the repository signs a release as well, and is also given to every other workflow. No test sees GitHub's settings: the [guide](../guides/make-a-release.md#4-make-the-environment-on-github) has the owner look.
 - **A release can be downloaded only while the repository is public** (ADR 0022). The workflow still makes one in a private repository, and no reader can get it.
+- **The site's link leads to the newest release that is no pre-release.** `application` in `site.toml` names that address (RF-40), and the [guide to installing](../guides/install-the-application.md#2-find-the-newest-release) names it too. GitHub answers it with "Not Found" until such a release exists, and passes over a pre-release.
+- **A reader learns of a release from the owner, or by looking.** The application asks no host for anything, so no phone is told ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)).
+- **The application is not registered with Google** (ADR 0022). Google is bringing in a rule that a phone installs an application only from a developer who registered. When the rule covers a file that a reader downloads, where the readers are, the owner chooses between registering and leading the readers through the phone's own switch. [status.md](../roadmap/status.md#decisions-pending) holds the open choice, and when Google's pages were last read. Registering needs a new ADR.
 - **The environment is named in one job of one workflow.** Named in a workflow that a pull request starts, it would let a change in a pull request read the key. The test reads every workflow.
 - **A secret reaches a step through the step's own setting,** never through a command's text. `apksigner` reads the password as `env:SIGNING_PASSWORD`, so it is on no command line.
 - **What the first job hands over is read, never run.** The version is used only when it is three numbers, and the kind of release only when it is `true` or `false`.

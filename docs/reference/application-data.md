@@ -1,8 +1,8 @@
 # Application data
 
-**Status: Draft.**
+**Status: Stable.**
 
-The application's data: what the [build script](../components/build-script.md#the-applications-data) writes for the Android application to pack, from the same recipe files as the site ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). The application reads everything it shows from here, and the build script and its tests rely on this page. This page describes version `1` of the form. It is a Draft while the [application](../components/application.md) is unfinished, and each of its releases a pre-release. Its screens show the recipes with the search, the estimate, the ingredients' figures, the shopping list and a step's times.
+The application's data: what the [build script](../components/build-script.md#the-applications-data) writes for the Android application to pack, from the same recipe files as the site ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). The application reads from here everything it shows of the recipes, the catalogue and the site texts, and the build script and its tests rely on this page. What it shows of the libraries it packs is its own build's. This page describes version `1` of the form.
 
 The build's tests hold each rule below, and name it by its id. A sentence that starts with "The application MUST" binds the application. The [application's own tests](../components/application.md#the-tests-of-the-screens) hold those of AD-5 and AD-9 to AD-17, which its screens show, and the refusal of another version. They hold the index's tag buttons to the tags of AD-8 too, and what the application fills into the texts of AD-7: the day in `list_store_checked`, and a timer's step, its time and what is left of it. The tests of the application's [rules](../components/application.md#the-rules-in-kotlin) hold the adding-up of AD-17, by the tables of cases and by a comparison on the repository's own recipes. The application's own tests hold AD-13 by the [timers](../components/application.md#the-timers): a step's button for each of its times, which the servings do not change.
 
@@ -35,7 +35,7 @@ _app/
   | `address` | The address the site is published at, as `site.toml` has it |
   | `languages` | A list of the site languages, in the site's order. Each has its `code`, its `name` in the language itself, and `title`: the site's title in it, which is the application's name there (ADR 0021). |
 
-- **AD-4.** A key that has nothing to hold MUST be left out, and a key whose value is a list MUST always be there: the list MAY be empty. A mark MUST be `true` or left out.
+- **AD-4.** A key that has nothing to hold MUST be left out, and a key whose value is a list MUST always be there: the list MAY be empty. A mark MUST be `true` or left out. `list` is not bound by this rule: its form is the site's data file's (AD-17), which writes an ingredient's `staple` as `true` or `false`.
 - **AD-5.** A text MUST be plain text, as the recipe file, the catalogue or `site/texts.toml` writes it. It MUST NOT be escaped for a page, and MUST NOT hold markup of the build's. The application MUST show it as text, and MUST NOT read it as markup.
 
 ## A language's file
@@ -46,7 +46,7 @@ _app/
 |---|---|
 | `language` | The language's code |
 | `decimal_mark` | The language's decimal mark: `,` or `.` (RF-21) |
-| `texts` | The site texts that the application shows, each under its key (AD-7) |
+| `texts` | The site texts, each under its key, but for those that AD-7 names |
 | `tags` | A list of the tags that a recipe carries (AD-8) |
 | `recipes` | A list of the recipes (AD-9) |
 | `nutrition` | The ingredients' figures, with the food tables' credits (AD-16) |
@@ -168,7 +168,7 @@ _app/
   - a new recipe, tag, unit, store, food table or site language;
   - a new figure: it is one more row.
 
-While this page is a Draft, a change to the form needs no ADR. A change to what the application's data is for, or to where it is written, needs one that supersedes ADR 0021.
+A breaking change needs an ADR, as for every Stable [contract page](README.md). A change to what the application's data is for, or to where it is written, needs one that supersedes ADR 0021.
 
 ## Examples
 

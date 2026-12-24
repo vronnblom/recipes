@@ -300,7 +300,7 @@ A timer still counts down on the screen through all of these, while the applicat
 
 ### A timer is still in the list after it rang
 
-A timer whose time is up stays, and says that the time is up, until you tap **Stop**. Opening the phone's notifications ends the sound and not the timer.
+A timer whose time is up stays, and says that the time is up, until you tap **Stop** or swipe its notification away. Opening the phone's notifications ends the sound and not the timer.
 
 ### The page says the shopping list could not be loaded
 
@@ -489,7 +489,8 @@ Each release has a version of its own, and a version only rises. Raise `versionC
 - **`versionCode` is not the number of versions:** the code rises by one with each version that the CHANGELOG gains.
 - **A heading is no version, or has no day:** a version's heading is written as `## [0.7.0] - 2026-12-27`.
 - **A version has no entry:** a release says what it changed. Move the entries under Unreleased to it.
-- **`versionCode` or `versionName` is written 0 or 2 times:** the script reads each from the one line `versionCode = 6` or `versionName = "0.6.0"` of `android/app/build.gradle.kts`.
+- **`versionCode` must be a whole number above zero, or `versionName` three numbers in quotes:** one of the two lines holds something else.
+- **`versionCode` or `versionName` is written 0 or 2 times:** the script reads each from the one line `versionCode = 7` or `versionName = "1.0.0"` of `android/app/build.gradle.kts`.
 - **A version "stands under" another and is not below it:** the newest version is the first section under Unreleased, and the versions fall down the page.
 - **`[Unreleased]` is not the first section, stands twice or has a day:** it is the one heading `## [Unreleased]`, above every version.
 
@@ -515,7 +516,7 @@ The key in the secret is not the key whose fingerprint the environment's variabl
 - **The variable was mistyped:** it is what follows `SHA256:` on its line, 64 letters and digits, with or without the colons.
 - **The key was replaced on purpose:** the variable is replaced with it, and the release's notes tell readers to install anew ([guide](../guides/make-a-release.md#when-the-key-is-lost-or-someone-else-may-know-it)).
 
-### The release workflow says that the job that builds gave no version, that the machine has no signing tool, or that the signed file names no certificate
+### The release workflow says that the job that builds gave no version or did not say whether this is a pre-release, that the machine has no signing tool, or that the signed file names no certificate
 
 None of these is a fault of the key or of the commit. The workflow's own file is wrong, or GitHub's machine changed: it no longer has the Android SDK's build tools, or its signing tool words a certificate otherwise ([pitfalls](../components/releases.md#pitfalls)). Nothing was published. Have a session read the run and fix the workflow in a pull request.
 
@@ -524,7 +525,42 @@ None of these is a fault of the key or of the commit. The workflow's own file is
 Android installs a file over an application only when both are signed with one key, and when the file's version is not below the installed one.
 
 - **The installed application has ` (debug)` after its name:** it is a build from a pull request's checks, which is another application. The release installs beside it.
-- **The release was signed with a new key:** copy the link of your shopping list, uninstall the application, and install the release.
+- **The release was signed with a new key:** copy the link of your shopping list, uninstall the application, and install the release ([guide](../guides/install-the-application.md#when-a-release-does-not-install-over-the-last-one)).
+- **The file is of an older release than the installed one:** a phone never goes back a version. Download the newest release's file.
+
+## Installing the application
+
+For a reader who installs the Android application by the [guide](../guides/install-the-application.md). No session could try an install on a phone: these are the causes that Android's own rules give.
+
+### The address of the newest release shows "Not Found"
+
+- **The repository is private.** A release can be downloaded only while the repository is public ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)). Ask the owner.
+- **No release has been made that is no pre-release.** The address of the newest release passes over a pre-release. The owner makes a release by the [guide](../guides/make-a-release.md).
+
+### The release has no file to install
+
+A release's file is `recipes-<version>.apk`, under **Assets** on the release's page, which may be closed until you tap it. The files named Source code install nothing. A release whose file the owner deleted has none: take the newest release ([Make a release](../guides/make-a-release.md#when-a-stores-shelves-are-taken-away)).
+
+### The phone opens the file with nothing, or says that it may not install applications from this source
+
+Android lets an application install another only once its owner allowed it, for each application apart. The phone shows the setting when you open the file. Allow it for the browser, or for the file manager, whichever you opened the file with, and open the file again.
+
+### The phone says that the application was not installed
+
+The phone seldom says why. The causes, most likely first:
+
+- **The download was cut short.** Delete the file, and download it again.
+- **The phone has an Android below 10.** The application does not run there ([guide](../guides/install-the-application.md#1-check-the-phone)).
+- **The phone has too little room.** Free some, and open the file again.
+- **The release is signed with another key than the installed application,** or is older than it: [A phone does not install a release over the application](#a-phone-does-not-install-a-release-over-the-application).
+
+### The phone warns of the file, or asks to scan it
+
+A browser warns of every file of this kind, and Play Protect may ask to scan an application that comes from outside a store. Neither says anything of this application in particular. The scan is the phone's own, and sends details of the file to Google ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)).
+
+### A recipe that is on the site is not in the application
+
+The application packs the recipes when it is built ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)). A recipe that is newer than the installed release is in the next one. The application never updates itself: [install the newer release](../guides/install-the-application.md#6-install-a-newer-release).
 
 ## Claude Code hooks
 
