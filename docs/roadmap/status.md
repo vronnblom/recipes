@@ -9,7 +9,7 @@ The status of every planned task, in one table. This is the only place a task's 
 | 001 | Build the recipe site | Done | [plan](../../plans/001-recipe-site/plan.md) | Second review, 2026-12-22: Passed with follow-ups, which are done. |
 | 002 | Show the energy and the nutrients of a recipe | Done | [plan](../../plans/002-nutrients/plan.md) | Review, 2026-12-22: Passed with follow-ups, which are backlog items 019 to 024. |
 | 003 | Choose a store and show each item's shelf on the shopping list | Done | [plan](../../plans/003-store-shelves/plan.md) | Review, 2026-12-23: Passed with follow-ups: backlog item 024, and the questions of #37 and #38 that the owner has not answered. |
-| 004 | Offer the recipes as an Android application | In progress (WS 9/12) | [plan](../../plans/004-android-app/plan.md) | WS 10 is in review (#50), and raises the version to 0.5.0. No release exists yet: 0.4.0 gets one only if the owner starts the release workflow before #50 is merged. |
+| 004 | Offer the recipes as an Android application | In progress (WS 10/12) | [plan](../../plans/004-android-app/plan.md) | WS 11 is in review (#51), and raises the version to 0.6.0. No release exists yet: 0.5.0 gets one only if the owner starts the release workflow before #51 is merged. |
 
 Create a task with `python3 tools/scaffold.py task <slug> "Title"`, which adds its row here. A Notes cell holds at most 200 characters: a blocker, or what waits on what. The detail goes in the task's `log.md`.
 
