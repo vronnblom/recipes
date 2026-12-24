@@ -1,6 +1,9 @@
 package io.github.vronnblom.recipes
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -9,11 +12,15 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import io.github.vronnblom.recipes.screens.INDEX_TAG
 import io.github.vronnblom.recipes.screens.PACKED_TAG
+import io.github.vronnblom.recipes.screens.TABLE_TAG
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,8 +29,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * What the application packs of other makers' work, and the screen that says so (ADR 0021,
- * ADR 0024). The list is the build's own, of what it packed into the file under test.
+ * What the application packs of other makers' work, and the screen that says so: the libraries
+ * (ADR 0021, ADR 0024), whose list is the build's own, of what it packed into the file under
+ * test, and the food tables that the ingredients' figures come from (ADR 0017).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -99,5 +107,73 @@ class LicencesTest {
         list.performScrollToNode(hasText("TERMS AND CONDITIONS FOR USE", substring = true))
         screen.back(language)
         screen.onNodeWithTag(INDEX_TAG).assertIsDisplayed()
+    }
+
+    private fun openLicences(language: String, library: Library = packedLibrary(), opened: Opened = Opened()) {
+        val file = tree("$language.json")
+        screen.show(library = library, phone = listOf(language), open = opened)
+        screen.onNodeWithTag(INDEX_TAG).performScrollToNode(hasText(file.siteText("app_licences")))
+        screen.onNodeWithText(file.siteText("app_licences")).performClick()
+        screen.waitForIdle()
+    }
+
+    @Test
+    fun `the screen names each food table with its credit, its edition and its licence, in each language`() {
+        // The application packs the ingredients' figures, so it says whose they are (ADR 0017),
+        // whether or not a screen shows a figure.
+        for (language in languages()) {
+            val file = tree("$language.json")
+            val tables = file.getValue("nutrition").jsonObject.objects("tables")
+            assertTrue(tables.isNotEmpty(), language)
+            val opened = Opened()
+            if (language == languages().first()) openLicences(language, opened = opened) else screen.choose(language, now = languages()[languages().indexOf(language) - 1])
+            val list = screen.onNodeWithTag(PACKED_TAG)
+            list.performScrollToNode(hasText(file.siteText("nutrition_sources")))
+            list.performScrollToNode(hasText(file.siteText("nutrition_sources_text")))
+            for (table in tables) {
+                val own = hasAnyAncestor(hasTestTag(TABLE_TAG + table.text("id")))
+                list.performScrollToNode(hasTestTag(TABLE_TAG + table.text("id")))
+                screen.onNode(own and hasText(table.text("credit"))).assertIsDisplayed()
+                screen.onNode(own and hasText("${file.siteText("nutrition_edition")}: ${table.text("edition")}")).assertIsDisplayed()
+                // The table's name and its licence each lead to an address, which the phone's browser opens.
+                if (language == languages().first()) {
+                    screen.onNode(own and hasText(table.text("name")) and hasClickAction()).performClick()
+                    screen.onNode(own and hasText("${file.siteText("nutrition_licence")}: ${table.text("licence")}") and hasClickAction()).performClick()
+                } else {
+                    screen.onNode(own and hasText(table.text("name"))).assertIsDisplayed()
+                    screen.onNode(own and hasText("${file.siteText("nutrition_licence")}: ${table.text("licence")}")).assertIsDisplayed()
+                }
+            }
+            if (language == languages().first()) {
+                assertEquals(tables.flatMap { listOf(it.text("address"), it.text("licence_address")) }, opened.addresses)
+            }
+        }
+    }
+
+    @Test
+    fun `the food tables stand above the libraries`() {
+        val language = languages().first()
+        val file = tree("$language.json")
+        openLicences(language)
+        val heading = screen.onNodeWithText(file.siteText("nutrition_sources")).fetchSemanticsNode().positionInRoot.y
+        val libraries = screen.onNodeWithText(file.siteText("app_licences_text")).fetchSemanticsNode().positionInRoot.y
+        assertTrue(heading < libraries, "$heading, $libraries")
+    }
+
+    @Test
+    fun `a collection with no figure names no food table`() {
+        val language = languages().first()
+        val file = tree("$language.json")
+        val nutrition = JsonObject(file.getValue("nutrition").jsonObject + ("tables" to JsonArray(emptyList())))
+        val none = Made(
+            mapOf(
+                "data.json" to packedFile("$PACKED_DATA/data.json"),
+                "$language.json" to JsonObject(file + ("nutrition" to nutrition)).toString().toByteArray(Charsets.UTF_8),
+            ),
+        )
+        openLicences(language, library = Library(none))
+        screen.onNodeWithText(file.siteText("app_licences_text")).assertIsDisplayed()
+        screen.onNodeWithText(file.siteText("nutrition_sources")).assertDoesNotExist()
+        screen.onNodeWithText(file.siteText("nutrition_sources_text")).assertDoesNotExist()
     }
 }

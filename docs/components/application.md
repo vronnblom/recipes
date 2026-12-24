@@ -44,14 +44,15 @@ the built file ──► data/ among its own files ──► Data.kt ──► t
 |---|---|---|
 | The index | `Index.kt` | Every recipe of the language, in the order of the site's index (AD-9): its main photo, its title, its description, its total time and its tags. Under them, the link to the licences. |
 | A recipe | `RecipeScreen.kt` | What the recipe's page on the site shows, but for the estimate and the button that picks it: the facts with the servings, the ingredients in their groups and choices (AD-11, AD-12), the steps, the notes, the photos and the source (AD-14) |
-| The licences | `Licences.kt` | Every library that the application packs, under its maker and its licence, and the licence's text ([ADR 0024](../adr/0024-the-application-also-packs-the-two-small-libraries.md)) |
+| The licences | `Licences.kt` | What the application packs of others' work. First the food tables that the ingredients' figures come from, each with its credit, its edition and its licence ([ADR 0017](../adr/0017-nutrient-figures-come-from-open-food-tables-a.md), AD-16). Then every library, under its maker and its licence, and the licence's text ([ADR 0024](../adr/0024-the-application-also-packs-the-two-small-libraries.md)). |
 
 - **The language** is the first of the phone's languages that is a site language, else the first site language, as the site's start page chooses. `chosen()` in `Chosen.kt` decides it. A reader may choose another by the language switcher. Only that is a choice, and it is kept on the phone.
 - **Every text is the data's.** A screen asks for a site text by its key, and `tests/test_android.py` fails on a key that the data does not hold. The texts of the application alone are the site texts `app_…` ([build script](build-script.md#the-sites-own-texts)).
 - **The servings** open at the recipe's own each time a recipe is opened, and go from 1 to `MAX_SERVINGS`. At the recipe's own servings a line shows the build's `amount`. At others it shows `scaled()` of the rules, with the same unit. While they differ, the notice above the steps says that the steps and the notes are not changed (AD-9).
 - **A catalogue name gets a capital at the head of a line,** as the site's stylesheet gives it.
 - **The colours and the fonts are the site's,** for a light and a dark phone: `screens/Theme.kt` holds the colours of `site/static/site.css` by their names there, and `tests/test_android.py` holds the two to each other. The application follows the phone's setting.
-- **A link opens in the phone's browser.** The application hands the address over, and loads nothing from it (ADR 0021).
+- **A link opens in the phone's browser.** The application hands the address over, and loads nothing from it (ADR 0021). A recipe's source, a food table's name and a food table's licence are links.
+- **The food tables are named although no screen shows a figure yet.** The application packs the ingredients' figures from its first release, and a licence that asks to be named asks it of whoever passes the figures on. A collection with no figure has no food table, and the screen of licences then starts with the libraries.
 - **A photo is read off the main thread,** from the packed data. A card of the index keeps the photo's place meanwhile.
 
 ## What a phone lets it do
@@ -122,11 +123,11 @@ They are in `android/app/src/test/`, and run on a plain JVM with `./gradlew :app
 
 | Test | What it holds |
 |---|---|
-| `DataTest` | The reader of the data: every recipe in every language as the data has it, a key of another type refused, and data of another version refused |
+| `DataTest` | The reader of the data: every recipe and every food table in every language as the data has it, a key of another type refused, and data of another version refused |
 | `ChosenTest`, `LanguageTest` | Which language a reader gets, and that a choice is kept |
 | `IndexTest` | Every recipe of the repository on the index, in each language, in the data's order |
 | `RecipeTest` | Every recipe in each language as the data has it, line by line, and the servings: they change every amount and no step |
-| `LicencesTest` | What the build packs: each library is of a maker that a decision names (ADR 0021, ADR 0024), and the screen names each |
+| `LicencesTest` | What the build packs: each library is of a maker that a decision names (ADR 0021, ADR 0024), and the screen names each. The screen names each food table of the data in each language, above the libraries, and opens its two addresses in the phone's browser. |
 | `BuiltFileTest` | Both built files, read with the SDK's `aapt2`: the identifier, the permissions, the backup, Android 10, the icon and the name in each site language. The release's file is read before anything signs it. |
 | `MainActivityTest` | The application as a phone starts it: its own window, in the phone's language |
 | `PicturesTest` | The pictures of the screens |
@@ -138,7 +139,7 @@ They are in `android/app/src/test/`, and run on a plain JVM with `./gradlew :app
 
 ## The pictures of the screens
 
-`android/app/src/test/pictures/` holds a picture of each screen, as `PicturesTest` drew it: the index on a light and on a dark phone, a recipe in each site language, a recipe at twice its servings on a dark phone, a recipe with a choice, and the licences. They are committed, so a pull request that changes a screen shows the old picture beside the new.
+`android/app/src/test/pictures/` holds a picture of each screen, as `PicturesTest` drew it: the index on a light and on a dark phone, a recipe in each site language, a recipe at twice its servings on a dark phone, a recipe with a choice, and the licences with the food tables. They are committed, so a pull request that changes a screen shows the old picture beside the new.
 
 `./gradlew build` fails when a screen no longer looks like its picture, and leaves both with their difference in `app/build/outputs/roborazzi/`. Take the pictures anew, and look at each before you commit it:
 
@@ -192,7 +193,7 @@ Every version is pinned exactly, and a raise is a pull request (ADR 0021).
 | `android/gradle.properties` | The memory of the build's JVM |
 | `android/app/build.gradle.kts` | The application's identifier, the Android it is built for, and the tasks that pack the data, write the name and list the packed libraries |
 | `android/app/src/main/AndroidManifest.xml` | The manifest: no permission, nothing in Android's backup, and the one window |
-| `android/app/src/main/kotlin/…/Data.kt` | The reader of the application's data: `Library`, and what a screen shows as `Shown` |
+| `android/app/src/main/kotlin/…/Data.kt` | The reader of the application's data: `Library`, and what a screen shows as `Shown`, with the food tables |
 | `android/app/src/main/kotlin/…/Chosen.kt` | The choice of a language, and where it is kept |
 | `android/app/src/main/kotlin/…/Licences.kt` | `makerOf()`: whose work a packed library is |
 | `android/app/src/main/kotlin/…/MainActivity.kt` | The one window, which gives the screens the packed data and what they need of the phone |

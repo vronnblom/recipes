@@ -60,6 +60,9 @@ Version 2.0:
 - ListenableFuture, one interface of Guava. The Guava Authors.
 - JSpecify's annotations. The JSpecify Authors.
 
+The application also packs the figures of energy and nutrients named
+above, and names their food tables on its screen of licences.
+
 The application names each packed library and its version on its own
 screen of licences, with the licence's text. That text is
 android/app/src/main/assets/licences/apache-2.0.txt, which is the Apache

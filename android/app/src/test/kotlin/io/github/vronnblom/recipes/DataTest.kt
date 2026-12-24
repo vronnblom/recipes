@@ -41,6 +41,21 @@ class DataTest {
     }
 
     @Test
+    fun `the food tables are there in every language, as the data has them`() {
+        // AD-16: each food table that a figure comes from, with the words it asks to be named by.
+        val library = packedLibrary()
+        for (language in languages()) {
+            val written = tree("$language.json").getValue("nutrition").jsonObject.objects("tables")
+            assertTrue(written.isNotEmpty(), language)
+            assertEquals(
+                written.map { FoodTable(it.text("id"), it.text("name"), it.text("address"), it.text("credit"), it.text("edition"), it.text("licence"), it.text("licence_address")) },
+                library.shown(language).tables,
+                language,
+            )
+        }
+    }
+
+    @Test
     fun `every recipe is there in every language, as the data has it`() {
         val library = packedLibrary()
         for (language in languages()) {

@@ -26,6 +26,8 @@ data class Shown(
     val tags: Map<String, String>,
     /** The recipes in the order of the language's index (AD-9). */
     val recipes: List<Recipe>,
+    /** The food tables that the ingredients' figures come from, in the catalogue's order (AD-16). */
+    val tables: List<FoodTable>,
 ) {
     /** A site text, by its key. A key that the data lacks is a fault of the build, and is named. */
     fun text(key: String): String = texts[key] ?: throw DataError("$language.json has no text $key")
@@ -67,6 +69,17 @@ data class Line(
 )
 
 data class Source(val text: String, val url: String?)
+
+/** A food table: its name and address, the words it asks to be named by, its edition and its licence (AD-16). */
+data class FoodTable(
+    val id: String,
+    val name: String,
+    val address: String,
+    val credit: String,
+    val edition: String,
+    val licence: String,
+    val licenceAddress: String,
+)
 
 /** The data is not what the contract says. The message names the file and the key. */
 class DataError(message: String) : Exception(message)
@@ -110,6 +123,11 @@ class Library(private val folder: Folder) {
             texts = file.objectOf("texts").texts(),
             tags = file.objects("tags").associate { it.text("id") to it.text("name") },
             recipes = file.objects("recipes").map(::recipe),
+            // The figures themselves are read when a screen shows them. Whose they are is said now,
+            // because the application packs them now (ADR 0017).
+            tables = file.objectOf("nutrition").objects("tables").map {
+                FoodTable(it.text("id"), it.text("name"), it.text("address"), it.text("credit"), it.text("edition"), it.text("licence"), it.text("licence_address"))
+            },
         ).also { last = it }
     }
 

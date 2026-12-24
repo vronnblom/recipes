@@ -50,6 +50,7 @@ The first release of the Android application, and a pre-release: the application
 - The Android application has its first screens: it lists the recipes, shows one in each site language with its ingredients, its steps, its notes and its source, and scales it to the servings you set. It follows the phone's language and its light or dark setting, and has an icon. A pull request's checks keep a build to try on a phone ([application](docs/components/application.md#try-a-change-on-a-phone)).
 - Two decisions for what the application's built file holds of others' work: two small libraries that Google's own need, and one permission that they add, which reaches nothing outside the application. They are ADRs 0024 and 0025 in the [ADR index](docs/adr/README.md#index).
 - The Android application comes as a file attached to a release of this repository. The owner makes a release by starting a workflow, which signs the file, and a version below 1 is a pre-release ([guide](docs/guides/make-a-release.md), [releases](docs/components/releases.md), [ADR 0022](docs/adr/0022-releases-of-this-repository-carry-the-application-signed.md)).
+- The application's screen of licences names the food tables that the ingredients' figures come from, each with its credit, its edition and its licence ([application](docs/components/application.md#the-screens), [ADR 0017](docs/adr/0017-nutrient-figures-come-from-open-food-tables-a.md)).
 
 ### Changed
 
