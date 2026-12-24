@@ -197,6 +197,10 @@ The site languages, their order and the site's `address` come from `site.toml`, 
 | `list_load_failed` | The data file could not be fetched |
 | `app_back` | In the [application](application.md#the-screens) alone, as each `app_…` text: what a screen reader calls the arrow that leads back from a screen. No page of the site shows one, and the build fills none into a page. |
 | `app_licences`, `app_licences_text` | The link under the application's index and the heading of the screen it opens, and the sentence above the libraries that the application packs |
+| `app_list_read_hint`, `app_list_read` | On the application's [screen of the shopping list](application.md#the-shopping-lists-screen): the sentence that says how a list moves there from a browser, and the button that reads a link from what the reader copied |
+| `app_list_no_link` | What the application says when what was copied, or shared with it, holds no list |
+| `app_list_link_empty` | What the application says of a link that names no recipe it has, where the site says `list_link_empty`: a recipe of the link may be newer than the application |
+| `app_cancel` | The button that answers no when the application asks before it empties the list |
 | `search_label` | The label above the search box on an index, which is also what a screen reader calls the box |
 | `search_tags` | What a screen reader calls the buttons that filter by tag |
 | `search_shown` | The label before the number of recipes that a search shows. The number follows the label, as in a recipe's facts. |

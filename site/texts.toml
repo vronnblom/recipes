@@ -418,6 +418,45 @@ fi = "Sovellus sisältää nämä kirjastot. Kukin niistä on yläpuolellaan mai
 en = "The application packs these libraries. Each is the work of the maker named above it, under the licence named there. The licence's text is in English."
 ru = "Приложение включает эти библиотеки. Каждая из них — работа автора, указанного над ней, и распространяется по указанной там лицензии. Текст лицензии приведён на английском языке."
 
+# The shopping list's screen in the application. A list moves between a
+# browser and the application by its link (ADR 0021): the sentence that says
+# how, and the button that reads a link from what the reader copied.
+[app_list_read_hint]
+sv = "Flytta en lista hit från en webbläsare genom att kopiera dess länk där och läsa den här, eller genom att dela länken med appen."
+fi = "Siirrä lista selaimesta tänne kopioimalla sen linkki siellä ja lukemalla se täällä tai jakamalla linkki tälle sovellukselle."
+en = "To move a list here from a browser, copy its link there and read it here, or share the link with this application."
+ru = "Чтобы перенести сюда список из браузера, скопируйте там ссылку на него и прочитайте её здесь или поделитесь ссылкой с этим приложением."
+
+[app_list_read]
+sv = "Läs en kopierad länk"
+fi = "Lue kopioitu linkki"
+en = "Read a copied link"
+ru = "Прочитать скопированную ссылку"
+
+# What was copied, or shared with the application, holds no list at all.
+[app_list_no_link]
+sv = "Det du kopierade eller delade innehåller ingen länk till en inköpslista."
+fi = "Kopioimassasi tai jakamassasi tekstissä ei ole linkkiä ostoslistaan."
+en = "What you copied or shared holds no link to a shopping list."
+ru = "В том, что вы скопировали или отправили, нет ссылки на список покупок."
+
+# A link that names no recipe the application has. The site says
+# list_link_empty there. The application packs its recipes when it is built,
+# so a recipe of the link may also be one that the site gained since.
+[app_list_link_empty]
+sv = "Länken innehåller ingen inköpslista som appen kan visa. Recepten i den kan vara nyare än appen, eller finns kanske inte kvar på webbplatsen."
+fi = "Linkissä ei ole ostoslistaa, jonka sovellus voisi näyttää. Sen reseptit voivat olla sovellusta uudempia, tai niitä ei ehkä enää ole sivustolla."
+en = "This link carries no shopping list that the application can show. Its recipes may be newer than the application, or no longer on the site."
+ru = "В ссылке нет списка покупок, который приложение может показать. Возможно, её рецепты новее приложения или их больше нет на сайте."
+
+# The button that answers no to the question before the list is cleared. On
+# the site the browser asks that question, with buttons of its own.
+[app_cancel]
+sv = "Avbryt"
+fi = "Peruuta"
+en = "Cancel"
+ru = "Отмена"
+
 # The search on an index. The one text is the label above the box, which is
 # also what a screen reader calls the box.
 [search_label]
