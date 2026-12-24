@@ -12,6 +12,16 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
+A pre-release of the Android application: it gains the search, the estimate and the ingredients' figures. It has no shopping list, no widget and no timer yet.
+
+### Added
+
+- The application's first screen has the site's search: find a recipe by a word of its title or of an ingredient, with or without the marks of its letters, and by tag. A tag on a recipe leads to the recipes that carry it ([application](docs/components/application.md#the-screens)).
+- A recipe in the application shows the estimate of its energy and nutrients, for one serving and for the whole recipe at the servings you set, always with the notice that says what the figures are ([ADR 0023](docs/adr/0023-the-estimate-counts-what-every-cook-needs-on.md)).
+- The application has a screen of what 100 g of each ingredient holds, with how a recipe's figures are estimated and the food tables that the figures come from ([ADR 0017](docs/adr/0017-nutrient-figures-come-from-open-food-tables-a.md)).
+
 ## [0.1.0] - 2026-12-24
 
 The first release of the Android application, and a pre-release: the application lists the recipes, shows one and scales it, and has no search, no estimate, no shopping list, no widget and no timer yet. This section also holds everything the site gained before it.
