@@ -295,7 +295,7 @@ The format carries no version number. Every file that uses it is in this reposit
   - a store's shelves checked again whole, with its `walk` and its `checked` (RF-35);
   - removing a store. Its id is not used again (RF-2);
   - a new unit, with its row under [Units](#units).
-- **A new site language** is one code in `languages` and one more entry in every text. The checker lists every text that lacks it. The site's own texts need the entry too, and the [build script](../components/build-script.md#the-sites-own-texts) lists those.
+- **A new site language** is one code in `languages` and one more entry in every text. The checker lists every text that lacks it. The site's own texts need the entry too, and the [build script](../components/build-script.md#the-sites-own-texts) lists those. The application needs more for it, which its [pitfalls](../components/application.md#pitfalls) name.
 
 ## Examples
 

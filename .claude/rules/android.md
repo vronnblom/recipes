@@ -14,7 +14,7 @@ The facts are on the [application](../../docs/components/application.md)'s page,
 - **The rules' tests need Node and `_app/`.** One of them adds up the repository's own recipes with the site's script and with the Kotlin, and compares the two.
 - **A rule asks neither the JVM nor Android what a language's order of names or its day is.** `Names.kt` and `StoreDay.kt` write both out, and a table holds each to what a browser gives.
 - **A screen shows what the application's data holds,** by `Data.kt`, and every text is a site text. A test reads the data by itself and compares it with the screen.
-- **No test names a recipe or counts them,** but `PicturesTest`. A new recipe must not fail the application's workflow.
+- **No test names a recipe or counts them,** but `PicturesTest`. A new recipe must not fail the application's workflow, but where the comparison finds that the application would add it up in another way than the site.
 - **A changed screen changes its picture.** Take the pictures anew with `-Precipes.pictures=record`, look at each, and say in the pull request what the owner looks at on a phone.
 - **Every version of a library or a plugin is pinned in `gradle/libs.versions.toml`,** and Gradle's own in the wrapper's settings. No build file writes one, and a raise is a pull request.
 - **The application asks for no permission** but what ADR 0021 names for the timers. Never the network. `BuiltFileTest` reads the built file's, which has the one that AndroidX adds ([ADR 0025](../../docs/adr/0025-the-built-file-keeps-the-permission-that-androidx.md)).

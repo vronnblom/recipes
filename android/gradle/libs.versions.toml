@@ -25,7 +25,8 @@ activity-compose = { module = "androidx.activity:activity-compose", version.ref 
 compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }
 compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "compose-material3" }
 compose-ui = { module = "androidx.compose.ui:ui", version.ref = "compose" }
-# The application reads its data with it. The tests of the rules read the tables of cases with it.
+# The application reads its data with it, and the rules read the stored list and the data file that a
+# list adds up from. The tests of the rules read the tables of cases with it too.
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 
 # Only the tests use these. None is packed into the application.

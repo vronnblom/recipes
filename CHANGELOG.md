@@ -14,7 +14,7 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 
 ## [0.3.0] - 2026-12-24
 
-A pre-release of the Android application. It reads as 0.2.0 does: the shopping list's rules are in it, and no screen shows a list yet. It has no widget and no timer yet.
+A pre-release of the Android application: it lists the recipes, finds one by a search and by tag, shows it with its estimate and scales it, and shows the ingredients' figures. The shopping list's rules are in it, and no screen shows a list yet. It has no widget and no timer yet.
 
 ### Added
 
@@ -33,7 +33,7 @@ A pre-release of the Android application: it gains the search, the estimate and 
 
 ## [0.1.0] - 2026-12-24
 
-The first release of the Android application, and a pre-release: the application lists the recipes, shows one and scales it, and has no search, no estimate, no shopping list, no widget and no timer yet. This section also holds everything the site gained before it.
+The first version of the Android application. No release was made of it. The application lists the recipes, shows one and scales it, and has no search, no estimate, no shopping list, no widget and no timer yet. This section also holds everything the site gained before it.
 
 ### Added
 

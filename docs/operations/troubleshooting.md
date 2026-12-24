@@ -340,7 +340,7 @@ These are for a machine that builds `android/`. [Set up the Android build](../gu
 
 ### Gradle says "SDK location not found"
 
-Gradle does not know where the Android SDK is. Set `ANDROID_HOME` to its folder, in the shell that runs Gradle ([step 4](../guides/set-up-the-android-build.md#4-tell-gradle-where-the-sdk-is)). The tests of the rules alone need no SDK: `./gradlew :rules:test`.
+Gradle does not know where the Android SDK is. Set `ANDROID_HOME` to its folder, in the shell that runs Gradle ([step 4](../guides/set-up-the-android-build.md#4-tell-gradle-where-the-sdk-is)). The tests of the rules alone need no SDK: `./gradlew :rules:test`. They need Node and the application's data.
 
 ### Gradle says that licences have not been accepted
 

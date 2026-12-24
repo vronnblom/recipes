@@ -94,7 +94,7 @@ The manifest decides it, and a test reads it from the built file:
 
 - **The search's choice in an address is not written again.** Only a page in a browser has an address. `tagsOnly()` is written again: the site asks it for the address of another language, and the application for what another language keeps.
 - **`entry()` takes a recipe's `search` and `tags` as lists,** as the [application's data](../reference/application-data.md#a-recipe) holds them (AD-10).
-- **A screen calls a rule and holds none.** The index asks `entry()`, `matches()`, `active()` and `toggle()`, `App.kt` asks `tagsOnly()`, a recipe's screen `isScaled()`, `scaled()`, `scaledFigure()` and `capital()`, and the screen of the ingredients' figures `capital()`. No screen asks for a rule of the shopping list yet.
+- **A screen calls a rule and holds none.** The index asks `entry()`, `matches()`, `active()` and `toggle()`, `App.kt` asks `tagsOnly()`, a recipe's screen `isScaled()`, `scaled()`, `scaledFigure()` and `capital()`, and the screen of the ingredients' figures `capital()`. `capital()` is the one rule of the shopping list that a screen asks for yet.
 - **A Kotlin test reads a table by `table("<name>.json")`,** with the name written out. `tests/test_tables.py` finds what the Kotlin tests read by that call. The tests of the screens read a table the same way, to hold a screen to it.
 - **A row holds the keys its test reads, and no other,** as for the Node tests. A value is read with the type the table writes it with.
 
@@ -102,7 +102,7 @@ What holds for the shopping list's rules:
 
 - **A list is a `ShoppingList`,** with the keys of [the stored list](shopping-list.md#the-stored-list) but for its version. `LIST_VERSION` is the version, which `stringify()` and `toFragment()` write. `tests/test_android.py` holds it to `VERSION` of the site's script, and the versions that are read to the script's `READ`, on a machine with no SDK.
 - **A change gives a new list,** and leaves the one it was given alone. A list that a change gives can be stored: its store is an id or none.
-- **`dataFile()` reads the data file once,** from the `list` of the application's data (AD-17), as a tree of JSON. It refuses a file that has not the form the build writes. It reads as the site's script does where the script takes more than that form: a file with no `stores`, a shelf that is no text, and a line whose `off` is anything but `true`.
+- **`dataFile()` reads a data file from a tree of JSON:** the `list` of the application's data (AD-17). The comparison hands it that today, and no screen does yet. It refuses a file that has not the form the build writes. It reads as the site's script does where the script takes more than that form: a file with no `stores`, a shelf that is no text, and a line whose `off` is anything but `true`.
 - **`fromFragment()` gives `Linked.Read` with the list, `Linked.Refused` with a `Refusal`, or nothing** for a fragment that holds no list. `linkAnswer()` gives an `Answer`. The tables write a `Refusal` and an `Answer` in lower case.
 - **A link is read as a browser's `URLSearchParams` reads it,** which the site's script asks: an escape in a key or a value, an empty pair, a key with no `=`, and a `?` in front of the keys.
 - **`parse()` refuses text that is not JSON.** The library that reads JSON for it takes a bare word and a number with a zero in front for a value, and a browser takes neither. `parse()` looks at every value of what was read, and reads text with such a value as an empty list.
@@ -126,7 +126,7 @@ _app/<language>.json ─► list ─┬─► node tests/js/own-recipes.js ─�
 
 ## Build and test it
 
-A machine needs Java 21 and the Android SDK. [Set up the Android build](../guides/set-up-the-android-build.md) says how a session installs the SDK. The four checks of [AGENTS.md](../../AGENTS.md#checks) need neither, and do not run Gradle.
+A machine needs Java 21, the Android SDK, and Node 22 or later for one test, the [comparison](#the-comparison-on-the-repositorys-own-recipes). [Set up the Android build](../guides/set-up-the-android-build.md) says how a session installs the SDK. The four checks of [AGENTS.md](../../AGENTS.md#checks) need neither, and do not run Gradle.
 
 Write the application's data first, in the repository's root. The application's build packs what is in `_app/`, and stops when it is not there:
 
@@ -261,7 +261,7 @@ Gradle writes `android/.gradle/`, `android/.kotlin/` and a `build/` folder in ea
 
 ## Pitfalls
 
-- **A rule changes in its table first,** then in the site's script and in Kotlin, in one pull request (ADR 0021). The Stop hook runs the Node tests and not Gradle: a change to a table that the Kotlin breaks on shows in the application's workflow, or when you run Gradle yourself.
+- **A rule changes in its table first,** then in the site's script and in Kotlin, in one pull request (ADR 0021). The Stop hook runs the Node tests and not Gradle: a change to a table that the Kotlin breaks on shows in the application's workflow, or when you run Gradle yourself. So does a change to `site/static/shopping-list.js` alone: the [comparison](#the-comparison-on-the-repositorys-own-recipes) runs that script, and fails when it no longer gives what the Kotlin gives.
 - **A table that only one side reads holds the other to nothing.** `tests/test_tables.py` fails on it. On the Kotlin side the reader must be a test of the rule itself, in `rules`: a test of a screen may read the table too, and alone it holds the rule to nothing. A table of a rule that the site gains first is named in `NOT_YET` until the rule is written in Kotlin. It leaves the list in that change, and the test fails on a table that is still listed when a Kotlin test reads it.
 - **The tables are an input of the tests' task,** in both parts. Each build file names them. Without that, Gradle takes the tests for up to date when only a table changed, and runs none. The rules' build file names the application's data, the site's script and `tests/js/own-recipes.js` too, for the comparison.
 - **A number is rounded as the double it is.** `BigDecimal(value)` holds what the double holds. `BigDecimal.valueOf(value)` and a decimal type hold what its shortest form says, and write `1.5` where the site writes `1.4`. The arithmetic of `scaled()` is in doubles too, the product first. `tests/numbers.json`, `tests/figures.json` and the two `scaled-` tables each hold rows that the other ways get wrong.
