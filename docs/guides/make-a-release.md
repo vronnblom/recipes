@@ -69,8 +69,8 @@ The key goes into the secrets of an environment that only `main` may use, and in
 
 A release is made from a commit of `main` whose version has no release yet. Raising the version is a pull request, and a Claude Code session can write it: ask for the next release to be prepared. It changes two files:
 
-- **`android/app/build.gradle.kts`:** `versionCode` rises by one, and `versionName` becomes the new version, such as `0.3.0`.
-- **[CHANGELOG.md](../../CHANGELOG.md):** the entries under Unreleased move to a new section under it, headed by the version and the day of the pull request, such as `## [0.3.0] - 2026-12-27`. That section is what the release's page will say.
+- **`android/app/build.gradle.kts`:** `versionCode` rises by one, and `versionName` becomes the new version, such as `0.4.0`.
+- **[CHANGELOG.md](../../CHANGELOG.md):** the entries under Unreleased move to a new section under it, headed by the version and the day of the pull request, such as `## [0.4.0] - 2026-12-27`. That section is what the release's page will say.
 
 While the application is unfinished, the middle number rises with each release and the first stays 0. GitHub marks a release of such a version as a pre-release.
 
