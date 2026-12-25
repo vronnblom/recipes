@@ -1,8 +1,10 @@
 # Task 004 review: Offer the recipes as an Android application
 
-- **Date:** 2026-12-25
-- **Commits reviewed:** `2af404d..12f2e75`
-- **Verdict:** Not passed
+- **Date:** 2026-12-25, twice
+- **Commits reviewed:** `2af404d..12f2e75`, then `12f2e75..3507b78`
+- **Verdict:** Passed with follow-ups
+
+The task was reviewed twice on one day. The first review did not pass, and stands below as it was written. The [second review](#second-review-2026-12-25) follows it, and its verdict is the task's.
 
 ## Scope
 
@@ -96,3 +98,58 @@ The `android` check of this review's own pull request failed on its first run: M
 **Not passed.** Sixteen of the eighteen criteria are met with evidence from this session. The released file holds the build's data and asks for no network, the site is as it was but for its link, the two implementations agree on 4,160 lists, and the owner used the application on a phone without a connection. Two criteria end on that phone and are not shown whole: a second release over the first (D-16), and a timer that rings with another application open (D-13). WS 13 has both, and needs no code beyond this review's pull request. After it, `/review-task 4` records what the owner saw and reviews the two again.
 
 Backlog item 027 is the owner's to decide: whether the application may ask for one more permission, so that a timer sounds on a phone that is set to vibrate. No criterion waits for it. Backlog items 025 and 026 stay open from the workstages, and the review adds 028 for R-7.
+
+## Second review, 2026-12-25
+
+- **Commits reviewed:** `12f2e75..3507b78`
+- **Verdict:** Passed with follow-ups
+
+### Scope
+
+WS 13, and what changed after the first review: its own pull request ([#55](https://github.com/vronnblom/recipes/pull/55)), 20 files, with the fixes of R-2 and R-4 to R-6 and the version `1.0.1`. The file of release 1.0.1 was reviewed too, and what the owner saw of it on the phone.
+
+D-13 and D-16, which the first review did not find met, were verified in full. The other sixteen rest on the first review's evidence of the same day. What this session ran of them again is in the table.
+
+Left out, beside what the first review left out:
+
+- **A text with styles, shared with the application on a phone.** It is the fault that 1.0.1 corrects (R-2). The owner has not tried it, and the plan made the step optional. A test on a JVM holds it.
+- **A timer that runs while a release is installed over the application.** The changelog and the guide to installing say that the timers stay. They are kept in the same file as the list, which stayed, and the window sets the phone's alarms again when it comes to the front. Nobody has watched one through an update.
+- **What the phone asked during the update,** such as whether Samsung's Auto Blocker had to be off again. The owner was not asked.
+
+### Method
+
+- **The owner's report,** asked for in this session, as three questions with answers to choose from. The [log](log.md) has it.
+- **The checks,** on `3507b78`: `docs_check.py --strict`, `recipe_check.py`, 274 Python tests, 289 Node tests, and `./gradlew build` with 185 tests of `app` and 363 of `rules`, among them the pictures. The four checks were run again after the fixes.
+- **GitHub:** the runs `docs`, `pages` and `android` on `main` at `3507b78` passed, the last with its emulator ([51766437802](https://github.com/vronnblom/recipes/actions/runs/51766437802), [51766438065](https://github.com/vronnblom/recipes/actions/runs/51766438065), [51766437847](https://github.com/vronnblom/recipes/actions/runs/51766437847)). The release's run is [51778419313](https://github.com/vronnblom/recipes/actions/runs/51778419313), started by the owner on that commit, and its signing job's log was read.
+- **The released file.** `recipes-1.0.1.apk` and `recipes-1.0.0.apk` were downloaded, read with `apksigner` and `aapt2`, and compared with each other and with the unsigned file that this session built from `3507b78`.
+- **The published site:** all 56 files of a build of `3507b78` were fetched, and each is the same bytes.
+- **The fixes' tests against the old code.** In a copy, the window asked for a `String` again, and `a text that is shared with its styles is read as any other` failed. With `cat "$key"` in the signing step, `test_the_key_is_in_one_step_and_is_never_printed_or_kept` failed.
+- **Read by hand:** the whole diff of #55.
+- **One agent.** The `docs-consistency-reviewer` read six kinds of fact that #55, the second release and the trial touch. Its two leads that a page was wrong were confirmed in the files, and are R-8 and R-9.
+
+### Criteria verification
+
+| Criterion | Evidence | Result |
+|---|---|---|
+| D-13 | On the owner's phone a timer rang with another application open, with the sound on. The trial of 1.0.0 had it ring with the screen locked. `TimersTest`, `TimerBellTest`, `StepTimersTest` and the recipe check's tests pass, and so did the workflow's emulator. | Met |
+| D-16 | The owner started the workflow, and it made release 1.0.1 from `3507b78`. Both releases have one signer and the same certificate, which ends in `823e8ce3` and is the one that the environment names. The file holds what this session built from the commit, entry for entry, and beside it only the signature's three files, so nothing was put in where the key is. No commit of any branch adds a file with a key's ending. On the owner's phone 1.0.1 installed over 1.0.0 with no uninstall, and the list, its tick, the language and the widget were as before. | Met |
+| D-3, D-4, D-17 | Read again from the file of 1.0.1: the packed data is the build's, byte for byte, the permissions are the same four names with no network, and the package and its names are the same. | Met |
+| D-15 | The published site is the build, and the four checks passed before an SDK was on the machine. | Met |
+| D-18 | `docs_check: OK (0 warning(s))`, with R-8 and R-9 fixed here. | Met |
+| D-1, D-2, D-5 to D-12, D-14 | The first review's evidence. #55 changed no rule, no table and no ADR, and the tests that hold these pass. D-10's fault, R-2, is corrected in the released 1.0.1. | Met |
+
+### Findings
+
+The numbers go on from the first review's. R-1 and R-3 are closed by the owner's trial.
+
+#### R-8 (Low): the application's page said more of a muted phone than was heard
+
+`docs/components/application.md`, under the timers, said that a Samsung phone that is set to vibrate or to mute "only vibrates then". Only the phone set to vibrate was tried, as backlog item 027 says. **Fixed here.** The page and the item now also have the timer that rang with another application open.
+
+#### R-9 (Low): troubleshooting spoke of "the release" where there are two
+
+The entry on Samsung's Auto Blocker said that "the release installed only so". That was the first install of 1.0.0, and nothing is known of the update. **Fixed here:** the entry names it.
+
+### Verdict
+
+**Passed with follow-ups.** All eighteen criteria are met. The two that the first review left open were shown on the owner's phone: 1.0.1 installed over 1.0.0 and kept what the reader had, and a timer rang with another application open. The follow-ups are backlog items 025 to 028, and none of them breaks a criterion. Item 027 is the owner's to decide: whether the application may ask for one more permission, so that a timer sounds on a phone that is set to vibrate.

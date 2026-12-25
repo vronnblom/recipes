@@ -9,7 +9,7 @@ The status of every planned task, in one table. This is the only place a task's 
 | 001 | Build the recipe site | Done | [plan](../../plans/001-recipe-site/plan.md) | Second review, 2026-12-22: Passed with follow-ups, which are done. |
 | 002 | Show the energy and the nutrients of a recipe | Done | [plan](../../plans/002-nutrients/plan.md) | Review, 2026-12-22: Passed with follow-ups, which are backlog items 019 to 024. |
 | 003 | Choose a store and show each item's shelf on the shopping list | Done | [plan](../../plans/003-store-shelves/plan.md) | Review, 2026-12-23: Passed with follow-ups: backlog item 024, and the questions of #37 and #38 that the owner has not answered. |
-| 004 | Offer the recipes as an Android application | In review | [plan](../../plans/004-android-app/plan.md) | Review, 2026-12-25: Not passed. Waits for the owner to release 1.0.1 and install it over 1.0.0 (WS 13 of the plan). Then `/review-task 4`. |
+| 004 | Offer the recipes as an Android application | Done | [plan](../../plans/004-android-app/plan.md) | Second review, 2026-12-25: Passed with follow-ups, which are backlog items 025 to 028. |
 
 Create a task with `python3 tools/scaffold.py task <slug> "Title"`, which adds its row here. A Notes cell holds at most 200 characters: a blocker, or what waits on what. The detail goes in the task's `log.md`.
 

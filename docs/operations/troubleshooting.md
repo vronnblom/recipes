@@ -546,7 +546,7 @@ A release's file is `recipes-<version>.apk`, under **Assets** on the release's p
 
 ### A Samsung phone says that Auto Blocker stopped the install
 
-Samsung's phones have a setting named Auto Blocker, which refuses an application that comes from no collection of applications. Turn it off in the phone's settings, among those for security, and open the file again. Turn it on again once the application is installed. On the owner's Samsung phone with Android 16 the release installed only so.
+Samsung's phones have a setting named Auto Blocker, which refuses an application that comes from no collection of applications. Turn it off in the phone's settings, among those for security, and open the file again. Turn it on again once the application is installed. On the owner's Samsung phone with Android 16, which had never had the application, release 1.0.0 installed only so.
 
 ### The phone opens the file with nothing, or says that it may not install applications from this source
 

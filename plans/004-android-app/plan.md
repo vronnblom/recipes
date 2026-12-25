@@ -179,7 +179,7 @@ From WS 5 on, each workstage's pull request builds a file that is no release. Th
 | 10 | The widget | Done | [#50](https://github.com/vronnblom/recipes/pull/50) |
 | 11 | The timers | Done | [#51](https://github.com/vronnblom/recipes/pull/51) |
 | 12 | The guides, the trial on a phone, and the first full release | Done | [#52](https://github.com/vronnblom/recipes/pull/52) |
-| 13 | The second release, installed over the first | Not started | — |
+| 13 | The second release, installed over the first | Done | [#56](https://github.com/vronnblom/recipes/pull/56) |
 
 ### WS 1: Tables of cases for the rules that will exist twice
 
