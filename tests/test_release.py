@@ -14,6 +14,8 @@ import contextlib
 import io
 import json
 import re
+import shutil
+import subprocess
 import unittest
 
 from support import ROOT, Tree
@@ -230,11 +232,40 @@ class Workflow(unittest.TestCase):
         # ADR 0022: a release installs over the last one, which Android allows only when both are signed with one key.
         sign = self.jobs["sign"]
         script = next(step for step in steps(sign) if "secrets." in step)
-        self.assertIn("Signer #1 certificate SHA-256 digest: ", script)
+        self.assertIn('apksigner" verify --print-certs "$signed" | ', script)
+        # A file that names no certificate, or two that differ, is not compared at all.
+        self.assertRegex(script, r'\[\[ "\$certificate" =~ \^\[0-9a-f\]\{64\}\$ \]\] \|\| fail ')
+        self.assertLess(script.index('[[ "$certificate" =~'), script.index('[ "$certificate" = "$wanted" ]'))
         self.assertRegex(script, r'\[ "\$certificate" = "\$wanted" \] \|\| fail ')
         self.assertLess(sign.index('[ "$certificate" = "$wanted" ]'), sign.index("gh release create"))
         # Each of the three must be there: an empty one is named, and nothing is signed with half of them.
         self.assertIn("for name in SIGNING_KEYSTORE SIGNING_PASSWORD SIGNING_CERTIFICATE; do", script)
+
+    @unittest.skipUnless(shutil.which("bash") and shutil.which("sed"), "needs bash and sed, as the workflow's machine has")
+    def test_the_certificate_is_read_however_the_signing_tool_words_it(self) -> None:
+        # The job signs with the newest build tools of GitHub's machine, and each version of the signing tool
+        # words the line of a certificate in its own way. Version 37 stopped the first release: it names no
+        # "Signer #1". These are the words of versions 36, 37 and 38, with a made-up certificate.
+        script = next(step for step in steps(self.jobs["sign"]) if "secrets." in step)
+        reading = re.search(r'apksigner" verify --print-certs "\$signed" \| (.+)\)"$', script, re.M).group(1)
+        one, other = "0a5b" * 16, "f00d" * 16
+        lines = ("certificate DN: CN=io.github.vronnblom.recipes", "certificate SHA-256 digest: {}",
+                 "certificate SHA-1 digest: 416b702a11226256558a2781202e1104f1782c6b", "certificate MD5 digest: fc5653318cd81c35118074dab04b1e48")
+
+        def read(*signers: tuple) -> str:
+            said = "".join(f"{head}{line.format(digest)}\n" for head, digest in signers for line in lines)
+            done = subprocess.run(["bash", "-c", f"set -euo pipefail; {reading}"], input=said, capture_output=True, text=True, check=True)
+            return done.stdout
+
+        for head in ("Signer #1 ", "V3.0 Signer: ", "V3.0 Signer: (minSdkVersion=24, maxSdkVersion=2147483647) "):
+            self.assertEqual(read((head, one)), one + "\n", head)
+        # A file that says one certificate twice, for two ranges of Android, has one certificate.
+        self.assertEqual(read(("V3.0 Signer: ", one), ("V3.1 Signer: (minSdkVersion=33, maxSdkVersion=2147483647) ", one)), one + "\n")
+        # Two certificates are two lines, which the step then refuses: it compares one.
+        self.assertEqual(read(("Signer #1 ", one), ("Signer #2 ", other)).split(), sorted([one, other]))
+        # No line of a certificate, or one that is cut short, reads as none.
+        self.assertEqual(read(), "")
+        self.assertEqual(read(("Signer #1 ", one[:40])), "")
 
     def test_the_signed_file_is_attached_to_a_release_of_this_commit(self) -> None:
         sign = self.jobs["sign"]

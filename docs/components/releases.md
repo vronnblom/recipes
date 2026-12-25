@@ -44,7 +44,7 @@ Then it writes the [application's data](../reference/application-data.md), build
 
 1. It fetches the unsigned file and the notes.
 2. It writes the key's file from the secret, signs the file with `apksigner` of the machine's own Android SDK, and deletes the key's file.
-3. It reads the certificate from the signed file, and refuses a file that is signed with another key than the environment's `SIGNING_CERTIFICATE` names. A phone would not take such a file as an update.
+3. It reads the certificate from the signed file, and refuses a file that names none or more than one, and a file that is signed with another key than the environment's `SIGNING_CERTIFICATE` names. A phone would not take such a file as an update.
 4. It makes the release `v<version>` at the commit, with the notes and the file `recipes-<version>.apk`.
 
 **A release's file is not shrunk.** It packs the libraries whole, and is about 26 MB. Shrinking would rewrite the code after every test has run, on a JVM and on the emulator, which gets a build that is no release. Only a phone would see what a reader gets.
@@ -107,7 +107,7 @@ It prints a line for each thing that is wrong, and ends with 1. On GitHub's mach
 - **The checks count only for a push to `main`.** A run for a pull request has another commit. A check that failed and was run again counts by its last run.
 - **Start the workflow once the checks have finished.** They take a few minutes after a merge. Until then the workflow refuses, and says which check it waits for.
 - **A tag that the workflow makes starts no workflow.** GitHub starts none for what a workflow's own token did.
-- **The certificate is read from a line of `apksigner`'s words:** `Signer #1 certificate SHA-256 digest:`. A signing tool that words it otherwise fails the job before anything is published.
+- **The certificate is read from a line of `apksigner`'s words,** and each version of the tool words it in its own way: `Signer #1 certificate SHA-256 digest:` in the build tools 36, and `V3.0 Signer: certificate SHA-256 digest:` in 37. The job knows the line by its end, `certificate SHA-256 digest:` and 64 letters and digits, and a test holds it to the words of the versions 36 to 38. A file that names no such line, or two certificates, fails the job before anything is published.
 - **The job signs with the newest build tools that GitHub's machine has.** No step installs any.
 - **The key's file holds one key.** The job names no alias, and `apksigner` takes the only key there is.
 - **A build that is no release has the version of the last raise too.** It differs by its identifier and its name ([application](application.md#what-a-phone-lets-it-do)).

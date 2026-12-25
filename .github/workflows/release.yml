@@ -125,9 +125,11 @@ jobs:
           rm -f "$key"
           # A phone takes a release as an update only when it is signed with the key of the
           # release before it. The environment says which key that is, where anyone can read it.
-          certificate="$("$tools/apksigner" verify --print-certs "$signed" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          # Each version of the signing tool words the line in its own way, as "Signer #1" or as
+          # "V3.0 Signer:", so the line is known by its end. One key gives one certificate.
+          certificate="$("$tools/apksigner" verify --print-certs "$signed" | sed -n 's/^.*certificate SHA-256 digest: \([0-9a-f]\{64\}\)$/\1/p' | sort -u)"
           wanted="$(printf '%s' "$SIGNING_CERTIFICATE" | tr -d ': \r\n' | tr 'A-F' 'a-f')"
-          [ -n "$certificate" ] || fail "The signed file names no certificate."
+          [[ "$certificate" =~ ^[0-9a-f]{64}$ ]] || fail "The signed file names no certificate, or more than one."
           [ "$certificate" = "$wanted" ] || fail "The file is signed with another key than SIGNING_CERTIFICATE names, so it is not released: $certificate."
           echo "Signed with the key whose certificate has the SHA-256 fingerprint $certificate."
       - name: Attach it to a release
