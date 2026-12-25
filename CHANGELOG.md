@@ -12,6 +12,14 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-25
+
+Installs over 1.0.0, and keeps your list, your language and your timers.
+
+### Fixed
+
+- The application reads a shopping list's link from any text that is shared with it. A text that came with its styles, such as one selected on a page or in a message, opened the first screen and did nothing ([guide](docs/guides/use-the-application.md#4-move-a-list-between-a-browser-and-the-application)).
+
 ## [1.0.0] - 2026-12-24
 
 The first release of the Android application. It holds every recipe of the site, in Swedish, Finnish, English and Russian, from the moment it is installed, and needs no connection and no account. It lists the recipes, finds one by a search and by tag, shows it with its estimate and scales it, shows the ingredients' figures, has the shopping list, puts what is still to buy on the phone's home screen, as a widget, and rings a timer that is started from a recipe's step. It runs on Android 10 and later, and sends nothing anywhere. [Install the application](docs/guides/install-the-application.md) says how to get it onto a phone, and [Use the application](docs/guides/use-the-application.md) what it does there.
