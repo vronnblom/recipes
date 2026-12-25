@@ -12,7 +12,6 @@ Left out:
 
 - **What a phone does.** No session has one. What is said of it here is the owner's report of 2026-12-25, as the log has it. The owner's words for most steps were "everything worked".
 - **GitHub's settings.** The session may not read the environment `release` or the names of the repository's secrets. That only `main` may use the environment, and that the key is no secret of the repository, is the owner's to look at by the [guide](../../docs/guides/make-a-release.md#4-make-the-environment-on-github).
-- **The published site's own files.** The session's network reaches neither `vronnblom.github.io` nor the file that the Pages workflow keeps. The `pages` run on `12f2e75` passed, and the site was built and read here.
 - **Where the key was made and is kept.** Nothing in the repository or its history can show it.
 - **The translations.** Nobody who reads Swedish, Finnish or Russian as a first language read the application's own site texts for this review.
 - **Google's developer verification.** Its pages were last read on 2026-12-24, in WS 12.
@@ -23,6 +22,7 @@ Left out:
 - **GitHub:** pull requests 40 to 54, each merged, with no comment and no review. The `docs`, `pages` and `android` runs on `main` at `12f2e75` passed ([51760572598](https://github.com/vronnblom/recipes/actions/runs/51760572598), [51760572595](https://github.com/vronnblom/recipes/actions/runs/51760572595), [51760572604](https://github.com/vronnblom/recipes/actions/runs/51760572604)). The release's run is [51692091880](https://github.com/vronnblom/recipes/actions/runs/51692091880), started by the owner, and its log was read.
 - **The released file.** `recipes-1.0.0.apk` was downloaded from the release and read with the SDK's `apksigner` and `aapt2`: its certificate, permissions, manifest, names and packed libraries. Its packed data was compared with a build of the release's commit.
 - **The site before and after.** The site was built from `2af404d` and from `12f2e75`, with the application's data and without, and every file compared. Chromium opened the four indexes 320 and 390 pixels wide.
+- **The published site:** all 56 files of a build of `12f2e75` were fetched from `https://vronnblom.github.io/recipes/`. Each is the same bytes as the build.
 - **The two implementations on random lists.** In a copy, the comparison was given 1,000 more lists for each language, with random recipes, servings, ticks, removals, additions and stores: 4,160 lists in all. The site's script and the Kotlin gave the same for each.
 - **The tests against broken code.** In a copy, 52 changes each broke one guarantee: 21 in the release workflow, the scripts, the manifest and the tables, 23 in the Kotlin of the rules, and 8 in that of the application. A named test failed on 51 of them, and the copy with nothing broken passes. The one that no test caught is R-6. The first run on the rules was void: it said that a build failed, and not which test did. It was run again with a script that reads the tests' results.
 - **Read by hand:** all the Kotlin of `rules` and `app` but `Theme.kt`, `IngredientFigures.kt` and the screen of licences, beside `site/static/shopping-list.js`; the manifest; the release workflow and its script against ADR 0022; `BuiltFileTest`; the plan and the log; ADR 0021, ADR 0022 and ADR 0024; the guides to installing, to using and to making a release; and ten of the pictures.
@@ -87,8 +87,12 @@ The build script's page said that the site's link "leads nowhere until the owner
 
 `tests/test_release.py` refused a line that prints one of the two secrets, and passed when the review added `cat "$key"` to the step. GitHub hides a secret's own text in a log, and not what is decoded from it. The workflow itself never did this. **Fixed here:** the test names the four lines that may use the file, and fails on any other.
 
+### R-7 (Low): a refused download fails the application's workflows
+
+The `android` check of this review's own pull request failed on its first run: Maven Central answered "Too Many Requests" to GitHub's machine, before a test ran. The log has the same of #51, of #52 and of the release's third run. A run that is started again passes, but the release workflow refuses a commit whose `android` run on `main` did not pass. **Follow-up:** backlog item 028.
+
 ## Verdict
 
 **Not passed.** Sixteen of the eighteen criteria are met with evidence from this session. The released file holds the build's data and asks for no network, the site is as it was but for its link, the two implementations agree on 4,160 lists, and the owner used the application on a phone without a connection. Two criteria end on that phone and are not shown whole: a second release over the first (D-16), and a timer that rings with another application open (D-13). WS 13 has both, and needs no code beyond this review's pull request. After it, `/review-task 4` records what the owner saw and reviews the two again.
 
-Backlog item 027 is the owner's to decide: whether the application may ask for one more permission, so that a timer sounds on a phone that is set to vibrate. No criterion waits for it. Backlog items 025 and 026 stay open from the workstages.
+Backlog item 027 is the owner's to decide: whether the application may ask for one more permission, so that a timer sounds on a phone that is set to vibrate. No criterion waits for it. Backlog items 025 and 026 stay open from the workstages, and the review adds 028 for R-7.
