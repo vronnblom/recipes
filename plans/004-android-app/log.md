@@ -663,3 +663,18 @@ Not a workstage: the trial that the plan's second amendment has the task review 
   - **For the task review:** D-2 is this entry's "with a connection" and "in flight mode". D-3's phone part is "in flight mode", though not straight after the install. D-10's is "a list by its link", D-12's "the widget", and D-13's "the timers", with backlog item 027 as its follow-up. D-16 still lacks a second release that installs over the first and keeps the list.
   - **A release that fixes or adds anything is `1.0.1` or `1.1.0`,** by the guide to making a release, and is the second release that D-16 needs.
 - **Follow-ups:** backlog item 027, for a timer that makes no sound on a phone that is set to vibrate.
+
+## WS 13: The second release, installed over the first (2026-12-25)
+
+- **PR:** [#56](https://github.com/vronnblom/recipes/pull/56), which also has the second task review.
+- **Landed:**
+  - **Release 1.0.1 exists.** #55 was merged as `3507b78`, and `docs`, `pages` and `android` passed on `main`. The owner started the release workflow, which passed on its first run and made `v1.0.1` at 2026-12-25 11:36 UTC, as the latest and no pre-release, with `recipes-1.0.1.apk`, 26,372,979 bytes.
+  - **The trial: the phone** is the one of the trial of 1.0.0, a Samsung with Android 16.
+  - **The trial: the update.** 1.0.1 installed over 1.0.0 with no uninstall. The list, its tick, the language and the widget were as before.
+  - **The trial: a timer** that was started from a step rang while another application was open in front, with the phone's sound on.
+  - **Two pages and a backlog item are corrected:** the application's page, troubleshooting and item 027 say what was heard and which release was installed how.
+- **Deviations:**
+  - **The owner answered three questions by choosing an answer,** "Yes, all kept", "Yes, it rang" and "Not tried", and added no words of their own. The first answer's text named the list, the tick, the language and the widget.
+  - **Not tried:** the plan's optional step, a message with a list's link shared from the phone's share menu. Neither was a timer that runs during an update, nor the phone set to mute.
+- **Notes for the next workstage:** there is none. The second review passed the task.
+- **Follow-ups:** none opened. Backlog items 025 to 028 stay open.
