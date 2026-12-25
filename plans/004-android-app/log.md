@@ -633,3 +633,33 @@ Not a workstage: what the first release needed after WS 12 was merged. It refers
   - **If the workflow stops again,** read it: `gh api 'repos/vronnblom/recipes/actions/workflows/release.yml/runs?per_page=3'`, then the run's `jobs`, then a job's `logs`. The step `Attach it to a release` is the one that is untried.
   - **To try the signing step with another version of the signing tool,** install that version of the build tools into the scratch folder with the SDK's tool and `--sdk=`, and give the step that folder as `ANDROID_HOME`.
 - **Follow-ups:** none opened.
+
+## After WS 12: the first release, and the trial on the owner's phone (2026-12-25)
+
+Not a workstage: the trial that the plan's second amendment has the task review record. It refers back to the entries of WS 10, WS 11 and WS 12, and to the entry before this one. Everything under "The trial" is the owner's report, given step by step in the session that led them through it.
+
+- **PR:** [#54](https://github.com/vronnblom/recipes/pull/54)
+- **Landed:**
+  - **Release 1.0.0 exists.** #53 was merged as `57b78dc`. The workflow's third run failed in the job `build`, before anything was signed: Gradle could not fetch its Kotlin plugin, on a commit that the `android` check had just built. The owner started it again. The fourth run passed, and made the release `v1.0.0` at 2026-12-25 00:15 UTC, as the latest and no pre-release, with `recipes-1.0.0.apk`, 26,372,979 bytes. The step that makes the release ran for the first time, and worked.
+  - **The trial: the phone** is a Samsung with Android 16, which had never had the application.
+  - **The trial: the install.** The file was downloaded from the release's page. The phone refused it until Samsung's Auto Blocker was turned off, which the guide did not say. It then installed. The name under the icon is right. The owner does not remember which language it first opened in.
+  - **The trial: with a connection.** The first screen with the search and the tags, a recipe with its estimate, the servings, each of the four languages, two picked recipes with the basket's count, the list and a tick: "everything worked".
+  - **The trial: in flight mode,** with the application closed first. The kept list and its tick, a recipe that had not been opened, the servings, another language, the search and a tag: "everything worked".
+  - **The trial: the widget,** in flight mode. It was placed, showed what is still to buy, lost an item that was ticked on it, opened the list by its title, and lost an item that was ticked in the application: "everything works as intended".
+  - **The trial: the timers.** The phone asked whether the application may show notifications. A timer rang with the screen locked. With the phone set to vibrate, a timer that ended vibrated and made no sound. The phone's own clock rang in that mode.
+  - **The trial: a list by its link.** From the application to the phone's browser, and back by the button that reads a copied link: it arrived both ways, and the application asked which list to use. The phone showed no notice that the clipboard was read.
+  - **The trial: a restart of the phone,** with a timer running: the widget, the timer and the list "worked as intended".
+  - **The pages are corrected by it.** The guide to installing and troubleshooting have Auto Blocker. The guide to using the application, the application's page, troubleshooting and two comments no longer say that a silent phone still plays a timer: they say what was heard, and the guide has a reader keep the sound on.
+  - **Backlog item 027** is the timer that makes no sound on a phone set to vibrate.
+  - **The checks:** the docs check, the recipe check, 274 tests and 289 Node tests pass, and `./gradlew build` in the session, for the two comments.
+- **Deviations:**
+  - **The record is here, and not only in the review.** The plan's amendment has the task review record the trial. The trial was made with a session, and a later session has no memory of it, so the log holds what the owner said.
+  - **A timer that only vibrates is not fixed.** The plan's amendment has a small fault fixed in `1.0.1`, and any other become a backlog item. Ringing as the phone's clock does means a service that plays the sound, and a permission that ADR 0021 does not name.
+  - **Not tried:** the phone set to mute; a no to the phone's question about notifications; a phone of another maker; the site's link to the release; and a second release over the first, which D-16 asks for.
+  - **The owner's words for most steps were "everything worked".** Each step was listed before it was done. Nothing was said of how the widget looks, or of how loud a timer is.
+  - **The session offered to make the workflows try a failed download again,** and the owner did not answer. Maven Central or its like refused GitHub's machine in the `android` check of #52 and in the release's third run.
+- **Notes for the next workstage:**
+  - **The next prompt is `/review-task 4`,** once #54 is merged.
+  - **For the task review:** D-2 is this entry's "with a connection" and "in flight mode". D-3's phone part is "in flight mode", though not straight after the install. D-10's is "a list by its link", D-12's "the widget", and D-13's "the timers", with backlog item 027 as its follow-up. D-16 still lacks a second release that installs over the first and keeps the list.
+  - **A release that fixes or adds anything is `1.0.1` or `1.1.0`,** by the guide to making a release, and is the second release that D-16 needs.
+- **Follow-ups:** backlog item 027, for a timer that makes no sound on a phone that is set to vibrate.
