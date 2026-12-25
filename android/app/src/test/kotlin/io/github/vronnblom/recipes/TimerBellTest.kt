@@ -205,7 +205,7 @@ class TimerBellTest {
         assertEquals(listOf(file.siteText("app_timer_stop")), note.actions.map { it.title.toString() })
         assertNotNull(note.deleteIntent)
         // Its kind of notification sounds as an alarm does: by the phone's own alarm sound, at the
-        // alarms' volume, which a phone that is set to silent still plays.
+        // alarms' volume. A test can't tell whether a phone that is set to vibrate plays it.
         val channel = assertNotNull(notes.getNotificationChannel(RINGING_TIMERS))
         assertEquals(NotificationManager.IMPORTANCE_HIGH, channel.importance)
         assertEquals(file.siteText("app_timers_ring"), channel.name.toString())

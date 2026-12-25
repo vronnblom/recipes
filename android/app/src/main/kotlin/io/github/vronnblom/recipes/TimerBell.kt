@@ -139,8 +139,9 @@ private fun channels(notes: NotificationManager, shown: Shown) {
     )
     notes.createNotificationChannel(
         NotificationChannel(RINGING_TIMERS, shown.text("app_timers_ring"), NotificationManager.IMPORTANCE_HIGH).apply {
-            // The phone's own alarm sound, at the alarms' volume: a phone that is set to silent
-            // still plays it, and one that lets only alarms through lets it through.
+            // The phone's own alarm sound, at the alarms' volume. A phone decides by itself whether
+            // it plays a notification's sound while it is set to vibrate: a Samsung phone only
+            // vibrates then (backlog item 027).
             setSound(
                 Settings.System.DEFAULT_ALARM_ALERT_URI,
                 AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),

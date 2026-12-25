@@ -291,7 +291,8 @@ A timer rings by a notification, with the phone's alarm sound ([Use the applicat
 
 - **The application says that no timer can ring.** The phone shows none of its notifications. Open the phone's settings, the applications, this application and its notifications, and allow them. The application looks again when you come back to it.
 - **The phone was restarted after the timer was started.** A phone forgets its alarms when it restarts, and the application asks for no permission to be started with it ([application](../components/application.md#the-timers)). Open the application: it sets the timers again, and one that ended meanwhile rings at once.
-- **The alarms' volume is at nothing,** the phone's alarm sound is set to none, or the phone lets nothing through, alarms included. A timer sounds as the phone's own alarm clock does. A phone that is set to silent still plays it, and one whose mode of not disturbing shuts alarms out does not.
+- **The phone is set to vibrate or to mute.** A timer rings by a notification, and a phone may play no sound for one in that mode, though its own clock rings. A Samsung phone with Android 16 that was set to vibrate only vibrated. Set the phone to sound while a timer runs (backlog item 027).
+- **The alarms' volume is at nothing,** the phone's alarm sound is set to none, or the phone lets nothing through, alarms included. A timer sounds at the alarms' volume, and a phone whose mode of not disturbing shuts alarms out plays none.
 - **One of the two kinds of notification is turned off.** The phone's settings list them under this application's notifications, by the names of the timers and of the timers that ring. The second one is the sound.
 - **It rang some minutes late, on Android 12.** That Android lets its owner take the alarms at an exact minute away from an application, under the special access of alarms and reminders in the phone's settings. Give it back there.
 - **The phone's maker stops applications that are not open.** Some phones do, to save the battery, and no application can prevent it. Take the application off the phone's list of applications that it puts to sleep.
@@ -543,6 +544,10 @@ For a reader who installs the Android application by the [guide](../guides/insta
 ### The release has no file to install
 
 A release's file is `recipes-<version>.apk`, under **Assets** on the release's page, which may be closed until you tap it. The files named Source code install nothing. A release whose file the owner deleted has none: take the newest release ([Make a release](../guides/make-a-release.md#when-a-stores-shelves-are-taken-away)).
+
+### A Samsung phone says that Auto Blocker stopped the install
+
+Samsung's phones have a setting named Auto Blocker, which refuses an application that comes from no collection of applications. Turn it off in the phone's settings, among those for security, and open the file again. Turn it on again once the application is installed. On the owner's Samsung phone with Android 16 the release installed only so.
 
 ### The phone opens the file with nothing, or says that it may not install applications from this source
 

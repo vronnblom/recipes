@@ -3,7 +3,7 @@
 
 Get the Android [application](../components/application.md) onto a phone, and later a newer [release](../components/releases.md) of it. This guide is for a reader with an Android phone. The application comes as a file from this repository's releases on GitHub, and from nowhere else: it is in no collection of applications ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)). You need no account. [Use the application](use-the-application.md) says what to do once it is installed.
 
-No Claude Code session can try these steps on a phone. Each maker's phone words its questions in its own way, so the steps say what the phone asks, and not its exact words.
+No Claude Code session can try these steps on a phone. The owner tried them on a Samsung phone with Android 16. Each maker's phone words its questions in its own way, so the steps say what the phone asks, and not its exact words.
 
 ## 1. Check the phone
 
@@ -28,6 +28,7 @@ The browser may warn that a file of this kind can harm the phone. It says so of 
 Tap the downloaded file: in the browser's notice of the download, or in the phone's list of downloads.
 
 - **The phone asks whether the browser may install applications.** It asks once for each application that opens such a file. Open the setting that it shows, allow it, and go back. You may turn the setting off again after the install.
+- **A Samsung phone may refuse the file, and name Auto Blocker.** That setting of Samsung's refuses an application that comes from no collection of applications. Turn it off in the phone's settings, among those for security, open the file again, and turn it on again after the install.
 - **The phone then asks whether to install the application.** Its name is the site's title in the phone's language, such as Recipes.
 - **Play Protect may ask to scan the file.** That scan is the phone's own, and sends details of the file to Google. The application itself sends nothing. Answer as you would for any application.
 

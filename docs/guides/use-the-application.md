@@ -78,7 +78,7 @@ A step that takes its time has a button under it for each time that it names, su
 
 1. Tap the button when the time starts. The first time, the phone may ask whether the application may show notifications. Answer yes: a timer rings by one.
 2. The step now shows what is left. So does a list of your timers at the top of every screen, each under its recipe's name, and so do the phone's notifications. Tap a timer in the list to open its recipe.
-3. Put the phone away, or open another application. When the time is up the phone rings with its alarm sound, also with its screen off and when it is set to silent.
+3. Put the phone away, or open another application. When the time is up the phone rings with its alarm sound, also with its screen off. Keep the phone's sound on while a timer runs: a phone that is set to vibrate or to mute may only vibrate.
 4. Tap **Stop**: on the notification, on the step or in the list of timers. Swiping the notification away stops the timer too. **Stop** also ends a timer that still runs. A tap on the notification itself opens the application.
 
 A timer rings until you stop it: it has no limit of its own. Opening the phone's notifications ends the sound, and the timer stays, marked as up, until you stop it.
