@@ -89,7 +89,7 @@ The build script's page said that the site's link "leads nowhere until the owner
 
 ### R-7 (Low): a refused download fails the application's workflows
 
-The `android` check of this review's own pull request failed on its first run: Maven Central answered "Too Many Requests" to GitHub's machine, before a test ran. The log has the same of #51, of #52 and of the release's third run. A run that is started again passes, but the release workflow refuses a commit whose `android` run on `main` did not pass. **Follow-up:** backlog item 028.
+The `android` check of this review's own pull request failed on its first run: Maven Central answered "Too Many Requests" to GitHub's machine, before a test ran. The log has the same of #51 and of #52, and a download that failed in the release's third run. A run that is started again passes, but the release workflow refuses a commit whose `android` run on `main` did not pass. **Follow-up:** backlog item 028.
 
 ## Verdict
 
