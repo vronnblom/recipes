@@ -172,6 +172,6 @@ No test can tell how the [estimate](../components/nutrients.md#the-estimate-on-a
 Each index links to where the Android application is, under its recipes, where the settings have `application` ([recipe format](../reference/recipe-format.md#settings)). No test can tell how it looks, so check it by hand when you change `site/templates/index.html`, the site text `application_link` or the stylesheet.
 
 1. Open an index. Under the recipes stand two links: the one to the ingredients' figures, and under it the one to the application, in the page's language.
-2. Choose the second link. It leads to the newest release of the repository on GitHub, which shows "Not Found" until a release exists that is no pre-release.
+2. Choose the second link. It leads to the newest release of the repository on GitHub, with its file under **Assets**.
 3. Make the window 320 pixels wide. The link is no wider than the window, in every site language.
 4. Open the print preview. Neither link is printed.

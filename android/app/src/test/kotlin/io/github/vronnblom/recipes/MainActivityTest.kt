@@ -4,6 +4,9 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.URLSpan
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -72,7 +75,7 @@ class OnThePhoneTest {
     private val recipes = file.recipes().take(2).map { it.text("slug") }
     private val clipboard: ClipboardManager get() = phone.getSystemService(ClipboardManager::class.java)
 
-    private fun shared(type: String, text: String): Intent =
+    private fun shared(type: String, text: CharSequence): Intent =
         Intent(phone, MainActivity::class.java).setAction(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_TEXT, text)
 
     private fun kept() = parse(KeptOnPhone(phone).list)
@@ -84,6 +87,17 @@ class OnThePhoneTest {
             screen.onNodeWithTag(LIST_TAG).assertIsDisplayed()
             assertEquals(listOf(Picked(recipes[0], 5)), kept().recipes)
             assertEquals(listOf("5"), screen.onNodeWithTag(PICKED_SERVINGS_TAG + recipes[0]).fetchSemanticsNode().words())
+        }
+    }
+
+    @Test
+    fun `a text that is shared with its styles is read as any other`() {
+        // Android's extra is a CharSequence: what a reader selects in a message or on a page may come with its links and its bold.
+        val link = file.text("list_address") + "#list=3&r=${recipes[0]}.5"
+        val styled = SpannableString("Our list: $link").apply { setSpan(URLSpan(link), 10, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+        ActivityScenario.launch<MainActivity>(shared("text/plain", styled)).use {
+            screen.onNodeWithTag(LIST_TAG).assertIsDisplayed()
+            assertEquals(listOf(Picked(recipes[0], 5)), kept().recipes)
         }
     }
 

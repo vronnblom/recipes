@@ -179,6 +179,7 @@ From WS 5 on, each workstage's pull request builds a file that is no release. Th
 | 10 | The widget | Done | [#50](https://github.com/vronnblom/recipes/pull/50) |
 | 11 | The timers | Done | [#51](https://github.com/vronnblom/recipes/pull/51) |
 | 12 | The guides, the trial on a phone, and the first full release | Done | [#52](https://github.com/vronnblom/recipes/pull/52) |
+| 13 | The second release, installed over the first | Not started | — |
 
 ### WS 1: Tables of cases for the rules that will exist twice
 
@@ -388,3 +389,21 @@ Changes to the plan after it was approved, dated, each with its reason.
 
 - **2026-12-24, from WS 6: each later workstage raises the application's version in its own pull request.** WS 6 has the owner start the release workflow again "after the next merge", and WS 9 has the owner install "the next pre-release", and neither says where the new version comes from. The workflow that WS 6 built refuses a version that has a release already. A version rises in a pull request, with its section of the CHANGELOG, because ADR 0022 has each release say what it changed and names the CHANGELOG as the home of that. So WS 7 to WS 12 each end with that raise, and the owner can make a pre-release after any of their merges. WS 12 raises it to `1.0.0`, the first version that is no pre-release.
 - **2026-12-24, from WS 12: the trial on the owner's phone follows the merge of WS 12, and the task review records it.** The plan has the log of WS 12 record the trial of D-2: from a release, on a phone that has never had the application, by the guide alone. No release existed when WS 12 began, and no build had been on a phone. The release that the trial needs is `1.0.0`, which is made from `main` once WS 12 is merged, and the guide is on `main` only then. The owner chose on 2026-12-24 to merge first, make the release and try it by the guide. So the task review asks the owner for the phone's Android, the release, and each step of D-2 with a connection and in flight mode, and records them in `review.md`, with what only a phone shows of D-3, D-10, D-12 and D-13. D-16's second release that installs over the first and keeps the list is the release after `1.0.0`. A small fault that the trial finds is fixed in `1.0.1`, and any other becomes a backlog item.
+- **2026-12-25, from the task review: a workstage 13, below.** The review did not pass ([review.md](review.md)). D-16 asks that a second release installs over the first and keeps the list, and no second release exists (R-1). D-13 asks that a timer rings with another application open, shown on the owner's phone, and the trial's record does not say that it was tried (R-3). Both are the owner's to do and to see. The code of the second release is the review's own pull request, which corrects a fault (R-2) and raises the version to `1.0.1`.
+
+### WS 13: The second release, installed over the first
+
+- **Goal:** the owner's phone shows what is left of D-13 and D-16.
+- **Before it starts:** the owner merges the review's pull request, waits until `docs` and `android` have passed on `main`, starts the release workflow by the [guide](../../docs/guides/make-a-release.md#6-start-the-workflow), and does the steps below on the phone that has 1.0.0.
+- **What the owner installs and looks at:**
+  1. In 1.0.0, a list with two recipes and a tick, and a language that is not the phone's own.
+  2. The file of 1.0.1, opened over it, with no uninstall. The phone asks to update. The list, its tick and the language are as they were, and the widget still shows the list.
+  3. A short timer, with the phone's sound on and another application open in front when it ends. It rings.
+  4. If they like, a message that holds a list's link, shared with the application from the phone's share menu. It opens at the list and answers the link. No trial has used that way in.
+- **Scope:** an entry in the log with what the owner reports, the release and the phone's Android. The session that runs the next `/review-task 4` asks for it, writes it, sets this row to Done, and reviews D-13 and D-16 again with whatever changed since.
+
+  **Out of scope:** backlog item 027, and any other fault that the steps find and that is not small.
+- **Files:** `plans/004-android-app/`, `docs/roadmap/status.md`, and a page that the steps show to be wrong.
+- **Tests first:** none. A change to the application comes with its test, as ever.
+- **Docs:** the guide to installing, where the phone asks something else than it says of an update.
+- **Done when:** D-16, and what is left of D-13.

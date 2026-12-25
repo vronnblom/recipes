@@ -220,6 +220,14 @@ class Workflow(unittest.TestCase):
         self.assertIn('key="$RUNNER_TEMP/key"', script)
         self.assertIn("""trap 'rm -f "$key"' EXIT""", script)
         self.assertLess(script.index("trap "), script.index("base64 --decode"))
+        # Nothing else reads it: a line that prints the file would put the key into the log, where GitHub hides
+        # the secrets' own text and not what is decoded from them.
+        self.assertEqual([line.strip() for line in script.splitlines() if re.search(r"\$\{?key\b", line)], [
+            """trap 'rm -f "$key"' EXIT""",
+            """(umask 077 && printf '%s' "$SIGNING_KEYSTORE" | base64 --decode --ignore-garbage > "$key") \\""",
+            """"$tools/apksigner" sign --ks "$key" --ks-pass env:SIGNING_PASSWORD --in "$RUNNER_TEMP/release/unsigned.apk" --out "$signed" \\""",
+            """rm -f "$key\"""",
+        ])
         self.assertNotIn("$RUNNER_TEMP/signed/key", sign)
         self.assertNotIn("$RUNNER_TEMP/release/key", sign)
         # The step that publishes has the token that may write, and no secret.

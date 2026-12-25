@@ -84,8 +84,9 @@ class MainActivity : ComponentActivity() {
         val packed = assets.open(PACKED_LIBRARIES).use { it.readBytes().toString(Charsets.UTF_8) }
         val licence = assets.open(PACKED_LICENCE).use { it.readBytes().toString(Charsets.UTF_8) }
         // A text from the share menu. The screens read it for a link that carries a shopping list,
-        // and for nothing else (ADR 0021).
-        val shared = intent?.takeIf { it.action == Intent.ACTION_SEND && it.type == "text/plain" }?.getStringExtra(Intent.EXTRA_TEXT)
+        // and for nothing else (ADR 0021). It may come with its styles, as what is selected on a page
+        // does: getStringExtra() gives nothing for such a text, and the share then did nothing.
+        val shared = intent?.takeIf { it.action == Intent.ACTION_SEND && it.type == "text/plain" }?.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
         setContent {
             val locales = LocalConfiguration.current.locales
             App(

@@ -92,7 +92,7 @@ a text from the share menu, or what the reader copied ──► linkIn() ──�
 
 A list moves to the application by its link, in two ways (ADR 0021):
 
-- **Through Android's share menu.** The manifest offers the window for a text that is shared, and `MainActivity` hands the text to `App`. The window then opens at the list's screen.
+- **Through Android's share menu.** The manifest offers the window for a text that is shared, and `MainActivity` hands the text to `App`, without the styles that it may come with. The window then opens at the list's screen.
 - **By the button that reads what the reader copied.** A phone tells its owner that the application read it.
 
 `linkIn()` of the rules finds the link in the text: the first word with a `#` whose fragment holds a list. `linkAnswer()` then decides, as on the [site's page](shopping-list.md#the-link):

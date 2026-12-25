@@ -31,3 +31,4 @@ Every item in [items/](README.md) has one row, in number order. The title and st
 | 025 | [Keep a corrected recipe from failing the application's workflow](items/025-keep-a-corrected-recipe-from-failing-the-application.md) | Open |
 | 026 | [Have the guard hook refuse a command that makes a release](items/026-have-the-guard-hook-refuse-a-command-that.md) | Open |
 | 027 | [Ring a timer with sound on a phone that is set to vibrate](items/027-ring-a-timer-with-sound-on-a-phone.md) | Open |
+| 028 | [Keep a refused download from failing the application's workflows](items/028-keep-a-refused-download-from-failing-the-application.md) | Open |

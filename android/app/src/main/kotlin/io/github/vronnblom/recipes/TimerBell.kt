@@ -23,7 +23,8 @@ import io.github.vronnblom.recipes.rules.stringifyTimers
 // this one closed. The application is not running while a timer counts. So a kept timer is two
 // things that the phone itself holds: an alarm at the minute the timer ends, and a notification
 // that counts down to it. At that minute the phone wakes the receiver below, which shows the
-// notification that rings: it sounds as an alarm does, until the reader stops the timer.
+// notification that rings: it plays the alarm sound, where the phone's own mode lets a
+// notification sound, until the reader stops the timer or opens the phone's notifications.
 //
 // When a timer is up is the rules' (rules/Timers.kt). This file asks them, and tells the phone.
 // It holds no word of its own: each is a site text. It needs the two permissions that ADR 0021

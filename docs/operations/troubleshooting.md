@@ -534,12 +534,11 @@ Android installs a file over an application only when both are signed with one k
 
 ## Installing the application
 
-For a reader who installs the Android application by the [guide](../guides/install-the-application.md). No session can try an install on a phone: these are the causes that Android's own rules give.
+For a reader who installs the Android application by the [guide](../guides/install-the-application.md). No session can try an install on a phone: these are the causes that Android's own rules give, and the one that the owner met.
 
 ### The address of the newest release shows "Not Found"
 
-- **The repository is private.** A release can be downloaded only while the repository is public ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)). Ask the owner.
-- **No release has been made that is no pre-release.** The address of the newest release passes over a pre-release. The owner makes a release by the [guide](../guides/make-a-release.md).
+The repository is private. A release can be downloaded only while the repository is public ([ADR 0022](../adr/0022-releases-of-this-repository-carry-the-application-signed.md)). Ask the owner.
 
 ### The release has no file to install
 
