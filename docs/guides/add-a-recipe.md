@@ -73,7 +73,7 @@ No check can tell whether a recipe is right, so this step is yours.
 6. **Compare each step's times with its words.** The pull request lists them side by side. The page does not show them, so a wrong one is seen only here. They are for the timers of the Android application, where a step has a button for each: a wrong one rings at the wrong minute ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)).
 7. **Look at the page,** if you want to see it before it is published: [Preview the site](preview-the-site.md).
 
-Ask for changes in the same session. Merging the pull request publishes the recipe: the Pages workflow builds the site again on every push to `main`.
+Ask for changes in the same session. Merging the pull request publishes the recipe on the site: the Pages workflow builds the site again on every push to `main`. The Android application gets the recipe, or a correction of one, only with its next [release](make-a-release.md#5-raise-the-version).
 
 ## 5. Keep the original
 
