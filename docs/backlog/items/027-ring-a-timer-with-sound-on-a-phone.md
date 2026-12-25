@@ -6,7 +6,7 @@
 
 A timer of the Android [application](../../components/application.md#the-timers) made no sound on the owner's phone when the phone was set to vibrate. The phone is a Samsung with Android 16, and the application was release 1.0.0. The owner found it on 2026-12-25, in the trial of the first release:
 
-- **With the sound on,** a timer rang with the phone's alarm sound, with the screen locked.
+- **With the sound on,** a timer rang with the phone's alarm sound, with the screen locked. With release 1.0.1 one rang with another application open too.
 - **With the phone set to vibrate,** a timer that ended only vibrated.
 - **The phone's own clock rang in that mode,** when its timer ended.
 
