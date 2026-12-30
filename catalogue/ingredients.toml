@@ -199,10 +199,13 @@ weights = { dl = { g = 100, from = "table" } }
 
 # Frozen
 
-# No figures: no food table has the mix.
+# No food table has the mix. It is about 95 % potato and 5 % onion, so the
+# figures are those of frozen diced potato.
 [frozen-potato-onion-mix]
 section = "frozen"
 name = { sv = "fryst potatis- och lökblandning", fi = "peruna-sipulisekoitus, pakaste", en = "frozen potato and onion mix", ru = "замороженная смесь картофеля и лука" }
+food = { table = "livsmedelsdatabasen", id = "235" }
+per_100g = { energy_kj = 338, energy_kcal = 81, fat = 0.1, saturated_fat = 0, carbohydrate = 17.3, sugars = 0.8, fibre = 1.4, protein = 1.7, salt = 0.1, vitamin_a = 0, vitamin_d = 0, vitamin_b12 = 0, vitamin_c = 5, folate = 13, calcium = 8, iron = 0.7, potassium = 346 }
 
 # Dry goods
 
