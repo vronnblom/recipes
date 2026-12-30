@@ -12,6 +12,10 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 
 ## [Unreleased]
 
+### Added
+
+- The `find-shelves` skill looks up an ingredient's shelf on the site of a store that the catalogue has, and places a new shelf in the store's walk as you say ([guide](docs/guides/add-a-recipe.md#look-a-shelf-up-on-the-stores-site)).
+
 ### Removed
 
 - Three recipes: pea soup, thin pancakes and salmon soup. Their addresses lead nowhere now, and a shopping list that held one opens without it.

@@ -67,7 +67,7 @@ No check can tell whether a recipe is right, so this step is yours.
    - whether it is a staple. A staple is left off every shopping list until the reader adds it;
    - the food that stands for it. The pull request names the food table, the food's id and the food's name there, and other foods that would fit. Which one is the ingredient, such as which mince is "minced meat", is your call;
    - its weights. One the skill took from the food table says so. One it could not find is yours to weigh;
-   - its shelf in each store of `catalogue/stores.toml`, which is the one you gave, or none.
+   - its shelf in each store of `catalogue/stores.toml`, which is the one you gave or had looked up, or none.
 4. **Read the pull request's list** of what was converted or estimated, such as the servings. A tin, a tub, a carton or a packet is on it with the size it was written by: compare that with the package.
 5. **Check what the cook may do without.** The pull request lists each ingredient the skill marked as optional, and each set of groups it made a choice, such as three toppings (RF-25 and RF-26 in the [recipe format](../reference/recipe-format.md#the-recipe-file)). The recipe page says so, and the shopping list leaves these off until a reader adds them ([Use the shopping list](use-the-shopping-list.md#4-add-what-you-lack-and-remove-what-you-have)). An ingredient that is marked by mistake is missing from every reader's list.
 6. **Compare each step's times with its words.** The pull request lists them side by side. The page does not show them, so a wrong one is seen only here. They are for the timers of the Android application, where a step has a button for each: a wrong one rings at the wrong minute ([ADR 0021](../adr/0021-a-native-android-application-packs-the-recipes-and.md)).
@@ -158,7 +158,7 @@ For each new ingredient, the pull request names:
 
 ## Write down a store's shelves
 
-The catalogue may hold stores: each with its shelves in the order of the walk through it, and the shelf of each ingredient there. The [recipe format](../reference/recipe-format.md#stores) names the fields, and [ADR 0020](../adr/0020-the-list-follows-a-chosen-store-s-shelves.md) says where a shelf may come from. No skill writes a store. Ask for it in a session, or write the entry by hand.
+The catalogue may hold stores: each with its shelves in the order of the walk through it, and the shelf of each ingredient there. The [recipe format](../reference/recipe-format.md#stores) names the fields, and [ADR 0020](../adr/0020-the-list-follows-a-chosen-store-s-shelves.md) says where a shelf may come from. No skill adds a store. Ask for it in a session, or write the entry by hand. For a store that is there already, `/find-shelves` [looks its shelves up](#look-a-shelf-up-on-the-stores-site).
 
 A store goes in under its real name. The site then says where you shop, and the history keeps the store after it is removed (ADR 0020).
 
@@ -193,14 +193,26 @@ Your notes from the walk stay with you. So do a map of the store, also one you d
 
 ### A new ingredient's shelf
 
-A new ingredient gets its shelf in each store from you, and from nobody else. The skill asks for it, and writes what you answer under the ingredient's id in that store's `shelves`. With no answer it writes none. An ingredient with no shelf is no fault, and you can give it one later.
+A new ingredient gets its shelf in each store when you say which it is, or when you say to look it up. The skill asks, and writes what you answer under the ingredient's id in that store's `shelves`. With no answer it writes none. An ingredient with no shelf is no fault, and you can give it one later.
 
 Where the shelf is not in the store's `walk` yet, say which shelves you pass before and after it. The session puts it there.
+
+### Look a shelf up on the store's site
+
+Write `/find-shelves`, with the ingredients, or with nothing for every ingredient that has no shelf. You can also say "look it up" when `add-recipe` asks for a shelf. The skill serves a store whose entry says `from = "site"` with an address on `www.s-kaupat.fi`, which is S Group's.
+
+1. **The skill finds products that stand for the ingredient,** at most five, and reads the shelf of each on its page.
+2. **You settle what the site can't:**
+   - which shelf you take the food from, where its products stand on several;
+   - where you pass a shelf that is not in the store's `walk` yet. Name the shelves before and after it, or send a map of the store with your route drawn on it. Only the order is taken from the map, and the map is never committed.
+3. **The pull request lists every shelf,** with how many products agreed. Read it as you read a walk.
+
+The script behind it, `tools/find_shelves.py`, reads the site's sitemap and its pages of categories and products. It does not ask the site's search at `api.s-kaupat.fi`: that refuses a request that does not call itself the site's own page, and the script does not pretend to be it. The session's network has to allow `www.s-kaupat.fi`.
 
 ### A shelf that changed, and a store that was rearranged
 
 - **One shelf that is wrong, or new:** change that line. The store's `checked` stays as it is: it is the day the whole store was last checked, and one shelf does not make an old walk new.
-- **A rearranged store:** walk it again whole, or take its shelves whole from its site again. One pull request then replaces its `walk`, its `shelves` and its `checked`.
+- **A rearranged store:** walk it again whole, or take its shelves whole from its site again, with `/find-shelves <store> all`. One pull request then replaces its `walk`, its `shelves` and its `checked`.
 - **A store you no longer use:** remove its entry, and add its id to the list in the file's header. The id is never used again for another store, because saved shopping lists may name it (RF-2).
 
 Then run the recipe check. [Troubleshooting](../operations/troubleshooting.md#it-says-a-shelf-is-not-in-the-stores-walk-or-is-listed-twice) explains what it refuses of a store.

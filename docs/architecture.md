@@ -13,6 +13,7 @@ How the parts of the repository fit together. The parts are the documentation sy
 | Recipe files and the catalogue | Hold each recipe once, in every site language, with ingredients named by catalogue id. The catalogue also holds the figures of an ingredient's food, with the food table they come from, and the stores with their shelves. | [recipe-format](reference/recipe-format.md) |
 | The recipe checker | Refuses a setting, a catalogue entry or a recipe file that breaks the recipe format. | [recipe-checker](components/recipe-checker.md) |
 | The `add-recipe` skill | Turns a photo, typed text or a link into a recipe file, its catalogue entries and a pull request. It is a procedure a Claude Code session follows, not a tool. | [add-a-recipe](guides/add-a-recipe.md) |
+| The `find-shelves` skill | Looks up the shelves of ingredients on the site of a store that the catalogue has, with `tools/find_shelves.py`, and places a new shelf in the store's walk as the owner says. | [add-a-recipe](guides/add-a-recipe.md#look-a-shelf-up-on-the-stores-site) |
 | The build script | Writes the site from the recipe files: a start page, a page for an address that does not exist, a notice for a page that is not kept offline, and an index, a page per recipe, the shopping list's page and the page of the ingredients' figures in each site language. A recipe page has an estimate of the energy and the nutrients of one serving and of the whole recipe. | [build-script](components/build-script.md) |
 | The application's data | Everything the site shows, written a second time as data for the Android application to pack: the recipes in each site language, the photos, what a search finds, what the shopping list adds up from, each recipe's estimate with its notice, the ingredients' figures, and the times of a recipe's steps, which no page shows. The build script writes it only when asked, outside the folder that is published ([ADR 0021](adr/0021-a-native-android-application-packs-the-recipes-and.md)). | [application-data](reference/application-data.md) |
 | The application | The Android application's Gradle project in `android/`: the rules that follow from what a reader does, written a second time in Kotlin and held to the site's tables of cases, with the rules of its timers, and the application's own part with its screens. It packs the application's data, and has the site's search, servings, shopping list, estimate and ingredients' figures, with a widget for the shopping list and timers for a recipe's steps. Its page says what it does. | [application](components/application.md) |
@@ -34,6 +35,7 @@ The tools in `tools/`:
 - `tools/recipe_check.py` checks the site settings, the catalogue and the recipe files.
 - `tools/build_site.py` builds the site into `_site/`. It reads the recipes through the recipe checker, and its own texts and templates from `site/`. With `--app` it also writes the application's data into `_app/`.
 - `tools/release_check.py` says whether a commit can be released: its version is the CHANGELOG's newest, the checks passed on it, and the version has no release yet. The release workflow runs it before it builds.
+- `tools/find_shelves.py` reads the shelves of ingredients off the website of a store of S Group, for the `find-shelves` skill. It writes nothing. It is the only tool here that asks another host for anything, and no check, hook or workflow runs it.
 
 The shopping list and the search are not tools: their scripts are in `site/static/`, and the build copies them into the site. The service worker is a template in `site/templates/`, which the build fills with the lists of the site's files. The application is built by Gradle, in `android/`, with what Gradle downloads. No tool here runs Gradle, and no hook does.
 
@@ -116,7 +118,7 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 
 | Path | What |
 |---|---|
-| `.claude/` | Claude Code hooks, rules, skills and agents, among them the `add-recipe` skill ([.claude/README.md](../.claude/README.md)) |
+| `.claude/` | Claude Code hooks, rules, skills and agents, among them the `add-recipe` and `find-shelves` skills ([.claude/README.md](../.claude/README.md)) |
 | `.editorconfig` | Editor settings: UTF-8, LF, final newline |
 | `.gitattributes` | LF line endings for every text file but Gradle's script for Windows, and the files that are no text |
 | `.github/` | The CI workflow, the Pages workflow, the application's workflow, the release workflow, the PR template and the issue templates |
@@ -136,7 +138,7 @@ Every tracked top-level entry has a row here. `docs_check.py` fails on an entry 
 | `site/` | What the build script makes pages from, beside the recipes: the site's own texts, the page templates with the service worker's, and the static files, among them the shopping list's and the search's scripts ([build-script](components/build-script.md#files)) |
 | `site.toml` | The site settings: the site languages, the site's address, the address where the application is, and the photo limit |
 | `tests/` | Tests of the tools, the hooks and the files of the application's build, in `tests/js/` the Node tests of the shopping list's and the search's scripts with the site's side of the application's [comparison](components/application.md#the-comparison-on-the-repositorys-own-recipes), and the [tables of cases](components/shopping-list.md#the-tables-of-cases) that those tests and the application's read |
-| `tools/` | The docs checker, its settings, the scaffolder, the recipe checker, the build script and the release check |
+| `tools/` | The docs checker, its settings, the scaffolder, the recipe checker, the build script, the release check and the script that reads a store's shelves off its site |
 
 ## Not built yet
 
