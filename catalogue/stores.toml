@@ -44,7 +44,7 @@ from = "site"
 address = "https://www.s-kaupat.fi/myymala/prisma-sello/512413972"
 terms_read = 2026-12-23
 # The order is the owner's own route through the store, not that of the numbers.
-walk = ["22B", "55", "54", "52", "51", "50", "25", "49", "26", "27", "47", "28"]
+walk = ["22B", "55", "54", "52", "51", "50", "24", "25", "49", "26", "27", "47", "28", "30"]
 
 [prisma-sello.shelves]
 onion = "22B"
@@ -57,8 +57,10 @@ red-onion = "22B"
 fresh-rosemary = "22B"
 cherry-tomato = "22B"
 leek = "22B"
+lettuce = "22B"
 minced-meat = "50"
 pepperoni = "51"
+smoked-ham = "24"
 salmon-fillet = "49"
 milk = "55"
 butter = "54"
@@ -67,6 +69,8 @@ egg = "55"
 creme-fraiche = "55"
 grated-cheese = "52"
 processed-cheese = "52"
+cooking-cream = "55"
+frozen-potato-onion-mix = "30"
 dried-yellow-peas = "47"
 wheat-flour = "47"
 baking-powder = "26"
@@ -94,3 +98,4 @@ kalamata-olive = "49"
 tomato-puree = "49"
 crushed-tomatoes = "49"
 baked-beans = "49"
+pickled-beetroot = "49"

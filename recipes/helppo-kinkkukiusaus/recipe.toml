@@ -1,0 +1,114 @@
+original_language = "fi"
+servings = 5
+tags = ["main", "meat"]
+
+[source]
+kind = "web"
+url = "https://www.k-ruoka.fi/reseptit/helppo-kinkkukiusaus"
+title = "K-Ruoka"
+
+[title]
+sv = "Enkel skinkfrestelse"
+fi = "Helppo kinkkukiusaus"
+en = "Easy ham and potato bake"
+ru = "Простая картофельная запеканка с ветчиной"
+
+[description]
+sv = "Ugnsrätt på fryst potatis- och lökblandning, rökt skinka och matlagningsgrädde. Ugnen gör det mesta av jobbet."
+fi = "Uuniruoka pakastetusta peruna-sipulisekoituksesta, palvikinkusta ja ruokakermasta. Uuni tekee suurimman osan työstä."
+en = "An oven bake of frozen potato and onion mix, smoked ham and cooking cream. The oven does most of the work."
+ru = "Запеканка из замороженной смеси картофеля и лука, копчёной ветчины и сливок для готовки. Почти всю работу делает духовка."
+
+[[ingredients]]
+id = "frozen-potato-onion-mix"
+quantity = 1
+unit = "kg"
+
+[ingredients.note]
+sv = "1 påse"
+fi = "1 pussi"
+en = "1 bag"
+ru = "1 пакет"
+
+[[ingredients]]
+id = "smoked-ham"
+quantity = 200
+unit = "g"
+
+[ingredients.note]
+sv = "basturökt och extra mör, i bit"
+fi = "ylikypsä saunapalvikinkku, palana"
+en = "sauna-smoked and extra tender, in one piece"
+ru = "копчённая в сауне, очень мягкая, одним куском"
+
+[[ingredients]]
+id = "salt"
+quantity = 1
+unit = "tsp"
+
+[[ingredients]]
+id = "black-pepper"
+quantity = 0.5
+unit = "tsp"
+
+[[ingredients]]
+id = "cooking-cream"
+quantity = 4
+unit = "dl"
+
+[ingredients.note]
+sv = "2 förpackningar à 2 dl, laktosfri, 15 % fett"
+fi = "2 tölkkiä à 2 dl, laktoositon, 15 % rasvaa"
+en = "2 cartons of 2 dl, lactose-free, 15% fat"
+ru = "2 упаковки по 200 мл, безлактозные, жирность 15 %"
+
+[[ingredients]]
+id = "pickled-beetroot"
+optional = true
+
+[ingredients.note]
+sv = "till servering"
+fi = "tarjoiluun"
+en = "to serve"
+ru = "для подачи"
+
+[[ingredients]]
+id = "lettuce"
+optional = true
+
+[ingredients.note]
+sv = "till en fräsch sallad vid sidan av"
+fi = "raikkaaseen lisäkesalaattiin"
+en = "for a fresh side salad"
+ru = "для свежего салата на гарнир"
+
+[[steps]]
+sv = "Bred ut hälften av potatis- och lökblandningen i en låg, vid ugnsform."
+fi = "Levitä puolet peruna-sipulisekoituksesta matalan, leveän uunivuoan pohjalle."
+en = "Spread half of the potato and onion mix over the bottom of a wide, shallow oven dish."
+ru = "Распределите половину смеси картофеля и лука по дну широкой невысокой формы для запекания."
+
+[[steps]]
+sv = "Strimla skinkan och strö den över potatisen. Täck med resten av potatis- och lökblandningen. Krydda med saltet och svartpepparn och häll grädden över alltihop."
+fi = "Suikaloi kinkku ja ripottele se perunoiden päälle. Peitä lopulla peruna-sipulisekoituksella. Lisää suola ja mustapippuri ja kaada kerma koko vuoan päälle."
+en = "Cut the ham into strips and scatter them over the potatoes. Cover with the rest of the potato and onion mix. Season with the salt and the black pepper, and pour the cream over everything."
+ru = "Нарежьте ветчину полосками и разложите поверх картофеля. Накройте оставшейся смесью картофеля и лука. Посолите, поперчите и залейте всё сливками."
+
+[[steps]]
+minutes = [60]
+sv = "Ställ formen långt ner i ugnen och grädda i 200 °C i ungefär en timme."
+fi = "Laita vuoka uunin alatasolle ja paista 200 °C:ssa noin tunnin ajan."
+en = "Put the dish on a low shelf in the oven and bake at 200 °C for about an hour."
+ru = "Поставьте форму на нижний уровень духовки и запекайте при 200 °C около часа."
+
+[[steps]]
+sv = "Låt frestelsen vila en liten stund när den kommer ut ur ugnen. Servera den till exempel med inlagda rödbetor och en fräsch sallad."
+fi = "Ota kiusaus uunista ja anna sen levätä pieni hetki ennen tarjoilua. Lisäkkeeksi sopivat vaikkapa etikkapunajuuret ja raikas salaatti."
+en = "Take the bake out of the oven and let it rest for a little while. Serve it with pickled beetroot and a fresh salad, for example."
+ru = "Достаньте запеканку из духовки и дайте ей немного постоять. Подавайте, например, с маринованной свёклой и свежим салатом."
+
+[[notes]]
+sv = "Färdigstrimlad skinka eller kokt julskinka går lika bra som den basturökta."
+fi = "Palvikinkun voi korvata valmiiksi suikaloidulla kinkulla tai kypsällä joulukinkulla."
+en = "Ready-cut ham strips or cooked Christmas ham work in place of the sauna-smoked ham."
+ru = "Вместо ветчины, копчённой в сауне, подойдёт уже нарезанная полосками ветчина или готовый рождественский окорок."
