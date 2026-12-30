@@ -149,6 +149,15 @@ Food from a tin, a tub, a carton or a packet is written by the weight or volume 
 
 Every recipe names its source, and the skill never guesses that a recipe is your own (RF-12). Answer with one of the four kinds in [Add a recipe](../guides/add-a-recipe.md#1-send-the-recipe).
 
+### find_shelves stops at a page of the store's site
+
+The script reads a store's shelves off `www.s-kaupat.fi` ([guide](../guides/add-a-recipe.md#look-a-shelf-up-on-the-stores-site)), and its message says why it stopped:
+
+- **"no answer":** the session's network does not allow the host, or the site is down. Allow `www.s-kaupat.fi` in the environment's network settings.
+- **"the site refused the page":** the site does not want to be read so. Don't try another way round. Walk the store, or leave the ingredient with no shelf.
+- **"the page is not built as this script knows it":** the site has changed. `products` in `tools/find_shelves.py` has to follow it.
+- **"the site has no such page":** the product is gone, or the category's path is wrong. Take both from what `find` and `category` print.
+
 ## Build script
 
 ### It ends with "nothing built"
@@ -335,7 +344,7 @@ To correct one shelf, change its line in `catalogue/stores.toml`. The store's da
 
 ### An item is under "No shelf noted"
 
-The catalogue has no shelf for that ingredient in the store you chose. The item is still on the list, after the items that have a shelf, under its store section. The owner did not find it there, the store's site shows no one place for it, or it is new and nobody was asked yet. It gets a shelf when someone writes one down: [A new ingredient's shelf](../guides/add-a-recipe.md#a-new-ingredients-shelf).
+The catalogue has no shelf for that ingredient in the store you chose. The item is still on the list, after the items that have a shelf, under its store section. The owner did not find it there, the store's site shows no one place for it, or it is new and nobody was asked yet. It gets a shelf when someone writes one down or looks it up: [A new ingredient's shelf](../guides/add-a-recipe.md#a-new-ingredients-shelf).
 
 ### The store I chose is no longer chosen
 

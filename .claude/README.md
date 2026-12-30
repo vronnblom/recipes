@@ -42,6 +42,7 @@ Every skill has the same shape, in at most 80 lines:
 | `backlog-item` | Working one backlog item to done |
 | `check` | Running the checks and explaining failures |
 | `add-recipe` | Adding a recipe from a photo, typed text or a link, with its pull request ([Add a recipe](../docs/guides/add-a-recipe.md)) |
+| `find-shelves` | Looking up ingredients' shelves on the site of a store of S Group that the catalogue has, and placing them in its walk ([Look a shelf up on the store's site](../docs/guides/add-a-recipe.md#look-a-shelf-up-on-the-stores-site)) |
 | `plan-task` | Planned tier: writing a task's plan |
 | `implement-task` | Planned tier: implementing the next workstage |
 | `review-task` | Planned tier: reviewing a task after its last workstage |
