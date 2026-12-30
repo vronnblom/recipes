@@ -70,10 +70,10 @@ class PicturesTest {
     val screen = createComposeRule()
 
     /** The recipes that the index's pictures show. */
-    private val onIndex = listOf("artsoppa", "lohikeitto", "pannkakor")
+    private val onIndex = listOf("chili-con-carne", "purjolokssoppa", "tacopaj")
 
-    /** A short recipe with a note, for the pictures of a whole recipe. */
-    private val whole = "pannkakor"
+    /** A short recipe, for the pictures of a whole recipe. */
+    private val whole = "purjolokssoppa"
 
     /** A recipe with a choice, which the notice of its estimate speaks of. */
     private val choice = "focaccia"
@@ -83,8 +83,8 @@ class PicturesTest {
 
     // A window as tall as a whole short recipe with its estimate, so that one picture shows all of it.
     private companion object {
-        const val WHOLE = "w412dp-h2300dp-xhdpi"
-        const val WHOLE_DARK = "w412dp-h2300dp-night-xhdpi"
+        const val WHOLE = "w412dp-h2500dp-xhdpi"
+        const val WHOLE_DARK = "w412dp-h2500dp-night-xhdpi"
         const val TALL_DARK = "w412dp-h1700dp-night-xhdpi"
     }
 
@@ -192,7 +192,7 @@ class PicturesTest {
     fun `the index narrowed by a search and a tag`() {
         index("en")
         screen.onNodeWithTag(SEARCH_TAG).performTextReplacement("SOUP")
-        screen.onNodeWithTag(FILTER_TAG + "meat").performClick()
+        screen.onNodeWithTag(FILTER_TAG + "vegetarian").performClick()
         take("index-search-en")
     }
 
@@ -379,14 +379,14 @@ class PicturesTest {
     @Test
     @Config(qualifiers = TALL)
     fun `two timers, one of which is up, above a recipe with its own on its step`() {
-        timers("en", listOf(timer(1, choice, 25, ends = -40), timer(2, whole, 30, ends = 754)))
+        timers("en", listOf(timer(1, choice, 25, ends = -40), timer(2, whole, 20, ends = 754)))
         take("timers-en")
     }
 
     @Test
     @Config(qualifiers = TALL_DARK)
     fun `a timer on a phone that shows no notification, in Russian on a dark phone`() {
-        timers("ru", listOf(timer(1, whole, 30, ends = 1800)), canRing = false)
+        timers("ru", listOf(timer(1, whole, 20, ends = 1200)), canRing = false)
         take("timers-silent-ru-dark")
     }
 }

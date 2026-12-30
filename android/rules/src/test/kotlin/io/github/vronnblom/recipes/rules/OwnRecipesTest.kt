@@ -13,7 +13,7 @@ import kotlinx.serialization.json.JsonObject
 // The comparison on the repository's own recipes (ADR 0021): the site's script and the Kotlin each
 // add up the same lists, from the application's data that the build wrote, and this test compares
 // what they give. The tables of cases hold the rules on names and amounts that someone thought of.
-// This holds them on every ingredient and every store that the repository has.
+// This holds them on every ingredient that a recipe uses, and on every store.
 //
 // tests/js/own-recipes.js is the site's side: Node runs it here, so the machine needs Node, and
 // the application's data in _app/. It makes the lists too, so that both sides add up the same.

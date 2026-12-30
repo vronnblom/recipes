@@ -2050,8 +2050,8 @@ class RepositoryTest(unittest.TestCase):
                 for item in recipe["ingredients"]:
                     self.assertIn(catalogue[item["id"]]["name"][language], cards[slug][1:], f"{language}/{slug}")
         # Each page names itself and its other languages at the address the site is published at.
-        page = Page((tree.root / "ru/pannkakor/index.html").read_text(encoding="utf-8"))
-        self.assertEqual(page.head("canonical"), {None: settings["address"] + "ru/pannkakor/"})
+        page = Page((tree.root / "ru/chili-con-carne/index.html").read_text(encoding="utf-8"))
+        self.assertEqual(page.head("canonical"), {None: settings["address"] + "ru/chili-con-carne/"})
         self.assertEqual(sorted(page.head("alternate")), sorted([*languages, "x-default"]))
         # The worker has every page of every language, each in its language's list.
         lists = worker(tree.root)["languages"]
@@ -2088,7 +2088,7 @@ class RepositoryTest(unittest.TestCase):
         with_estimate = {language: [slug for slug in slugs
                                     if estimate((tree.root / language / slug / "index.html").read_text(encoding="utf-8"))]
                          for language in languages}
-        self.assertIn("pannkakor", with_estimate[languages[0]])
+        self.assertIn("tacopaj", with_estimate[languages[0]])
         for language in languages:
             self.assertEqual(with_estimate[language], with_estimate[languages[0]], language)
             for slug in with_estimate[language]:
@@ -2108,27 +2108,28 @@ class RepositoryTest(unittest.TestCase):
         said = said_under((tree.root / "en/focaccia/index.html").read_text(encoding="utf-8"))
         self.assertIn(texts["estimate_do_without"]["en"], said)
         self.assertNotIn(catalogue["garlic-clove"]["name"]["en"], said)
-        self.assertNotIn(texts["estimate_do_without"]["en"], said_under((tree.root / "en/pannkakor/index.html").read_text(encoding="utf-8")))
+        self.assertNotIn(texts["estimate_do_without"]["en"], said_under((tree.root / "en/tacopaj/index.html").read_text(encoding="utf-8")))
         # RF-20 on the site's own catalogue: Russian shows dl as ml.
-        self.assertIn("600 мл", Page((tree.root / "ru/pannkakor/index.html").read_text(encoding="utf-8")).text)
-        self.assertIn("6 dl", Page((tree.root / "sv/pannkakor/index.html").read_text(encoding="utf-8")).text)
+        self.assertIn("200 мл", Page((tree.root / "ru/tacopaj/index.html").read_text(encoding="utf-8")).text)
+        self.assertIn("2 dl", Page((tree.root / "sv/tacopaj/index.html").read_text(encoding="utf-8")).text)
 
     def test_the_repository_adds_up(self):
-        # Two of the site's own recipes, one at twice its servings, in a language that shows dl as ml.
+        # Three of the site's own recipes, one at twice its servings, in a language that shows dl as ml.
         if not NODE:
             self.skipTest("node is not installed")
         tree = Tree()
         self.addCleanup(tree.close)
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(build_site.main(["--root", str(ROOT), "--out", str(tree.root)]), 0)
-        russian = amounts(add_up(tree.root, "ru", "#list=3&r=artsoppa.6,lohikeitto.8"))
-        # Two onions in the pea soup, and one in the salmon soup for four.
-        self.assertEqual(russian["onion"], "4 шт.")
-        self.assertEqual(russian["whipping-cream"], "400 мл")
+        russian = amounts(add_up(tree.root, "ru", "#list=3&r=chili-con-carne.8,focaccia.6,tacopaj.4"))
+        # One onion in the chili for four, and one in the taco pie.
+        self.assertEqual(russian["onion"], "3 шт.")
+        self.assertEqual(russian["tomato-puree"], "100 мл")
         self.assertNotIn("salt", russian)
-        swedish = amounts(add_up(tree.root, "sv", "#list=3&r=artsoppa.6,lohikeitto.8&a=salt"))
-        self.assertEqual(swedish["whipping-cream"], "4 dl")
-        self.assertEqual(swedish["salt"], "4 tsk")
+        swedish = amounts(add_up(tree.root, "sv", "#list=3&r=chili-con-carne.4,focaccia.12,tacopaj.4&a=salt"))
+        self.assertEqual(swedish["grated-cheese"], "2 dl")
+        # Only the focaccia says how much salt: 1.25 tsp for six.
+        self.assertEqual(swedish["salt"], "2,5 tsk")
 
     def test_the_repositorys_focaccia_leaves_its_toppings_off_the_list(self):
         # The recipe the choice was made for: three toppings to choose one from (RF-26, ADR 0016).

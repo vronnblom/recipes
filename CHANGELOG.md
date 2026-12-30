@@ -12,6 +12,10 @@ A recipe added to the collection gets no entry. The site's index is the list of 
 
 ## [Unreleased]
 
+### Removed
+
+- Three recipes: pea soup, thin pancakes and salmon soup. Their addresses lead nowhere now, and a shopping list that held one opens without it.
+
 ## [1.0.1] - 2026-12-25
 
 Installs over 1.0.0, and keeps your list, your language and your timers.

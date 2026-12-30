@@ -12,10 +12,10 @@ Choose another language at the top of any page. You stay on the same recipe, and
 
 The first page of a language lists every recipe by title. Above the list:
 
-- **The search box** finds a recipe by a word of its title or of an ingredient. Type `salmon` to find what you can cook with salmon. Two words find the recipes that have both.
+- **The search box** finds a recipe by a word of its title or of an ingredient. Type `leek` to find what you can cook with leek. Two words find the recipes that have both.
 - **The tag buttons** show the recipes that carry a tag, such as Soup. Two tags show the recipes that carry both. Choose a tag again to drop it.
 
-The search and the tags narrow each other. Capital letters do not matter, and neither do the marks on a letter: `artsoppa` finds "Ärtsoppa".
+The search and the tags narrow each other. Capital letters do not matter, and neither do the marks on a letter: `purjolokssoppa` finds "Purjolökssoppa".
 
 **Show all** ends the search. The Back button brings you from a recipe to the list as you left it.
 
@@ -66,7 +66,7 @@ The [shopping list](use-the-shopping-list.md#4-add-what-you-lack-and-remove-what
 
 ## 8. Look up what an ingredient holds
 
-Under the recipes on the first page of a language, a link leads to the energy and the nutrients of the ingredients. The page lists the ingredients of the recipes. Choose a name in the list above them to jump to that ingredient.
+Under the recipes on the first page of a language, a link leads to the energy and the nutrients of the ingredients. The page lists every ingredient the site knows, also one that no recipe uses now. Choose a name in the list above them to jump to that ingredient.
 
 - **Each ingredient shows what 100 g of it holds:** the energy, the figures of a food label, and eight vitamins and minerals. The figures are for the ingredient before it is cooked, without what is not eaten of it, such as a shell.
 - **Under the figures stands where they come from:** the food table, which is a published table of what foods hold, and the number of the food there. The food table's name leads to its credit, with a link to the food table itself.
