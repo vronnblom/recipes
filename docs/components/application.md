@@ -224,14 +224,14 @@ What holds for the shopping list's rules:
 
 ## The comparison on the repository's own recipes
 
-One test adds up the repository's own recipes with the site's script and with the Kotlin, and compares what the two give (ADR 0021). The tables hold the cases that someone thought of. The comparison holds every ingredient, unit and store that the repository has, in each site language.
+One test adds up the repository's own recipes with the site's script and with the Kotlin, and compares what the two give (ADR 0021). The tables hold the cases that someone thought of. The comparison holds every ingredient and unit that a recipe of the repository uses, and every store, in each site language.
 
 ```text
 _app/<language>.json ─► list ─┬─► node tests/js/own-recipes.js ─► site/static/shopping-list.js ─► the site's answers ─┐
                               └─► dataFile() ─► addUp(), tidy(), asText(), toFragment() ──────────────────────────────┴─► OwnRecipesTest
 ```
 
-- **The site's side makes the lists,** so both add up the same. `tests/js/own-recipes.js` picks each recipe alone, for its own servings, for one, for one more and for the most a reader can set. Then it picks every recipe together, for their own servings and for servings that differ from recipe to recipe: as it is, with every ingredient added, and with some removed, some ticked and some added. It does that with no store chosen and with each store. Today that is 40 lists in each language.
+- **The site's side makes the lists,** so both add up the same. `tests/js/own-recipes.js` picks each recipe alone, for its own servings, for one, for one more and for the most a reader can set. Then it picks every recipe together, for their own servings and for servings that differ from recipe to recipe: as it is, with every ingredient added, and with some removed, some ticked and some added. It does that with no store chosen and with each store. Today that is 28 lists in each language.
 - **`OwnRecipesTest` in `android/rules/` runs that script with Node,** on the application's data in `_app/`, and holds the Kotlin to each answer: all that `addUp()` gives, the list tidied, the list as text and the list's link. It fails when a recipe or a store of the data is in no list.
 - **It runs with the rules' other tests,** in `./gradlew :rules:test`, and so in the application's workflow, which has Node for it. The four checks do not run it. `tests/js/own-recipes.test.js` holds the lists that the script makes, on a data file of the tables, so that the four checks find a script that makes too few.
 - **A new recipe can fail it,** and then the failure is true: the application would show another list than the site. The likely cause is an ingredient's name with a letter that `nameOrder()` does not have. Write the letter into `Names.kt`, with a case in `tests/list-added-up.json` first.

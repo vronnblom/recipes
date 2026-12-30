@@ -271,7 +271,7 @@ The link names no recipe that is on the site: every recipe on its list has been 
 
 The link was cut between two of its entries, or inside a name or a number, and what was left still read as a list. A link has no way to show that. Ask for the link again, and copy the whole of it.
 
-In the Android application a recipe is also missing when the site gained it after the application was built: the application packs its recipes, and drops one that it lacks. A newer release has it ([Use the application](../guides/use-the-application.md#4-move-a-list-between-a-browser-and-the-application)).
+In the Android application a recipe is also missing when the site gained it after the application was built: the application packs its recipes, and drops one that it lacks. A newer release has it ([Use the application](../guides/use-the-application.md#4-move-a-list-between-a-browser-and-the-application)). The other way round, the application keeps a recipe that the site has taken off until a newer release is installed, and the site drops it from the application's link.
 
 ### The application says that what I copied or shared holds no link to a shopping list
 

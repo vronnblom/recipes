@@ -74,7 +74,7 @@ A release is made from a commit of `main` whose version has no release yet. Rais
 
 A version has three numbers, and says by which of them it rises what a reader gets:
 
-- **The last number** rises for a release that corrects something, or brings new or corrected recipes: `1.0.0` becomes `1.0.1`. A recipe gets no entry in the CHANGELOG when it is added, and a release must say what it changed. So a release that brings recipes has one entry that says so, and may name them.
+- **The last number** rises for a release that corrects something, or brings new or corrected recipes, or takes one away: `1.0.0` becomes `1.0.1`. A recipe gets no entry in the CHANGELOG when it is added, and a release must say what it changed. So a release that brings recipes has one entry that says so, and may name them.
 - **The middle number** rises when the application does something that it did not do before, and the last becomes 0: `1.1.0`.
 - **The first number** rises for a release that does not install over the one before it, because the [key was replaced](#when-the-key-is-lost-or-someone-else-may-know-it): `2.0.0`.
 

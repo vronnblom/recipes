@@ -744,7 +744,7 @@ class RepositoryAppDataTest(unittest.TestCase):
 
     def test_every_recipe_language_and_photo_is_there(self):
         # AD-2, AD-9, AD-18: everything is on the phone from the install (ADR 0021).
-        self.assertGreaterEqual(len(self.recipes), 7)
+        self.assertGreaterEqual(len(self.recipes), 4)
         self.assertEqual(len(self.languages), 4)
         about = held(self.app, "data.json")
         self.assertEqual((about["version"], about["address"]), (build_site.APP_VERSION, self.settings["address"]))
@@ -804,10 +804,10 @@ class RepositoryAppDataTest(unittest.TestCase):
                 self.assertEqual([[time["minutes"] for time in step["times"]] for step in recipe["steps"]],
                                  [step.get("minutes", []) for step in steps], f"{language}/{recipe['slug']}")
                 timed_steps += sum(1 for step in recipe["steps"] if step["times"])
-        self.assertGreaterEqual(timed_steps, 17 * len(self.languages))
-        # Twelve hours of soaking, as the pea soup's page would write a time.
-        soup = {recipe["slug"]: recipe for recipe in held(self.app, "sv.json")["recipes"]}["artsoppa"]
-        self.assertIn({"minutes": 720, "text": "12\u00a0h"}, [time for step in soup["steps"] for time in step["times"]])
+        self.assertGreaterEqual(timed_steps, 12 * len(self.languages))
+        # The focaccia's last rise, as its page would write a time.
+        focaccia = {recipe["slug"]: recipe for recipe in held(self.app, "sv.json")["recipes"]}["focaccia"]
+        self.assertIn({"minutes": 40, "text": "40\u00a0min"}, [time for step in focaccia["steps"] for time in step["times"]])
 
     def test_every_estimate_is_the_pages_with_its_notice(self):
         # AD-15, ADR 0023: the same recipes have an estimate as on the site, and none has figures without the notice.
